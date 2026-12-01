@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Thinking, Vision, Files, Citations · CCDV-F Guides</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"><style>
+:root{--bg:#faf9f5;--panel:#fff;--ink:#141413;--mute:#6b6a63;--line:#e8e6dc;--acc:#d97757;--accd:#b85c3d;--soft:#fbeee8;--code:#1f1e1d;--ci:#ece9df;--tip:#eef2e8;--tipb:#788c5d;--warn:#fbf1de;--warnb:#d9a441;--trap:#fbe9e4;--trapb:#cf5a43;--pro:#e8eff6;--prob:#6a9bcc;--sh:0 1px 2px #1414130d,0 4px 14px #14141308}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:14px;padding:0 22px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center;color:#fff;font:700 15px Newsreader,serif}
+header b{font-weight:600;font-size:15px}header span{color:var(--mute);font-size:14px}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 12px;font:500 13px Inter,sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--acc)}
+.wrap{display:grid;grid-template-columns:288px minmax(0,1fr);max-width:1200px;margin:0 auto}
+aside{position:sticky;top:56px;align-self:start;height:calc(100vh - 56px);overflow:auto;padding:20px 16px 40px 22px;border-right:1px solid var(--line);font-size:14px}
+aside h4{margin:18px 0 6px;font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+input[type=search]{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:14px Inter}
+aside a{display:block;padding:5px 10px;margin:1px 0;color:var(--mute);text-decoration:none;border-radius:8px;line-height:1.4}
+aside a:hover{background:var(--soft);color:var(--ink)}
+aside a.on{background:var(--soft);color:var(--accd);font-weight:600}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{padding:34px 40px 90px;min-width:0;max-width:900px}
+h1{font:600 2.5rem/1.15 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0 0 8px}
+.eyebrow{font:600 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.chips span{font:500 12px Inter;background:var(--soft);color:var(--accd);padding:2px 10px;border-radius:99px}
+main>p{color:var(--mute);font-size:1.05rem}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:18px 0;box-shadow:var(--sh)}
+section>details>summary{padding:16px 22px;cursor:pointer;font:600 1.3rem Newsreader,Georgia,serif;list-style:none;letter-spacing:-.01em}
+section>details>summary::before{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg);margin-right:12px;transition:transform .15s}
+section>details[open]>summary::before{transform:rotate(45deg)}
+.body{padding:0 22px 20px}.body.wide{max-width:none}
+p{margin:.7em 0}strong{font-weight:600}
+code{font:.84em "Fira Code",ui-monospace,monospace;background:var(--soft);color:var(--accd);padding:1px 6px;border-radius:5px}
+.cb{position:relative;margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--code)}
+.bar{display:flex;gap:4px;padding:8px 10px;background:#ffffff0d;border-bottom:1px solid #ffffff14}
+.bar .btn{background:transparent;color:#a9a69b;border:0;padding:3px 10px;font-size:12px}
+.bar .btn[aria-pressed=true]{background:#ffffff1c;color:#fff}
+pre{margin:0;padding:16px;overflow-x:auto;color:var(--ci);font:13.5px/1.6 "Fira Code",ui-monospace,monospace}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.cp{position:absolute;right:10px;top:7px;background:#ffffff1a;color:#d9d6cb;border:0;border-radius:6px;padding:2px 9px;font:12px Inter;cursor:pointer;z-index:2}
+.k{color:#e8906f}.s{color:#a9c58a}.c{color:#8a877c;font-style:italic}.n{color:#8fb7dc}
+.hide{display:none}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px}
+th{background:var(--soft);text-align:left;font:600 12px Inter;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+th,td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}
+.call{border-radius:10px;padding:10px 16px;margin:14px 0;font-size:15px;border:1px solid;border-left-width:4px}
+.call b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.tip{background:var(--tip);border-color:var(--tipb)}.warn{background:var(--warn);border-color:var(--warnb)}.trap{background:var(--trap);border-color:var(--trapb)}.pro{background:var(--pro);border-color:var(--prob)}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;background:var(--bg)}
+.q button.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:9px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;font:15px Inter;cursor:pointer}
+.q button.opt:hover{border-color:var(--acc)}
+.q button.ok{background:var(--tip);border-color:var(--tipb)}.q button.bad{background:var(--trap);border-color:var(--trapb)}
+.ex{display:none;font-size:14.5px;margin-top:6px;color:var(--mute)}.q.done .ex{display:block}
+#score{float:right;background:var(--acc);color:#fff;padding:3px 14px;border-radius:99px;font:600 14px Inter}
+svg{max-width:100%;height:auto}svg text{fill:var(--ink);font:13px "Fira Code",monospace}svg rect{fill:var(--soft);stroke:var(--acc);stroke-width:1.5}svg path{stroke:var(--mute);stroke-width:1.6;fill:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:18px 0}
+.card{display:block;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);box-shadow:var(--sh)}
+.card:hover{border-color:var(--acc)}.card b{display:block;font:600 1.1rem Newsreader,serif}.card small{color:var(--mute)}
+@media (max-width:900px){.wrap{display:block}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}main{padding:22px 16px 60px}h1{font-size:1.9rem}}
+@media print{header,aside,.cp,.bar{display:none}.wrap{display:block}section{box-shadow:none;break-inside:avoid}body{background:#fff;color:#000}}
+h3{font:600 1.05rem Inter,system-ui,sans-serif;margin:1.5em 0 .25em;color:var(--ink)}</style></head><body><header><div class="logo">C</div><b>CCDV-F Study Guides</b><span>Thinking, Vision, Files, Citations</span><div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button></header><div class="wrap"><aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search"><h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html">1. Messages API Fundamentals</a><a href="streaming-and-token-management.html">2. Streaming and Tokens</a><a href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a href="tool-use-and-agent-loops.html">4. Tool Use and Agent Loops</a><a href="prompt-caching-and-batches.html">5. Prompt Caching and Batches</a><a href="thinking-vision-files-citations.html" class="on">6. Thinking, Vision, Files, Citations</a><a href="production-readiness.html">7. Production Readiness</a><a href="mock-exam-and-review.html">8. Mock Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents and Workflows</a><a href="context-models-and-cost.html">10. Context, Models and Cost</a><a href="tools-and-mcp.html">11. Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and Debugging</a><a href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a href="security-and-safety.html">14. Security and Safety</a><a href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a href="full-mock-exam.html">15. Full Mock Exam (CCDV-F)</a><h4>On this page</h4><div id="toc"></div></aside><main><div class="eyebrow">Guide 6 · Claude Certified Developer – Foundations</div>
+<h1>Thinking, Vision, PDFs, Files and Citations</h1><div class="chips"><span>D2 · D6</span></div>
+<p>The content-block features that go beyond plain text: letting Claude reason before answering, reading images and documents, uploading a file once, and grounding answers in quoted sources. All of them ride on the same Messages call, so the key skill is knowing what each adds to the request and the response.</p>
+<div class="call warn"><b>Verify before you rely on it</b>Thinking configuration is the fastest-moving part of this guide. Current docs say <code>budget_tokens</code> (manual thinking) is deprecated on some recent models in favor of adaptive thinking controlled by an <code>effort</code> parameter, and that how thinking is enabled depends on the model. Check the extended-thinking page for the exact setting your model takes. File-size, page and image limits below are typical values, not confirmed live.</div>
+
+<section id="overview"><details open><summary>1. Overview</summary><div class="body">
+<p><strong>Extended thinking</strong> gives Claude room to reason in <code>thinking</code> blocks before the final answer, which improves multi-step math, analysis and planning. <strong>Vision and PDFs</strong> add <code>image</code> and <code>document</code> blocks to the user turn. The <strong>Files API</strong> lets you upload content once and refer to it by <code>file_id</code> instead of re-sending bytes. <strong>Citations</strong> make answers about your documents point back to the exact supporting passages.</p>
+</div></details></section>
+
+<section id="model"><details open><summary>2. Mental model</summary><div class="body wide">
+<svg viewBox="0 0 760 150" role="img" aria-label="Content blocks in and out" width="100%">
+<rect x="10" y="20" width="330" height="60" rx="8"/><text x="24" y="45">user content in:</text><text x="24" y="65">text, image, document (+file_id)</text>
+<rect x="420" y="20" width="330" height="60" rx="8"/><text x="434" y="45">assistant content out:</text><text x="434" y="65">thinking, text (+citations), tool_use</text>
+<path d="M340 50H420"/>
+<text x="20" y="115">Everything is a typed block: features change which blocks appear, not the endpoint.</text>
+</svg>
+</div></details></section>
+
+<section id="anatomy"><details open><summary>3. Anatomy: what each feature adds</summary><div class="body wide"><div class="tw"><table>
+<tr><th>Feature</th><th>Request</th><th>Response and cost notes</th></tr>
+<tr><td>Extended thinking</td><td><code>thinking: {"type":"enabled","budget_tokens":N}</code>. Minimum 1,024, and <code>budget_tokens &lt; max_tokens</code> (interleaved thinking with tools is the exception). Newer models may use adaptive thinking with <code>effort</code>: <em>verify</em>.</td><td><code>thinking</code> blocks, usually a summary on Claude 4 and later. You are billed for the full thinking tokens as output tokens, not the summary.</td></tr>
+<tr><td>Images</td><td><code>image</code> block with source <code>base64</code>, <code>url</code> or <code>file</code>. JPEG, PNG, GIF, WebP.</td><td>Image tokens count as input, roughly width × height ÷ 750. Put images before the question text.</td></tr>
+<tr><td>PDFs</td><td><code>document</code> block (base64, url or file_id).</td><td>Claude reads text and the page images, charts and tables, so cost scales with pages.</td></tr>
+<tr><td>Files API</td><td>Upload once, then reference <code>{"type":"file","file_id":"..."}</code>. May need a beta header: <em>verify</em>.</td><td>Saves upload bandwidth and request size. Files can also be listed and deleted.</td></tr>
+<tr><td>Citations</td><td><code>"citations": {"enabled": true}</code> on a document block.</td><td>Text blocks carry <code>citations</code> (page, character or block locations). Quoted <code>cited_text</code> is not billed as output.</td></tr>
+</table></div></div></details></section>
+
+<section id="usage"><details open><summary>4. Core usage</summary><div class="body wide">
+<p>Upload a PDF once, ask a question with citations on.</p>
+<div class="cb">
+
+<pre data-l="py"><code>import anthropic
+client = anthropic.Anthropic()
+
+# 1) upload once (Files API; check whether your SDK version needs client.beta.files)
+f = client.beta.files.upload(file=("policy.pdf", open("policy.pdf", "rb"), "application/pdf"))
+
+# 2) reference by id, with citations on
+r = client.beta.messages.create(
+    model="claude-sonnet-5-5", max_tokens=800,
+    betas=["files-api-2025-04-14"],   # verify: may no longer be required
+    messages=[{"role": "user", "content": [
+        {"type": "document", "source": {"type": "file", "file_id": f.id},
+         "title": "Leave policy", "citations": {"enabled": True}},
+        {"type": "text", "text": "How many days of parental leave are allowed?"},
+    ]}],
+)
+for b in r.content:
+    if b.type == "text":
+        print(b.text)
+        for c in (getattr(b, "citations", None) or []):
+            print("  source page:", getattr(c, "start_page_number", None), "|", c.cited_text[:80])</code></pre>
+
+</div>
+<p>Expected: an answer in text blocks, each followed or accompanied by citation objects that include the quoted passage and a page number.</p>
+<p><strong>Sample response content</strong> (text, page and tokens illustrative). The answer arrives as a text block carrying structured citations.</p><div class="cb"><pre><code>"content": [
+  {
+    "type": "text",
+    "text": "Parental leave is 16 weeks.",
+    "citations": [
+      {
+        "type": "page_location",
+        "cited_text": "Employees are entitled to 16 weeks of parental leave.",
+        "document_index": 0,
+        "document_title": "Leave policy",
+        "start_page_number": 3,
+        "end_page_number": 4
+      }
+    ]
+  }
+]</code></pre></div></div></details></section>
+
+<section id="deep"><details open><summary>5. Deep dive</summary><div class="body">
+<h3>Thinking budgets</h3><p>Start near the 1,024-token minimum and raise it only when evals show gains: more budget costs money and latency, and Claude may not use all of it. Thinking tokens are billed as output. In a tool loop you must pass the assistant’s <code>thinking</code> blocks back <em>unmodified</em> (they carry a signature) during that tool turn; thinking blocks from earlier completed turns are ignored automatically and do not count toward context.</p>
+<h3>Interactions to know</h3><p>With thinking enabled, <code>tool_choice</code> is limited to <code>auto</code> and <code>none</code>; changing thinking settings can invalidate cached message blocks; and the thinking budget must fit inside <code>max_tokens</code>, so set <code>max_tokens</code> comfortably above it.</p>
+<h3>Vision</h3><p>Resolution is capped, and large images are downscaled, so tiny text in a huge screenshot may be lost: crop to the region that matters. Claude can describe, extract text, read charts and compare images, but it is not a precise measuring tool and can misjudge counts and spatial positions. Do not rely on it to identify people from faces.</p>
+<h3>PDFs</h3><p>Because pages are processed as text plus images, scanned PDFs and chart-heavy reports work, but cost grows with page count. Limits on pages and file size exist (<em>verify</em>): split large documents, and consider caching a PDF you will query repeatedly (Guide 5).</p>
+<h3>Citations</h3><p>They come from the document you supplied, not from the open web, and they are structured data rather than text Claude writes, so they are more reliable than asking for “sources”. Location types depend on the document: page ranges for PDFs, character ranges for plain text, block ranges for custom content. Citations are incompatible with structured outputs (JSON schema): you must choose one for a given request.</p>
+<h3>Choosing a thinking setup</h3><div class="tw"><table><tr><th>Situation</th><th>Setting</th></tr><tr><td>Simple extraction, classification, short answers</td><td>Thinking off or lowest effort</td></tr><tr><td>Multi-step math, planning, analysis</td><td>Adaptive thinking, medium or high effort</td></tr><tr><td>Hard, long-horizon problems</td><td>Higher effort and a larger <code>max_tokens</code>, measured against cost</td></tr><tr><td>Agent loops with tools</td><td>Adaptive thinking, which allows thinking between tool calls (<em>verify</em> per model)</td></tr></table></div><h3>Thinking: rules that cause bugs</h3><div class="tw"><table><tr><th>Interaction</th><th>Rule</th></tr><tr><td>Tool turns</td><td>Return the assistant’s thinking blocks unmodified within that turn</td></tr><tr><td>Earlier completed turns</td><td>Their thinking blocks are ignored and do not count toward context</td></tr><tr><td><code>tool_choice</code></td><td>Only <code>auto</code> and <code>none</code> with thinking</td></tr><tr><td>Cache</td><td>Changing thinking settings can invalidate cached message blocks</td></tr><tr><td>Budget</td><td>Manual <code>budget_tokens</code> must be at least 1,024 and below <code>max_tokens</code></td></tr><tr><td>Billing</td><td>Full thinking tokens bill as output, not the summary length</td></tr></table></div><h3>Vision rules of thumb</h3><div class="tw"><table><tr><th>Aspect</th><th>Guidance</th></tr><tr><td>Formats</td><td>JPEG, PNG, GIF and WebP</td></tr><tr><td>Order</td><td>Image blocks before the question text</td></tr><tr><td>Several images</td><td>Label them in text (“Image 1”, “Image 2”) so you can refer to each</td></tr><tr><td>Cost</td><td>About width × height ÷ 750 tokens: a 1,000 × 1,000 px image is roughly 1,333 tokens (<em>verify</em>)</td></tr><tr><td>Large images</td><td>Downscaled, so tiny text can be lost: crop to the region that matters</td></tr><tr><td>Limits of the model</td><td>Counting, precise measurement and spatial position can be wrong. Do not use it to identify people from faces</td></tr></table></div><h3>Files API lifecycle</h3><div class="tw"><table><tr><th>Step</th><th>Notes</th></tr><tr><td>Upload once</td><td>You receive a <code>file_id</code>. Check whether your SDK needs the beta namespace and header</td></tr><tr><td>Reference it</td><td>Use <code>{"type":"file","file_id":"..."}</code> as the source of a <code>document</code> or <code>image</code> block</td></tr><tr><td>Reuse</td><td>Many requests can use the same id, saving upload bandwidth and request size</td></tr><tr><td>Manage</td><td>List and delete files you no longer need. Check size and retention limits (<em>verify</em>)</td></tr></table></div><h3>Citation types</h3><p>The shape of a citation depends on the kind of document you supplied.</p><div class="tw"><table><tr><th>Document type</th><th>Citation type</th><th>Location fields</th></tr><tr><td>PDF</td><td><code>page_location</code></td><td><code>start_page_number</code>, <code>end_page_number</code></td></tr><tr><td>Plain text</td><td><code>char_location</code></td><td><code>start_char_index</code>, <code>end_char_index</code></td></tr><tr><td>Custom content blocks</td><td><code>content_block_location</code></td><td><code>start_block_index</code>, <code>end_block_index</code></td></tr></table></div><p>Every citation also carries <code>cited_text</code>, <code>document_index</code> and <code>document_title</code>. To render sources, iterate the text blocks in order, show each block’s text, and attach its citations as numbered markers. Remember that <code>cited_text</code> is not billed as output, and that citations cannot be combined with JSON-schema outputs in the same request.</p><div class="call pro"><b>Pro level</b>For long-lived files, upload through the Files API and reference the id, then mark the document block with a cache breakpoint. You skip re-uploading and you pay the cached-read rate after the first call.</div>
+<div class="call tip"><b>Update: thinking configuration (checked Dec 2026)</b>Current docs say <code>thinking.type: "enabled"</code> with <code>budget_tokens</code> is deprecated on Opus 4.6 and Sonnet 4.6 in favor of <code>thinking: {"type": "adaptive"}</code> plus an effort setting (<code>output_config.effort</code>). Adaptive thinking also enables interleaved thinking between tool calls. On Claude Sonnet 5, thinking is on by default and can be turned off. Guide 10 covers effort levels.</div></div></details></section>
+
+<section id="patterns"><details open><summary>6. Patterns</summary><div class="body wide">
+<h3>Pattern A: extended thinking for a hard problem</h3>
+<div class="cb"><pre><code>r = client.messages.create(
+    model="claude-sonnet-5-5", max_tokens=16000,
+    thinking={"type": "enabled", "budget_tokens": 8000},   # verify setting for your model
+    messages=[{"role": "user", "content": "Plan a zero-downtime migration of a 2 TB Oracle schema."}])
+answer = "".join(b.text for b in r.content if b.type == "text")
+print(r.usage.output_tokens)   # includes thinking tokens</code></pre></div>
+<h3>Pattern B: image extraction</h3><p>Send the image first, ask for a fixed format, and use a schema (Guide 3) when the output is machine-read.</p>
+<div class="cb"><pre><code>content = [
+  {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": b64}},
+  {"type": "text", "text": "List every line item as JSON: name, qty, price."},
+]</code></pre></div>
+<h3>Pattern C: grounded Q and A</h3><p>Several documents, each with a <code>title</code> and citations on, answer rendered with source markers in your UI.</p>
+<h3>Pattern D: file lifecycle</h3><p>Upload, store the id with your own record, reference it in requests, and delete files you no longer need.</p>
+</div></details></section>
+
+<section id="anti"><details open><summary>7. Anti-patterns</summary><div class="body">
+<div class="tw"><table><tr><th>Anti-pattern</th><th>Why it fails and what to do instead</th></tr><tr><td>A huge thinking budget “just in case”</td><td>Right: start small and measure on an eval set.</td></tr><tr><td>Editing thinking blocks</td><td>Right: return them exactly as received in the same tool turn.</td></tr><tr><td>Re-sending the same PDF bytes every call</td><td>Right: Files API plus caching.</td></tr><tr><td>Asking Claude to write source quotes in prose</td><td>Right: enable citations and read the structured field.</td></tr><tr><td>Using citations with JSON-schema outputs</td><td>Right: pick one per request.</td></tr><tr><td>Question text before the image</td><td>Right: image first, then the instruction.</td></tr></table></div>
+</div></details></section>
+
+<section id="checklist"><details open><summary>8. Production checklist</summary><div class="body"><ul><li>Thinking only where evals show a benefit, with a deliberate budget and a larger <code>max_tokens</code>.</li><li>Thinking blocks preserved in tool turns.</li><li>Images cropped and within limits.</li><li>PDFs split or cached when large.</li><li>Files uploaded once, tracked, and deleted when stale.</li><li>Citations enabled for any answer users must trust, with the source shown in the UI.</li><li>Cost reports that separate thinking, image and document tokens.</li></ul></div></details></section>
+
+<section id="exam"><details open><summary>9. Exam focus</summary><div class="body">
+<p>Expect “which feature” questions:</p><div class="tw"><table><tr><th>If the scenario says</th><th>Think</th></tr><tr><td>reasoning quality on a hard problem</td><td>thinking</td></tr><tr><td>reading a scanned form</td><td>vision or PDF support</td></tr><tr><td>repeated questions over one large file</td><td>Files API plus caching</td></tr><tr><td>users need to verify claims</td><td>citations</td></tr></table></div><p>Know the thinking minimum (1,024), that the budget sits inside <code>max_tokens</code>, that thinking tokens bill as output, and the <code>tool_choice</code> limits.</p>
+<div class="call trap"><b>Exam trap</b>“Summarized thinking is billed at the summary length.” You pay for the full thinking tokens.</div>
+<div class="call trap"><b>Exam trap</b>“Citations work with structured JSON outputs.” They do not: the combination is rejected.</div>
+</div></details></section>
+
+<section id="practice"><details open><summary>10. Practice</summary><div class="body wide"><span id="score">0 / 0</span>
+<p>Click an answer. Six questions here; the larger set is in the mock exam.</p>
+<div id="quiz"></div>
+<p><strong>Build exercises:</strong> (1) Compare answers with and without thinking on 10 hard questions and record token cost. (2) Extract a table from a screenshot into JSON. (3) Upload a PDF and ask three questions by <code>file_id</code>. (4) Render citations as footnotes in a small web page. (5) Add a cache breakpoint on the document and measure the cost change.</p>
+</div></details></section>
+
+<section id="cheat"><details open><summary>11. Cheat sheet</summary><div class="body wide"><div class="tw"><table>
+<tr><th>Topic</th><th>Rule</th></tr>
+<tr><td>Thinking</td><td>Min budget 1,024; budget under max_tokens; billed as output</td></tr>
+<tr><td>Thinking + tools</td><td>tool_choice auto or none; return thinking blocks unmodified</td></tr>
+<tr><td>Images</td><td>Image before text; JPEG, PNG, GIF, WebP</td></tr>
+<tr><td>PDF</td><td>document block; text plus page images</td></tr>
+<tr><td>Files API</td><td>Upload once, reference file_id</td></tr>
+<tr><td>Citations</td><td>citations enabled on document; not with JSON schema outputs</td></tr>
+</table></div></div></details></section>
+
+<section id="read"><details open><summary>12. Further reading</summary><div class="body"><ul><li>Anthropic platform docs: Extended thinking</li><li>Anthropic platform docs: Vision</li><li>Anthropic platform docs: PDF support</li><li>Anthropic platform docs: Files API</li><li>Anthropic platform docs: Citations</li></ul></div></details></section>
+</main></div><script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const RX=/(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
+$$("pre code").forEach(c=>{const t=c.textContent;let o="",i=0,m;RX.lastIndex=0;while((m=RX.exec(t))){o+=esc(t.slice(i,m.index));const k=m[1]?"c":m[2]?"s":m[3]?"k":"n";o+='<span class="'+k+'">'+esc(m[0])+"</span>";i=RX.lastIndex}c.innerHTML=o+esc(t.slice(i))});
+const toc=$("#toc");$$("main section").forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.textContent=s.querySelector("summary").textContent;toc.appendChild(a)});
+const links=$$("#toc a");
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-15% 0px -75% 0px"});
+$$("main section").forEach(s=>io.observe(s));
+$("#th").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
+$("#q").oninput=e=>{const v=e.target.value.toLowerCase();$$("main section").forEach((s,i)=>{const hit=!v||s.textContent.toLowerCase().includes(v);s.classList.toggle("hide",!hit);if(links[i])links[i].classList.toggle("hide",!hit)})};
+$$(".cb").forEach(w=>{const b=document.createElement("button");b.className="cp";b.textContent="Copy";b.onclick=()=>{const p=[...w.querySelectorAll("pre")].find(x=>!x.classList.contains("hide"));navigator.clipboard&&navigator.clipboard.writeText(p.textContent).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)})};w.appendChild(b);
+w.querySelectorAll(".bar .btn").forEach(t=>t.onclick=()=>{w.querySelectorAll(".bar .btn").forEach(x=>x.setAttribute("aria-pressed",x===t));w.querySelectorAll("pre").forEach(p=>p.classList.toggle("hide",p.dataset.l!==t.dataset.l))})});
+const Q=[
+["What is the minimum manual thinking budget?",["256 tokens","1,024 tokens","4,096 tokens","No minimum"],1,"Documentation gives 1,024 tokens as the minimum, and the budget must be below max_tokens."],
+["How are thinking tokens billed?",["Free","At the summary length","As output tokens for the full thinking","As input tokens"],2,"You pay for the full thinking tokens as output even when the returned thinking is summarized."],
+["You query one 80-page PDF dozens of times a day. Best cost and latency design?",["Re-send base64 each time","Upload via the Files API and add a cache breakpoint","Convert it to an image","Use streaming"],1,"Upload once, reference by file_id, and cache the document block."],
+["Users must be able to verify each claim against your documents. What do you enable?",["Higher temperature","Citations on the document blocks","Longer max_tokens","Prefill"],1,"Citations return structured source locations for supported claims."],
+["Which pairing is rejected?",["Thinking with auto tool_choice","Citations with JSON schema outputs","Images with system prompts","Caching with batches"],1,"Citations and structured outputs cannot be combined in one request."],
+["Where should an image sit relative to your question?",["After it","Before it","Inside system","Anywhere, but only one image"],1,"Placing the image before the instruction gives better results."]];
+
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let sc=0,ans=0;const qz=$("#quiz");
+if(qz&&typeof Q!=="undefined")Q.forEach((q,i)=>{const d=document.createElement("div");d.className="q";const h=document.createElement("strong");h.textContent="Q"+(i+1)+". "+q[0];d.appendChild(h);const right=q[1][q[2]];
+shuffle(q[1]).forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>{if(d.classList.contains("done"))return;d.classList.add("done");ans++;if(o===right){sc++;b.classList.add("ok")}else{b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x=>x.textContent===right).classList.add("ok")}$("#score").textContent=sc+" / "+ans};d.appendChild(b)});
+const e=document.createElement("div");e.className="ex";e.textContent="Why: "+q[3];d.appendChild(e);qz.appendChild(d)});
+</script></body></html>
