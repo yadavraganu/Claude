@@ -1,105 +1,776 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Context, Models and Cost · CCDV-F Guides</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"><style>
-:root{--bg:#faf9f5;--panel:#fff;--ink:#141413;--mute:#6b6a63;--line:#e8e6dc;--acc:#d97757;--accd:#b85c3d;--soft:#fbeee8;--code:#1f1e1d;--ci:#ece9df;--tip:#eef2e8;--tipb:#788c5d;--warn:#fbf1de;--warnb:#d9a441;--trap:#fbe9e4;--trapb:#cf5a43;--pro:#e8eff6;--prob:#6a9bcc;--sh:0 1px 2px #1414130d,0 4px 14px #14141308}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:14px;padding:0 22px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.logo{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center;color:#fff;font:700 15px Newsreader,serif}
-header b{font-weight:600;font-size:15px}header span{color:var(--mute);font-size:14px}
-.sp{flex:1}
-.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 12px;font:500 13px Inter,sans-serif;cursor:pointer}
-.btn:hover{border-color:var(--acc)}
-.wrap{display:grid;grid-template-columns:288px minmax(0,1fr);max-width:1200px;margin:0 auto}
-aside{position:sticky;top:56px;align-self:start;height:calc(100vh - 56px);overflow:auto;padding:20px 16px 40px 22px;border-right:1px solid var(--line);font-size:14px}
-aside h4{margin:18px 0 6px;font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-input[type=search]{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:14px Inter}
-aside a{display:block;padding:5px 10px;margin:1px 0;color:var(--mute);text-decoration:none;border-radius:8px;line-height:1.4}
-aside a:hover{background:var(--soft);color:var(--ink)}
-aside a.on{background:var(--soft);color:var(--accd);font-weight:600}
-a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-main{padding:34px 40px 90px;min-width:0;max-width:900px}
-h1{font:600 2.5rem/1.15 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0 0 8px}
-.eyebrow{font:600 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.chips span{font:500 12px Inter;background:var(--soft);color:var(--accd);padding:2px 10px;border-radius:99px}
-main>p{color:var(--mute);font-size:1.05rem}
-section{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:18px 0;box-shadow:var(--sh)}
-section>details>summary{padding:16px 22px;cursor:pointer;font:600 1.3rem Newsreader,Georgia,serif;list-style:none;letter-spacing:-.01em}
-section>details>summary::before{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg);margin-right:12px;transition:transform .15s}
-section>details[open]>summary::before{transform:rotate(45deg)}
-.body{padding:0 22px 20px}.body.wide{max-width:none}
-p{margin:.7em 0}strong{font-weight:600}
-code{font:.84em "Fira Code",ui-monospace,monospace;background:var(--soft);color:var(--accd);padding:1px 6px;border-radius:5px}
-.cb{position:relative;margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--code)}
-.bar{display:flex;gap:4px;padding:8px 10px;background:#ffffff0d;border-bottom:1px solid #ffffff14}
-.bar .btn{background:transparent;color:#a9a69b;border:0;padding:3px 10px;font-size:12px}
-.bar .btn[aria-pressed=true]{background:#ffffff1c;color:#fff}
-pre{margin:0;padding:16px;overflow-x:auto;color:var(--ci);font:13.5px/1.6 "Fira Code",ui-monospace,monospace}
-pre code{background:none;color:inherit;padding:0;font-size:inherit}
-.cp{position:absolute;right:10px;top:7px;background:#ffffff1a;color:#d9d6cb;border:0;border-radius:6px;padding:2px 9px;font:12px Inter;cursor:pointer;z-index:2}
-.k{color:#e8906f}.s{color:#a9c58a}.c{color:#8a877c;font-style:italic}.n{color:#8fb7dc}
-.hide{display:none}
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
-table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px}
-th{background:var(--soft);text-align:left;font:600 12px Inter;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
-th,td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}
-.call{border-radius:10px;padding:10px 16px;margin:14px 0;font-size:15px;border:1px solid;border-left-width:4px}
-.call b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
-.tip{background:var(--tip);border-color:var(--tipb)}.warn{background:var(--warn);border-color:var(--warnb)}.trap{background:var(--trap);border-color:var(--trapb)}.pro{background:var(--pro);border-color:var(--prob)}
-.q{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;background:var(--bg)}
-.q button.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:9px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;font:15px Inter;cursor:pointer}
-.q button.opt:hover{border-color:var(--acc)}
-.q button.ok{background:var(--tip);border-color:var(--tipb)}.q button.bad{background:var(--trap);border-color:var(--trapb)}
-.ex{display:none;font-size:14.5px;margin-top:6px;color:var(--mute)}.q.done .ex{display:block}
-#score{float:right;background:var(--acc);color:#fff;padding:3px 14px;border-radius:99px;font:600 14px Inter}
-svg{max-width:100%;height:auto}svg text{fill:var(--ink);font:13px "Fira Code",monospace}svg rect{fill:var(--soft);stroke:var(--acc);stroke-width:1.5}svg path{stroke:var(--mute);stroke-width:1.6;fill:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:18px 0}
-.card{display:block;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);box-shadow:var(--sh)}
-.card:hover{border-color:var(--acc)}.card b{display:block;font:600 1.1rem Newsreader,serif}.card small{color:var(--mute)}
-@media (max-width:900px){.wrap{display:block}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}main{padding:22px 16px 60px}h1{font-size:1.9rem}}
-@media print{header,aside,.cp,.bar{display:none}.wrap{display:block}section{box-shadow:none;break-inside:avoid}body{background:#fff;color:#000}}
-h3{font:600 1.05rem Inter,system-ui,sans-serif;margin:1.5em 0 .25em;color:var(--ink)}</style></head><body><header><div class="logo">C</div><b>CCDV-F Study Guides</b><span>Context, Models and Cost</span><div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button></header><div class="wrap"><aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search"><h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html">1. Messages API Fundamentals</a><a href="streaming-and-token-management.html">2. Streaming and Tokens</a><a href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a href="tool-use-and-agent-loops.html">4. Tool Use and Agent Loops</a><a href="prompt-caching-and-batches.html">5. Prompt Caching and Batches</a><a href="thinking-vision-files-citations.html">6. Thinking, Vision, Files, Citations</a><a href="production-readiness.html">7. Production Readiness</a><a href="mock-exam-and-review.html">8. Mock Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents and Workflows</a><a href="context-models-and-cost.html" class="on">10. Context, Models and Cost</a><a href="tools-and-mcp.html">11. Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and Debugging</a><a href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a href="security-and-safety.html">14. Security and Safety</a><a href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a href="full-mock-exam.html">15. Full Mock Exam (CCDV-F)</a><h4>On this page</h4><div id="toc"></div></aside><main><div class="eyebrow">Guide 10 · Claude Certified Developer – Foundations</div><h1>Context, Models and Cost</h1>
-<div class="chips"><span>Domain 5 · 12%</span><span>Domain 6 · 15%</span></div>
-<p>How to control what Claude sees, how much it thinks, which model runs, and what it costs. Exam items in these two domains hand you a symptom or a usage report and ask for the technique that fixes the cause, not the symptom.</p>
-<div class="call warn"><b>Verify before you rely on it</b>Thinking settings were checked against the adaptive-thinking and effort docs (Dec 2026): <code>budget_tokens</code> is deprecated on Opus 4.6 and Sonnet 4.6 in favor of adaptive thinking with <code>effort</code>. Which effort levels each model accepts, the compaction and context-editing beta flags, and all prices change by release: confirm on the models, effort and pricing pages. Price ratios below are illustrative.</div>
+<!DOCTYPE html>
+<html lang="en">
 
-<section id="overview"><details open><summary>1. Overview</summary><div class="body">
-<p>Four things decide the behavior and bill of a Claude application: the <strong>tokens</strong> you send and receive, the <strong>model tier</strong> and its thinking settings, the <strong>caching and batching</strong> you apply, and how you <strong>manage context</strong> as sessions grow. They interact: a larger window does not remove the cost of filling it, and a cheaper model does not fix a prompt that leaves the task ambiguous.</p>
-</div></details></section>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Context, Models and Cost · CCDV-F Guides</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #faf9f5;
+            --panel: #fff;
+            --ink: #141413;
+            --mute: #6b6a63;
+            --line: #e8e6dc;
+            --acc: #d97757;
+            --accd: #b85c3d;
+            --soft: #fbeee8;
+            --code: #1f1e1d;
+            --ci: #ece9df;
+            --tip: #eef2e8;
+            --tipb: #788c5d;
+            --warn: #fbf1de;
+            --warnb: #d9a441;
+            --trap: #fbe9e4;
+            --trapb: #cf5a43;
+            --pro: #e8eff6;
+            --prob: #6a9bcc;
+            --sh: 0 1px 2px #1414130d, 0 4px 14px #14141308
+        }
 
-<section id="model"><details open><summary>2. Mental model</summary><div class="body wide">
-<svg viewBox="0 0 760 150" role="img" aria-label="Context window budget" width="100%">
-<rect x="10" y="20" width="190" height="44" rx="6"/><text x="22" y="47">static prefix (cached)</text>
-<rect x="206" y="20" width="230" height="44" rx="6"/><text x="218" y="47">history + tool results</text>
-<rect x="442" y="20" width="130" height="44" rx="6"/><text x="454" y="47">new turn</text>
-<rect x="578" y="20" width="172" height="44" rx="6"/><text x="590" y="47">output + thinking</text>
-<path d="M10 90H750"/><text x="10" y="112">everything must fit the context window, and every token is billed</text>
-<text x="10" y="136">levers: cache the prefix, trim or compact the middle, cap the output</text>
-</svg>
-</div></details></section>
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #1a1918;
+                --panel: #232220;
+                --ink: #f0eee6;
+                --mute: #a3a198;
+                --line: #38362f;
+                --acc: #e8906f;
+                --accd: #e8906f;
+                --soft: #35251f;
+                --code: #121110;
+                --tip: #232d1f;
+                --warn: #33290f;
+                --trap: #35201b;
+                --pro: #1c2733;
+                color-scheme: dark
+            }
+        }
 
-<section id="anatomy"><details open><summary>3. Anatomy: the levers</summary><div class="body wide"><div class="tw"><table>
-<tr><th>Lever</th><th>Controls</th><th>Remember</th></tr>
-<tr><td>Context window</td><td>Max input plus output per request</td><td>Thinking and tool results count. Output tokens cost more than input.</td></tr>
-<tr><td>Sampling</td><td>Variability</td><td>Low temperature reduces but never eliminates non-determinism: never test by exact equality.</td></tr>
-<tr><td>Adaptive thinking + effort</td><td>Whether and how deeply Claude reasons</td><td><code>thinking: {"type":"adaptive"}</code> plus <code>output_config.effort</code> (low, medium, high, max; more on some models). Effort is soft guidance.</td></tr>
-<tr><td>Model tier</td><td>Quality, latency, cost</td><td>Haiku fast and cheap, Sonnet balanced, Opus most capable.</td></tr>
-<tr><td>Prompt caching</td><td>Cost of repeated prefixes</td><td>Single, layered, or rolling breakpoints (Guide 5).</td></tr>
-<tr><td>Batch</td><td>Cost of non-urgent work</td><td>50% discount, async.</td></tr>
-<tr><td>Token budgets</td><td>Runaway spend</td><td><code>max_tokens</code>, per-user ceilings, loop caps.</td></tr>
-<tr><td>Compaction, context editing</td><td>Long-session size</td><td>Summarize older turns, or clear old tool results and thinking blocks.</td></tr>
-</table></div>
-<div class="tw"><table>
-<tr><th>Tier</th><th>Pick when</th></tr>
-<tr><td>Haiku</td><td>High volume, latency-sensitive, simple tasks: classification, extraction, routing, sub-agent workers</td></tr>
-<tr><td>Sonnet</td><td>Default for most production features and coding agents: strong quality at moderate cost</td></tr>
-<tr><td>Opus</td><td>Hardest reasoning, long-horizon agents, where a wrong answer costs more than the tokens</td></tr>
-</table></div></div></details></section>
+        :root[data-theme="dark"] {
+            --bg: #1a1918;
+            --panel: #232220;
+            --ink: #f0eee6;
+            --mute: #a3a198;
+            --line: #38362f;
+            --acc: #e8906f;
+            --accd: #e8906f;
+            --soft: #35251f;
+            --code: #121110;
+            --tip: #232d1f;
+            --warn: #33290f;
+            --trap: #35201b;
+            --pro: #1c2733;
+            color-scheme: dark
+        }
 
-<section id="usage"><details open><summary>4. Core usage: adaptive thinking with effort</summary><div class="body wide">
-<div class="cb">
+        * {
+            box-sizing: border-box
+        }
 
-<pre data-l="py"><code>import anthropic
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 76px
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.7 Inter, system-ui, -apple-system, "Segoe UI", sans-serif
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 0 22px;
+            background: color-mix(in srgb, var(--bg) 88%, transparent);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--line)
+        }
+
+        .logo {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: var(--acc);
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font: 700 15px Newsreader, serif
+        }
+
+        header b {
+            font-weight: 600;
+            font-size: 15px
+        }
+
+        header span {
+            color: var(--mute);
+            font-size: 14px
+        }
+
+        .sp {
+            flex: 1
+        }
+
+        .btn {
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink);
+            border-radius: 8px;
+            padding: 5px 12px;
+            font: 500 13px Inter, sans-serif;
+            cursor: pointer
+        }
+
+        .btn:hover {
+            border-color: var(--acc)
+        }
+
+        .wrap {
+            display: grid;
+            grid-template-columns: 288px minmax(0, 1fr);
+            max-width: 1200px;
+            margin: 0 auto
+        }
+
+        aside {
+            position: sticky;
+            top: 56px;
+            align-self: start;
+            height: calc(100vh - 56px);
+            overflow: auto;
+            padding: 20px 16px 40px 22px;
+            border-right: 1px solid var(--line);
+            font-size: 14px
+        }
+
+        aside h4 {
+            margin: 18px 0 6px;
+            font: 600 11px Inter;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--mute)
+        }
+
+        input[type=search] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--panel);
+            color: var(--ink);
+            font: 14px Inter
+        }
+
+        aside a {
+            display: block;
+            padding: 5px 10px;
+            margin: 1px 0;
+            color: var(--mute);
+            text-decoration: none;
+            border-radius: 8px;
+            line-height: 1.4
+        }
+
+        aside a:hover {
+            background: var(--soft);
+            color: var(--ink)
+        }
+
+        aside a.on {
+            background: var(--soft);
+            color: var(--accd);
+            font-weight: 600
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        summary:focus-visible,
+        input:focus-visible {
+            outline: 2px solid var(--acc);
+            outline-offset: 2px
+        }
+
+        main {
+            padding: 34px 40px 90px;
+            min-width: 0;
+            max-width: 900px
+        }
+
+        h1 {
+            font: 600 2.5rem/1.15 Newsreader, Georgia, serif;
+            letter-spacing: -.02em;
+            margin: 0 0 8px
+        }
+
+        .eyebrow {
+            font: 600 12px Inter;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--acc);
+            margin-bottom: 8px
+        }
+
+        .chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin: 0 0 14px
+        }
+
+        .chips span {
+            font: 500 12px Inter;
+            background: var(--soft);
+            color: var(--accd);
+            padding: 2px 10px;
+            border-radius: 99px
+        }
+
+        main>p {
+            color: var(--mute);
+            font-size: 1.05rem
+        }
+
+        section {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            margin: 18px 0;
+            box-shadow: var(--sh)
+        }
+
+        section>details>summary {
+            padding: 16px 22px;
+            cursor: pointer;
+            font: 600 1.3rem Newsreader, Georgia, serif;
+            list-style: none;
+            letter-spacing: -.01em
+        }
+
+        section>details>summary::before {
+            content: "";
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-right: 2px solid var(--acc);
+            border-bottom: 2px solid var(--acc);
+            transform: rotate(-45deg);
+            margin-right: 12px;
+            transition: transform .15s
+        }
+
+        section>details[open]>summary::before {
+            transform: rotate(45deg)
+        }
+
+        .body {
+            padding: 0 22px 20px
+        }
+
+        .body.wide {
+            max-width: none
+        }
+
+        p {
+            margin: .7em 0
+        }
+
+        strong {
+            font-weight: 600
+        }
+
+        code {
+            font: .84em "Fira Code", ui-monospace, monospace;
+            background: var(--soft);
+            color: var(--accd);
+            padding: 1px 6px;
+            border-radius: 5px
+        }
+
+        .cb {
+            position: relative;
+            margin: 14px 0;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--code)
+        }
+
+        .bar {
+            display: flex;
+            gap: 4px;
+            padding: 8px 10px;
+            background: #ffffff0d;
+            border-bottom: 1px solid #ffffff14
+        }
+
+        .bar .btn {
+            background: transparent;
+            color: #a9a69b;
+            border: 0;
+            padding: 3px 10px;
+            font-size: 12px
+        }
+
+        .bar .btn[aria-pressed=true] {
+            background: #ffffff1c;
+            color: #fff
+        }
+
+        pre {
+            margin: 0;
+            padding: 16px;
+            overflow-x: auto;
+            color: var(--ci);
+            font: 13.5px/1.6 "Fira Code", ui-monospace, monospace
+        }
+
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+            font-size: inherit
+        }
+
+        .cp {
+            position: absolute;
+            right: 10px;
+            top: 7px;
+            background: #ffffff1a;
+            color: #d9d6cb;
+            border: 0;
+            border-radius: 6px;
+            padding: 2px 9px;
+            font: 12px Inter;
+            cursor: pointer;
+            z-index: 2
+        }
+
+        .k {
+            color: #e8906f
+        }
+
+        .s {
+            color: #a9c58a
+        }
+
+        .c {
+            color: #8a877c;
+            font-style: italic
+        }
+
+        .n {
+            color: #8fb7dc
+        }
+
+        .hide {
+            display: none
+        }
+
+        .tw {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            margin: 12px 0
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 14.5px;
+            min-width: 520px
+        }
+
+        th {
+            background: var(--soft);
+            text-align: left;
+            font: 600 12px Inter;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: var(--mute)
+        }
+
+        th,
+        td {
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top
+        }
+
+        tr:last-child td {
+            border-bottom: 0
+        }
+
+        .call {
+            border-radius: 10px;
+            padding: 10px 16px;
+            margin: 14px 0;
+            font-size: 15px;
+            border: 1px solid;
+            border-left-width: 4px
+        }
+
+        .call b {
+            display: block;
+            font-size: 12px;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            margin-bottom: 2px
+        }
+
+        .tip {
+            background: var(--tip);
+            border-color: var(--tipb)
+        }
+
+        .warn {
+            background: var(--warn);
+            border-color: var(--warnb)
+        }
+
+        .trap {
+            background: var(--trap);
+            border-color: var(--trapb)
+        }
+
+        .pro {
+            background: var(--pro);
+            border-color: var(--prob)
+        }
+
+        .q {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 12px 0;
+            background: var(--bg)
+        }
+
+        .q button.opt {
+            display: block;
+            width: 100%;
+            text-align: left;
+            margin: 7px 0;
+            padding: 9px 14px;
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink);
+            border-radius: 9px;
+            font: 15px Inter;
+            cursor: pointer
+        }
+
+        .q button.opt:hover {
+            border-color: var(--acc)
+        }
+
+        .q button.ok {
+            background: var(--tip);
+            border-color: var(--tipb)
+        }
+
+        .q button.bad {
+            background: var(--trap);
+            border-color: var(--trapb)
+        }
+
+        .ex {
+            display: none;
+            font-size: 14.5px;
+            margin-top: 6px;
+            color: var(--mute)
+        }
+
+        .q.done .ex {
+            display: block
+        }
+
+        #score {
+            float: right;
+            background: var(--acc);
+            color: #fff;
+            padding: 3px 14px;
+            border-radius: 99px;
+            font: 600 14px Inter
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto
+        }
+
+        svg text {
+            fill: var(--ink);
+            font: 13px "Fira Code", monospace
+        }
+
+        svg rect {
+            fill: var(--soft);
+            stroke: var(--acc);
+            stroke-width: 1.5
+        }
+
+        svg path {
+            stroke: var(--mute);
+            stroke-width: 1.6;
+            fill: none
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 14px;
+            margin: 18px 0
+        }
+
+        .card {
+            display: block;
+            padding: 16px 18px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--ink);
+            box-shadow: var(--sh)
+        }
+
+        .card:hover {
+            border-color: var(--acc)
+        }
+
+        .card b {
+            display: block;
+            font: 600 1.1rem Newsreader, serif
+        }
+
+        .card small {
+            color: var(--mute)
+        }
+
+        @media (max-width:900px) {
+            .wrap {
+                display: block
+            }
+
+            aside {
+                position: static;
+                height: auto;
+                border: 0;
+                border-bottom: 1px solid var(--line)
+            }
+
+            main {
+                padding: 22px 16px 60px
+            }
+
+            h1 {
+                font-size: 1.9rem
+            }
+        }
+
+        @media print {
+
+            header,
+            aside,
+            .cp,
+            .bar {
+                display: none
+            }
+
+            .wrap {
+                display: block
+            }
+
+            section {
+                box-shadow: none;
+                break-inside: avoid
+            }
+
+            body {
+                background: #fff;
+                color: #000
+            }
+        }
+
+        h3 {
+            font: 600 1.05rem Inter, system-ui, sans-serif;
+            margin: 1.5em 0 .25em;
+            color: var(--ink)
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">C</div><b>CCDV-F Study Guides</b><span>Context, Models and Cost</span>
+        <div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button>
+    </header>
+    <div class="wrap">
+        <aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search">
+            <h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html">1. Messages API
+                Fundamentals</a><a href="streaming-and-token-management.html">2. Streaming and Tokens</a><a
+                href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a
+                href="tool-use-and-agent-loops.html">4. Tool Use and Agent Loops</a><a
+                href="prompt-caching-and-batches.html">5. Prompt Caching and Batches</a><a
+                href="thinking-vision-files-citations.html">6. Thinking, Vision, Files, Citations</a><a
+                href="production-readiness.html">7. Production Readiness</a><a href="mock-exam-and-review.html">8. Mock
+                Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents and Workflows</a><a
+                href="context-models-and-cost.html" class="on">10. Context, Models and Cost</a><a
+                href="tools-and-mcp.html">11. Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals,
+                Testing and Debugging</a><a href="claude-code-and-configuration.html">13. Claude Code and
+                Configuration</a><a href="security-and-safety.html">14. Security and Safety</a><a
+                href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a
+                href="full-mock-exam.html">15. Full Mock Exam (CCDV-F)</a>
+            <h4>On this page</h4>
+            <div id="toc"></div>
+        </aside>
+        <main>
+            <div class="eyebrow">Guide 10 · Claude Certified Developer – Foundations</div>
+            <h1>Context, Models and Cost</h1>
+            <div class="chips"><span>Domain 5 · 12%</span><span>Domain 6 · 15%</span></div>
+            <p>How to control what Claude sees, how much it thinks, which model runs, and what it costs. Exam items in
+                these two domains hand you a symptom or a usage report and ask for the technique that fixes the cause,
+                not the symptom.</p>
+            <div class="call warn"><b>Verify before you rely on it</b>Thinking settings were checked against the
+                adaptive-thinking and effort docs (Dec 2026): <code>budget_tokens</code> is deprecated on Opus 4.6 and
+                Sonnet 4.6 in favor of adaptive thinking with <code>effort</code>. Which effort levels each model
+                accepts, the compaction and context-editing beta flags, and all prices change by release: confirm on the
+                models, effort and pricing pages. Price ratios below are illustrative.</div>
+
+            <section id="overview">
+                <details open>
+                    <summary>1. Overview</summary>
+                    <div class="body">
+                        <p>Four things decide the behavior and bill of a Claude application: the <strong>tokens</strong>
+                            you send and receive, the <strong>model tier</strong> and its thinking settings, the
+                            <strong>caching and batching</strong> you apply, and how you <strong>manage context</strong>
+                            as sessions grow. They interact: a larger window does not remove the cost of filling it, and
+                            a cheaper model does not fix a prompt that leaves the task ambiguous.</p>
+                    </div>
+                </details>
+            </section>
+
+            <section id="model">
+                <details open>
+                    <summary>2. Mental model</summary>
+                    <div class="body wide">
+                        <svg viewBox="0 0 760 150" role="img" aria-label="Context window budget" width="100%">
+                            <rect x="10" y="20" width="190" height="44" rx="6" /><text x="22" y="47">static prefix
+                                (cached)</text>
+                            <rect x="206" y="20" width="230" height="44" rx="6" /><text x="218" y="47">history + tool
+                                results</text>
+                            <rect x="442" y="20" width="130" height="44" rx="6" /><text x="454" y="47">new turn</text>
+                            <rect x="578" y="20" width="172" height="44" rx="6" /><text x="590" y="47">output +
+                                thinking</text>
+                            <path d="M10 90H750" /><text x="10" y="112">everything must fit the context window, and
+                                every token is billed</text>
+                            <text x="10" y="136">levers: cache the prefix, trim or compact the middle, cap the
+                                output</text>
+                        </svg>
+                    </div>
+                </details>
+            </section>
+
+            <section id="anatomy">
+                <details open>
+                    <summary>3. Anatomy: the levers</summary>
+                    <div class="body wide">
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Lever</th>
+                                    <th>Controls</th>
+                                    <th>Remember</th>
+                                </tr>
+                                <tr>
+                                    <td>Context window</td>
+                                    <td>Max input plus output per request</td>
+                                    <td>Thinking and tool results count. Output tokens cost more than input.</td>
+                                </tr>
+                                <tr>
+                                    <td>Sampling</td>
+                                    <td>Variability</td>
+                                    <td>Low temperature reduces but never eliminates non-determinism: never test by
+                                        exact equality.</td>
+                                </tr>
+                                <tr>
+                                    <td>Adaptive thinking + effort</td>
+                                    <td>Whether and how deeply Claude reasons</td>
+                                    <td><code>thinking: {"type":"adaptive"}</code> plus
+                                        <code>output_config.effort</code> (low, medium, high, max; more on some models).
+                                        Effort is soft guidance.</td>
+                                </tr>
+                                <tr>
+                                    <td>Model tier</td>
+                                    <td>Quality, latency, cost</td>
+                                    <td>Haiku fast and cheap, Sonnet balanced, Opus most capable.</td>
+                                </tr>
+                                <tr>
+                                    <td>Prompt caching</td>
+                                    <td>Cost of repeated prefixes</td>
+                                    <td>Single, layered, or rolling breakpoints (Guide 5).</td>
+                                </tr>
+                                <tr>
+                                    <td>Batch</td>
+                                    <td>Cost of non-urgent work</td>
+                                    <td>50% discount, async.</td>
+                                </tr>
+                                <tr>
+                                    <td>Token budgets</td>
+                                    <td>Runaway spend</td>
+                                    <td><code>max_tokens</code>, per-user ceilings, loop caps.</td>
+                                </tr>
+                                <tr>
+                                    <td>Compaction, context editing</td>
+                                    <td>Long-session size</td>
+                                    <td>Summarize older turns, or clear old tool results and thinking blocks.</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Tier</th>
+                                    <th>Pick when</th>
+                                </tr>
+                                <tr>
+                                    <td>Haiku</td>
+                                    <td>High volume, latency-sensitive, simple tasks: classification, extraction,
+                                        routing, sub-agent workers</td>
+                                </tr>
+                                <tr>
+                                    <td>Sonnet</td>
+                                    <td>Default for most production features and coding agents: strong quality at
+                                        moderate cost</td>
+                                </tr>
+                                <tr>
+                                    <td>Opus</td>
+                                    <td>Hardest reasoning, long-horizon agents, where a wrong answer costs more than the
+                                        tokens</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </section>
+
+            <section id="usage">
+                <details open>
+                    <summary>4. Core usage: adaptive thinking with effort</summary>
+                    <div class="body wide">
+                        <div class="cb">
+
+                            <pre data-l="py"><code>import anthropic
 client = anthropic.Anthropic()
 
 resp = client.messages.create(
@@ -112,58 +783,144 @@ resp = client.messages.create(
 text = "".join(b.text for b in resp.content if b.type == "text")
 print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking</code></pre>
 
-</div><p><strong>Sample response content</strong> (abbreviated, values illustrative). A thinking block precedes the answer, and <code>output_tokens</code> counts the thinking too.</p><div class="cb"><pre><code>{
+                        </div>
+                        <p><strong>Sample response content</strong> (abbreviated, values illustrative). A thinking block
+                            precedes the answer, and <code>output_tokens</code> counts the thinking too.</p>
+                        <div class="cb">
+                            <pre><code>{
   "content": [
     {"type": "thinking", "thinking": "Payments webhooks must be idempotent; retries need backoff with jitter...", "signature": "EuYBCkQYAiJA..."},
     {"type": "text", "text": "Use exponential backoff with jitter, a retry cap, and an idempotency key on every delivery..."}
   ],
   "stop_reason": "end_turn",
   "usage": {"input_tokens": 24, "output_tokens": 1480}
-}</code></pre></div></div></details></section>
+}</code></pre>
+                        </div>
+                    </div>
+                </details>
+            </section>
 
-<section id="deep"><details open><summary>5. Deep dive</summary><div class="body">
-<h3>Choosing a model</h3><p>Name the binding constraint first (latency budget, cost ceiling, or minimum quality), then pick the cheapest tier that passes your eval at that constraint. “Use the biggest model” is rarely defensible; neither is “use the smallest” without an eval. Within a tier, lower effort first, and raise it only where the eval shows a gap.</p>
-<h3>Release planning</h3><p>Behavior changes between model releases (verbosity, tone, tool-call habits, formatting). Pin explicit model IDs, keep a golden set, run the regression suite on the new model, compare scores and cost, canary a small share of traffic, then switch. Never auto-upgrade through an alias.</p>
-<h3>Cost diagnosis</h3><p>Read usage data before acting. If input dominates and most of it repeats, cache (layered by change cadence). If output dominates, cut verbosity, lower effort or <code>max_tokens</code>. If volume is non-urgent, batch. If cost spikes for some users, add budgets. A worked estimate: 5,000 static plus 3,000 policy tokens plus a 200-token question costs 8,200 input units uncached. With both layers cached and warm it is about 5,000×0.1 + 3,000×0.1 + 200 = 1,000 units, roughly 88% less on input, ignoring the one-time write premium (1.25×) per TTL.</p>
-<h3>Context management in long sessions</h3><p>Symptoms: the agent ignores early constraints, repeats work, or quality sags as old tool results pile up. Match the technique to the cause:</p>
-<div class="tw"><table>
-<tr><th>Cause</th><th>Technique</th></tr>
-<tr><td>Old tool results dominate the window</td><td>Tool-output pruning or context editing (clear old tool results and thinking blocks)</td></tr>
-<tr><td>Long history of mostly relevant turns</td><td>Compaction: summarize older turns, keep recent turns verbatim (server-side compaction is a beta feature: verify)</td></tr>
-<tr><td>One subtask reads huge material</td><td>Subagent isolation: only a summary returns (Guide 9)</td></tr>
-<tr><td>Task changed, or errors have accumulated</td><td>Fresh session with a short handoff summary</td></tr>
-</table></div>
-<h3>Prompt revision</h3><p>Start from the failing cases in your regression eval. Fix the cause: make the instruction explicit, move rules into <code>system</code> and data into the user turn, add one to three varied examples where format or boundaries are the issue, add output constraints, and sanitize untrusted input. Then add every fixed case to the golden set so the gap stays closed.</p>
-<h3>Defensive parsing</h3><p>Use a strict schema, then validate in your own code anyway. Check <code>stop_reason</code> before parsing (a truncated or refused response is not data). On validation failure, retry once with the validation error in the prompt, then fall back or queue. Treat any free-text fallback as untrusted and never execute it.</p>
-<h3>Grounding</h3><p>Put documents in tagged blocks, enable citations, and instruct Claude to answer only from them and say “not found” otherwise. Choose full-context or retrieval from three facts:</p>
-<div class="tw"><table>
-<tr><th>Situation</th><th>Choice</th></tr>
-<tr><td>Corpus fits the window and is stable, queried often</td><td>Full document in context, cached</td></tr>
-<tr><td>Corpus far larger than the window</td><td>Retrieve relevant passages</td></tr>
-<tr><td>Content changes hourly</td><td>Retrieval or short-TTL cache, to stay fresh</td></tr>
-<tr><td>Cost-sensitive, narrow questions over a big corpus</td><td>Retrieval: send only what is needed</td></tr>
-</table></div>
-</div></details></section>
+            <section id="deep">
+                <details open>
+                    <summary>5. Deep dive</summary>
+                    <div class="body">
+                        <h3>Choosing a model</h3>
+                        <p>Name the binding constraint first (latency budget, cost ceiling, or minimum quality), then
+                            pick the cheapest tier that passes your eval at that constraint. “Use the biggest model” is
+                            rarely defensible; neither is “use the smallest” without an eval. Within a tier, lower
+                            effort first, and raise it only where the eval shows a gap.</p>
+                        <h3>Release planning</h3>
+                        <p>Behavior changes between model releases (verbosity, tone, tool-call habits, formatting). Pin
+                            explicit model IDs, keep a golden set, run the regression suite on the new model, compare
+                            scores and cost, canary a small share of traffic, then switch. Never auto-upgrade through an
+                            alias.</p>
+                        <h3>Cost diagnosis</h3>
+                        <p>Read usage data before acting. If input dominates and most of it repeats, cache (layered by
+                            change cadence). If output dominates, cut verbosity, lower effort or
+                            <code>max_tokens</code>. If volume is non-urgent, batch. If cost spikes for some users, add
+                            budgets. A worked estimate: 5,000 static plus 3,000 policy tokens plus a 200-token question
+                            costs 8,200 input units uncached. With both layers cached and warm it is about 5,000×0.1 +
+                            3,000×0.1 + 200 = 1,000 units, roughly 88% less on input, ignoring the one-time write
+                            premium (1.25×) per TTL.</p>
+                        <h3>Context management in long sessions</h3>
+                        <p>Symptoms: the agent ignores early constraints, repeats work, or quality sags as old tool
+                            results pile up. Match the technique to the cause:</p>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Cause</th>
+                                    <th>Technique</th>
+                                </tr>
+                                <tr>
+                                    <td>Old tool results dominate the window</td>
+                                    <td>Tool-output pruning or context editing (clear old tool results and thinking
+                                        blocks)</td>
+                                </tr>
+                                <tr>
+                                    <td>Long history of mostly relevant turns</td>
+                                    <td>Compaction: summarize older turns, keep recent turns verbatim (server-side
+                                        compaction is a beta feature: verify)</td>
+                                </tr>
+                                <tr>
+                                    <td>One subtask reads huge material</td>
+                                    <td>Subagent isolation: only a summary returns (Guide 9)</td>
+                                </tr>
+                                <tr>
+                                    <td>Task changed, or errors have accumulated</td>
+                                    <td>Fresh session with a short handoff summary</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <h3>Prompt revision</h3>
+                        <p>Start from the failing cases in your regression eval. Fix the cause: make the instruction
+                            explicit, move rules into <code>system</code> and data into the user turn, add one to three
+                            varied examples where format or boundaries are the issue, add output constraints, and
+                            sanitize untrusted input. Then add every fixed case to the golden set so the gap stays
+                            closed.</p>
+                        <h3>Defensive parsing</h3>
+                        <p>Use a strict schema, then validate in your own code anyway. Check <code>stop_reason</code>
+                            before parsing (a truncated or refused response is not data). On validation failure, retry
+                            once with the validation error in the prompt, then fall back or queue. Treat any free-text
+                            fallback as untrusted and never execute it.</p>
+                        <h3>Grounding</h3>
+                        <p>Put documents in tagged blocks, enable citations, and instruct Claude to answer only from
+                            them and say “not found” otherwise. Choose full-context or retrieval from three facts:</p>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Situation</th>
+                                    <th>Choice</th>
+                                </tr>
+                                <tr>
+                                    <td>Corpus fits the window and is stable, queried often</td>
+                                    <td>Full document in context, cached</td>
+                                </tr>
+                                <tr>
+                                    <td>Corpus far larger than the window</td>
+                                    <td>Retrieve relevant passages</td>
+                                </tr>
+                                <tr>
+                                    <td>Content changes hourly</td>
+                                    <td>Retrieval or short-TTL cache, to stay fresh</td>
+                                </tr>
+                                <tr>
+                                    <td>Cost-sensitive, narrow questions over a big corpus</td>
+                                    <td>Retrieval: send only what is needed</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </section>
 
-<section id="patterns"><details open><summary>6. Patterns</summary><div class="body wide">
-<h3>A. Cost ledger</h3><p>Bill each counter at its own rate, in one place.</p>
-<div class="cb"><pre><code>RATES = {"in": 1.0, "out": 5.0, "cw": 1.25, "cr": 0.1}   # illustrative ratios: use real prices
+            <section id="patterns">
+                <details open>
+                    <summary>6. Patterns</summary>
+                    <div class="body wide">
+                        <h3>A. Cost ledger</h3>
+                        <p>Bill each counter at its own rate, in one place.</p>
+                        <div class="cb">
+                            <pre><code>RATES = {"in": 1.0, "out": 5.0, "cw": 1.25, "cr": 0.1}   # illustrative ratios: use real prices
 
 def cost(u):
     return (u.input_tokens * RATES["in"] + u.output_tokens * RATES["out"]
             + (u.cache_creation_input_tokens or 0) * RATES["cw"]
-            + (u.cache_read_input_tokens or 0) * RATES["cr"])</code></pre></div>
-<h3>B. Compaction trigger</h3>
-<div class="cb"><pre><code>def maybe_compact(history, limit=150_000):
+            + (u.cache_read_input_tokens or 0) * RATES["cr"])</code></pre>
+                        </div>
+                        <h3>B. Compaction trigger</h3>
+                        <div class="cb">
+                            <pre><code>def maybe_compact(history, limit=150_000):
     n = client.messages.count_tokens(model=M, messages=history).input_tokens
     if n &lt; limit * 0.8:
         return history
     old, recent = history[:-6], history[-6:]   # keep tool_use/tool_result pairs together!
     s = client.messages.create(model=M, max_tokens=1500, messages=old + [
         {"role": "user", "content": "Summarize decisions, open tasks and key facts."}])
-    return [{"role": "user", "content": "Summary of earlier work:\n" + s.content[0].text}] + recent</code></pre></div>
-<h3>C. Defensive parse with one retry</h3>
-<div class="cb"><pre><code>from pydantic import ValidationError
+    return [{"role": "user", "content": "Summary of earlier work:\n" + s.content[0].text}] + recent</code></pre>
+                        </div>
+                        <h3>C. Defensive parse with one retry</h3>
+                        <div class="cb">
+                            <pre><code>from pydantic import ValidationError
 
 def parse_or_retry(call, Model, retries=1):
     err = None
@@ -176,67 +933,216 @@ def parse_or_retry(call, Model, retries=1):
             return Model.model_validate_json(text)
         except ValidationError as e:
             err = str(e)
-    raise ValueError("no valid output")</code></pre></div>
-<h3>D. Grounded prompt</h3><p>System: “Answer only from the documents. If they do not contain the answer, reply exactly NOT_FOUND.” Check for that sentinel in code before display.</p>
-<h3>E. Model router</h3><p>Route by task: Haiku for classification and extraction, Sonnet by default, Opus when the eval shows it is needed. Log which tier served each request.</p>
-</div></details></section>
+    raise ValueError("no valid output")</code></pre>
+                        </div>
+                        <h3>D. Grounded prompt</h3>
+                        <p>System: “Answer only from the documents. If they do not contain the answer, reply exactly
+                            NOT_FOUND.” Check for that sentinel in code before display.</p>
+                        <h3>E. Model router</h3>
+                        <p>Route by task: Haiku for classification and extraction, Sonnet by default, Opus when the eval
+                            shows it is needed. Log which tier served each request.</p>
+                    </div>
+                </details>
+            </section>
 
-<section id="anti"><details open><summary>7. Anti-patterns</summary><div class="body">
-<div class="tw"><table><tr><th>Anti-pattern</th><th>Why it fails and what to do instead</th></tr><tr><td>Treating a bigger window as free</td><td>You still pay for every token and quality can sag with clutter.</td></tr><tr><td>Upgrading the model to fix a prompt problem</td><td>Diagnose first.</td></tr><tr><td>Exact-match tests on model text</td><td>Non-determinism makes them flaky: use rubric or schema checks.</td></tr><tr><td>Parsing without checking <code>stop_reason</code></td><td>Truncation looks like data.</td></tr><tr><td>Switching model versions without a regression run</td><td>Pin and test.</td></tr><tr><td>Silent “fixes” to bad JSON with regexes</td><td>Validate, retry once, then fail loudly.</td></tr><tr><td>Retrieving when the whole corpus would fit and cache cheaply</td><td>You add moving parts and lose recall.</td></tr></table></div>
-</div></details></section>
+            <section id="anti">
+                <details open>
+                    <summary>7. Anti-patterns</summary>
+                    <div class="body">
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Anti-pattern</th>
+                                    <th>Why it fails and what to do instead</th>
+                                </tr>
+                                <tr>
+                                    <td>Treating a bigger window as free</td>
+                                    <td>You still pay for every token and quality can sag with clutter.</td>
+                                </tr>
+                                <tr>
+                                    <td>Upgrading the model to fix a prompt problem</td>
+                                    <td>Diagnose first.</td>
+                                </tr>
+                                <tr>
+                                    <td>Exact-match tests on model text</td>
+                                    <td>Non-determinism makes them flaky: use rubric or schema checks.</td>
+                                </tr>
+                                <tr>
+                                    <td>Parsing without checking <code>stop_reason</code></td>
+                                    <td>Truncation looks like data.</td>
+                                </tr>
+                                <tr>
+                                    <td>Switching model versions without a regression run</td>
+                                    <td>Pin and test.</td>
+                                </tr>
+                                <tr>
+                                    <td>Silent “fixes” to bad JSON with regexes</td>
+                                    <td>Validate, retry once, then fail loudly.</td>
+                                </tr>
+                                <tr>
+                                    <td>Retrieving when the whole corpus would fit and cache cheaply</td>
+                                    <td>You add moving parts and lose recall.</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </section>
 
-<section id="checklist"><details open><summary>8. Production checklist</summary><div class="body"><ul><li>Pinned model IDs.</li><li>Tier chosen against a stated constraint and an eval.</li><li>Effort set deliberately.</li><li>A cost ledger by counter.</li><li>Layered cache breakpoints.</li><li>Batch for non-urgent work.</li><li>Budgets and loop caps.</li><li>A context strategy per session type.</li><li>A golden set that grows with every fixed failure.</li><li>Validation and a retry path on every structured output.</li><li>“Not found” handling for grounded answers.</li></ul></div></details></section>
+            <section id="checklist">
+                <details open>
+                    <summary>8. Production checklist</summary>
+                    <div class="body">
+                        <ul>
+                            <li>Pinned model IDs.</li>
+                            <li>Tier chosen against a stated constraint and an eval.</li>
+                            <li>Effort set deliberately.</li>
+                            <li>A cost ledger by counter.</li>
+                            <li>Layered cache breakpoints.</li>
+                            <li>Batch for non-urgent work.</li>
+                            <li>Budgets and loop caps.</li>
+                            <li>A context strategy per session type.</li>
+                            <li>A golden set that grows with every fixed failure.</li>
+                            <li>Validation and a retry path on every structured output.</li>
+                            <li>“Not found” handling for grounded answers.</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
 
-<section id="exam"><details open><summary>9. Exam focus</summary><div class="body">
-<p>Questions give you a usage report or a symptom. Identify the dominant cost driver (repeated input, long output, non-urgent volume) or the context failure (stale tool results, long history, oversized subtask, changed task), then choose the matching technique and, where asked, quantify the saving.</p>
-<div class="call trap"><b>Exam trap</b>“Increase the cache lifetime” when reads are near zero. A longer TTL cannot help entries that never match: fix breakpoint placement first.</div>
-<div class="call trap"><b>Exam trap</b>“Set temperature to 0 so tests can use exact match.” Output is still not guaranteed identical.</div>
-<div class="call trap"><b>Exam trap</b>“Use <code>budget_tokens</code> on the newest models.” It is deprecated on some: use adaptive thinking with effort.</div>
-</div></details></section>
+            <section id="exam">
+                <details open>
+                    <summary>9. Exam focus</summary>
+                    <div class="body">
+                        <p>Questions give you a usage report or a symptom. Identify the dominant cost driver (repeated
+                            input, long output, non-urgent volume) or the context failure (stale tool results, long
+                            history, oversized subtask, changed task), then choose the matching technique and, where
+                            asked, quantify the saving.</p>
+                        <div class="call trap"><b>Exam trap</b>“Increase the cache lifetime” when reads are near zero. A
+                            longer TTL cannot help entries that never match: fix breakpoint placement first.</div>
+                        <div class="call trap"><b>Exam trap</b>“Set temperature to 0 so tests can use exact match.”
+                            Output is still not guaranteed identical.</div>
+                        <div class="call trap"><b>Exam trap</b>“Use <code>budget_tokens</code> on the newest models.” It
+                            is deprecated on some: use adaptive thinking with effort.</div>
+                    </div>
+                </details>
+            </section>
 
-<section id="practice"><details open><summary>10. Practice</summary><div class="body wide"><span id="score">0 / 0</span>
-<p>Click an answer. Exam-style scenarios.</p>
-<div id="quiz"></div>
-<p><strong>Build exercises:</strong> (1) A cost ledger that reports spend by counter. (2) A router that sends tasks to Haiku or Sonnet and logs outcomes against an eval. (3) A compaction trigger tested on a 100-turn transcript. (4) A grounded Q and A that returns NOT_FOUND on a question the document cannot answer. (5) A regression run comparing two model IDs on 30 golden cases, with cost per case.</p>
-</div></details></section>
+            <section id="practice">
+                <details open>
+                    <summary>10. Practice</summary>
+                    <div class="body wide"><span id="score">0 / 0</span>
+                        <p>Click an answer. Exam-style scenarios.</p>
+                        <div id="quiz"></div>
+                        <p><strong>Build exercises:</strong> (1) A cost ledger that reports spend by counter. (2) A
+                            router that sends tasks to Haiku or Sonnet and logs outcomes against an eval. (3) A
+                            compaction trigger tested on a 100-turn transcript. (4) A grounded Q and A that returns
+                            NOT_FOUND on a question the document cannot answer. (5) A regression run comparing two model
+                            IDs on 30 golden cases, with cost per case.</p>
+                    </div>
+                </details>
+            </section>
 
-<section id="cheat"><details open><summary>11. Cheat sheet</summary><div class="body wide"><div class="tw"><table>
-<tr><th>Symptom</th><th>Fix</th></tr>
-<tr><td>Input cost high, most of it repeats</td><td>Layered cache breakpoints</td></tr>
-<tr><td>Output cost high</td><td>Shorter outputs, lower effort, <code>max_tokens</code></td></tr>
-<tr><td>Non-urgent bulk</td><td>Batch</td></tr>
-<tr><td>Stale tool results bloat context</td><td>Context editing or pruning</td></tr>
-<tr><td>Long history</td><td>Compaction</td></tr>
-<tr><td>Huge side task</td><td>Subagent</td></tr>
-<tr><td>New model release</td><td>Pin, regression eval, canary</td></tr>
-<tr><td>Small stable corpus</td><td>Full context, cached, citations</td></tr>
-</table></div></div></details></section>
+            <section id="cheat">
+                <details open>
+                    <summary>11. Cheat sheet</summary>
+                    <div class="body wide">
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Symptom</th>
+                                    <th>Fix</th>
+                                </tr>
+                                <tr>
+                                    <td>Input cost high, most of it repeats</td>
+                                    <td>Layered cache breakpoints</td>
+                                </tr>
+                                <tr>
+                                    <td>Output cost high</td>
+                                    <td>Shorter outputs, lower effort, <code>max_tokens</code></td>
+                                </tr>
+                                <tr>
+                                    <td>Non-urgent bulk</td>
+                                    <td>Batch</td>
+                                </tr>
+                                <tr>
+                                    <td>Stale tool results bloat context</td>
+                                    <td>Context editing or pruning</td>
+                                </tr>
+                                <tr>
+                                    <td>Long history</td>
+                                    <td>Compaction</td>
+                                </tr>
+                                <tr>
+                                    <td>Huge side task</td>
+                                    <td>Subagent</td>
+                                </tr>
+                                <tr>
+                                    <td>New model release</td>
+                                    <td>Pin, regression eval, canary</td>
+                                </tr>
+                                <tr>
+                                    <td>Small stable corpus</td>
+                                    <td>Full context, cached, citations</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </section>
 
-<section id="read"><details open><summary>12. Further reading</summary><div class="body"><ul><li>Anthropic platform docs: Adaptive thinking</li><li>Anthropic platform docs: Effort</li><li>Anthropic platform docs: Models overview</li><li>Anthropic platform docs: Prompt caching</li><li>Anthropic platform docs: Batch processing</li><li>Anthropic platform docs: Context editing</li><li>Anthropic platform docs: Compaction</li><li>Anthropic platform docs: Citations</li><li>Anthropic platform docs: Pricing</li></ul></div></details></section></main></div><script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const RX=/(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
-$$("pre code").forEach(c=>{const t=c.textContent;let o="",i=0,m;RX.lastIndex=0;while((m=RX.exec(t))){o+=esc(t.slice(i,m.index));const k=m[1]?"c":m[2]?"s":m[3]?"k":"n";o+='<span class="'+k+'">'+esc(m[0])+"</span>";i=RX.lastIndex}c.innerHTML=o+esc(t.slice(i))});
-const toc=$("#toc");$$("main section").forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.textContent=s.querySelector("summary").textContent;toc.appendChild(a)});
-const links=$$("#toc a");
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-15% 0px -75% 0px"});
-$$("main section").forEach(s=>io.observe(s));
-$("#th").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
-$("#q").oninput=e=>{const v=e.target.value.toLowerCase();$$("main section").forEach((s,i)=>{const hit=!v||s.textContent.toLowerCase().includes(v);s.classList.toggle("hide",!hit);if(links[i])links[i].classList.toggle("hide",!hit)})};
-$$(".cb").forEach(w=>{const b=document.createElement("button");b.className="cp";b.textContent="Copy";b.onclick=()=>{const p=[...w.querySelectorAll("pre")].find(x=>!x.classList.contains("hide"));navigator.clipboard&&navigator.clipboard.writeText(p.textContent).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)})};w.appendChild(b);
-w.querySelectorAll(".bar .btn").forEach(t=>t.onclick=()=>{w.querySelectorAll(".bar .btn").forEach(x=>x.setAttribute("aria-pressed",x===t));w.querySelectorAll("pre").forEach(p=>p.classList.toggle("hide",p.dataset.l!==t.dataset.l))})});
-const Q=[
-["Usage data: input tokens dominate, 90% of each request repeats, cache reads are near zero because one breakpoint sits after the user’s question. Best fix?",["Layered breakpoints: one after the static prefix, one after the policy document","A longer cache TTL","A smaller model","Shorter system prompt only"],0,"The prefix must be stable up to each breakpoint: placing them by change cadence makes the repeated text reusable."],
-["A long agent session ignores early constraints, and old tool results fill 85% of the window. Best correction?",["Context editing or pruning of old tool results","Raise max_tokens","Lower temperature","Switch to a larger model"],0,"The cause is stale tool output: clearing it restores room and focus."],
-["A 30-page static handbook is queried thousands of times a day. Best grounding approach?",["Put it in context with citations and cache it","Build a vector index first","Fine-tune","Omit it and rely on model knowledge"],0,"A small, stable corpus is cheap and precise as a cached full-context document."],
-["A new model version is released. Safest adoption path?",["Pin versions, run the regression eval, canary, then switch","Use an alias that auto-upgrades","Switch everything immediately","Only read the release notes"],0,"Behavior shifts between releases, so evidence from your own golden set decides."],
-["Extraction output sometimes fails schema validation. Best defense?",["Validate in code, retry once with the error, then fail or queue","Regex-repair silently","Lower temperature only","Ignore failures"],0,"Validation plus a bounded retry protects downstream code without hiding defects."],
-["Which setting replaces budget_tokens on newer models where it is deprecated?",["thinking type adaptive with an effort setting","A larger max_tokens","top_k","Prefill"],0,"Adaptive thinking with effort is the current way to steer how much Claude thinks."],
-["Nightly classification of 200,000 simple records, cost-sensitive. Best combination?",["A small tier through the Batch API","Opus with max effort","Streaming with Sonnet","Interactive requests at low temperature"],0,"Simple, non-urgent bulk work fits the cheapest tier at the batch discount."]];
+            <section id="read">
+                <details open>
+                    <summary>12. Further reading</summary>
+                    <div class="body">
+                        <ul>
+                            <li>Anthropic platform docs: Adaptive thinking</li>
+                            <li>Anthropic platform docs: Effort</li>
+                            <li>Anthropic platform docs: Models overview</li>
+                            <li>Anthropic platform docs: Prompt caching</li>
+                            <li>Anthropic platform docs: Batch processing</li>
+                            <li>Anthropic platform docs: Context editing</li>
+                            <li>Anthropic platform docs: Compaction</li>
+                            <li>Anthropic platform docs: Citations</li>
+                            <li>Anthropic platform docs: Pricing</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+        </main>
+    </div>
+    <script>
+        const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+        const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const RX = /(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
+        $$("pre code").forEach(c => { const t = c.textContent; let o = "", i = 0, m; RX.lastIndex = 0; while ((m = RX.exec(t))) { o += esc(t.slice(i, m.index)); const k = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "n"; o += '<span class="' + k + '">' + esc(m[0]) + "</span>"; i = RX.lastIndex } c.innerHTML = o + esc(t.slice(i)) });
+        const toc = $("#toc"); $$("main section").forEach(s => { const a = document.createElement("a"); a.href = "#" + s.id; a.textContent = s.querySelector("summary").textContent; toc.appendChild(a) });
+        const links = $$("#toc a");
+        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle("on", l.getAttribute("href") === "#" + e.target.id)) }), { rootMargin: "-15% 0px -75% 0px" });
+        $$("main section").forEach(s => io.observe(s));
+        $("#th").onclick = () => { const r = document.documentElement, d = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches); r.dataset.theme = d ? "light" : "dark" };
+        $("#q").oninput = e => { const v = e.target.value.toLowerCase(); $$("main section").forEach((s, i) => { const hit = !v || s.textContent.toLowerCase().includes(v); s.classList.toggle("hide", !hit); if (links[i]) links[i].classList.toggle("hide", !hit) }) };
+        $$(".cb").forEach(w => {
+            const b = document.createElement("button"); b.className = "cp"; b.textContent = "Copy"; b.onclick = () => { const p = [...w.querySelectorAll("pre")].find(x => !x.classList.contains("hide")); navigator.clipboard && navigator.clipboard.writeText(p.textContent).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1200) }) }; w.appendChild(b);
+            w.querySelectorAll(".bar .btn").forEach(t => t.onclick = () => { w.querySelectorAll(".bar .btn").forEach(x => x.setAttribute("aria-pressed", x === t)); w.querySelectorAll("pre").forEach(p => p.classList.toggle("hide", p.dataset.l !== t.dataset.l)) })
+        });
+        const Q = [
+            ["Usage data: input tokens dominate, 90% of each request repeats, cache reads are near zero because one breakpoint sits after the user’s question. Best fix?", ["Layered breakpoints: one after the static prefix, one after the policy document", "A longer cache TTL", "A smaller model", "Shorter system prompt only"], 0, "The prefix must be stable up to each breakpoint: placing them by change cadence makes the repeated text reusable."],
+            ["A long agent session ignores early constraints, and old tool results fill 85% of the window. Best correction?", ["Context editing or pruning of old tool results", "Raise max_tokens", "Lower temperature", "Switch to a larger model"], 0, "The cause is stale tool output: clearing it restores room and focus."],
+            ["A 30-page static handbook is queried thousands of times a day. Best grounding approach?", ["Put it in context with citations and cache it", "Build a vector index first", "Fine-tune", "Omit it and rely on model knowledge"], 0, "A small, stable corpus is cheap and precise as a cached full-context document."],
+            ["A new model version is released. Safest adoption path?", ["Pin versions, run the regression eval, canary, then switch", "Use an alias that auto-upgrades", "Switch everything immediately", "Only read the release notes"], 0, "Behavior shifts between releases, so evidence from your own golden set decides."],
+            ["Extraction output sometimes fails schema validation. Best defense?", ["Validate in code, retry once with the error, then fail or queue", "Regex-repair silently", "Lower temperature only", "Ignore failures"], 0, "Validation plus a bounded retry protects downstream code without hiding defects."],
+            ["Which setting replaces budget_tokens on newer models where it is deprecated?", ["thinking type adaptive with an effort setting", "A larger max_tokens", "top_k", "Prefill"], 0, "Adaptive thinking with effort is the current way to steer how much Claude thinks."],
+            ["Nightly classification of 200,000 simple records, cost-sensitive. Best combination?", ["A small tier through the Batch API", "Opus with max effort", "Streaming with Sonnet", "Interactive requests at low temperature"], 0, "Simple, non-urgent bulk work fits the cheapest tier at the batch discount."]];
 
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let sc=0,ans=0;const qz=$("#quiz");
-if(qz&&typeof Q!=="undefined")Q.forEach((q,i)=>{const d=document.createElement("div");d.className="q";const h=document.createElement("strong");h.textContent="Q"+(i+1)+". "+q[0];d.appendChild(h);const right=q[1][q[2]];
-shuffle(q[1]).forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>{if(d.classList.contains("done"))return;d.classList.add("done");ans++;if(o===right){sc++;b.classList.add("ok")}else{b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x=>x.textContent===right).classList.add("ok")}$("#score").textContent=sc+" / "+ans};d.appendChild(b)});
-const e=document.createElement("div");e.className="ex";e.textContent="Why: "+q[3];d.appendChild(e);qz.appendChild(d)});
-</script></body></html>
+        const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
+        let sc = 0, ans = 0; const qz = $("#quiz");
+        if (qz && typeof Q !== "undefined") Q.forEach((q, i) => {
+            const d = document.createElement("div"); d.className = "q"; const h = document.createElement("strong"); h.textContent = "Q" + (i + 1) + ". " + q[0]; d.appendChild(h); const right = q[1][q[2]];
+            shuffle(q[1]).forEach(o => { const b = document.createElement("button"); b.className = "opt"; b.textContent = o; b.onclick = () => { if (d.classList.contains("done")) return; d.classList.add("done"); ans++; if (o === right) { sc++; b.classList.add("ok") } else { b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x => x.textContent === right).classList.add("ok") } $("#score").textContent = sc + " / " + ans }; d.appendChild(b) });
+            const e = document.createElement("div"); e.className = "ex"; e.textContent = "Why: " + q[3]; d.appendChild(e); qz.appendChild(d)
+        });
+    </script>
+</body>
+
+</html>

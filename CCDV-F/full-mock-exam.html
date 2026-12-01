@@ -1,164 +1,848 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Full Mock Exam (CCDV-F) · CCDV-F Guides</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"><style>
-:root{--bg:#faf9f5;--panel:#fff;--ink:#141413;--mute:#6b6a63;--line:#e8e6dc;--acc:#d97757;--accd:#b85c3d;--soft:#fbeee8;--code:#1f1e1d;--ci:#ece9df;--tip:#eef2e8;--tipb:#788c5d;--warn:#fbf1de;--warnb:#d9a441;--trap:#fbe9e4;--trapb:#cf5a43;--pro:#e8eff6;--prob:#6a9bcc;--sh:0 1px 2px #1414130d,0 4px 14px #14141308}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:14px;padding:0 22px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.logo{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center;color:#fff;font:700 15px Newsreader,serif}
-header b{font-weight:600;font-size:15px}header span{color:var(--mute);font-size:14px}
-.sp{flex:1}
-.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 12px;font:500 13px Inter,sans-serif;cursor:pointer}
-.btn:hover{border-color:var(--acc)}
-.wrap{display:grid;grid-template-columns:288px minmax(0,1fr);max-width:1200px;margin:0 auto}
-aside{position:sticky;top:56px;align-self:start;height:calc(100vh - 56px);overflow:auto;padding:20px 16px 40px 22px;border-right:1px solid var(--line);font-size:14px}
-aside h4{margin:18px 0 6px;font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-input[type=search]{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:14px Inter}
-aside a{display:block;padding:5px 10px;margin:1px 0;color:var(--mute);text-decoration:none;border-radius:8px;line-height:1.4}
-aside a:hover{background:var(--soft);color:var(--ink)}
-aside a.on{background:var(--soft);color:var(--accd);font-weight:600}
-a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-main{padding:34px 40px 90px;min-width:0;max-width:900px}
-h1{font:600 2.5rem/1.15 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0 0 8px}
-.eyebrow{font:600 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.chips span{font:500 12px Inter;background:var(--soft);color:var(--accd);padding:2px 10px;border-radius:99px}
-main>p{color:var(--mute);font-size:1.05rem}
-section{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:18px 0;box-shadow:var(--sh)}
-section>details>summary{padding:16px 22px;cursor:pointer;font:600 1.3rem Newsreader,Georgia,serif;list-style:none;letter-spacing:-.01em}
-section>details>summary::before{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg);margin-right:12px;transition:transform .15s}
-section>details[open]>summary::before{transform:rotate(45deg)}
-.body{padding:0 22px 20px}.body.wide{max-width:none}
-p{margin:.7em 0}strong{font-weight:600}
-code{font:.84em "Fira Code",ui-monospace,monospace;background:var(--soft);color:var(--accd);padding:1px 6px;border-radius:5px}
-.cb{position:relative;margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--code)}
-.bar{display:flex;gap:4px;padding:8px 10px;background:#ffffff0d;border-bottom:1px solid #ffffff14}
-.bar .btn{background:transparent;color:#a9a69b;border:0;padding:3px 10px;font-size:12px}
-.bar .btn[aria-pressed=true]{background:#ffffff1c;color:#fff}
-pre{margin:0;padding:16px;overflow-x:auto;color:var(--ci);font:13.5px/1.6 "Fira Code",ui-monospace,monospace}
-pre code{background:none;color:inherit;padding:0;font-size:inherit}
-.cp{position:absolute;right:10px;top:7px;background:#ffffff1a;color:#d9d6cb;border:0;border-radius:6px;padding:2px 9px;font:12px Inter;cursor:pointer;z-index:2}
-.k{color:#e8906f}.s{color:#a9c58a}.c{color:#8a877c;font-style:italic}.n{color:#8fb7dc}
-.hide{display:none}
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
-table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px}
-th{background:var(--soft);text-align:left;font:600 12px Inter;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
-th,td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}
-.call{border-radius:10px;padding:10px 16px;margin:14px 0;font-size:15px;border:1px solid;border-left-width:4px}
-.call b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
-.tip{background:var(--tip);border-color:var(--tipb)}.warn{background:var(--warn);border-color:var(--warnb)}.trap{background:var(--trap);border-color:var(--trapb)}.pro{background:var(--pro);border-color:var(--prob)}
-.q{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;background:var(--bg)}
-.q button.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:9px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;font:15px Inter;cursor:pointer}
-.q button.opt:hover{border-color:var(--acc)}
-.q button.ok{background:var(--tip);border-color:var(--tipb)}.q button.bad{background:var(--trap);border-color:var(--trapb)}
-.ex{display:none;font-size:14.5px;margin-top:6px;color:var(--mute)}.q.done .ex{display:block}
-#score{float:right;background:var(--acc);color:#fff;padding:3px 14px;border-radius:99px;font:600 14px Inter}
-svg{max-width:100%;height:auto}svg text{fill:var(--ink);font:13px "Fira Code",monospace}svg rect{fill:var(--soft);stroke:var(--acc);stroke-width:1.5}svg path{stroke:var(--mute);stroke-width:1.6;fill:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:18px 0}
-.card{display:block;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);box-shadow:var(--sh)}
-.card:hover{border-color:var(--acc)}.card b{display:block;font:600 1.1rem Newsreader,serif}.card small{color:var(--mute)}
-@media (max-width:900px){.wrap{display:block}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}main{padding:22px 16px 60px}h1{font-size:1.9rem}}
-@media print{header,aside,.cp,.bar{display:none}.wrap{display:block}section{box-shadow:none;break-inside:avoid}body{background:#fff;color:#000}}
-h3{font:600 1.05rem Inter,system-ui,sans-serif;margin:1.5em 0 .25em;color:var(--ink)}</style></head><body><header><div class="logo">C</div><b>CCDV-F Study Guides</b><span>Full Mock Exam (CCDV-F)</span><div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button></header><div class="wrap"><aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search"><h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html">1. Messages API Fundamentals</a><a href="streaming-and-token-management.html">2. Streaming and Tokens</a><a href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a href="tool-use-and-agent-loops.html">4. Tool Use and Agent Loops</a><a href="prompt-caching-and-batches.html">5. Prompt Caching and Batches</a><a href="thinking-vision-files-citations.html">6. Thinking, Vision, Files, Citations</a><a href="production-readiness.html">7. Production Readiness</a><a href="mock-exam-and-review.html">8. Mock Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents and Workflows</a><a href="context-models-and-cost.html">10. Context, Models and Cost</a><a href="tools-and-mcp.html">11. Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and Debugging</a><a href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a href="security-and-safety.html">14. Security and Safety</a><a href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a href="full-mock-exam.html" class="on">15. Full Mock Exam (CCDV-F)</a><h4>On this page</h4><div id="toc"></div></aside><main><div class="eyebrow">Guide 15 · Claude Certified Developer – Foundations</div><h1>Full Mock Exam</h1>
-<div class="chips"><span>All 8 domains</span><span>Blueprint-weighted</span></div>
-<p>A 40-item practice form built to the CCDV-F blueprint weights: scenario questions, some asking you to select two answers, a countdown timer, and a per-domain score with the guide to reread. It is the closing step after Guides 1 to 14.</p>
-<style>.q button.sel{border-color:var(--acc);background:var(--soft)}#timer,#prog{font:600 14px Inter,sans-serif;background:var(--soft);color:var(--accd);padding:3px 12px;border-radius:99px}#bar{position:sticky;top:56px;display:flex;gap:10px;align-items:center;background:var(--bg);padding:8px 0;z-index:5}</style>
-<div class="call warn"><b>Read this first</b>This is practice material I wrote from the guides and the published exam guide, not real exam content. Real forms have 70 items (60 scored). This one has 40 so it takes about 68 minutes at the real pace. The 75% overall and 70% per-domain targets are my study targets, not official cut scores: the real pass mark is a scaled 720 out of 1,000, and its raw-score conversion is not published.</div>
+<!DOCTYPE html>
+<html lang="en">
 
-<section id="format"><details open><summary>1. The real exam at a glance</summary><div class="body wide"><div class="tw"><table>
-<tr><th>Item</th><th>Detail (from the exam guide v1.1)</th></tr>
-<tr><td>Items</td><td>70 scenario-based multiple choice, 60 scored and 10 unscored (not identified)</td></tr>
-<tr><td>Time and delivery</td><td>120 minutes, proctored online or at a test center</td></tr>
-<tr><td>Passing score</td><td>Scaled 720 on a 100 to 1,000 scale</td></tr>
-<tr><td>Fee and validity</td><td>$125 USD, credential valid 12 months</td></tr>
-<tr><td>Retakes</td><td>14 days after the first fail, 30 after the second, 90 after the third, up to four attempts in 12 months</td></tr>
-<tr><td>Weights</td><td>Agents and Workflows 17%, Applications and Integration 20%, Claude Code 8%, Eval 10%, Model Selection 12%, Prompt and Context 15%, Security 8%, Tools and MCP 10%</td></tr>
-</table></div>
-<p>My 40 items follow those weights: 7, 8, 3, 4, 5, 6, 3 and 4 items respectively. Policy details can change: confirm on the Partner Academy before you register.</p></div></details></section>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Full Mock Exam (CCDV-F) · CCDV-F Guides</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #faf9f5;
+            --panel: #fff;
+            --ink: #141413;
+            --mute: #6b6a63;
+            --line: #e8e6dc;
+            --acc: #d97757;
+            --accd: #b85c3d;
+            --soft: #fbeee8;
+            --code: #1f1e1d;
+            --ci: #ece9df;
+            --tip: #eef2e8;
+            --tipb: #788c5d;
+            --warn: #fbf1de;
+            --warnb: #d9a441;
+            --trap: #fbe9e4;
+            --trapb: #cf5a43;
+            --pro: #e8eff6;
+            --prob: #6a9bcc;
+            --sh: 0 1px 2px #1414130d, 0 4px 14px #14141308
+        }
 
-<section id="practice"><details open><summary>2. Take the exam</summary><div class="body wide">
-<p>Answers show only after you submit, as on the real exam. Click Start when you are ready: the timer is 68 minutes and submits automatically at zero. No notes, no searching.</p>
-<p><button class="btn" id="start">Start exam</button></p>
-<div id="examwrap" class="hide"><div id="bar"><span id="timer">68:00</span><span id="prog">0 / 40 answered</span><button class="btn" id="submit">Submit exam</button></div>
-<div id="quiz"></div></div>
-<div id="result"></div>
-<p><button class="btn" id="again">Retake with a new shuffle</button></p>
-</div></details></section>
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #1a1918;
+                --panel: #232220;
+                --ink: #f0eee6;
+                --mute: #a3a198;
+                --line: #38362f;
+                --acc: #e8906f;
+                --accd: #e8906f;
+                --soft: #35251f;
+                --code: #121110;
+                --tip: #232d1f;
+                --warn: #33290f;
+                --trap: #35201b;
+                --pro: #1c2733;
+                color-scheme: dark
+            }
+        }
 
-<section id="after"><details open><summary>3. After the exam</summary><div class="body">
-<p>Read the explanation for every miss and write the rule in your own words. For any domain under 70%, reread the guide named in the table, then redo only that domain’s questions after a break. A pass here is encouraging but not predictive: the real exam’s unscored items and wording differ. The real preparation advice in the exam guide is to build and ship at least one tool-using agent or workflow with custom tools or an MCP server, structured outputs, prompt caching, an eval run on a golden set and deterministic guardrails. The capstone in Guide 8 is a good starting point.</p>
-</div></details></section></main></div><script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const RX=/(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
-$$("pre code").forEach(c=>{const t=c.textContent;let o="",i=0,m;RX.lastIndex=0;while((m=RX.exec(t))){o+=esc(t.slice(i,m.index));const k=m[1]?"c":m[2]?"s":m[3]?"k":"n";o+='<span class="'+k+'">'+esc(m[0])+"</span>";i=RX.lastIndex}c.innerHTML=o+esc(t.slice(i))});
-const toc=$("#toc");$$("main section").forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.textContent=s.querySelector("summary").textContent;toc.appendChild(a)});
-const links=$$("#toc a");
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-15% 0px -75% 0px"});
-$$("main section").forEach(s=>io.observe(s));
-$("#th").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
-$("#q").oninput=e=>{const v=e.target.value.toLowerCase();$$("main section").forEach((s,i)=>{const hit=!v||s.textContent.toLowerCase().includes(v);s.classList.toggle("hide",!hit);if(links[i])links[i].classList.toggle("hide",!hit)})};
-$$(".cb").forEach(w=>{const b=document.createElement("button");b.className="cp";b.textContent="Copy";b.onclick=()=>{const p=[...w.querySelectorAll("pre")].find(x=>!x.classList.contains("hide"));navigator.clipboard&&navigator.clipboard.writeText(p.textContent).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)})};w.appendChild(b);
-w.querySelectorAll(".bar .btn").forEach(t=>t.onclick=()=>{w.querySelectorAll(".bar .btn").forEach(x=>x.setAttribute("aria-pressed",x===t));w.querySelectorAll("pre").forEach(p=>p.classList.toggle("hide",p.dataset.l!==t.dataset.l))})});
-const D=["Agents and Workflows","Applications and Integration","Claude Code","Eval, Testing, Debugging","Model Selection and Optimization","Prompt and Context Engineering","Security and Safety","Tools and MCP"];
-const G=["9","1, 2, 5, 6, 7, 13, 16","13","12","10","3, 6, 10","14","4, 11"];
-const Q=[
-[0,"An order-fulfilment process has fixed steps (validate, reserve stock, charge, email), a required audit trail and very low error tolerance. Which architecture fits best?",["A workflow with code-controlled steps and model calls inside them","An autonomous agent with every tool available","An orchestrator that spawns parallel subagents for each step","A single long prompt that does everything"],[0],"Known steps, auditability and low error tolerance favor predictable workflows over agents."],
-[0,"An agent sometimes skips running the tests after editing code. The team needs the tests to run every time. What is the best implementation?",["A PostToolUse hook matching Edit and Write that runs the tests","A stronger instruction in CLAUDE.md","A larger model tier","A higher turn cap"],[0],"Hooks run as code, so the step is deterministic. Instructions remain advisory."],
-[0,"A trace shows an agent calling the search tool 40 times with near-identical queries and never answering. Which TWO changes address the cause?",["Add a turn cap and a cost budget","Add repeat-call detection with explicit stop criteria","Raise the temperature","Add three more search tools","Remove the system prompt"],[0,1],"Termination controls bound the loop and detect repetition. More tools or randomness do not fix a missing stop condition."],
-[0,"A code-review subagent was given all tools and has started editing files. What is the correct fix?",["Restrict its tools to Read, Grep and Glob","Tell it more firmly not to edit","Run it at temperature 0","Merge it into the parent agent"],[0],"Least privilege is enforced by tool restriction, not by wording."],
-[0,"A parent agent’s context fills with raw output from reading 30 files and later answers degrade. Best correction?",["Delegate the reading to a subagent that returns a summary","Increase max_tokens","Lower the temperature","Move the work to the Batch API"],[0],"Subagent isolation keeps raw output out of the parent context."],
-[0,"A company’s data must not leave its own network and it needs full control of egress. Which execution environment fits?",["A self-hosted harness it operates","A managed sandboxed runtime run by a vendor","A browser-based client","Any environment, since the model is stateless"],[0],"Full control of network and data boundaries points to a self-hosted harness."],
-[0,"Which task is best suited to an autonomous agent rather than a workflow?",["Fixing failing tests across an unfamiliar repository using test feedback","Reformatting invoices into a fixed template","Routing tickets into three queues","Extracting five fields from a form"],[0],"Open-ended work with unknown steps and environment feedback is where agents earn their cost."],
-[1,"A chat UI closes the response at the first content_block_stop. Replies that contain text followed by a tool call lose the tool call. What is the correct fix?",["Treat message_stop as terminal and read stop_reason from message_delta","Increase max_tokens","Turn streaming off permanently","Retry whenever the reply looks short"],[0],"content_block_stop ends one block. The message ends at message_stop, and the stop reason is in message_delta."],
-[1,"Every request suddenly returns 429 with no retry-after header. What should the service do?",["Alert an administrator and stop retrying until the cause is resolved","Retry immediately in a tight loop","Switch to a different model","Lower max_tokens"],[0],"A 429 without retry-after can be a spend cap, which retrying cannot fix."],
-[1,"The API returns 529 overloaded_error during peak load. Which TWO responses are appropriate?",["Retry with exponential backoff and jitter, a bounded number of times","Fall back to a smaller model or queue the work","Raise your organization’s rate limit","Retry instantly on every failure","Rotate the API key"],[0,1],"529 reflects platform-wide load, not your quota: back off, then degrade gracefully."],
-[1,"A request with thinking enabled and budget_tokens 800 returns 400. What is the likely cause and fix?",["The budget is below the 1,024 minimum: raise it and keep it below max_tokens","The system prompt is too long: shorten it","Temperature must be 0","A beta header is missing"],[0],"Manual thinking budgets have a 1,024-token minimum and must fit inside max_tokens."],
-[1,"A support bot forgets the customer’s name after two turns. The handler sends only the latest user message each time. What is the fix?",["Send the full history, including the assistant’s previous content blocks","Increase max_tokens","Lower the temperature","Enable prompt caching"],[0],"The API is stateless: the application supplies the conversation."],
-[1,"After a provider update, an unpinned model alias changed behavior and broke output formatting in production. What is the right prevention?",["Pin explicit model IDs per environment and run the regression suite before changing them","Switch to a larger model","Add more instructions to the prompt","Disable streaming"],[0],"Pinning plus regression evals makes model changes deliberate and measurable."],
-[1,"CI and teammates run different plugin versions and get different behavior. What fixes it?",["Pin plugin versions in the committed project settings","Ask developers to update manually","Use bypass permissions","Move the plugin to user settings"],[0],"Committed, pinned configuration makes environments match."],
-[1,"A follow-up request returns 400 saying a tool_use block has no matching tool_result. What is wrong?",["The next user message must contain a tool_result for every tool_use id","The tool schema is missing a description","max_tokens is too low","The model does not support tools"],[0],"Every tool_use needs exactly one tool_result with the matching id in the next user message."],
-[2,"Security requires a Claude Code policy that developers and repositories cannot override. Where is it set?",["Managed settings","Committed project settings","settings.local.json","CLAUDE.md"],[0],"Managed policy is at the top of the precedence order."],
-[2,"You want Claude Code to analyze a codebase with no edits and no shell commands. Which permission mode?",["plan","acceptEdits","default with allow rules","bypassPermissions"],[0],"Plan mode is read-only."],
-[2,"A domain playbook should be applied automatically when relevant, without cluttering every session. Which mechanism?",["A skill with a clear description","An always-loaded CLAUDE.md section","A hook","A slash command only"],[0],"Skills load on demand based on their description."],
-[3,"You want to trust an LLM judge for a groundedness criterion. What is the right validation?",["Compare its verdicts with human labels, review disagreements, confirm on a holdout","Use the biggest model","Run it at temperature 0 only","Ask it for its confidence"],[0],"A judge is an instrument: calibrate it against human ground truth."],
-[3,"A fraud filter flags a rare class (2% positive). A model that never flags scores 98% accuracy. Which metric exposes the problem?",["Precision and recall on the positive class","Accuracy","Response length","Latency"],[0],"With imbalanced classes accuracy hides failure on the minority class."],
-[3,"Production answers are wrong, but replaying the stored exact request gives correct answers. Where is the defect?",["In the integration layer, such as trimmed history or truncation","In the model weights","In the tokenizer","In the user’s question"],[0],"A good replay means the production request differed from what you assume."],
-[3,"Which TWO practices belong in a regression suite for prompt changes?",["A versioned golden set with a holdout and a pass threshold in CI","Several runs per case, reporting a pass rate","Exact string matching on free-text output","Three hand-picked examples checked manually","Tuning the prompt on the holdout set"],[0,1],"Versioned sets and rate-based results handle non-determinism. Exact matching and tuning on the holdout undermine the signal."],
-[4,"Usage data shows input tokens dominate and most of each request repeats, yet cache reads are near zero. A single breakpoint sits after the user’s question. Best change?",["Layered breakpoints after the static prefix and after the policy document","A longer cache TTL","A smaller model tier","Shorter descriptions only"],[0],"Breakpoints must sit after stable content so each prefix is reusable."],
-[4,"Nightly classification of 200,000 simple records with no deadline and a tight budget. Best fit?",["A small tier through the Batch API","Opus at maximum effort","Interactive Sonnet with streaming","Extended thinking on every record"],[0],"Simple, non-urgent bulk work suits the cheapest adequate tier at the batch discount."],
-[4,"On a newer model, budget_tokens is deprecated. What do you use to steer how much Claude thinks?",["Adaptive thinking with an effort setting","A larger max_tokens","top_k","Assistant prefill"],[0],"Adaptive thinking with effort is the current mechanism on those models."],
-[4,"A new model version is released. Which is the safest adoption path?",["Pin versions, run the regression eval, canary a share of traffic, then switch","Use an alias that upgrades automatically","Switch everything immediately","Read the release notes only"],[0],"Behavior shifts between releases, so evidence from your own golden set decides."],
-[4,"A 6,000-token static prefix plus a 400-token question per request. With the prefix cached and read at 0.1x, roughly how much does input cost fall versus uncached, ignoring the one-time write?",["About 84%","About 10%","About 50%","About 99%"],[0],"Uncached 6,400 units; cached 600 + 400 = 1,000 units, so about 84% less."],
-[5,"A long agent session ignores early constraints, and old tool results fill most of the window. Best correction?",["Prune or clear old tool results","Raise max_tokens","Lower temperature","Switch to a bigger model"],[0],"The cause is stale tool output: removing it restores room and focus."],
-[5,"The model ignores an output format because rules are mixed into the user turn with retrieved text. Best prompt revision?",["Move rules to the system prompt, fence the data in tags, and add an example","Repeat the rules three times in the user turn","Raise temperature","Shorten the retrieved text only"],[0],"System versus user placement, clear separation and an example close the gap."],
-[5,"A structured extraction sometimes fails schema validation in production. Best defense?",["Check stop_reason, validate in code, retry once with the error, then fail or queue","Regex-repair the text silently","Lower temperature only","Ignore failures"],[0],"Validation plus a bounded retry protects downstream code without hiding defects."],
-[5,"Answers must come only from supplied policy documents and must say so when the answer is absent. Which TWO measures apply?",["Instruct it to answer only from the documents and return NOT_FOUND otherwise","Enable citations on the document blocks","Raise the temperature","Fine-tune on the documents","Remove the system prompt"],[0,1],"An explicit not-found path plus citations grounds and verifies the answers."],
-[5,"A 25-million-token knowledge base changes hourly. How should answers be grounded?",["Retrieve relevant passages at request time","Place everything in context and cache it","Rely on model memory","Fine-tune nightly"],[0],"Size and freshness rule out full-context caching."],
-[5,"Output style varies across inputs. Which is the cheapest first revision?",["Add three to five varied few-shot examples","Fine-tune a model","Switch to a larger tier","Remove the system prompt"],[0],"Examples show the pattern directly at low cost."],
-[6,"An agent reads inbound emails (untrusted), can query customer data and can send email. Which control set best limits harm without disabling it?",["Read-only data access, a recipient allowlist, approval on sends, and email text fenced as data","A system prompt saying to ignore instructions in emails","Remove all tools","Lower the temperature"],[0],"Deterministic limits on data, egress and actions hold even if an injection succeeds."],
-[6,"A web app calls the Claude API directly from browser JavaScript with the key in the bundle. Correct fix?",["Proxy through an authenticated server with rate limits and keep the key in a secrets manager","Obfuscate the key","Shorten the key lifetime only","Ask users to keep it private"],[0],"Anything in client code is public: keys stay server-side."],
-[6,"Which TWO practices reflect correct credential handling?",["Workspace-scoped keys per application and environment","Keys in a secrets manager, rotated on a schedule","One admin key embedded in the application","Committing a .env file for convenience","One shared key for dev and prod"],[0,1],"Scoped, stored and rotated keys contain leaks. Admin keys do not belong in the inference path."],
-[7,"A get_invoice tool described only as “Gets an invoice” is often called with a customer name instead of the id. Best revision?",["Describe the id format with an example, ask for the id if missing, and return a structured error naming the expected format","Add a system-prompt rule about identifiers","Force tool_choice on every turn","Add a second lookup tool by name"],[0],"The tool’s own description and schema drive argument choice, and an instructive error lets Claude recover."],
-[7,"A tool returns a 200-field record and context fills quickly. Best fix?",["Shape the result to the few fields the next step needs","Raise max_tokens","Lower temperature","Add more tools"],[0],"Minimal, actionable results protect context, cost and focus."],
-[7,"The Messages API MCP connector must reach your internal server, which currently runs as a local stdio process. What must change?",["Expose it as a publicly reachable HTTP server, with authentication","Point the connector at the stdio command","Convert its tools into resources","Nothing: stdio works"],[0],"The connector needs a remote HTTP server, and only tool calls are supported."],
-[7,"One ticketing integration must serve Claude apps, IDE agents and your own agents, maintained by the platform team. Best mechanism?",["An MCP server","A custom tool copied into each app","A Skill","A longer system prompt"],[0],"MCP exposes one maintained integration to any compatible client."]];
-const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let sel=[],done=false,tm=null,left=0;
-function build(){const qz=$("#quiz");qz.innerHTML="";sel=[];done=false;
-shuf(Q.map((q,i)=>i)).forEach((qi,n)=>{const q=Q[qi],d=document.createElement("div");d.className="q";const multi=q[3].length>1,right=q[3].map(i=>q[2][i]),chosen=new Set();
-const h=document.createElement("strong");h.textContent="Q"+(n+1)+". "+q[1]+(multi?" (Select "+q[3].length+")":"");d.appendChild(h);
-shuf(q[2]).forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o;
-b.onclick=()=>{if(done)return;if(multi){if(chosen.has(o)){chosen.delete(o);b.classList.remove("sel")}else if(chosen.size<q[3].length){chosen.add(o);b.classList.add("sel")}}else{chosen.clear();d.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));chosen.add(o);b.classList.add("sel")}
-$("#prog").textContent=sel.filter(s=>s.chosen.size).length+" / "+Q.length+" answered"};d.appendChild(b)});
-const e=document.createElement("div");e.className="ex";e.textContent="Why: "+q[4];d.appendChild(e);sel.push({q,d,chosen,right});qz.appendChild(d)})}
-function submit(){if(done||!sel.length)return;done=true;clearInterval(tm);let sc=0;const t=D.map(()=>[0,0]);
-sel.forEach(s=>{const ok=s.chosen.size===s.right.length&&s.right.every(r=>s.chosen.has(r));t[s.q[0]][1]++;if(ok){sc++;t[s.q[0]][0]++}
-s.d.classList.add("done");s.d.querySelectorAll(".opt").forEach(b=>{const isR=s.right.includes(b.textContent);b.classList.remove("sel");if(isR)b.classList.add("ok");else if(s.chosen.has(b.textContent))b.classList.add("bad")})});
-const pct=Math.round(100*sc/Q.length);
-let h="<h3>Result: "+sc+" / "+Q.length+" ("+pct+"%)</h3><p>"+(pct>=75?"At or above my 75% study target.":"Below my 75% study target: review the domains marked below.")+"</p><div class='tw'><table><tr><th>Domain</th><th>Score</th><th>Next step</th></tr>";
-D.forEach((n,i)=>{const a=t[i][0],b=t[i][1],p=b?a/b:0;h+="<tr><td>"+n+"</td><td>"+a+" / "+b+" ("+Math.round(100*p)+"%)</td><td>"+(p>=0.7?"Solid":"Reread Guide "+G[i])+"</td></tr>"});
-$("#result").innerHTML=h+"</table></div>";$("#result").scrollIntoView()}
-function tick(){const m=Math.floor(left/60),s=left%60;$("#timer").textContent=m+":"+String(s).padStart(2,"0");if(left--<=0)submit()}
-$("#start").onclick=()=>{build();$("#examwrap").classList.remove("hide");$("#start").classList.add("hide");left=68*60;tick();tm=setInterval(tick,1000)};
-$("#submit").onclick=submit;$("#again").onclick=()=>location.reload();
-</script></body></html>
+        :root[data-theme="dark"] {
+            --bg: #1a1918;
+            --panel: #232220;
+            --ink: #f0eee6;
+            --mute: #a3a198;
+            --line: #38362f;
+            --acc: #e8906f;
+            --accd: #e8906f;
+            --soft: #35251f;
+            --code: #121110;
+            --tip: #232d1f;
+            --warn: #33290f;
+            --trap: #35201b;
+            --pro: #1c2733;
+            color-scheme: dark
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 76px
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.7 Inter, system-ui, -apple-system, "Segoe UI", sans-serif
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 0 22px;
+            background: color-mix(in srgb, var(--bg) 88%, transparent);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--line)
+        }
+
+        .logo {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: var(--acc);
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font: 700 15px Newsreader, serif
+        }
+
+        header b {
+            font-weight: 600;
+            font-size: 15px
+        }
+
+        header span {
+            color: var(--mute);
+            font-size: 14px
+        }
+
+        .sp {
+            flex: 1
+        }
+
+        .btn {
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink);
+            border-radius: 8px;
+            padding: 5px 12px;
+            font: 500 13px Inter, sans-serif;
+            cursor: pointer
+        }
+
+        .btn:hover {
+            border-color: var(--acc)
+        }
+
+        .wrap {
+            display: grid;
+            grid-template-columns: 288px minmax(0, 1fr);
+            max-width: 1200px;
+            margin: 0 auto
+        }
+
+        aside {
+            position: sticky;
+            top: 56px;
+            align-self: start;
+            height: calc(100vh - 56px);
+            overflow: auto;
+            padding: 20px 16px 40px 22px;
+            border-right: 1px solid var(--line);
+            font-size: 14px
+        }
+
+        aside h4 {
+            margin: 18px 0 6px;
+            font: 600 11px Inter;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--mute)
+        }
+
+        input[type=search] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--panel);
+            color: var(--ink);
+            font: 14px Inter
+        }
+
+        aside a {
+            display: block;
+            padding: 5px 10px;
+            margin: 1px 0;
+            color: var(--mute);
+            text-decoration: none;
+            border-radius: 8px;
+            line-height: 1.4
+        }
+
+        aside a:hover {
+            background: var(--soft);
+            color: var(--ink)
+        }
+
+        aside a.on {
+            background: var(--soft);
+            color: var(--accd);
+            font-weight: 600
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        summary:focus-visible,
+        input:focus-visible {
+            outline: 2px solid var(--acc);
+            outline-offset: 2px
+        }
+
+        main {
+            padding: 34px 40px 90px;
+            min-width: 0;
+            max-width: 900px
+        }
+
+        h1 {
+            font: 600 2.5rem/1.15 Newsreader, Georgia, serif;
+            letter-spacing: -.02em;
+            margin: 0 0 8px
+        }
+
+        .eyebrow {
+            font: 600 12px Inter;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--acc);
+            margin-bottom: 8px
+        }
+
+        .chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin: 0 0 14px
+        }
+
+        .chips span {
+            font: 500 12px Inter;
+            background: var(--soft);
+            color: var(--accd);
+            padding: 2px 10px;
+            border-radius: 99px
+        }
+
+        main>p {
+            color: var(--mute);
+            font-size: 1.05rem
+        }
+
+        section {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            margin: 18px 0;
+            box-shadow: var(--sh)
+        }
+
+        section>details>summary {
+            padding: 16px 22px;
+            cursor: pointer;
+            font: 600 1.3rem Newsreader, Georgia, serif;
+            list-style: none;
+            letter-spacing: -.01em
+        }
+
+        section>details>summary::before {
+            content: "";
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-right: 2px solid var(--acc);
+            border-bottom: 2px solid var(--acc);
+            transform: rotate(-45deg);
+            margin-right: 12px;
+            transition: transform .15s
+        }
+
+        section>details[open]>summary::before {
+            transform: rotate(45deg)
+        }
+
+        .body {
+            padding: 0 22px 20px
+        }
+
+        .body.wide {
+            max-width: none
+        }
+
+        p {
+            margin: .7em 0
+        }
+
+        strong {
+            font-weight: 600
+        }
+
+        code {
+            font: .84em "Fira Code", ui-monospace, monospace;
+            background: var(--soft);
+            color: var(--accd);
+            padding: 1px 6px;
+            border-radius: 5px
+        }
+
+        .cb {
+            position: relative;
+            margin: 14px 0;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--code)
+        }
+
+        .bar {
+            display: flex;
+            gap: 4px;
+            padding: 8px 10px;
+            background: #ffffff0d;
+            border-bottom: 1px solid #ffffff14
+        }
+
+        .bar .btn {
+            background: transparent;
+            color: #a9a69b;
+            border: 0;
+            padding: 3px 10px;
+            font-size: 12px
+        }
+
+        .bar .btn[aria-pressed=true] {
+            background: #ffffff1c;
+            color: #fff
+        }
+
+        pre {
+            margin: 0;
+            padding: 16px;
+            overflow-x: auto;
+            color: var(--ci);
+            font: 13.5px/1.6 "Fira Code", ui-monospace, monospace
+        }
+
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+            font-size: inherit
+        }
+
+        .cp {
+            position: absolute;
+            right: 10px;
+            top: 7px;
+            background: #ffffff1a;
+            color: #d9d6cb;
+            border: 0;
+            border-radius: 6px;
+            padding: 2px 9px;
+            font: 12px Inter;
+            cursor: pointer;
+            z-index: 2
+        }
+
+        .k {
+            color: #e8906f
+        }
+
+        .s {
+            color: #a9c58a
+        }
+
+        .c {
+            color: #8a877c;
+            font-style: italic
+        }
+
+        .n {
+            color: #8fb7dc
+        }
+
+        .hide {
+            display: none
+        }
+
+        .tw {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            margin: 12px 0
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 14.5px;
+            min-width: 520px
+        }
+
+        th {
+            background: var(--soft);
+            text-align: left;
+            font: 600 12px Inter;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: var(--mute)
+        }
+
+        th,
+        td {
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top
+        }
+
+        tr:last-child td {
+            border-bottom: 0
+        }
+
+        .call {
+            border-radius: 10px;
+            padding: 10px 16px;
+            margin: 14px 0;
+            font-size: 15px;
+            border: 1px solid;
+            border-left-width: 4px
+        }
+
+        .call b {
+            display: block;
+            font-size: 12px;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            margin-bottom: 2px
+        }
+
+        .tip {
+            background: var(--tip);
+            border-color: var(--tipb)
+        }
+
+        .warn {
+            background: var(--warn);
+            border-color: var(--warnb)
+        }
+
+        .trap {
+            background: var(--trap);
+            border-color: var(--trapb)
+        }
+
+        .pro {
+            background: var(--pro);
+            border-color: var(--prob)
+        }
+
+        .q {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 12px 0;
+            background: var(--bg)
+        }
+
+        .q button.opt {
+            display: block;
+            width: 100%;
+            text-align: left;
+            margin: 7px 0;
+            padding: 9px 14px;
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink);
+            border-radius: 9px;
+            font: 15px Inter;
+            cursor: pointer
+        }
+
+        .q button.opt:hover {
+            border-color: var(--acc)
+        }
+
+        .q button.ok {
+            background: var(--tip);
+            border-color: var(--tipb)
+        }
+
+        .q button.bad {
+            background: var(--trap);
+            border-color: var(--trapb)
+        }
+
+        .ex {
+            display: none;
+            font-size: 14.5px;
+            margin-top: 6px;
+            color: var(--mute)
+        }
+
+        .q.done .ex {
+            display: block
+        }
+
+        #score {
+            float: right;
+            background: var(--acc);
+            color: #fff;
+            padding: 3px 14px;
+            border-radius: 99px;
+            font: 600 14px Inter
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto
+        }
+
+        svg text {
+            fill: var(--ink);
+            font: 13px "Fira Code", monospace
+        }
+
+        svg rect {
+            fill: var(--soft);
+            stroke: var(--acc);
+            stroke-width: 1.5
+        }
+
+        svg path {
+            stroke: var(--mute);
+            stroke-width: 1.6;
+            fill: none
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 14px;
+            margin: 18px 0
+        }
+
+        .card {
+            display: block;
+            padding: 16px 18px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--ink);
+            box-shadow: var(--sh)
+        }
+
+        .card:hover {
+            border-color: var(--acc)
+        }
+
+        .card b {
+            display: block;
+            font: 600 1.1rem Newsreader, serif
+        }
+
+        .card small {
+            color: var(--mute)
+        }
+
+        @media (max-width:900px) {
+            .wrap {
+                display: block
+            }
+
+            aside {
+                position: static;
+                height: auto;
+                border: 0;
+                border-bottom: 1px solid var(--line)
+            }
+
+            main {
+                padding: 22px 16px 60px
+            }
+
+            h1 {
+                font-size: 1.9rem
+            }
+        }
+
+        @media print {
+
+            header,
+            aside,
+            .cp,
+            .bar {
+                display: none
+            }
+
+            .wrap {
+                display: block
+            }
+
+            section {
+                box-shadow: none;
+                break-inside: avoid
+            }
+
+            body {
+                background: #fff;
+                color: #000
+            }
+        }
+
+        h3 {
+            font: 600 1.05rem Inter, system-ui, sans-serif;
+            margin: 1.5em 0 .25em;
+            color: var(--ink)
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">C</div><b>CCDV-F Study Guides</b><span>Full Mock Exam (CCDV-F)</span>
+        <div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button>
+    </header>
+    <div class="wrap">
+        <aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search">
+            <h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html">1. Messages API
+                Fundamentals</a><a href="streaming-and-token-management.html">2. Streaming and Tokens</a><a
+                href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a
+                href="tool-use-and-agent-loops.html">4. Tool Use and Agent Loops</a><a
+                href="prompt-caching-and-batches.html">5. Prompt Caching and Batches</a><a
+                href="thinking-vision-files-citations.html">6. Thinking, Vision, Files, Citations</a><a
+                href="production-readiness.html">7. Production Readiness</a><a href="mock-exam-and-review.html">8. Mock
+                Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents and Workflows</a><a
+                href="context-models-and-cost.html">10. Context, Models and Cost</a><a href="tools-and-mcp.html">11.
+                Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and Debugging</a><a
+                href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a
+                href="security-and-safety.html">14. Security and Safety</a><a
+                href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a
+                href="full-mock-exam.html" class="on">15. Full Mock Exam (CCDV-F)</a>
+            <h4>On this page</h4>
+            <div id="toc"></div>
+        </aside>
+        <main>
+            <div class="eyebrow">Guide 15 · Claude Certified Developer – Foundations</div>
+            <h1>Full Mock Exam</h1>
+            <div class="chips"><span>All 8 domains</span><span>Blueprint-weighted</span></div>
+            <p>A 40-item practice form built to the CCDV-F blueprint weights: scenario questions, some asking you to
+                select two answers, a countdown timer, and a per-domain score with the guide to reread. It is the
+                closing step after Guides 1 to 14.</p>
+            <style>
+                .q button.sel {
+                    border-color: var(--acc);
+                    background: var(--soft)
+                }
+
+                #timer,
+                #prog {
+                    font: 600 14px Inter, sans-serif;
+                    background: var(--soft);
+                    color: var(--accd);
+                    padding: 3px 12px;
+                    border-radius: 99px
+                }
+
+                #bar {
+                    position: sticky;
+                    top: 56px;
+                    display: flex;
+                    gap: 10px;
+                    align-items: center;
+                    background: var(--bg);
+                    padding: 8px 0;
+                    z-index: 5
+                }
+            </style>
+            <div class="call warn"><b>Read this first</b>This is practice material I wrote from the guides and the
+                published exam guide, not real exam content. Real forms have 70 items (60 scored). This one has 40 so it
+                takes about 68 minutes at the real pace. The 75% overall and 70% per-domain targets are my study
+                targets, not official cut scores: the real pass mark is a scaled 720 out of 1,000, and its raw-score
+                conversion is not published.</div>
+
+            <section id="format">
+                <details open>
+                    <summary>1. The real exam at a glance</summary>
+                    <div class="body wide">
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Detail (from the exam guide v1.1)</th>
+                                </tr>
+                                <tr>
+                                    <td>Items</td>
+                                    <td>70 scenario-based multiple choice, 60 scored and 10 unscored (not identified)
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Time and delivery</td>
+                                    <td>120 minutes, proctored online or at a test center</td>
+                                </tr>
+                                <tr>
+                                    <td>Passing score</td>
+                                    <td>Scaled 720 on a 100 to 1,000 scale</td>
+                                </tr>
+                                <tr>
+                                    <td>Fee and validity</td>
+                                    <td>$125 USD, credential valid 12 months</td>
+                                </tr>
+                                <tr>
+                                    <td>Retakes</td>
+                                    <td>14 days after the first fail, 30 after the second, 90 after the third, up to
+                                        four attempts in 12 months</td>
+                                </tr>
+                                <tr>
+                                    <td>Weights</td>
+                                    <td>Agents and Workflows 17%, Applications and Integration 20%, Claude Code 8%, Eval
+                                        10%, Model Selection 12%, Prompt and Context 15%, Security 8%, Tools and MCP 10%
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <p>My 40 items follow those weights: 7, 8, 3, 4, 5, 6, 3 and 4 items respectively. Policy
+                            details can change: confirm on the Partner Academy before you register.</p>
+                    </div>
+                </details>
+            </section>
+
+            <section id="practice">
+                <details open>
+                    <summary>2. Take the exam</summary>
+                    <div class="body wide">
+                        <p>Answers show only after you submit, as on the real exam. Click Start when you are ready: the
+                            timer is 68 minutes and submits automatically at zero. No notes, no searching.</p>
+                        <p><button class="btn" id="start">Start exam</button></p>
+                        <div id="examwrap" class="hide">
+                            <div id="bar"><span id="timer">68:00</span><span id="prog">0 / 40 answered</span><button
+                                    class="btn" id="submit">Submit exam</button></div>
+                            <div id="quiz"></div>
+                        </div>
+                        <div id="result"></div>
+                        <p><button class="btn" id="again">Retake with a new shuffle</button></p>
+                    </div>
+                </details>
+            </section>
+
+            <section id="after">
+                <details open>
+                    <summary>3. After the exam</summary>
+                    <div class="body">
+                        <p>Read the explanation for every miss and write the rule in your own words. For any domain
+                            under 70%, reread the guide named in the table, then redo only that domain’s questions after
+                            a break. A pass here is encouraging but not predictive: the real exam’s unscored items and
+                            wording differ. The real preparation advice in the exam guide is to build and ship at least
+                            one tool-using agent or workflow with custom tools or an MCP server, structured outputs,
+                            prompt caching, an eval run on a golden set and deterministic guardrails. The capstone in
+                            Guide 8 is a good starting point.</p>
+                    </div>
+                </details>
+            </section>
+        </main>
+    </div>
+    <script>
+        const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+        const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const RX = /(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
+        $$("pre code").forEach(c => { const t = c.textContent; let o = "", i = 0, m; RX.lastIndex = 0; while ((m = RX.exec(t))) { o += esc(t.slice(i, m.index)); const k = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "n"; o += '<span class="' + k + '">' + esc(m[0]) + "</span>"; i = RX.lastIndex } c.innerHTML = o + esc(t.slice(i)) });
+        const toc = $("#toc"); $$("main section").forEach(s => { const a = document.createElement("a"); a.href = "#" + s.id; a.textContent = s.querySelector("summary").textContent; toc.appendChild(a) });
+        const links = $$("#toc a");
+        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle("on", l.getAttribute("href") === "#" + e.target.id)) }), { rootMargin: "-15% 0px -75% 0px" });
+        $$("main section").forEach(s => io.observe(s));
+        $("#th").onclick = () => { const r = document.documentElement, d = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches); r.dataset.theme = d ? "light" : "dark" };
+        $("#q").oninput = e => { const v = e.target.value.toLowerCase(); $$("main section").forEach((s, i) => { const hit = !v || s.textContent.toLowerCase().includes(v); s.classList.toggle("hide", !hit); if (links[i]) links[i].classList.toggle("hide", !hit) }) };
+        $$(".cb").forEach(w => {
+            const b = document.createElement("button"); b.className = "cp"; b.textContent = "Copy"; b.onclick = () => { const p = [...w.querySelectorAll("pre")].find(x => !x.classList.contains("hide")); navigator.clipboard && navigator.clipboard.writeText(p.textContent).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1200) }) }; w.appendChild(b);
+            w.querySelectorAll(".bar .btn").forEach(t => t.onclick = () => { w.querySelectorAll(".bar .btn").forEach(x => x.setAttribute("aria-pressed", x === t)); w.querySelectorAll("pre").forEach(p => p.classList.toggle("hide", p.dataset.l !== t.dataset.l)) })
+        });
+        const D = ["Agents and Workflows", "Applications and Integration", "Claude Code", "Eval, Testing, Debugging", "Model Selection and Optimization", "Prompt and Context Engineering", "Security and Safety", "Tools and MCP"];
+        const G = ["9", "1, 2, 5, 6, 7, 13, 16", "13", "12", "10", "3, 6, 10", "14", "4, 11"];
+        const Q = [
+            [0, "An order-fulfilment process has fixed steps (validate, reserve stock, charge, email), a required audit trail and very low error tolerance. Which architecture fits best?", ["A workflow with code-controlled steps and model calls inside them", "An autonomous agent with every tool available", "An orchestrator that spawns parallel subagents for each step", "A single long prompt that does everything"], [0], "Known steps, auditability and low error tolerance favor predictable workflows over agents."],
+            [0, "An agent sometimes skips running the tests after editing code. The team needs the tests to run every time. What is the best implementation?", ["A PostToolUse hook matching Edit and Write that runs the tests", "A stronger instruction in CLAUDE.md", "A larger model tier", "A higher turn cap"], [0], "Hooks run as code, so the step is deterministic. Instructions remain advisory."],
+            [0, "A trace shows an agent calling the search tool 40 times with near-identical queries and never answering. Which TWO changes address the cause?", ["Add a turn cap and a cost budget", "Add repeat-call detection with explicit stop criteria", "Raise the temperature", "Add three more search tools", "Remove the system prompt"], [0, 1], "Termination controls bound the loop and detect repetition. More tools or randomness do not fix a missing stop condition."],
+            [0, "A code-review subagent was given all tools and has started editing files. What is the correct fix?", ["Restrict its tools to Read, Grep and Glob", "Tell it more firmly not to edit", "Run it at temperature 0", "Merge it into the parent agent"], [0], "Least privilege is enforced by tool restriction, not by wording."],
+            [0, "A parent agent’s context fills with raw output from reading 30 files and later answers degrade. Best correction?", ["Delegate the reading to a subagent that returns a summary", "Increase max_tokens", "Lower the temperature", "Move the work to the Batch API"], [0], "Subagent isolation keeps raw output out of the parent context."],
+            [0, "A company’s data must not leave its own network and it needs full control of egress. Which execution environment fits?", ["A self-hosted harness it operates", "A managed sandboxed runtime run by a vendor", "A browser-based client", "Any environment, since the model is stateless"], [0], "Full control of network and data boundaries points to a self-hosted harness."],
+            [0, "Which task is best suited to an autonomous agent rather than a workflow?", ["Fixing failing tests across an unfamiliar repository using test feedback", "Reformatting invoices into a fixed template", "Routing tickets into three queues", "Extracting five fields from a form"], [0], "Open-ended work with unknown steps and environment feedback is where agents earn their cost."],
+            [1, "A chat UI closes the response at the first content_block_stop. Replies that contain text followed by a tool call lose the tool call. What is the correct fix?", ["Treat message_stop as terminal and read stop_reason from message_delta", "Increase max_tokens", "Turn streaming off permanently", "Retry whenever the reply looks short"], [0], "content_block_stop ends one block. The message ends at message_stop, and the stop reason is in message_delta."],
+            [1, "Every request suddenly returns 429 with no retry-after header. What should the service do?", ["Alert an administrator and stop retrying until the cause is resolved", "Retry immediately in a tight loop", "Switch to a different model", "Lower max_tokens"], [0], "A 429 without retry-after can be a spend cap, which retrying cannot fix."],
+            [1, "The API returns 529 overloaded_error during peak load. Which TWO responses are appropriate?", ["Retry with exponential backoff and jitter, a bounded number of times", "Fall back to a smaller model or queue the work", "Raise your organization’s rate limit", "Retry instantly on every failure", "Rotate the API key"], [0, 1], "529 reflects platform-wide load, not your quota: back off, then degrade gracefully."],
+            [1, "A request with thinking enabled and budget_tokens 800 returns 400. What is the likely cause and fix?", ["The budget is below the 1,024 minimum: raise it and keep it below max_tokens", "The system prompt is too long: shorten it", "Temperature must be 0", "A beta header is missing"], [0], "Manual thinking budgets have a 1,024-token minimum and must fit inside max_tokens."],
+            [1, "A support bot forgets the customer’s name after two turns. The handler sends only the latest user message each time. What is the fix?", ["Send the full history, including the assistant’s previous content blocks", "Increase max_tokens", "Lower the temperature", "Enable prompt caching"], [0], "The API is stateless: the application supplies the conversation."],
+            [1, "After a provider update, an unpinned model alias changed behavior and broke output formatting in production. What is the right prevention?", ["Pin explicit model IDs per environment and run the regression suite before changing them", "Switch to a larger model", "Add more instructions to the prompt", "Disable streaming"], [0], "Pinning plus regression evals makes model changes deliberate and measurable."],
+            [1, "CI and teammates run different plugin versions and get different behavior. What fixes it?", ["Pin plugin versions in the committed project settings", "Ask developers to update manually", "Use bypass permissions", "Move the plugin to user settings"], [0], "Committed, pinned configuration makes environments match."],
+            [1, "A follow-up request returns 400 saying a tool_use block has no matching tool_result. What is wrong?", ["The next user message must contain a tool_result for every tool_use id", "The tool schema is missing a description", "max_tokens is too low", "The model does not support tools"], [0], "Every tool_use needs exactly one tool_result with the matching id in the next user message."],
+            [2, "Security requires a Claude Code policy that developers and repositories cannot override. Where is it set?", ["Managed settings", "Committed project settings", "settings.local.json", "CLAUDE.md"], [0], "Managed policy is at the top of the precedence order."],
+            [2, "You want Claude Code to analyze a codebase with no edits and no shell commands. Which permission mode?", ["plan", "acceptEdits", "default with allow rules", "bypassPermissions"], [0], "Plan mode is read-only."],
+            [2, "A domain playbook should be applied automatically when relevant, without cluttering every session. Which mechanism?", ["A skill with a clear description", "An always-loaded CLAUDE.md section", "A hook", "A slash command only"], [0], "Skills load on demand based on their description."],
+            [3, "You want to trust an LLM judge for a groundedness criterion. What is the right validation?", ["Compare its verdicts with human labels, review disagreements, confirm on a holdout", "Use the biggest model", "Run it at temperature 0 only", "Ask it for its confidence"], [0], "A judge is an instrument: calibrate it against human ground truth."],
+            [3, "A fraud filter flags a rare class (2% positive). A model that never flags scores 98% accuracy. Which metric exposes the problem?", ["Precision and recall on the positive class", "Accuracy", "Response length", "Latency"], [0], "With imbalanced classes accuracy hides failure on the minority class."],
+            [3, "Production answers are wrong, but replaying the stored exact request gives correct answers. Where is the defect?", ["In the integration layer, such as trimmed history or truncation", "In the model weights", "In the tokenizer", "In the user’s question"], [0], "A good replay means the production request differed from what you assume."],
+            [3, "Which TWO practices belong in a regression suite for prompt changes?", ["A versioned golden set with a holdout and a pass threshold in CI", "Several runs per case, reporting a pass rate", "Exact string matching on free-text output", "Three hand-picked examples checked manually", "Tuning the prompt on the holdout set"], [0, 1], "Versioned sets and rate-based results handle non-determinism. Exact matching and tuning on the holdout undermine the signal."],
+            [4, "Usage data shows input tokens dominate and most of each request repeats, yet cache reads are near zero. A single breakpoint sits after the user’s question. Best change?", ["Layered breakpoints after the static prefix and after the policy document", "A longer cache TTL", "A smaller model tier", "Shorter descriptions only"], [0], "Breakpoints must sit after stable content so each prefix is reusable."],
+            [4, "Nightly classification of 200,000 simple records with no deadline and a tight budget. Best fit?", ["A small tier through the Batch API", "Opus at maximum effort", "Interactive Sonnet with streaming", "Extended thinking on every record"], [0], "Simple, non-urgent bulk work suits the cheapest adequate tier at the batch discount."],
+            [4, "On a newer model, budget_tokens is deprecated. What do you use to steer how much Claude thinks?", ["Adaptive thinking with an effort setting", "A larger max_tokens", "top_k", "Assistant prefill"], [0], "Adaptive thinking with effort is the current mechanism on those models."],
+            [4, "A new model version is released. Which is the safest adoption path?", ["Pin versions, run the regression eval, canary a share of traffic, then switch", "Use an alias that upgrades automatically", "Switch everything immediately", "Read the release notes only"], [0], "Behavior shifts between releases, so evidence from your own golden set decides."],
+            [4, "A 6,000-token static prefix plus a 400-token question per request. With the prefix cached and read at 0.1x, roughly how much does input cost fall versus uncached, ignoring the one-time write?", ["About 84%", "About 10%", "About 50%", "About 99%"], [0], "Uncached 6,400 units; cached 600 + 400 = 1,000 units, so about 84% less."],
+            [5, "A long agent session ignores early constraints, and old tool results fill most of the window. Best correction?", ["Prune or clear old tool results", "Raise max_tokens", "Lower temperature", "Switch to a bigger model"], [0], "The cause is stale tool output: removing it restores room and focus."],
+            [5, "The model ignores an output format because rules are mixed into the user turn with retrieved text. Best prompt revision?", ["Move rules to the system prompt, fence the data in tags, and add an example", "Repeat the rules three times in the user turn", "Raise temperature", "Shorten the retrieved text only"], [0], "System versus user placement, clear separation and an example close the gap."],
+            [5, "A structured extraction sometimes fails schema validation in production. Best defense?", ["Check stop_reason, validate in code, retry once with the error, then fail or queue", "Regex-repair the text silently", "Lower temperature only", "Ignore failures"], [0], "Validation plus a bounded retry protects downstream code without hiding defects."],
+            [5, "Answers must come only from supplied policy documents and must say so when the answer is absent. Which TWO measures apply?", ["Instruct it to answer only from the documents and return NOT_FOUND otherwise", "Enable citations on the document blocks", "Raise the temperature", "Fine-tune on the documents", "Remove the system prompt"], [0, 1], "An explicit not-found path plus citations grounds and verifies the answers."],
+            [5, "A 25-million-token knowledge base changes hourly. How should answers be grounded?", ["Retrieve relevant passages at request time", "Place everything in context and cache it", "Rely on model memory", "Fine-tune nightly"], [0], "Size and freshness rule out full-context caching."],
+            [5, "Output style varies across inputs. Which is the cheapest first revision?", ["Add three to five varied few-shot examples", "Fine-tune a model", "Switch to a larger tier", "Remove the system prompt"], [0], "Examples show the pattern directly at low cost."],
+            [6, "An agent reads inbound emails (untrusted), can query customer data and can send email. Which control set best limits harm without disabling it?", ["Read-only data access, a recipient allowlist, approval on sends, and email text fenced as data", "A system prompt saying to ignore instructions in emails", "Remove all tools", "Lower the temperature"], [0], "Deterministic limits on data, egress and actions hold even if an injection succeeds."],
+            [6, "A web app calls the Claude API directly from browser JavaScript with the key in the bundle. Correct fix?", ["Proxy through an authenticated server with rate limits and keep the key in a secrets manager", "Obfuscate the key", "Shorten the key lifetime only", "Ask users to keep it private"], [0], "Anything in client code is public: keys stay server-side."],
+            [6, "Which TWO practices reflect correct credential handling?", ["Workspace-scoped keys per application and environment", "Keys in a secrets manager, rotated on a schedule", "One admin key embedded in the application", "Committing a .env file for convenience", "One shared key for dev and prod"], [0, 1], "Scoped, stored and rotated keys contain leaks. Admin keys do not belong in the inference path."],
+            [7, "A get_invoice tool described only as “Gets an invoice” is often called with a customer name instead of the id. Best revision?", ["Describe the id format with an example, ask for the id if missing, and return a structured error naming the expected format", "Add a system-prompt rule about identifiers", "Force tool_choice on every turn", "Add a second lookup tool by name"], [0], "The tool’s own description and schema drive argument choice, and an instructive error lets Claude recover."],
+            [7, "A tool returns a 200-field record and context fills quickly. Best fix?", ["Shape the result to the few fields the next step needs", "Raise max_tokens", "Lower temperature", "Add more tools"], [0], "Minimal, actionable results protect context, cost and focus."],
+            [7, "The Messages API MCP connector must reach your internal server, which currently runs as a local stdio process. What must change?", ["Expose it as a publicly reachable HTTP server, with authentication", "Point the connector at the stdio command", "Convert its tools into resources", "Nothing: stdio works"], [0], "The connector needs a remote HTTP server, and only tool calls are supported."],
+            [7, "One ticketing integration must serve Claude apps, IDE agents and your own agents, maintained by the platform team. Best mechanism?", ["An MCP server", "A custom tool copied into each app", "A Skill", "A longer system prompt"], [0], "MCP exposes one maintained integration to any compatible client."]];
+        const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
+        let sel = [], done = false, tm = null, left = 0;
+        function build() {
+            const qz = $("#quiz"); qz.innerHTML = ""; sel = []; done = false;
+            shuf(Q.map((q, i) => i)).forEach((qi, n) => {
+                const q = Q[qi], d = document.createElement("div"); d.className = "q"; const multi = q[3].length > 1, right = q[3].map(i => q[2][i]), chosen = new Set();
+                const h = document.createElement("strong"); h.textContent = "Q" + (n + 1) + ". " + q[1] + (multi ? " (Select " + q[3].length + ")" : ""); d.appendChild(h);
+                shuf(q[2]).forEach(o => {
+                    const b = document.createElement("button"); b.className = "opt"; b.textContent = o;
+                    b.onclick = () => {
+                        if (done) return; if (multi) { if (chosen.has(o)) { chosen.delete(o); b.classList.remove("sel") } else if (chosen.size < q[3].length) { chosen.add(o); b.classList.add("sel") } } else { chosen.clear(); d.querySelectorAll(".opt").forEach(x => x.classList.remove("sel")); chosen.add(o); b.classList.add("sel") }
+                        $("#prog").textContent = sel.filter(s => s.chosen.size).length + " / " + Q.length + " answered"
+                    }; d.appendChild(b)
+                });
+                const e = document.createElement("div"); e.className = "ex"; e.textContent = "Why: " + q[4]; d.appendChild(e); sel.push({ q, d, chosen, right }); qz.appendChild(d)
+            })
+        }
+        function submit() {
+            if (done || !sel.length) return; done = true; clearInterval(tm); let sc = 0; const t = D.map(() => [0, 0]);
+            sel.forEach(s => {
+                const ok = s.chosen.size === s.right.length && s.right.every(r => s.chosen.has(r)); t[s.q[0]][1]++; if (ok) { sc++; t[s.q[0]][0]++ }
+                s.d.classList.add("done"); s.d.querySelectorAll(".opt").forEach(b => { const isR = s.right.includes(b.textContent); b.classList.remove("sel"); if (isR) b.classList.add("ok"); else if (s.chosen.has(b.textContent)) b.classList.add("bad") })
+            });
+            const pct = Math.round(100 * sc / Q.length);
+            let h = "<h3>Result: " + sc + " / " + Q.length + " (" + pct + "%)</h3><p>" + (pct >= 75 ? "At or above my 75% study target." : "Below my 75% study target: review the domains marked below.") + "</p><div class='tw'><table><tr><th>Domain</th><th>Score</th><th>Next step</th></tr>";
+            D.forEach((n, i) => { const a = t[i][0], b = t[i][1], p = b ? a / b : 0; h += "<tr><td>" + n + "</td><td>" + a + " / " + b + " (" + Math.round(100 * p) + "%)</td><td>" + (p >= 0.7 ? "Solid" : "Reread Guide " + G[i]) + "</td></tr>" });
+            $("#result").innerHTML = h + "</table></div>"; $("#result").scrollIntoView()
+        }
+        function tick() { const m = Math.floor(left / 60), s = left % 60; $("#timer").textContent = m + ":" + String(s).padStart(2, "0"); if (left-- <= 0) submit() }
+        $("#start").onclick = () => { build(); $("#examwrap").classList.remove("hide"); $("#start").classList.add("hide"); left = 68 * 60; tick(); tm = setInterval(tick, 1000) };
+        $("#submit").onclick = submit; $("#again").onclick = () => location.reload();
+    </script>
+</body>
+
+</html>

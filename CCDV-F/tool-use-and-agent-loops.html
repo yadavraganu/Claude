@@ -1,101 +1,750 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tool Use and Agent Loops · CCDV-F Guides</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"><style>
-:root{--bg:#faf9f5;--panel:#fff;--ink:#141413;--mute:#6b6a63;--line:#e8e6dc;--acc:#d97757;--accd:#b85c3d;--soft:#fbeee8;--code:#1f1e1d;--ci:#ece9df;--tip:#eef2e8;--tipb:#788c5d;--warn:#fbf1de;--warnb:#d9a441;--trap:#fbe9e4;--trapb:#cf5a43;--pro:#e8eff6;--prob:#6a9bcc;--sh:0 1px 2px #1414130d,0 4px 14px #14141308}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:14px;padding:0 22px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.logo{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center;color:#fff;font:700 15px Newsreader,serif}
-header b{font-weight:600;font-size:15px}header span{color:var(--mute);font-size:14px}
-.sp{flex:1}
-.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 12px;font:500 13px Inter,sans-serif;cursor:pointer}
-.btn:hover{border-color:var(--acc)}
-.wrap{display:grid;grid-template-columns:288px minmax(0,1fr);max-width:1200px;margin:0 auto}
-aside{position:sticky;top:56px;align-self:start;height:calc(100vh - 56px);overflow:auto;padding:20px 16px 40px 22px;border-right:1px solid var(--line);font-size:14px}
-aside h4{margin:18px 0 6px;font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-input[type=search]{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:14px Inter}
-aside a{display:block;padding:5px 10px;margin:1px 0;color:var(--mute);text-decoration:none;border-radius:8px;line-height:1.4}
-aside a:hover{background:var(--soft);color:var(--ink)}
-aside a.on{background:var(--soft);color:var(--accd);font-weight:600}
-a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-main{padding:34px 40px 90px;min-width:0;max-width:900px}
-h1{font:600 2.5rem/1.15 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0 0 8px}
-.eyebrow{font:600 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.chips span{font:500 12px Inter;background:var(--soft);color:var(--accd);padding:2px 10px;border-radius:99px}
-main>p{color:var(--mute);font-size:1.05rem}
-section{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:18px 0;box-shadow:var(--sh)}
-section>details>summary{padding:16px 22px;cursor:pointer;font:600 1.3rem Newsreader,Georgia,serif;list-style:none;letter-spacing:-.01em}
-section>details>summary::before{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg);margin-right:12px;transition:transform .15s}
-section>details[open]>summary::before{transform:rotate(45deg)}
-.body{padding:0 22px 20px}.body.wide{max-width:none}
-p{margin:.7em 0}strong{font-weight:600}
-code{font:.84em "Fira Code",ui-monospace,monospace;background:var(--soft);color:var(--accd);padding:1px 6px;border-radius:5px}
-.cb{position:relative;margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--code)}
-.bar{display:flex;gap:4px;padding:8px 10px;background:#ffffff0d;border-bottom:1px solid #ffffff14}
-.bar .btn{background:transparent;color:#a9a69b;border:0;padding:3px 10px;font-size:12px}
-.bar .btn[aria-pressed=true]{background:#ffffff1c;color:#fff}
-pre{margin:0;padding:16px;overflow-x:auto;color:var(--ci);font:13.5px/1.6 "Fira Code",ui-monospace,monospace}
-pre code{background:none;color:inherit;padding:0;font-size:inherit}
-.cp{position:absolute;right:10px;top:7px;background:#ffffff1a;color:#d9d6cb;border:0;border-radius:6px;padding:2px 9px;font:12px Inter;cursor:pointer;z-index:2}
-.k{color:#e8906f}.s{color:#a9c58a}.c{color:#8a877c;font-style:italic}.n{color:#8fb7dc}
-.hide{display:none}
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
-table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px}
-th{background:var(--soft);text-align:left;font:600 12px Inter;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
-th,td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}
-.call{border-radius:10px;padding:10px 16px;margin:14px 0;font-size:15px;border:1px solid;border-left-width:4px}
-.call b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
-.tip{background:var(--tip);border-color:var(--tipb)}.warn{background:var(--warn);border-color:var(--warnb)}.trap{background:var(--trap);border-color:var(--trapb)}.pro{background:var(--pro);border-color:var(--prob)}
-.q{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;background:var(--bg)}
-.q button.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:9px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;font:15px Inter;cursor:pointer}
-.q button.opt:hover{border-color:var(--acc)}
-.q button.ok{background:var(--tip);border-color:var(--tipb)}.q button.bad{background:var(--trap);border-color:var(--trapb)}
-.ex{display:none;font-size:14.5px;margin-top:6px;color:var(--mute)}.q.done .ex{display:block}
-#score{float:right;background:var(--acc);color:#fff;padding:3px 14px;border-radius:99px;font:600 14px Inter}
-svg{max-width:100%;height:auto}svg text{fill:var(--ink);font:13px "Fira Code",monospace}svg rect{fill:var(--soft);stroke:var(--acc);stroke-width:1.5}svg path{stroke:var(--mute);stroke-width:1.6;fill:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:18px 0}
-.card{display:block;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);box-shadow:var(--sh)}
-.card:hover{border-color:var(--acc)}.card b{display:block;font:600 1.1rem Newsreader,serif}.card small{color:var(--mute)}
-@media (max-width:900px){.wrap{display:block}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}main{padding:22px 16px 60px}h1{font-size:1.9rem}}
-@media print{header,aside,.cp,.bar{display:none}.wrap{display:block}section{box-shadow:none;break-inside:avoid}body{background:#fff;color:#000}}
-h3{font:600 1.05rem Inter,system-ui,sans-serif;margin:1.5em 0 .25em;color:var(--ink)}</style></head><body><header><div class="logo">C</div><b>CCDV-F Study Guides</b><span>Tool Use and Agent Loops</span><div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button></header><div class="wrap"><aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search"><h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html">1. Messages API Fundamentals</a><a href="streaming-and-token-management.html">2. Streaming and Tokens</a><a href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a href="tool-use-and-agent-loops.html" class="on">4. Tool Use and Agent Loops</a><a href="prompt-caching-and-batches.html">5. Prompt Caching and Batches</a><a href="thinking-vision-files-citations.html">6. Thinking, Vision, Files, Citations</a><a href="production-readiness.html">7. Production Readiness</a><a href="mock-exam-and-review.html">8. Mock Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents and Workflows</a><a href="context-models-and-cost.html">10. Context, Models and Cost</a><a href="tools-and-mcp.html">11. Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and Debugging</a><a href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a href="security-and-safety.html">14. Security and Safety</a><a href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a href="full-mock-exam.html">15. Full Mock Exam (CCDV-F)</a><h4>On this page</h4><div id="toc"></div></aside><main><div class="eyebrow">Guide 4 · Claude Certified Developer – Foundations</div>
-<h1>Tool Use and Agent Loops</h1><div class="chips"><span>D1 · D2 · D8</span></div>
-<p>How Claude calls functions, how you hand results back, and how a loop of those exchanges becomes an agent. This is the most heavily tested topic in practice, because every mistake in it is a protocol mistake.</p>
-<div class="call warn"><b>Verify before you rely on it</b>Behavior below was checked against Anthropic’s tool-use and server-tools documentation. Versioned tool type strings (for example <code>web_search_20250305</code>, <code>web_fetch_20250910</code>) change over time: copy the current ones from the Tool reference.</div>
+<!DOCTYPE html>
+<html lang="en">
 
-<section id="overview"><details open><summary>1. Overview</summary><div class="body">
-<p>Claude never executes your code. With tools, it <em>asks</em> for a call by emitting a <code>tool_use</code> block with a name and JSON input, then stops with <code>stop_reason: "tool_use"</code>. Your application runs the function and sends back a <code>tool_result</code> block in the next user message. Claude then continues, possibly asking for more tools. Repeating this until Claude stops with <code>end_turn</code> is the agent loop.</p>
-<p>There are two kinds of tools. <strong>Client tools</strong> are yours: you define the schema and run the code. <strong>Server tools</strong> such as web search and web fetch run on Anthropic’s infrastructure, so you receive the result without sending a <code>tool_result</code>.</p>
-</div></details></section>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tool Use and Agent Loops · CCDV-F Guides</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #faf9f5;
+            --panel: #fff;
+            --ink: #141413;
+            --mute: #6b6a63;
+            --line: #e8e6dc;
+            --acc: #d97757;
+            --accd: #b85c3d;
+            --soft: #fbeee8;
+            --code: #1f1e1d;
+            --ci: #ece9df;
+            --tip: #eef2e8;
+            --tipb: #788c5d;
+            --warn: #fbf1de;
+            --warnb: #d9a441;
+            --trap: #fbe9e4;
+            --trapb: #cf5a43;
+            --pro: #e8eff6;
+            --prob: #6a9bcc;
+            --sh: 0 1px 2px #1414130d, 0 4px 14px #14141308
+        }
 
-<section id="model"><details open><summary>2. Mental model</summary><div class="body wide">
-<svg viewBox="0 0 760 190" role="img" aria-label="Agent loop" width="100%">
-<rect x="10" y="20" width="170" height="50" rx="8"/><text x="24" y="50">1. send tools+msgs</text>
-<rect x="300" y="20" width="170" height="50" rx="8"/><text x="314" y="50">2. Claude: tool_use</text>
-<rect x="590" y="20" width="160" height="50" rx="8"/><text x="604" y="50">3. you run code</text>
-<rect x="300" y="120" width="170" height="50" rx="8"/><text x="314" y="150">4. send tool_result</text>
-<path d="M180 45H300M470 45H590M670 70V145H470M385 120V70"/>
-<text x="20" y="150">stop when stop_reason</text><text x="20" y="170">is end_turn</text>
-</svg>
-<p>Every pass appends two messages to history: the assistant’s <code>tool_use</code> turn and your <code>tool_result</code> turn. The loop state is just that list.</p>
-</div></details></section>
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #1a1918;
+                --panel: #232220;
+                --ink: #f0eee6;
+                --mute: #a3a198;
+                --line: #38362f;
+                --acc: #e8906f;
+                --accd: #e8906f;
+                --soft: #35251f;
+                --code: #121110;
+                --tip: #232d1f;
+                --warn: #33290f;
+                --trap: #35201b;
+                --pro: #1c2733;
+                color-scheme: dark
+            }
+        }
 
-<section id="anatomy"><details open><summary>3. Anatomy: definitions, blocks and controls</summary><div class="body wide"><div class="tw"><table>
-<tr><th>Piece</th><th>Details</th></tr>
-<tr><td>Tool definition</td><td><code>name</code>, <code>description</code>, <code>input_schema</code> (JSON Schema). Descriptions are the main lever: say what it does, when to use it, what each parameter means.</td></tr>
-<tr><td><code>tool_use</code> block</td><td><code>id</code>, <code>name</code>, <code>input</code>. The <code>id</code> must be echoed back.</td></tr>
-<tr><td><code>tool_result</code> block</td><td>Goes in a <strong>user</strong> message. Fields: <code>tool_use_id</code>, <code>content</code> (string or blocks), optional <code>is_error: true</code>. Tool results must come first in the content array, before any text.</td></tr>
-<tr><td><code>tool_choice</code></td><td><code>auto</code> (default when tools are given), <code>any</code> (must use some tool), <code>tool</code> with a name (must use that one), <code>none</code>.</td></tr>
-<tr><td><code>disable_parallel_tool_use</code></td><td>With <code>auto</code>: at most one tool. With <code>any</code> or <code>tool</code>: exactly one.</td></tr>
-<tr><td>Server tool blocks</td><td><code>server_tool_use</code> followed by a result block (for example <code>web_search_tool_result</code>), paired by <code>tool_use_id</code>.</td></tr>
-</table></div>
-<div class="call tip"><b>Tip</b>Forcing a tool with <code>any</code> or <code>tool</code> pre-fills the response, so Claude will not write reasoning text before the call. Use <code>auto</code> when you want it to explain first.</div>
-</div></details></section>
+        :root[data-theme="dark"] {
+            --bg: #1a1918;
+            --panel: #232220;
+            --ink: #f0eee6;
+            --mute: #a3a198;
+            --line: #38362f;
+            --acc: #e8906f;
+            --accd: #e8906f;
+            --soft: #35251f;
+            --code: #121110;
+            --tip: #232d1f;
+            --warn: #33290f;
+            --trap: #35201b;
+            --pro: #1c2733;
+            color-scheme: dark
+        }
 
-<section id="usage"><details open><summary>4. Core usage: the agent loop</summary><div class="body wide">
-<div class="cb">
+        * {
+            box-sizing: border-box
+        }
 
-<pre data-l="py"><code>import anthropic, json
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 76px
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.7 Inter, system-ui, -apple-system, "Segoe UI", sans-serif
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 0 22px;
+            background: color-mix(in srgb, var(--bg) 88%, transparent);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--line)
+        }
+
+        .logo {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: var(--acc);
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font: 700 15px Newsreader, serif
+        }
+
+        header b {
+            font-weight: 600;
+            font-size: 15px
+        }
+
+        header span {
+            color: var(--mute);
+            font-size: 14px
+        }
+
+        .sp {
+            flex: 1
+        }
+
+        .btn {
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink);
+            border-radius: 8px;
+            padding: 5px 12px;
+            font: 500 13px Inter, sans-serif;
+            cursor: pointer
+        }
+
+        .btn:hover {
+            border-color: var(--acc)
+        }
+
+        .wrap {
+            display: grid;
+            grid-template-columns: 288px minmax(0, 1fr);
+            max-width: 1200px;
+            margin: 0 auto
+        }
+
+        aside {
+            position: sticky;
+            top: 56px;
+            align-self: start;
+            height: calc(100vh - 56px);
+            overflow: auto;
+            padding: 20px 16px 40px 22px;
+            border-right: 1px solid var(--line);
+            font-size: 14px
+        }
+
+        aside h4 {
+            margin: 18px 0 6px;
+            font: 600 11px Inter;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--mute)
+        }
+
+        input[type=search] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--panel);
+            color: var(--ink);
+            font: 14px Inter
+        }
+
+        aside a {
+            display: block;
+            padding: 5px 10px;
+            margin: 1px 0;
+            color: var(--mute);
+            text-decoration: none;
+            border-radius: 8px;
+            line-height: 1.4
+        }
+
+        aside a:hover {
+            background: var(--soft);
+            color: var(--ink)
+        }
+
+        aside a.on {
+            background: var(--soft);
+            color: var(--accd);
+            font-weight: 600
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        summary:focus-visible,
+        input:focus-visible {
+            outline: 2px solid var(--acc);
+            outline-offset: 2px
+        }
+
+        main {
+            padding: 34px 40px 90px;
+            min-width: 0;
+            max-width: 900px
+        }
+
+        h1 {
+            font: 600 2.5rem/1.15 Newsreader, Georgia, serif;
+            letter-spacing: -.02em;
+            margin: 0 0 8px
+        }
+
+        .eyebrow {
+            font: 600 12px Inter;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--acc);
+            margin-bottom: 8px
+        }
+
+        .chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin: 0 0 14px
+        }
+
+        .chips span {
+            font: 500 12px Inter;
+            background: var(--soft);
+            color: var(--accd);
+            padding: 2px 10px;
+            border-radius: 99px
+        }
+
+        main>p {
+            color: var(--mute);
+            font-size: 1.05rem
+        }
+
+        section {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            margin: 18px 0;
+            box-shadow: var(--sh)
+        }
+
+        section>details>summary {
+            padding: 16px 22px;
+            cursor: pointer;
+            font: 600 1.3rem Newsreader, Georgia, serif;
+            list-style: none;
+            letter-spacing: -.01em
+        }
+
+        section>details>summary::before {
+            content: "";
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-right: 2px solid var(--acc);
+            border-bottom: 2px solid var(--acc);
+            transform: rotate(-45deg);
+            margin-right: 12px;
+            transition: transform .15s
+        }
+
+        section>details[open]>summary::before {
+            transform: rotate(45deg)
+        }
+
+        .body {
+            padding: 0 22px 20px
+        }
+
+        .body.wide {
+            max-width: none
+        }
+
+        p {
+            margin: .7em 0
+        }
+
+        strong {
+            font-weight: 600
+        }
+
+        code {
+            font: .84em "Fira Code", ui-monospace, monospace;
+            background: var(--soft);
+            color: var(--accd);
+            padding: 1px 6px;
+            border-radius: 5px
+        }
+
+        .cb {
+            position: relative;
+            margin: 14px 0;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--code)
+        }
+
+        .bar {
+            display: flex;
+            gap: 4px;
+            padding: 8px 10px;
+            background: #ffffff0d;
+            border-bottom: 1px solid #ffffff14
+        }
+
+        .bar .btn {
+            background: transparent;
+            color: #a9a69b;
+            border: 0;
+            padding: 3px 10px;
+            font-size: 12px
+        }
+
+        .bar .btn[aria-pressed=true] {
+            background: #ffffff1c;
+            color: #fff
+        }
+
+        pre {
+            margin: 0;
+            padding: 16px;
+            overflow-x: auto;
+            color: var(--ci);
+            font: 13.5px/1.6 "Fira Code", ui-monospace, monospace
+        }
+
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+            font-size: inherit
+        }
+
+        .cp {
+            position: absolute;
+            right: 10px;
+            top: 7px;
+            background: #ffffff1a;
+            color: #d9d6cb;
+            border: 0;
+            border-radius: 6px;
+            padding: 2px 9px;
+            font: 12px Inter;
+            cursor: pointer;
+            z-index: 2
+        }
+
+        .k {
+            color: #e8906f
+        }
+
+        .s {
+            color: #a9c58a
+        }
+
+        .c {
+            color: #8a877c;
+            font-style: italic
+        }
+
+        .n {
+            color: #8fb7dc
+        }
+
+        .hide {
+            display: none
+        }
+
+        .tw {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            margin: 12px 0
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 14.5px;
+            min-width: 520px
+        }
+
+        th {
+            background: var(--soft);
+            text-align: left;
+            font: 600 12px Inter;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: var(--mute)
+        }
+
+        th,
+        td {
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top
+        }
+
+        tr:last-child td {
+            border-bottom: 0
+        }
+
+        .call {
+            border-radius: 10px;
+            padding: 10px 16px;
+            margin: 14px 0;
+            font-size: 15px;
+            border: 1px solid;
+            border-left-width: 4px
+        }
+
+        .call b {
+            display: block;
+            font-size: 12px;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            margin-bottom: 2px
+        }
+
+        .tip {
+            background: var(--tip);
+            border-color: var(--tipb)
+        }
+
+        .warn {
+            background: var(--warn);
+            border-color: var(--warnb)
+        }
+
+        .trap {
+            background: var(--trap);
+            border-color: var(--trapb)
+        }
+
+        .pro {
+            background: var(--pro);
+            border-color: var(--prob)
+        }
+
+        .q {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 12px 0;
+            background: var(--bg)
+        }
+
+        .q button.opt {
+            display: block;
+            width: 100%;
+            text-align: left;
+            margin: 7px 0;
+            padding: 9px 14px;
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink);
+            border-radius: 9px;
+            font: 15px Inter;
+            cursor: pointer
+        }
+
+        .q button.opt:hover {
+            border-color: var(--acc)
+        }
+
+        .q button.ok {
+            background: var(--tip);
+            border-color: var(--tipb)
+        }
+
+        .q button.bad {
+            background: var(--trap);
+            border-color: var(--trapb)
+        }
+
+        .ex {
+            display: none;
+            font-size: 14.5px;
+            margin-top: 6px;
+            color: var(--mute)
+        }
+
+        .q.done .ex {
+            display: block
+        }
+
+        #score {
+            float: right;
+            background: var(--acc);
+            color: #fff;
+            padding: 3px 14px;
+            border-radius: 99px;
+            font: 600 14px Inter
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto
+        }
+
+        svg text {
+            fill: var(--ink);
+            font: 13px "Fira Code", monospace
+        }
+
+        svg rect {
+            fill: var(--soft);
+            stroke: var(--acc);
+            stroke-width: 1.5
+        }
+
+        svg path {
+            stroke: var(--mute);
+            stroke-width: 1.6;
+            fill: none
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 14px;
+            margin: 18px 0
+        }
+
+        .card {
+            display: block;
+            padding: 16px 18px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--ink);
+            box-shadow: var(--sh)
+        }
+
+        .card:hover {
+            border-color: var(--acc)
+        }
+
+        .card b {
+            display: block;
+            font: 600 1.1rem Newsreader, serif
+        }
+
+        .card small {
+            color: var(--mute)
+        }
+
+        @media (max-width:900px) {
+            .wrap {
+                display: block
+            }
+
+            aside {
+                position: static;
+                height: auto;
+                border: 0;
+                border-bottom: 1px solid var(--line)
+            }
+
+            main {
+                padding: 22px 16px 60px
+            }
+
+            h1 {
+                font-size: 1.9rem
+            }
+        }
+
+        @media print {
+
+            header,
+            aside,
+            .cp,
+            .bar {
+                display: none
+            }
+
+            .wrap {
+                display: block
+            }
+
+            section {
+                box-shadow: none;
+                break-inside: avoid
+            }
+
+            body {
+                background: #fff;
+                color: #000
+            }
+        }
+
+        h3 {
+            font: 600 1.05rem Inter, system-ui, sans-serif;
+            margin: 1.5em 0 .25em;
+            color: var(--ink)
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">C</div><b>CCDV-F Study Guides</b><span>Tool Use and Agent Loops</span>
+        <div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button>
+    </header>
+    <div class="wrap">
+        <aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search">
+            <h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html">1. Messages API
+                Fundamentals</a><a href="streaming-and-token-management.html">2. Streaming and Tokens</a><a
+                href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a
+                href="tool-use-and-agent-loops.html" class="on">4. Tool Use and Agent Loops</a><a
+                href="prompt-caching-and-batches.html">5. Prompt Caching and Batches</a><a
+                href="thinking-vision-files-citations.html">6. Thinking, Vision, Files, Citations</a><a
+                href="production-readiness.html">7. Production Readiness</a><a href="mock-exam-and-review.html">8. Mock
+                Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents and Workflows</a><a
+                href="context-models-and-cost.html">10. Context, Models and Cost</a><a href="tools-and-mcp.html">11.
+                Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and Debugging</a><a
+                href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a
+                href="security-and-safety.html">14. Security and Safety</a><a
+                href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a
+                href="full-mock-exam.html">15. Full Mock Exam (CCDV-F)</a>
+            <h4>On this page</h4>
+            <div id="toc"></div>
+        </aside>
+        <main>
+            <div class="eyebrow">Guide 4 · Claude Certified Developer – Foundations</div>
+            <h1>Tool Use and Agent Loops</h1>
+            <div class="chips"><span>D1 · D2 · D8</span></div>
+            <p>How Claude calls functions, how you hand results back, and how a loop of those exchanges becomes an
+                agent. This is the most heavily tested topic in practice, because every mistake in it is a protocol
+                mistake.</p>
+            <div class="call warn"><b>Verify before you rely on it</b>Behavior below was checked against Anthropic’s
+                tool-use and server-tools documentation. Versioned tool type strings (for example
+                <code>web_search_20250305</code>, <code>web_fetch_20250910</code>) change over time: copy the current
+                ones from the Tool reference.</div>
+
+            <section id="overview">
+                <details open>
+                    <summary>1. Overview</summary>
+                    <div class="body">
+                        <p>Claude never executes your code. With tools, it <em>asks</em> for a call by emitting a
+                            <code>tool_use</code> block with a name and JSON input, then stops with
+                            <code>stop_reason: "tool_use"</code>. Your application runs the function and sends back a
+                            <code>tool_result</code> block in the next user message. Claude then continues, possibly
+                            asking for more tools. Repeating this until Claude stops with <code>end_turn</code> is the
+                            agent loop.</p>
+                        <p>There are two kinds of tools. <strong>Client tools</strong> are yours: you define the schema
+                            and run the code. <strong>Server tools</strong> such as web search and web fetch run on
+                            Anthropic’s infrastructure, so you receive the result without sending a
+                            <code>tool_result</code>.</p>
+                    </div>
+                </details>
+            </section>
+
+            <section id="model">
+                <details open>
+                    <summary>2. Mental model</summary>
+                    <div class="body wide">
+                        <svg viewBox="0 0 760 190" role="img" aria-label="Agent loop" width="100%">
+                            <rect x="10" y="20" width="170" height="50" rx="8" /><text x="24" y="50">1. send
+                                tools+msgs</text>
+                            <rect x="300" y="20" width="170" height="50" rx="8" /><text x="314" y="50">2. Claude:
+                                tool_use</text>
+                            <rect x="590" y="20" width="160" height="50" rx="8" /><text x="604" y="50">3. you run
+                                code</text>
+                            <rect x="300" y="120" width="170" height="50" rx="8" /><text x="314" y="150">4. send
+                                tool_result</text>
+                            <path d="M180 45H300M470 45H590M670 70V145H470M385 120V70" />
+                            <text x="20" y="150">stop when stop_reason</text><text x="20" y="170">is end_turn</text>
+                        </svg>
+                        <p>Every pass appends two messages to history: the assistant’s <code>tool_use</code> turn and
+                            your <code>tool_result</code> turn. The loop state is just that list.</p>
+                    </div>
+                </details>
+            </section>
+
+            <section id="anatomy">
+                <details open>
+                    <summary>3. Anatomy: definitions, blocks and controls</summary>
+                    <div class="body wide">
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Piece</th>
+                                    <th>Details</th>
+                                </tr>
+                                <tr>
+                                    <td>Tool definition</td>
+                                    <td><code>name</code>, <code>description</code>, <code>input_schema</code> (JSON
+                                        Schema). Descriptions are the main lever: say what it does, when to use it, what
+                                        each parameter means.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>tool_use</code> block</td>
+                                    <td><code>id</code>, <code>name</code>, <code>input</code>. The <code>id</code> must
+                                        be echoed back.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>tool_result</code> block</td>
+                                    <td>Goes in a <strong>user</strong> message. Fields: <code>tool_use_id</code>,
+                                        <code>content</code> (string or blocks), optional <code>is_error: true</code>.
+                                        Tool results must come first in the content array, before any text.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>tool_choice</code></td>
+                                    <td><code>auto</code> (default when tools are given), <code>any</code> (must use
+                                        some tool), <code>tool</code> with a name (must use that one),
+                                        <code>none</code>.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>disable_parallel_tool_use</code></td>
+                                    <td>With <code>auto</code>: at most one tool. With <code>any</code> or
+                                        <code>tool</code>: exactly one.</td>
+                                </tr>
+                                <tr>
+                                    <td>Server tool blocks</td>
+                                    <td><code>server_tool_use</code> followed by a result block (for example
+                                        <code>web_search_tool_result</code>), paired by <code>tool_use_id</code>.</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="call tip"><b>Tip</b>Forcing a tool with <code>any</code> or <code>tool</code>
+                            pre-fills the response, so Claude will not write reasoning text before the call. Use
+                            <code>auto</code> when you want it to explain first.</div>
+                    </div>
+                </details>
+            </section>
+
+            <section id="usage">
+                <details open>
+                    <summary>4. Core usage: the agent loop</summary>
+                    <div class="body wide">
+                        <div class="cb">
+
+                            <pre data-l="py"><code>import anthropic, json
 client = anthropic.Anthropic()
 
 tools = [{
@@ -133,8 +782,11 @@ def agent(user_text, max_steps=8):
 
 print(agent("Where is order A-1042?"))</code></pre>
 
-</div>
-<p><strong>Sample exchange.</strong> Three messages make one loop pass (ids illustrative). First, Claude’s response asks for the tool. Note <code>stop_reason: "tool_use"</code>.</p><div class="cb"><pre><code>{
+                        </div>
+                        <p><strong>Sample exchange.</strong> Three messages make one loop pass (ids illustrative).
+                            First, Claude’s response asks for the tool. Note <code>stop_reason: "tool_use"</code>.</p>
+                        <div class="cb">
+                            <pre><code>{
   "id": "msg_01Wf3k9",
   "role": "assistant",
   "content": [
@@ -143,103 +795,291 @@ print(agent("Where is order A-1042?"))</code></pre>
   ],
   "stop_reason": "tool_use",
   "usage": {"input_tokens": 412, "output_tokens": 67}
-}</code></pre></div><p>Your code runs the tool and sends the result back in a user message, matching the id:</p><div class="cb"><pre><code>{
+}</code></pre>
+                        </div>
+                        <p>Your code runs the tool and sends the result back in a user message, matching the id:</p>
+                        <div class="cb">
+                            <pre><code>{
   "role": "user",
   "content": [
     {"type": "tool_result", "tool_use_id": "toolu_01D7FLrfh4GYq7yT1ULFeyMV",
      "content": "{\"order_id\": \"A-1042\", \"status\": \"shipped\"}", "is_error": false}
   ]
-}</code></pre></div><p>Claude then answers, and the loop ends because <code>stop_reason</code> is not <code>tool_use</code>:</p><div class="cb"><pre><code>{
+}</code></pre>
+                        </div>
+                        <p>Claude then answers, and the loop ends because <code>stop_reason</code> is not
+                            <code>tool_use</code>:</p>
+                        <div class="cb">
+                            <pre><code>{
   "role": "assistant",
   "content": [{"type": "text", "text": "Order A-1042 has shipped."}],
   "stop_reason": "end_turn",
   "usage": {"input_tokens": 498, "output_tokens": 12}
-}</code></pre></div></div></details></section>
+}</code></pre>
+                        </div>
+                    </div>
+                </details>
+            </section>
 
-<section id="deep"><details open><summary>5. Deep dive</summary><div class="body">
-<h3>Parallel calls</h3><p>One response can contain several <code>tool_use</code> blocks. Return <em>all</em> their results together in a single user message, each matching its <code>tool_use_id</code>. Sending them in separate messages teaches the model to stop calling tools in parallel.</p>
-<h3>Errors are data</h3><p>If your function fails, return a <code>tool_result</code> with <code>is_error: true</code> and a useful message. Claude will often correct its input and retry. Do not crash the loop: a failed tool is a normal event.</p>
-<h3>Truncated tool calls</h3><p>If <code>stop_reason</code> is <code>max_tokens</code> and the last block is an incomplete <code>tool_use</code>, discard it and retry with a larger <code>max_tokens</code>.</p>
-<h3>Server tools and <code>pause_turn</code></h3><p>Server tools run in a server-side loop. A long turn can end with <code>pause_turn</code>: continue by sending the assistant content back as-is, with the <em>same tools</em> included, or you get a validation error. If one turn mixes a server tool and a client tool, it ends with <code>tool_use</code> (not <code>pause_turn</code>): run your client tools and send only their <code>tool_result</code> blocks.</p>
-<h3>Caching interaction</h3><p>Changing <code>tool_choice</code> invalidates cached message blocks, though cached tool definitions and system prompt survive. Keep <code>tool_choice</code> stable across a session where you can.</p>
-<h3>Thinking interaction</h3><p>With extended thinking, only <code>auto</code> and <code>none</code> are supported for <code>tool_choice</code>: <code>any</code> and <code>tool</code> return an error.</p>
-<div class="call pro"><b>Pro level</b>Treat tool outputs as untrusted input. A fetched web page or a database row can contain instructions aimed at the model. Validate arguments server-side, run tools with least privilege, and require human approval for destructive actions.</div>
-</div></details></section>
+            <section id="deep">
+                <details open>
+                    <summary>5. Deep dive</summary>
+                    <div class="body">
+                        <h3>Parallel calls</h3>
+                        <p>One response can contain several <code>tool_use</code> blocks. Return <em>all</em> their
+                            results together in a single user message, each matching its <code>tool_use_id</code>.
+                            Sending them in separate messages teaches the model to stop calling tools in parallel.</p>
+                        <h3>Errors are data</h3>
+                        <p>If your function fails, return a <code>tool_result</code> with <code>is_error: true</code>
+                            and a useful message. Claude will often correct its input and retry. Do not crash the loop:
+                            a failed tool is a normal event.</p>
+                        <h3>Truncated tool calls</h3>
+                        <p>If <code>stop_reason</code> is <code>max_tokens</code> and the last block is an incomplete
+                            <code>tool_use</code>, discard it and retry with a larger <code>max_tokens</code>.</p>
+                        <h3>Server tools and <code>pause_turn</code></h3>
+                        <p>Server tools run in a server-side loop. A long turn can end with <code>pause_turn</code>:
+                            continue by sending the assistant content back as-is, with the <em>same tools</em> included,
+                            or you get a validation error. If one turn mixes a server tool and a client tool, it ends
+                            with <code>tool_use</code> (not <code>pause_turn</code>): run your client tools and send
+                            only their <code>tool_result</code> blocks.</p>
+                        <h3>Caching interaction</h3>
+                        <p>Changing <code>tool_choice</code> invalidates cached message blocks, though cached tool
+                            definitions and system prompt survive. Keep <code>tool_choice</code> stable across a session
+                            where you can.</p>
+                        <h3>Thinking interaction</h3>
+                        <p>With extended thinking, only <code>auto</code> and <code>none</code> are supported for
+                            <code>tool_choice</code>: <code>any</code> and <code>tool</code> return an error.</p>
+                        <div class="call pro"><b>Pro level</b>Treat tool outputs as untrusted input. A fetched web page
+                            or a database row can contain instructions aimed at the model. Validate arguments
+                            server-side, run tools with least privilege, and require human approval for destructive
+                            actions.</div>
+                    </div>
+                </details>
+            </section>
 
-<section id="patterns"><details open><summary>6. Patterns</summary><div class="body wide">
-<h3>Pattern A: forced extraction via a tool</h3><p>Define a tool whose schema is the shape you want and set <code>tool_choice: {"type":"tool","name":"record_invoice"}</code>. You never run it: you just read <code>input</code>.</p>
-<div class="cb"><pre><code>r = client.messages.create(model="claude-sonnet-5-5", max_tokens=512,
+            <section id="patterns">
+                <details open>
+                    <summary>6. Patterns</summary>
+                    <div class="body wide">
+                        <h3>Pattern A: forced extraction via a tool</h3>
+                        <p>Define a tool whose schema is the shape you want and set
+                            <code>tool_choice: {"type":"tool","name":"record_invoice"}</code>. You never run it: you
+                            just read <code>input</code>.</p>
+                        <div class="cb">
+                            <pre><code>r = client.messages.create(model="claude-sonnet-5-5", max_tokens=512,
     tools=[record_invoice_tool],
     tool_choice={"type": "tool", "name": "record_invoice"},
     messages=[{"role": "user", "content": text}])
-data = next(b.input for b in r.content if b.type == "tool_use")</code></pre></div>
-<h3>Pattern B: server tool with pause handling</h3>
-<div class="cb"><pre><code>tools = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 5}]
+data = next(b.input for b in r.content if b.type == "tool_use")</code></pre>
+                        </div>
+                        <h3>Pattern B: server tool with pause handling</h3>
+                        <div class="cb">
+                            <pre><code>tools = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 5}]
 messages = [{"role": "user", "content": "Latest Kafka release notes?"}]
 while True:
     r = client.messages.create(model="claude-sonnet-5-5", max_tokens=2048,
                                tools=tools, messages=messages)
     if r.stop_reason != "pause_turn":
         break
-    messages.append({"role": "assistant", "content": r.content})  # resend as-is</code></pre></div>
-<h3>Pattern C: human-in-the-loop gate</h3><p>For tools with side effects, return a <code>tool_result</code> saying “awaiting approval”, or pause your loop and ask the user, then resume with the real result.</p>
-<h3>Pattern D: tool budget</h3><p>Cap steps, cap total tokens, and cap per-tool call counts. Log every call with arguments and duration.</p>
-</div></details></section>
+    messages.append({"role": "assistant", "content": r.content})  # resend as-is</code></pre>
+                        </div>
+                        <h3>Pattern C: human-in-the-loop gate</h3>
+                        <p>For tools with side effects, return a <code>tool_result</code> saying “awaiting approval”, or
+                            pause your loop and ask the user, then resume with the real result.</p>
+                        <h3>Pattern D: tool budget</h3>
+                        <p>Cap steps, cap total tokens, and cap per-tool call counts. Log every call with arguments and
+                            duration.</p>
+                    </div>
+                </details>
+            </section>
 
-<section id="anti"><details open><summary>7. Anti-patterns</summary><div class="body">
-<div class="tw"><table><tr><th>Anti-pattern</th><th>Why it fails and what to do instead</th></tr><tr><td>Dropping the assistant turn</td><td>Wrong: sending a <code>tool_result</code> without the preceding assistant <code>tool_use</code> message. Right: append the full assistant content first.</td></tr><tr><td>Mismatched ids</td><td>Every <code>tool_use</code> needs exactly one <code>tool_result</code> with its id, or the API returns a 400.</td></tr><tr><td>Splitting parallel results across messages</td><td>Right: one user message carrying all results.</td></tr><tr><td>Text before tool_result</td><td>Right: tool results first in the content array.</td></tr><tr><td>Unbounded loops</td><td>Right: a step cap and a budget.</td></tr><tr><td>Vague descriptions</td><td>“Gets data” leads to wrong calls. Right: purpose, when to use it, parameter meaning, and what it returns.</td></tr></table></div>
-</div></details></section>
+            <section id="anti">
+                <details open>
+                    <summary>7. Anti-patterns</summary>
+                    <div class="body">
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Anti-pattern</th>
+                                    <th>Why it fails and what to do instead</th>
+                                </tr>
+                                <tr>
+                                    <td>Dropping the assistant turn</td>
+                                    <td>Wrong: sending a <code>tool_result</code> without the preceding assistant
+                                        <code>tool_use</code> message. Right: append the full assistant content first.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Mismatched ids</td>
+                                    <td>Every <code>tool_use</code> needs exactly one <code>tool_result</code> with its
+                                        id, or the API returns a 400.</td>
+                                </tr>
+                                <tr>
+                                    <td>Splitting parallel results across messages</td>
+                                    <td>Right: one user message carrying all results.</td>
+                                </tr>
+                                <tr>
+                                    <td>Text before tool_result</td>
+                                    <td>Right: tool results first in the content array.</td>
+                                </tr>
+                                <tr>
+                                    <td>Unbounded loops</td>
+                                    <td>Right: a step cap and a budget.</td>
+                                </tr>
+                                <tr>
+                                    <td>Vague descriptions</td>
+                                    <td>“Gets data” leads to wrong calls. Right: purpose, when to use it, parameter
+                                        meaning, and what it returns.</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </section>
 
-<section id="checklist"><details open><summary>8. Production checklist</summary><div class="body"><ul><li>Detailed tool descriptions with examples.</li><li>A step and token cap.</li><li>All parallel results in one message.</li><li><code>is_error</code> for failures.</li><li>Server-side argument validation.</li><li>Least-privilege credentials per tool.</li><li>Approval for destructive actions.</li><li>Handling for <code>max_tokens</code> and <code>pause_turn</code>.</li><li>Structured logs of every call.</li><li>Tool outputs treated as untrusted input.</li><li>A stable <code>tool_choice</code> for cache efficiency.</li></ul></div></details></section>
+            <section id="checklist">
+                <details open>
+                    <summary>8. Production checklist</summary>
+                    <div class="body">
+                        <ul>
+                            <li>Detailed tool descriptions with examples.</li>
+                            <li>A step and token cap.</li>
+                            <li>All parallel results in one message.</li>
+                            <li><code>is_error</code> for failures.</li>
+                            <li>Server-side argument validation.</li>
+                            <li>Least-privilege credentials per tool.</li>
+                            <li>Approval for destructive actions.</li>
+                            <li>Handling for <code>max_tokens</code> and <code>pause_turn</code>.</li>
+                            <li>Structured logs of every call.</li>
+                            <li>Tool outputs treated as untrusted input.</li>
+                            <li>A stable <code>tool_choice</code> for cache efficiency.</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
 
-<section id="exam"><details open><summary>9. Exam focus</summary><div class="body">
-<p>Know the protocol cold: who executes what, which stop reason means “run my tools”, where results go (a user message), and how ids pair. Know the four <code>tool_choice</code> modes and what each forces. Know that server tools need no <code>tool_result</code> and that <code>pause_turn</code> is continued by resending content with the same tools.</p>
-<div class="call trap"><b>Exam trap</b>“Claude executes the tool.” It never does for client tools: your code does. Claude only requests the call.</div>
-<div class="call trap"><b>Exam trap</b>“<code>tool_choice: any</code> with extended thinking.” Unsupported: use <code>auto</code> or <code>none</code>.</div>
-</div></details></section>
+            <section id="exam">
+                <details open>
+                    <summary>9. Exam focus</summary>
+                    <div class="body">
+                        <p>Know the protocol cold: who executes what, which stop reason means “run my tools”, where
+                            results go (a user message), and how ids pair. Know the four <code>tool_choice</code> modes
+                            and what each forces. Know that server tools need no <code>tool_result</code> and that
+                            <code>pause_turn</code> is continued by resending content with the same tools.</p>
+                        <div class="call trap"><b>Exam trap</b>“Claude executes the tool.” It never does for client
+                            tools: your code does. Claude only requests the call.</div>
+                        <div class="call trap"><b>Exam trap</b>“<code>tool_choice: any</code> with extended thinking.”
+                            Unsupported: use <code>auto</code> or <code>none</code>.</div>
+                    </div>
+                </details>
+            </section>
 
-<section id="practice"><details open><summary>10. Practice</summary><div class="body wide"><span id="score">0 / 0</span>
-<p>Click an answer. Six questions here; the larger set is in the mock exam.</p>
-<div id="quiz"></div>
-<p><strong>Build exercises:</strong> (1) The loop above with two tools. (2) Add <code>is_error</code> handling and watch Claude self-correct. (3) Forced-tool extraction. (4) A web-search agent that handles <code>pause_turn</code>. (5) An approval gate for a destructive tool with a full audit log.</p>
-</div></details></section>
+            <section id="practice">
+                <details open>
+                    <summary>10. Practice</summary>
+                    <div class="body wide"><span id="score">0 / 0</span>
+                        <p>Click an answer. Six questions here; the larger set is in the mock exam.</p>
+                        <div id="quiz"></div>
+                        <p><strong>Build exercises:</strong> (1) The loop above with two tools. (2) Add
+                            <code>is_error</code> handling and watch Claude self-correct. (3) Forced-tool extraction.
+                            (4) A web-search agent that handles <code>pause_turn</code>. (5) An approval gate for a
+                            destructive tool with a full audit log.</p>
+                    </div>
+                </details>
+            </section>
 
-<section id="cheat"><details open><summary>11. Cheat sheet</summary><div class="body wide"><div class="tw"><table>
-<tr><th>Topic</th><th>Rule</th></tr>
-<tr><td>Loop exit</td><td>stop_reason is not tool_use</td></tr>
-<tr><td>Results</td><td>User message, tool_result first, id matches</td></tr>
-<tr><td>tool_choice</td><td>auto, any, tool (named), none</td></tr>
-<tr><td>Parallel</td><td>All results in one message</td></tr>
-<tr><td>Errors</td><td>is_error: true plus a message</td></tr>
-<tr><td>Server tools</td><td>No tool_result: pause_turn continues with same tools</td></tr>
-<tr><td>Truncated tool_use</td><td>Retry with higher max_tokens</td></tr>
-</table></div></div></details></section>
+            <section id="cheat">
+                <details open>
+                    <summary>11. Cheat sheet</summary>
+                    <div class="body wide">
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Topic</th>
+                                    <th>Rule</th>
+                                </tr>
+                                <tr>
+                                    <td>Loop exit</td>
+                                    <td>stop_reason is not tool_use</td>
+                                </tr>
+                                <tr>
+                                    <td>Results</td>
+                                    <td>User message, tool_result first, id matches</td>
+                                </tr>
+                                <tr>
+                                    <td>tool_choice</td>
+                                    <td>auto, any, tool (named), none</td>
+                                </tr>
+                                <tr>
+                                    <td>Parallel</td>
+                                    <td>All results in one message</td>
+                                </tr>
+                                <tr>
+                                    <td>Errors</td>
+                                    <td>is_error: true plus a message</td>
+                                </tr>
+                                <tr>
+                                    <td>Server tools</td>
+                                    <td>No tool_result: pause_turn continues with same tools</td>
+                                </tr>
+                                <tr>
+                                    <td>Truncated tool_use</td>
+                                    <td>Retry with higher max_tokens</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </section>
 
-<section id="read"><details open><summary>12. Further reading</summary><div class="body"><ul><li>Anthropic platform docs: Tool use overview</li><li>Anthropic platform docs: Implement tool use</li><li>Anthropic platform docs: Server tools</li><li>Anthropic platform docs: Strict tool use</li><li>Anthropic platform docs: Tool reference</li><li>Claude Agent SDK documentation</li></ul></div></details></section>
-</main></div><script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const RX=/(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
-$$("pre code").forEach(c=>{const t=c.textContent;let o="",i=0,m;RX.lastIndex=0;while((m=RX.exec(t))){o+=esc(t.slice(i,m.index));const k=m[1]?"c":m[2]?"s":m[3]?"k":"n";o+='<span class="'+k+'">'+esc(m[0])+"</span>";i=RX.lastIndex}c.innerHTML=o+esc(t.slice(i))});
-const toc=$("#toc");$$("main section").forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.textContent=s.querySelector("summary").textContent;toc.appendChild(a)});
-const links=$$("#toc a");
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-15% 0px -75% 0px"});
-$$("main section").forEach(s=>io.observe(s));
-$("#th").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
-$("#q").oninput=e=>{const v=e.target.value.toLowerCase();$$("main section").forEach((s,i)=>{const hit=!v||s.textContent.toLowerCase().includes(v);s.classList.toggle("hide",!hit);if(links[i])links[i].classList.toggle("hide",!hit)})};
-$$(".cb").forEach(w=>{const b=document.createElement("button");b.className="cp";b.textContent="Copy";b.onclick=()=>{const p=[...w.querySelectorAll("pre")].find(x=>!x.classList.contains("hide"));navigator.clipboard&&navigator.clipboard.writeText(p.textContent).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)})};w.appendChild(b);
-w.querySelectorAll(".bar .btn").forEach(t=>t.onclick=()=>{w.querySelectorAll(".bar .btn").forEach(x=>x.setAttribute("aria-pressed",x===t));w.querySelectorAll("pre").forEach(p=>p.classList.toggle("hide",p.dataset.l!==t.dataset.l))})});
-const Q=[
-["Claude returns stop_reason tool_use. What do you do next?",["Return the message to the user","Run the requested tool(s) and send tool_result blocks in a user message","Call the API again unchanged","Switch models"],1,"tool_use means Claude is waiting for your results."],
-["Claude requests three tools in one response. How should results be returned?",["Three separate user messages","One user message with three tool_result blocks","Only the first result","One assistant message"],1,"Return all results together so parallel calling keeps working."],
-["Your function throws an exception. Best handling?",["Crash the loop","Return a tool_result with is_error true and a useful message","Drop the tool_use block","Retry silently forever"],1,"Errors are data Claude can reason about and often recover from."],
-["A web-search turn ends with pause_turn. How do you continue?",["Send a new user question","Resend the assistant content as-is with the same tools","Send a tool_result","Lower max_tokens"],1,"The server-side loop resumes from the paused content, and the tools must be present."],
-["You need a guaranteed structured extraction via a tool. Which setting?",["tool_choice auto","tool_choice tool with the tool name","tool_choice none","disable_parallel_tool_use only"],1,"Forcing the named tool makes Claude return its input in your schema."],
-["Who executes a client tool?",["Claude","Anthropic’s servers","Your application","The SDK automatically"],2,"Claude only requests the call: your code runs it and reports back."]];
+            <section id="read">
+                <details open>
+                    <summary>12. Further reading</summary>
+                    <div class="body">
+                        <ul>
+                            <li>Anthropic platform docs: Tool use overview</li>
+                            <li>Anthropic platform docs: Implement tool use</li>
+                            <li>Anthropic platform docs: Server tools</li>
+                            <li>Anthropic platform docs: Strict tool use</li>
+                            <li>Anthropic platform docs: Tool reference</li>
+                            <li>Claude Agent SDK documentation</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+        </main>
+    </div>
+    <script>
+        const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+        const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const RX = /(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
+        $$("pre code").forEach(c => { const t = c.textContent; let o = "", i = 0, m; RX.lastIndex = 0; while ((m = RX.exec(t))) { o += esc(t.slice(i, m.index)); const k = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "n"; o += '<span class="' + k + '">' + esc(m[0]) + "</span>"; i = RX.lastIndex } c.innerHTML = o + esc(t.slice(i)) });
+        const toc = $("#toc"); $$("main section").forEach(s => { const a = document.createElement("a"); a.href = "#" + s.id; a.textContent = s.querySelector("summary").textContent; toc.appendChild(a) });
+        const links = $$("#toc a");
+        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle("on", l.getAttribute("href") === "#" + e.target.id)) }), { rootMargin: "-15% 0px -75% 0px" });
+        $$("main section").forEach(s => io.observe(s));
+        $("#th").onclick = () => { const r = document.documentElement, d = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches); r.dataset.theme = d ? "light" : "dark" };
+        $("#q").oninput = e => { const v = e.target.value.toLowerCase(); $$("main section").forEach((s, i) => { const hit = !v || s.textContent.toLowerCase().includes(v); s.classList.toggle("hide", !hit); if (links[i]) links[i].classList.toggle("hide", !hit) }) };
+        $$(".cb").forEach(w => {
+            const b = document.createElement("button"); b.className = "cp"; b.textContent = "Copy"; b.onclick = () => { const p = [...w.querySelectorAll("pre")].find(x => !x.classList.contains("hide")); navigator.clipboard && navigator.clipboard.writeText(p.textContent).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1200) }) }; w.appendChild(b);
+            w.querySelectorAll(".bar .btn").forEach(t => t.onclick = () => { w.querySelectorAll(".bar .btn").forEach(x => x.setAttribute("aria-pressed", x === t)); w.querySelectorAll("pre").forEach(p => p.classList.toggle("hide", p.dataset.l !== t.dataset.l)) })
+        });
+        const Q = [
+            ["Claude returns stop_reason tool_use. What do you do next?", ["Return the message to the user", "Run the requested tool(s) and send tool_result blocks in a user message", "Call the API again unchanged", "Switch models"], 1, "tool_use means Claude is waiting for your results."],
+            ["Claude requests three tools in one response. How should results be returned?", ["Three separate user messages", "One user message with three tool_result blocks", "Only the first result", "One assistant message"], 1, "Return all results together so parallel calling keeps working."],
+            ["Your function throws an exception. Best handling?", ["Crash the loop", "Return a tool_result with is_error true and a useful message", "Drop the tool_use block", "Retry silently forever"], 1, "Errors are data Claude can reason about and often recover from."],
+            ["A web-search turn ends with pause_turn. How do you continue?", ["Send a new user question", "Resend the assistant content as-is with the same tools", "Send a tool_result", "Lower max_tokens"], 1, "The server-side loop resumes from the paused content, and the tools must be present."],
+            ["You need a guaranteed structured extraction via a tool. Which setting?", ["tool_choice auto", "tool_choice tool with the tool name", "tool_choice none", "disable_parallel_tool_use only"], 1, "Forcing the named tool makes Claude return its input in your schema."],
+            ["Who executes a client tool?", ["Claude", "Anthropic’s servers", "Your application", "The SDK automatically"], 2, "Claude only requests the call: your code runs it and reports back."]];
 
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let sc=0,ans=0;const qz=$("#quiz");
-if(qz&&typeof Q!=="undefined")Q.forEach((q,i)=>{const d=document.createElement("div");d.className="q";const h=document.createElement("strong");h.textContent="Q"+(i+1)+". "+q[0];d.appendChild(h);const right=q[1][q[2]];
-shuffle(q[1]).forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>{if(d.classList.contains("done"))return;d.classList.add("done");ans++;if(o===right){sc++;b.classList.add("ok")}else{b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x=>x.textContent===right).classList.add("ok")}$("#score").textContent=sc+" / "+ans};d.appendChild(b)});
-const e=document.createElement("div");e.className="ex";e.textContent="Why: "+q[3];d.appendChild(e);qz.appendChild(d)});
-</script></body></html>
+        const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
+        let sc = 0, ans = 0; const qz = $("#quiz");
+        if (qz && typeof Q !== "undefined") Q.forEach((q, i) => {
+            const d = document.createElement("div"); d.className = "q"; const h = document.createElement("strong"); h.textContent = "Q" + (i + 1) + ". " + q[0]; d.appendChild(h); const right = q[1][q[2]];
+            shuffle(q[1]).forEach(o => { const b = document.createElement("button"); b.className = "opt"; b.textContent = o; b.onclick = () => { if (d.classList.contains("done")) return; d.classList.add("done"); ans++; if (o === right) { sc++; b.classList.add("ok") } else { b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x => x.textContent === right).classList.add("ok") } $("#score").textContent = sc + " / " + ans }; d.appendChild(b) });
+            const e = document.createElement("div"); e.className = "ex"; e.textContent = "Why: " + q[3]; d.appendChild(e); qz.appendChild(d)
+        });
+    </script>
+</body>
+
+</html>

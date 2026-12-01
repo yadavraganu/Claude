@@ -1,109 +1,786 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Agents and Workflows · CCDV-F Guides</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"><style>
-:root{--bg:#faf9f5;--panel:#fff;--ink:#141413;--mute:#6b6a63;--line:#e8e6dc;--acc:#d97757;--accd:#b85c3d;--soft:#fbeee8;--code:#1f1e1d;--ci:#ece9df;--tip:#eef2e8;--tipb:#788c5d;--warn:#fbf1de;--warnb:#d9a441;--trap:#fbe9e4;--trapb:#cf5a43;--pro:#e8eff6;--prob:#6a9bcc;--sh:0 1px 2px #1414130d,0 4px 14px #14141308}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:14px;padding:0 22px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.logo{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center;color:#fff;font:700 15px Newsreader,serif}
-header b{font-weight:600;font-size:15px}header span{color:var(--mute);font-size:14px}
-.sp{flex:1}
-.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 12px;font:500 13px Inter,sans-serif;cursor:pointer}
-.btn:hover{border-color:var(--acc)}
-.wrap{display:grid;grid-template-columns:288px minmax(0,1fr);max-width:1200px;margin:0 auto}
-aside{position:sticky;top:56px;align-self:start;height:calc(100vh - 56px);overflow:auto;padding:20px 16px 40px 22px;border-right:1px solid var(--line);font-size:14px}
-aside h4{margin:18px 0 6px;font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-input[type=search]{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:14px Inter}
-aside a{display:block;padding:5px 10px;margin:1px 0;color:var(--mute);text-decoration:none;border-radius:8px;line-height:1.4}
-aside a:hover{background:var(--soft);color:var(--ink)}
-aside a.on{background:var(--soft);color:var(--accd);font-weight:600}
-a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-main{padding:34px 40px 90px;min-width:0;max-width:900px}
-h1{font:600 2.5rem/1.15 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0 0 8px}
-.eyebrow{font:600 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.chips span{font:500 12px Inter;background:var(--soft);color:var(--accd);padding:2px 10px;border-radius:99px}
-main>p{color:var(--mute);font-size:1.05rem}
-section{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:18px 0;box-shadow:var(--sh)}
-section>details>summary{padding:16px 22px;cursor:pointer;font:600 1.3rem Newsreader,Georgia,serif;list-style:none;letter-spacing:-.01em}
-section>details>summary::before{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg);margin-right:12px;transition:transform .15s}
-section>details[open]>summary::before{transform:rotate(45deg)}
-.body{padding:0 22px 20px}.body.wide{max-width:none}
-p{margin:.7em 0}strong{font-weight:600}
-code{font:.84em "Fira Code",ui-monospace,monospace;background:var(--soft);color:var(--accd);padding:1px 6px;border-radius:5px}
-.cb{position:relative;margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--code)}
-.bar{display:flex;gap:4px;padding:8px 10px;background:#ffffff0d;border-bottom:1px solid #ffffff14}
-.bar .btn{background:transparent;color:#a9a69b;border:0;padding:3px 10px;font-size:12px}
-.bar .btn[aria-pressed=true]{background:#ffffff1c;color:#fff}
-pre{margin:0;padding:16px;overflow-x:auto;color:var(--ci);font:13.5px/1.6 "Fira Code",ui-monospace,monospace}
-pre code{background:none;color:inherit;padding:0;font-size:inherit}
-.cp{position:absolute;right:10px;top:7px;background:#ffffff1a;color:#d9d6cb;border:0;border-radius:6px;padding:2px 9px;font:12px Inter;cursor:pointer;z-index:2}
-.k{color:#e8906f}.s{color:#a9c58a}.c{color:#8a877c;font-style:italic}.n{color:#8fb7dc}
-.hide{display:none}
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
-table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px}
-th{background:var(--soft);text-align:left;font:600 12px Inter;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
-th,td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}
-.call{border-radius:10px;padding:10px 16px;margin:14px 0;font-size:15px;border:1px solid;border-left-width:4px}
-.call b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
-.tip{background:var(--tip);border-color:var(--tipb)}.warn{background:var(--warn);border-color:var(--warnb)}.trap{background:var(--trap);border-color:var(--trapb)}.pro{background:var(--pro);border-color:var(--prob)}
-.q{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;background:var(--bg)}
-.q button.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:9px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;font:15px Inter;cursor:pointer}
-.q button.opt:hover{border-color:var(--acc)}
-.q button.ok{background:var(--tip);border-color:var(--tipb)}.q button.bad{background:var(--trap);border-color:var(--trapb)}
-.ex{display:none;font-size:14.5px;margin-top:6px;color:var(--mute)}.q.done .ex{display:block}
-#score{float:right;background:var(--acc);color:#fff;padding:3px 14px;border-radius:99px;font:600 14px Inter}
-svg{max-width:100%;height:auto}svg text{fill:var(--ink);font:13px "Fira Code",monospace}svg rect{fill:var(--soft);stroke:var(--acc);stroke-width:1.5}svg path{stroke:var(--mute);stroke-width:1.6;fill:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:18px 0}
-.card{display:block;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);box-shadow:var(--sh)}
-.card:hover{border-color:var(--acc)}.card b{display:block;font:600 1.1rem Newsreader,serif}.card small{color:var(--mute)}
-@media (max-width:900px){.wrap{display:block}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}main{padding:22px 16px 60px}h1{font-size:1.9rem}}
-@media print{header,aside,.cp,.bar{display:none}.wrap{display:block}section{box-shadow:none;break-inside:avoid}body{background:#fff;color:#000}}
-h3{font:600 1.05rem Inter,system-ui,sans-serif;margin:1.5em 0 .25em;color:var(--ink)}</style></head><body><header><div class="logo">C</div><b>CCDV-F Study Guides</b><span>Agents and Workflows</span><div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button></header><div class="wrap"><aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search"><h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html">1. Messages API Fundamentals</a><a href="streaming-and-token-management.html">2. Streaming and Tokens</a><a href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a href="tool-use-and-agent-loops.html">4. Tool Use and Agent Loops</a><a href="prompt-caching-and-batches.html">5. Prompt Caching and Batches</a><a href="thinking-vision-files-citations.html">6. Thinking, Vision, Files, Citations</a><a href="production-readiness.html">7. Production Readiness</a><a href="mock-exam-and-review.html">8. Mock Exam v1 (Messages API)</a><a href="agents-and-workflows.html" class="on">9. Agents and Workflows</a><a href="context-models-and-cost.html">10. Context, Models and Cost</a><a href="tools-and-mcp.html">11. Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and Debugging</a><a href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a href="security-and-safety.html">14. Security and Safety</a><a href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a href="full-mock-exam.html">15. Full Mock Exam (CCDV-F)</a><h4>On this page</h4><div id="toc"></div></aside><main><div class="eyebrow">Guide 9 · Claude Certified Developer – Foundations</div><h1>Agents and Workflows</h1>
-<div class="chips"><span>Domain 1 · 17%</span><span>Domain 7 · guardrails</span></div>
-<p>Choosing between a workflow and an agent, then building it with the Claude Agent SDK or your own harness. The exam asks you to justify an architecture and to read a misbehaving trace and name the missing pattern.</p>
-<div class="call warn"><b>Verify before you rely on it</b>SDK option names, hook event names and subagent fields below follow the Agent SDK documentation as I read it (Dec 2026) but were not run. Check signatures against the current SDK reference. Details of Claude Managed Agents were not researched in depth: read its docs for the runtime questions.</div>
+<!DOCTYPE html>
+<html lang="en">
 
-<section id="overview"><details open><summary>1. Overview</summary><div class="body">
-<p>A <strong>workflow</strong> is code that orchestrates model calls along paths you defined: you decide the next step. An <strong>agent</strong> lets the model decide its own next step in a loop, using tools until it judges the task done. Workflows are predictable, auditable and cheap to test. Agents handle open-ended tasks where the steps cannot be listed in advance, at the cost of variance, latency and harder debugging.</p>
-<p>The <strong>Claude Agent SDK</strong> packages the same loop that powers Claude Code as a library, so your agents get file tools, hooks, subagents, permissions and project instructions without you building a harness. A <strong>custom harness</strong> is the loop from Guide 4 that you write yourself on the Messages API: more control, more code to own.</p>
-</div></details></section>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Agents and Workflows · CCDV-F Guides</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #faf9f5;
+            --panel: #fff;
+            --ink: #141413;
+            --mute: #6b6a63;
+            --line: #e8e6dc;
+            --acc: #d97757;
+            --accd: #b85c3d;
+            --soft: #fbeee8;
+            --code: #1f1e1d;
+            --ci: #ece9df;
+            --tip: #eef2e8;
+            --tipb: #788c5d;
+            --warn: #fbf1de;
+            --warnb: #d9a441;
+            --trap: #fbe9e4;
+            --trapb: #cf5a43;
+            --pro: #e8eff6;
+            --prob: #6a9bcc;
+            --sh: 0 1px 2px #1414130d, 0 4px 14px #14141308
+        }
 
-<section id="model"><details open><summary>2. Mental model</summary><div class="body wide">
-<svg viewBox="0 0 760 120" role="img" aria-label="Workflow to agent spectrum" width="100%">
-<rect x="10" y="20" width="220" height="60" rx="8"/><text x="24" y="48">Workflow</text><text x="24" y="68">code decides next step</text>
-<rect x="270" y="20" width="220" height="60" rx="8"/><text x="284" y="48">Orchestrator-workers</text><text x="284" y="68">model plans, code runs</text>
-<rect x="530" y="20" width="220" height="60" rx="8"/><text x="544" y="48">Autonomous agent</text><text x="544" y="68">model decides each step</text>
-<path d="M230 50H270M490 50H530"/><text x="10" y="108">more predictable, auditable, cheaper</text><text x="470" y="108">more flexible, more variance</text>
-</svg>
-<p>Rule of thumb: start at the left and move right only when the task’s steps genuinely cannot be enumerated.</p>
-</div></details></section>
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #1a1918;
+                --panel: #232220;
+                --ink: #f0eee6;
+                --mute: #a3a198;
+                --line: #38362f;
+                --acc: #e8906f;
+                --accd: #e8906f;
+                --soft: #35251f;
+                --code: #121110;
+                --tip: #232d1f;
+                --warn: #33290f;
+                --trap: #35201b;
+                --pro: #1c2733;
+                color-scheme: dark
+            }
+        }
 
-<section id="anatomy"><details open><summary>3. Anatomy: patterns and SDK parts</summary><div class="body wide"><div class="tw"><table>
-<tr><th>Pattern</th><th>Who decides the next step</th><th>Use when</th></tr>
-<tr><td>Prompt chaining</td><td>Your code, fixed sequence</td><td>Task splits cleanly into ordered steps (extract, validate, format)</td></tr>
-<tr><td>Routing</td><td>A classifier call, then code</td><td>Distinct input types need different handling</td></tr>
-<tr><td>Parallelization</td><td>Your code fans out</td><td>Independent subtasks or voting for confidence</td></tr>
-<tr><td>Orchestrator-workers</td><td>Model plans subtasks, workers execute</td><td>Subtasks unknown in advance but each is bounded</td></tr>
-<tr><td>Evaluator-optimizer</td><td>Loop of generate and critique</td><td>Clear quality criteria that a critic can apply</td></tr>
-<tr><td>Autonomous agent</td><td>The model, every step</td><td>Open-ended work with tools and feedback from the environment</td></tr>
-</table></div>
-<div class="tw"><table>
-<tr><th>Agent SDK part</th><th>What it does</th></tr>
-<tr><td>Hooks</td><td>Your code runs on agent events (before or after a tool call, session start, stop). Can block, log, transform or require approval.</td></tr>
-<tr><td>Subagents</td><td>Isolated assistants for side tasks: fresh conversation, restricted tools, only a summary returns to the parent.</td></tr>
-<tr><td>Permissions</td><td>Modes, allow and deny rules, and callbacks that gate tool use.</td></tr>
-<tr><td><code>settingSources</code></td><td>Loads filesystem config: <code>CLAUDE.md</code>, <code>.claude/rules</code>, skills, hooks, settings, from user and/or project.</td></tr>
-<tr><td><code>systemPrompt</code></td><td>Injects instructions directly, without CLAUDE.md files.</td></tr>
-<tr><td>Skills</td><td>Filesystem artifacts (<code>.claude/skills/name/SKILL.md</code>): the SDK has no programmatic registration for them.</td></tr>
-<tr><td>MCP servers</td><td>External tools and resources (Guide 11).</td></tr>
-</table></div>
-<p><strong>Runtime choice:</strong> a self-hosted harness gives you full control of infrastructure, network and data. A managed, sandboxed agent runtime offloads execution and isolation. Pick by who must own security boundaries, scaling and audit.</p>
-</div></details></section>
+        :root[data-theme="dark"] {
+            --bg: #1a1918;
+            --panel: #232220;
+            --ink: #f0eee6;
+            --mute: #a3a198;
+            --line: #38362f;
+            --acc: #e8906f;
+            --accd: #e8906f;
+            --soft: #35251f;
+            --code: #121110;
+            --tip: #232d1f;
+            --warn: #33290f;
+            --trap: #35201b;
+            --pro: #1c2733;
+            color-scheme: dark
+        }
 
-<section id="usage"><details open><summary>4. Core usage: a hook and a subagent</summary><div class="body wide">
-<div class="cb">
+        * {
+            box-sizing: border-box
+        }
 
-<pre data-l="py"><code>import asyncio
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 76px
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.7 Inter, system-ui, -apple-system, "Segoe UI", sans-serif
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 0 22px;
+            background: color-mix(in srgb, var(--bg) 88%, transparent);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--line)
+        }
+
+        .logo {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: var(--acc);
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font: 700 15px Newsreader, serif
+        }
+
+        header b {
+            font-weight: 600;
+            font-size: 15px
+        }
+
+        header span {
+            color: var(--mute);
+            font-size: 14px
+        }
+
+        .sp {
+            flex: 1
+        }
+
+        .btn {
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink);
+            border-radius: 8px;
+            padding: 5px 12px;
+            font: 500 13px Inter, sans-serif;
+            cursor: pointer
+        }
+
+        .btn:hover {
+            border-color: var(--acc)
+        }
+
+        .wrap {
+            display: grid;
+            grid-template-columns: 288px minmax(0, 1fr);
+            max-width: 1200px;
+            margin: 0 auto
+        }
+
+        aside {
+            position: sticky;
+            top: 56px;
+            align-self: start;
+            height: calc(100vh - 56px);
+            overflow: auto;
+            padding: 20px 16px 40px 22px;
+            border-right: 1px solid var(--line);
+            font-size: 14px
+        }
+
+        aside h4 {
+            margin: 18px 0 6px;
+            font: 600 11px Inter;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--mute)
+        }
+
+        input[type=search] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--panel);
+            color: var(--ink);
+            font: 14px Inter
+        }
+
+        aside a {
+            display: block;
+            padding: 5px 10px;
+            margin: 1px 0;
+            color: var(--mute);
+            text-decoration: none;
+            border-radius: 8px;
+            line-height: 1.4
+        }
+
+        aside a:hover {
+            background: var(--soft);
+            color: var(--ink)
+        }
+
+        aside a.on {
+            background: var(--soft);
+            color: var(--accd);
+            font-weight: 600
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        summary:focus-visible,
+        input:focus-visible {
+            outline: 2px solid var(--acc);
+            outline-offset: 2px
+        }
+
+        main {
+            padding: 34px 40px 90px;
+            min-width: 0;
+            max-width: 900px
+        }
+
+        h1 {
+            font: 600 2.5rem/1.15 Newsreader, Georgia, serif;
+            letter-spacing: -.02em;
+            margin: 0 0 8px
+        }
+
+        .eyebrow {
+            font: 600 12px Inter;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--acc);
+            margin-bottom: 8px
+        }
+
+        .chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin: 0 0 14px
+        }
+
+        .chips span {
+            font: 500 12px Inter;
+            background: var(--soft);
+            color: var(--accd);
+            padding: 2px 10px;
+            border-radius: 99px
+        }
+
+        main>p {
+            color: var(--mute);
+            font-size: 1.05rem
+        }
+
+        section {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            margin: 18px 0;
+            box-shadow: var(--sh)
+        }
+
+        section>details>summary {
+            padding: 16px 22px;
+            cursor: pointer;
+            font: 600 1.3rem Newsreader, Georgia, serif;
+            list-style: none;
+            letter-spacing: -.01em
+        }
+
+        section>details>summary::before {
+            content: "";
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-right: 2px solid var(--acc);
+            border-bottom: 2px solid var(--acc);
+            transform: rotate(-45deg);
+            margin-right: 12px;
+            transition: transform .15s
+        }
+
+        section>details[open]>summary::before {
+            transform: rotate(45deg)
+        }
+
+        .body {
+            padding: 0 22px 20px
+        }
+
+        .body.wide {
+            max-width: none
+        }
+
+        p {
+            margin: .7em 0
+        }
+
+        strong {
+            font-weight: 600
+        }
+
+        code {
+            font: .84em "Fira Code", ui-monospace, monospace;
+            background: var(--soft);
+            color: var(--accd);
+            padding: 1px 6px;
+            border-radius: 5px
+        }
+
+        .cb {
+            position: relative;
+            margin: 14px 0;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--code)
+        }
+
+        .bar {
+            display: flex;
+            gap: 4px;
+            padding: 8px 10px;
+            background: #ffffff0d;
+            border-bottom: 1px solid #ffffff14
+        }
+
+        .bar .btn {
+            background: transparent;
+            color: #a9a69b;
+            border: 0;
+            padding: 3px 10px;
+            font-size: 12px
+        }
+
+        .bar .btn[aria-pressed=true] {
+            background: #ffffff1c;
+            color: #fff
+        }
+
+        pre {
+            margin: 0;
+            padding: 16px;
+            overflow-x: auto;
+            color: var(--ci);
+            font: 13.5px/1.6 "Fira Code", ui-monospace, monospace
+        }
+
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+            font-size: inherit
+        }
+
+        .cp {
+            position: absolute;
+            right: 10px;
+            top: 7px;
+            background: #ffffff1a;
+            color: #d9d6cb;
+            border: 0;
+            border-radius: 6px;
+            padding: 2px 9px;
+            font: 12px Inter;
+            cursor: pointer;
+            z-index: 2
+        }
+
+        .k {
+            color: #e8906f
+        }
+
+        .s {
+            color: #a9c58a
+        }
+
+        .c {
+            color: #8a877c;
+            font-style: italic
+        }
+
+        .n {
+            color: #8fb7dc
+        }
+
+        .hide {
+            display: none
+        }
+
+        .tw {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            margin: 12px 0
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 14.5px;
+            min-width: 520px
+        }
+
+        th {
+            background: var(--soft);
+            text-align: left;
+            font: 600 12px Inter;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: var(--mute)
+        }
+
+        th,
+        td {
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top
+        }
+
+        tr:last-child td {
+            border-bottom: 0
+        }
+
+        .call {
+            border-radius: 10px;
+            padding: 10px 16px;
+            margin: 14px 0;
+            font-size: 15px;
+            border: 1px solid;
+            border-left-width: 4px
+        }
+
+        .call b {
+            display: block;
+            font-size: 12px;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            margin-bottom: 2px
+        }
+
+        .tip {
+            background: var(--tip);
+            border-color: var(--tipb)
+        }
+
+        .warn {
+            background: var(--warn);
+            border-color: var(--warnb)
+        }
+
+        .trap {
+            background: var(--trap);
+            border-color: var(--trapb)
+        }
+
+        .pro {
+            background: var(--pro);
+            border-color: var(--prob)
+        }
+
+        .q {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 12px 0;
+            background: var(--bg)
+        }
+
+        .q button.opt {
+            display: block;
+            width: 100%;
+            text-align: left;
+            margin: 7px 0;
+            padding: 9px 14px;
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink);
+            border-radius: 9px;
+            font: 15px Inter;
+            cursor: pointer
+        }
+
+        .q button.opt:hover {
+            border-color: var(--acc)
+        }
+
+        .q button.ok {
+            background: var(--tip);
+            border-color: var(--tipb)
+        }
+
+        .q button.bad {
+            background: var(--trap);
+            border-color: var(--trapb)
+        }
+
+        .ex {
+            display: none;
+            font-size: 14.5px;
+            margin-top: 6px;
+            color: var(--mute)
+        }
+
+        .q.done .ex {
+            display: block
+        }
+
+        #score {
+            float: right;
+            background: var(--acc);
+            color: #fff;
+            padding: 3px 14px;
+            border-radius: 99px;
+            font: 600 14px Inter
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto
+        }
+
+        svg text {
+            fill: var(--ink);
+            font: 13px "Fira Code", monospace
+        }
+
+        svg rect {
+            fill: var(--soft);
+            stroke: var(--acc);
+            stroke-width: 1.5
+        }
+
+        svg path {
+            stroke: var(--mute);
+            stroke-width: 1.6;
+            fill: none
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 14px;
+            margin: 18px 0
+        }
+
+        .card {
+            display: block;
+            padding: 16px 18px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--ink);
+            box-shadow: var(--sh)
+        }
+
+        .card:hover {
+            border-color: var(--acc)
+        }
+
+        .card b {
+            display: block;
+            font: 600 1.1rem Newsreader, serif
+        }
+
+        .card small {
+            color: var(--mute)
+        }
+
+        @media (max-width:900px) {
+            .wrap {
+                display: block
+            }
+
+            aside {
+                position: static;
+                height: auto;
+                border: 0;
+                border-bottom: 1px solid var(--line)
+            }
+
+            main {
+                padding: 22px 16px 60px
+            }
+
+            h1 {
+                font-size: 1.9rem
+            }
+        }
+
+        @media print {
+
+            header,
+            aside,
+            .cp,
+            .bar {
+                display: none
+            }
+
+            .wrap {
+                display: block
+            }
+
+            section {
+                box-shadow: none;
+                break-inside: avoid
+            }
+
+            body {
+                background: #fff;
+                color: #000
+            }
+        }
+
+        h3 {
+            font: 600 1.05rem Inter, system-ui, sans-serif;
+            margin: 1.5em 0 .25em;
+            color: var(--ink)
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">C</div><b>CCDV-F Study Guides</b><span>Agents and Workflows</span>
+        <div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button>
+    </header>
+    <div class="wrap">
+        <aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search">
+            <h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html">1. Messages API
+                Fundamentals</a><a href="streaming-and-token-management.html">2. Streaming and Tokens</a><a
+                href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a
+                href="tool-use-and-agent-loops.html">4. Tool Use and Agent Loops</a><a
+                href="prompt-caching-and-batches.html">5. Prompt Caching and Batches</a><a
+                href="thinking-vision-files-citations.html">6. Thinking, Vision, Files, Citations</a><a
+                href="production-readiness.html">7. Production Readiness</a><a href="mock-exam-and-review.html">8. Mock
+                Exam v1 (Messages API)</a><a href="agents-and-workflows.html" class="on">9. Agents and Workflows</a><a
+                href="context-models-and-cost.html">10. Context, Models and Cost</a><a href="tools-and-mcp.html">11.
+                Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and Debugging</a><a
+                href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a
+                href="security-and-safety.html">14. Security and Safety</a><a
+                href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a
+                href="full-mock-exam.html">15. Full Mock Exam (CCDV-F)</a>
+            <h4>On this page</h4>
+            <div id="toc"></div>
+        </aside>
+        <main>
+            <div class="eyebrow">Guide 9 · Claude Certified Developer – Foundations</div>
+            <h1>Agents and Workflows</h1>
+            <div class="chips"><span>Domain 1 · 17%</span><span>Domain 7 · guardrails</span></div>
+            <p>Choosing between a workflow and an agent, then building it with the Claude Agent SDK or your own harness.
+                The exam asks you to justify an architecture and to read a misbehaving trace and name the missing
+                pattern.</p>
+            <div class="call warn"><b>Verify before you rely on it</b>SDK option names, hook event names and subagent
+                fields below follow the Agent SDK documentation as I read it (Dec 2026) but were not run. Check
+                signatures against the current SDK reference. Details of Claude Managed Agents were not researched in
+                depth: read its docs for the runtime questions.</div>
+
+            <section id="overview">
+                <details open>
+                    <summary>1. Overview</summary>
+                    <div class="body">
+                        <p>A <strong>workflow</strong> is code that orchestrates model calls along paths you defined:
+                            you decide the next step. An <strong>agent</strong> lets the model decide its own next step
+                            in a loop, using tools until it judges the task done. Workflows are predictable, auditable
+                            and cheap to test. Agents handle open-ended tasks where the steps cannot be listed in
+                            advance, at the cost of variance, latency and harder debugging.</p>
+                        <p>The <strong>Claude Agent SDK</strong> packages the same loop that powers Claude Code as a
+                            library, so your agents get file tools, hooks, subagents, permissions and project
+                            instructions without you building a harness. A <strong>custom harness</strong> is the loop
+                            from Guide 4 that you write yourself on the Messages API: more control, more code to own.
+                        </p>
+                    </div>
+                </details>
+            </section>
+
+            <section id="model">
+                <details open>
+                    <summary>2. Mental model</summary>
+                    <div class="body wide">
+                        <svg viewBox="0 0 760 120" role="img" aria-label="Workflow to agent spectrum" width="100%">
+                            <rect x="10" y="20" width="220" height="60" rx="8" /><text x="24"
+                                y="48">Workflow</text><text x="24" y="68">code decides next step</text>
+                            <rect x="270" y="20" width="220" height="60" rx="8" /><text x="284"
+                                y="48">Orchestrator-workers</text><text x="284" y="68">model plans, code runs</text>
+                            <rect x="530" y="20" width="220" height="60" rx="8" /><text x="544" y="48">Autonomous
+                                agent</text><text x="544" y="68">model decides each step</text>
+                            <path d="M230 50H270M490 50H530" /><text x="10" y="108">more predictable, auditable,
+                                cheaper</text><text x="470" y="108">more flexible, more variance</text>
+                        </svg>
+                        <p>Rule of thumb: start at the left and move right only when the task’s steps genuinely cannot
+                            be enumerated.</p>
+                    </div>
+                </details>
+            </section>
+
+            <section id="anatomy">
+                <details open>
+                    <summary>3. Anatomy: patterns and SDK parts</summary>
+                    <div class="body wide">
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Pattern</th>
+                                    <th>Who decides the next step</th>
+                                    <th>Use when</th>
+                                </tr>
+                                <tr>
+                                    <td>Prompt chaining</td>
+                                    <td>Your code, fixed sequence</td>
+                                    <td>Task splits cleanly into ordered steps (extract, validate, format)</td>
+                                </tr>
+                                <tr>
+                                    <td>Routing</td>
+                                    <td>A classifier call, then code</td>
+                                    <td>Distinct input types need different handling</td>
+                                </tr>
+                                <tr>
+                                    <td>Parallelization</td>
+                                    <td>Your code fans out</td>
+                                    <td>Independent subtasks or voting for confidence</td>
+                                </tr>
+                                <tr>
+                                    <td>Orchestrator-workers</td>
+                                    <td>Model plans subtasks, workers execute</td>
+                                    <td>Subtasks unknown in advance but each is bounded</td>
+                                </tr>
+                                <tr>
+                                    <td>Evaluator-optimizer</td>
+                                    <td>Loop of generate and critique</td>
+                                    <td>Clear quality criteria that a critic can apply</td>
+                                </tr>
+                                <tr>
+                                    <td>Autonomous agent</td>
+                                    <td>The model, every step</td>
+                                    <td>Open-ended work with tools and feedback from the environment</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Agent SDK part</th>
+                                    <th>What it does</th>
+                                </tr>
+                                <tr>
+                                    <td>Hooks</td>
+                                    <td>Your code runs on agent events (before or after a tool call, session start,
+                                        stop). Can block, log, transform or require approval.</td>
+                                </tr>
+                                <tr>
+                                    <td>Subagents</td>
+                                    <td>Isolated assistants for side tasks: fresh conversation, restricted tools, only a
+                                        summary returns to the parent.</td>
+                                </tr>
+                                <tr>
+                                    <td>Permissions</td>
+                                    <td>Modes, allow and deny rules, and callbacks that gate tool use.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>settingSources</code></td>
+                                    <td>Loads filesystem config: <code>CLAUDE.md</code>, <code>.claude/rules</code>,
+                                        skills, hooks, settings, from user and/or project.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>systemPrompt</code></td>
+                                    <td>Injects instructions directly, without CLAUDE.md files.</td>
+                                </tr>
+                                <tr>
+                                    <td>Skills</td>
+                                    <td>Filesystem artifacts (<code>.claude/skills/name/SKILL.md</code>): the SDK has no
+                                        programmatic registration for them.</td>
+                                </tr>
+                                <tr>
+                                    <td>MCP servers</td>
+                                    <td>External tools and resources (Guide 11).</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <p><strong>Runtime choice:</strong> a self-hosted harness gives you full control of
+                            infrastructure, network and data. A managed, sandboxed agent runtime offloads execution and
+                            isolation. Pick by who must own security boundaries, scaling and audit.</p>
+                    </div>
+                </details>
+            </section>
+
+            <section id="usage">
+                <details open>
+                    <summary>4. Core usage: a hook and a subagent</summary>
+                    <div class="body wide">
+                        <div class="cb">
+
+                            <pre data-l="py"><code>import asyncio
 from claude_agent_sdk import query, ClaudeAgentOptions, AgentDefinition, HookMatcher
 
 async def block_destructive(input_data, tool_use_id, context):
@@ -129,85 +806,304 @@ async def main():
         print(msg)
 asyncio.run(main())</code></pre>
 
-</div></div></details></section>
+                        </div>
+                    </div>
+                </details>
+            </section>
 
-<section id="deep"><details open><summary>5. Deep dive</summary><div class="body">
-<h3>Hooks are deterministic, instructions are not</h3><p>A line in a prompt or <code>CLAUDE.md</code> is advice the model may weigh against other context. A hook is code the harness runs, so “always run the linter after an edit” or “never run <code>rm -rf</code>” holds even under adversarial input. When an exam scenario says an action <em>must</em> happen or <em>must never</em> happen, the answer is a hook (or a permission rule), not stronger wording. Common events (<em>verify</em> names): <code>PreToolUse</code>, <code>PostToolUse</code>, <code>UserPromptSubmit</code>, <code>Stop</code>, <code>SessionStart</code>. A <code>matcher</code> filters by tool name.</p>
-<h3>Subagent isolation</h3><p>A subagent starts with a fresh context, does one job with only the tools you gave it, and returns a final summary. That keeps the parent’s context small (a search that reads 40 files costs the parent only the summary) and limits blast radius. Its <code>description</code> is what the parent reads to decide when to delegate, so write it like a tool description. Subagents are different from agent teams, which are separate Claude Code instances that message each other (a CLI feature).</p>
-<h3>Loop termination</h3><p>A healthy loop ends when <code>stop_reason</code> is not <code>tool_use</code>. Add a hard turn cap, a token or cost budget, and detection of repeated identical calls. Without them one confused run can burn an entire budget.</p>
-<h3>Trace diagnosis</h3><p>Match the symptom to the missing pattern:</p>
-<div class="tw"><table>
-<tr><th>Symptom in the trace</th><th>Missing or misapplied pattern</th></tr>
-<tr><td>Calls the same tool repeatedly, never finishes</td><td>Termination: turn cap, repeat detection, clearer stop criteria</td></tr>
-<tr><td>Skips a required step (tests, validation)</td><td>Hook enforcing the step</td></tr>
-<tr><td>Quality drops late in a long run; big tool outputs fill context</td><td>Context management: subagent isolation, tool-output pruning, compaction</td></tr>
-<tr><td>Forgets decisions from earlier sessions</td><td>Memory: persisted notes or files loaded at start</td></tr>
-<tr><td>Reviewer agent edits files it should only read</td><td>Least privilege: restrict subagent tools</td></tr>
-<tr><td>Fixed-step business process behaves inconsistently</td><td>Wrong architecture: use a workflow, not an agent</td></tr>
-</table></div>
-<div class="call pro"><b>Pro level</b>Defaults to remember: agents suit tasks with feedback from the environment (tests, compiler output, search results). If there is no feedback signal and the steps are known, a workflow is both cheaper and safer.</div>
-</div></details></section>
+            <section id="deep">
+                <details open>
+                    <summary>5. Deep dive</summary>
+                    <div class="body">
+                        <h3>Hooks are deterministic, instructions are not</h3>
+                        <p>A line in a prompt or <code>CLAUDE.md</code> is advice the model may weigh against other
+                            context. A hook is code the harness runs, so “always run the linter after an edit” or “never
+                            run <code>rm -rf</code>” holds even under adversarial input. When an exam scenario says an
+                            action <em>must</em> happen or <em>must never</em> happen, the answer is a hook (or a
+                            permission rule), not stronger wording. Common events (<em>verify</em> names):
+                            <code>PreToolUse</code>, <code>PostToolUse</code>, <code>UserPromptSubmit</code>,
+                            <code>Stop</code>, <code>SessionStart</code>. A <code>matcher</code> filters by tool name.
+                        </p>
+                        <h3>Subagent isolation</h3>
+                        <p>A subagent starts with a fresh context, does one job with only the tools you gave it, and
+                            returns a final summary. That keeps the parent’s context small (a search that reads 40 files
+                            costs the parent only the summary) and limits blast radius. Its <code>description</code> is
+                            what the parent reads to decide when to delegate, so write it like a tool description.
+                            Subagents are different from agent teams, which are separate Claude Code instances that
+                            message each other (a CLI feature).</p>
+                        <h3>Loop termination</h3>
+                        <p>A healthy loop ends when <code>stop_reason</code> is not <code>tool_use</code>. Add a hard
+                            turn cap, a token or cost budget, and detection of repeated identical calls. Without them
+                            one confused run can burn an entire budget.</p>
+                        <h3>Trace diagnosis</h3>
+                        <p>Match the symptom to the missing pattern:</p>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Symptom in the trace</th>
+                                    <th>Missing or misapplied pattern</th>
+                                </tr>
+                                <tr>
+                                    <td>Calls the same tool repeatedly, never finishes</td>
+                                    <td>Termination: turn cap, repeat detection, clearer stop criteria</td>
+                                </tr>
+                                <tr>
+                                    <td>Skips a required step (tests, validation)</td>
+                                    <td>Hook enforcing the step</td>
+                                </tr>
+                                <tr>
+                                    <td>Quality drops late in a long run; big tool outputs fill context</td>
+                                    <td>Context management: subagent isolation, tool-output pruning, compaction</td>
+                                </tr>
+                                <tr>
+                                    <td>Forgets decisions from earlier sessions</td>
+                                    <td>Memory: persisted notes or files loaded at start</td>
+                                </tr>
+                                <tr>
+                                    <td>Reviewer agent edits files it should only read</td>
+                                    <td>Least privilege: restrict subagent tools</td>
+                                </tr>
+                                <tr>
+                                    <td>Fixed-step business process behaves inconsistently</td>
+                                    <td>Wrong architecture: use a workflow, not an agent</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="call pro"><b>Pro level</b>Defaults to remember: agents suit tasks with feedback from
+                            the environment (tests, compiler output, search results). If there is no feedback signal and
+                            the steps are known, a workflow is both cheaper and safer.</div>
+                    </div>
+                </details>
+            </section>
 
-<section id="patterns"><details open><summary>6. Patterns</summary><div class="body wide">
-<h3>A. Required-action hook</h3><p>A <code>PostToolUse</code> hook with matcher <code>Edit|Write</code> runs the test suite and feeds failures back, so the agent cannot skip verification.</p>
-<h3>B. Read-only reviewer subagent</h3><p>Tools limited to <code>Read</code> and <code>Grep</code>, a precise description, and a prompt that returns findings only.</p>
-<h3>C. Orchestrator with parallel workers</h3><p>The orchestrator plans subtasks, spawns subagents for independent ones, and merges their summaries. Use only when subtasks are genuinely independent.</p>
-<h3>D. Approval gate</h3><p>A permission callback or <code>PreToolUse</code> hook pauses destructive or external actions for human approval, and denies by default when no one answers.</p>
-<h3>E. Workflow with an agent step</h3><p>Keep the outer process as code (extract, validate, route) and run an agent only for the one open-ended step, with a turn cap.</p>
-</div></details></section>
+            <section id="patterns">
+                <details open>
+                    <summary>6. Patterns</summary>
+                    <div class="body wide">
+                        <h3>A. Required-action hook</h3>
+                        <p>A <code>PostToolUse</code> hook with matcher <code>Edit|Write</code> runs the test suite and
+                            feeds failures back, so the agent cannot skip verification.</p>
+                        <h3>B. Read-only reviewer subagent</h3>
+                        <p>Tools limited to <code>Read</code> and <code>Grep</code>, a precise description, and a prompt
+                            that returns findings only.</p>
+                        <h3>C. Orchestrator with parallel workers</h3>
+                        <p>The orchestrator plans subtasks, spawns subagents for independent ones, and merges their
+                            summaries. Use only when subtasks are genuinely independent.</p>
+                        <h3>D. Approval gate</h3>
+                        <p>A permission callback or <code>PreToolUse</code> hook pauses destructive or external actions
+                            for human approval, and denies by default when no one answers.</p>
+                        <h3>E. Workflow with an agent step</h3>
+                        <p>Keep the outer process as code (extract, validate, route) and run an agent only for the one
+                            open-ended step, with a turn cap.</p>
+                    </div>
+                </details>
+            </section>
 
-<section id="anti"><details open><summary>7. Anti-patterns</summary><div class="body">
-<div class="tw"><table><tr><th>Anti-pattern</th><th>Why it fails and what to do instead</th></tr><tr><td>Enforcing safety by prompt</td><td>“Never delete files” in <code>CLAUDE.md</code> is advice. Use a hook or deny rule.</td></tr><tr><td>An agent for a fixed pipeline</td><td>Predictable steps with audit needs belong in a workflow.</td></tr><tr><td>One giant agent with every tool</td><td>Split by role and restrict tools.</td></tr><tr><td>No turn cap or budget</td><td>Runaway loops are a cost incident.</td></tr><tr><td>Vague subagent descriptions</td><td>The parent will not delegate, or delegates wrongly.</td></tr><tr><td>Trusting tool output</td><td>Fetched pages and files can carry injected instructions: gate actions deterministically.</td></tr></table></div>
-</div></details></section>
+            <section id="anti">
+                <details open>
+                    <summary>7. Anti-patterns</summary>
+                    <div class="body">
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Anti-pattern</th>
+                                    <th>Why it fails and what to do instead</th>
+                                </tr>
+                                <tr>
+                                    <td>Enforcing safety by prompt</td>
+                                    <td>“Never delete files” in <code>CLAUDE.md</code> is advice. Use a hook or deny
+                                        rule.</td>
+                                </tr>
+                                <tr>
+                                    <td>An agent for a fixed pipeline</td>
+                                    <td>Predictable steps with audit needs belong in a workflow.</td>
+                                </tr>
+                                <tr>
+                                    <td>One giant agent with every tool</td>
+                                    <td>Split by role and restrict tools.</td>
+                                </tr>
+                                <tr>
+                                    <td>No turn cap or budget</td>
+                                    <td>Runaway loops are a cost incident.</td>
+                                </tr>
+                                <tr>
+                                    <td>Vague subagent descriptions</td>
+                                    <td>The parent will not delegate, or delegates wrongly.</td>
+                                </tr>
+                                <tr>
+                                    <td>Trusting tool output</td>
+                                    <td>Fetched pages and files can carry injected instructions: gate actions
+                                        deterministically.</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </section>
 
-<section id="checklist"><details open><summary>8. Production checklist</summary><div class="body"><ul><li>Architecture justified against error tolerance, audit and flexibility needs.</li><li>Required and forbidden actions enforced by hooks or permission rules.</li><li>Subagents with narrow tools and clear descriptions.</li><li>Turn cap, budget and repeat detection.</li><li>Context strategy for long runs.</li><li>Logs of every tool call with arguments.</li><li>Human approval for irreversible actions.</li><li>Evals on traces, not only final answers (Guide 12).</li></ul></div></details></section>
+            <section id="checklist">
+                <details open>
+                    <summary>8. Production checklist</summary>
+                    <div class="body">
+                        <ul>
+                            <li>Architecture justified against error tolerance, audit and flexibility needs.</li>
+                            <li>Required and forbidden actions enforced by hooks or permission rules.</li>
+                            <li>Subagents with narrow tools and clear descriptions.</li>
+                            <li>Turn cap, budget and repeat detection.</li>
+                            <li>Context strategy for long runs.</li>
+                            <li>Logs of every tool call with arguments.</li>
+                            <li>Human approval for irreversible actions.</li>
+                            <li>Evals on traces, not only final answers (Guide 12).</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
 
-<section id="exam"><details open><summary>9. Exam focus</summary><div class="body">
-<p>Expect to justify “workflow or agent” from stated constraints, to fix an Agent SDK definition or hook configuration, and to diagnose a trace. Keyword mapping:</p><div class="tw"><table><tr><th>If the scenario says</th><th>Think</th></tr><tr><td>“must always” or “cannot ever”</td><td>hook or permission rule</td></tr><tr><td>“context filling up”</td><td>subagent isolation or pruning</td></tr><tr><td>“fixed steps, audit trail”</td><td>workflow</td></tr><tr><td>“open-ended, unknown steps”</td><td>agent</td></tr><tr><td>“loops forever”</td><td>termination controls</td></tr></table></div>
-<div class="call trap"><b>Exam trap</b>A stronger system prompt is almost never the best answer when the scenario demands a guarantee. Look for the deterministic control.</div>
-<div class="call trap"><b>Exam trap</b>Subagents return a summary, not their full transcript. Do not choose them when the parent needs every raw detail.</div>
-</div></details></section>
+            <section id="exam">
+                <details open>
+                    <summary>9. Exam focus</summary>
+                    <div class="body">
+                        <p>Expect to justify “workflow or agent” from stated constraints, to fix an Agent SDK definition
+                            or hook configuration, and to diagnose a trace. Keyword mapping:</p>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>If the scenario says</th>
+                                    <th>Think</th>
+                                </tr>
+                                <tr>
+                                    <td>“must always” or “cannot ever”</td>
+                                    <td>hook or permission rule</td>
+                                </tr>
+                                <tr>
+                                    <td>“context filling up”</td>
+                                    <td>subagent isolation or pruning</td>
+                                </tr>
+                                <tr>
+                                    <td>“fixed steps, audit trail”</td>
+                                    <td>workflow</td>
+                                </tr>
+                                <tr>
+                                    <td>“open-ended, unknown steps”</td>
+                                    <td>agent</td>
+                                </tr>
+                                <tr>
+                                    <td>“loops forever”</td>
+                                    <td>termination controls</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="call trap"><b>Exam trap</b>A stronger system prompt is almost never the best answer
+                            when the scenario demands a guarantee. Look for the deterministic control.</div>
+                        <div class="call trap"><b>Exam trap</b>Subagents return a summary, not their full transcript. Do
+                            not choose them when the parent needs every raw detail.</div>
+                    </div>
+                </details>
+            </section>
 
-<section id="practice"><details open><summary>10. Practice</summary><div class="body wide"><span id="score">0 / 0</span>
-<p>Click an answer. Exam-style scenarios on this domain.</p>
-<div id="quiz"></div>
-<p><strong>Build exercises:</strong> (1) An agent with a blocking <code>PreToolUse</code> hook. (2) A read-only reviewer subagent. (3) A turn cap plus repeat-call detector in your own Messages API harness. (4) Convert a fixed three-step agent into a prompt chain and compare cost and variance. (5) Trace an agent run and label each failure with the missing pattern.</p>
-</div></details></section>
+            <section id="practice">
+                <details open>
+                    <summary>10. Practice</summary>
+                    <div class="body wide"><span id="score">0 / 0</span>
+                        <p>Click an answer. Exam-style scenarios on this domain.</p>
+                        <div id="quiz"></div>
+                        <p><strong>Build exercises:</strong> (1) An agent with a blocking <code>PreToolUse</code> hook.
+                            (2) A read-only reviewer subagent. (3) A turn cap plus repeat-call detector in your own
+                            Messages API harness. (4) Convert a fixed three-step agent into a prompt chain and compare
+                            cost and variance. (5) Trace an agent run and label each failure with the missing pattern.
+                        </p>
+                    </div>
+                </details>
+            </section>
 
-<section id="cheat"><details open><summary>11. Cheat sheet</summary><div class="body wide"><div class="tw"><table>
-<tr><th>Need</th><th>Use</th></tr>
-<tr><td>Guaranteed action or prohibition</td><td>Hook or permission rule</td></tr>
-<tr><td>Keep parent context small</td><td>Subagent with summary return</td></tr>
-<tr><td>Fixed, auditable steps</td><td>Workflow (chain, route, parallelize)</td></tr>
-<tr><td>Unknown steps plus environment feedback</td><td>Agent</td></tr>
-<tr><td>Stop runaway</td><td>Turn cap, budget, repeat detection</td></tr>
-<tr><td>Load repo conventions</td><td><code>settingSources: ["project"]</code></td></tr>
-</table></div></div></details></section>
+            <section id="cheat">
+                <details open>
+                    <summary>11. Cheat sheet</summary>
+                    <div class="body wide">
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Need</th>
+                                    <th>Use</th>
+                                </tr>
+                                <tr>
+                                    <td>Guaranteed action or prohibition</td>
+                                    <td>Hook or permission rule</td>
+                                </tr>
+                                <tr>
+                                    <td>Keep parent context small</td>
+                                    <td>Subagent with summary return</td>
+                                </tr>
+                                <tr>
+                                    <td>Fixed, auditable steps</td>
+                                    <td>Workflow (chain, route, parallelize)</td>
+                                </tr>
+                                <tr>
+                                    <td>Unknown steps plus environment feedback</td>
+                                    <td>Agent</td>
+                                </tr>
+                                <tr>
+                                    <td>Stop runaway</td>
+                                    <td>Turn cap, budget, repeat detection</td>
+                                </tr>
+                                <tr>
+                                    <td>Load repo conventions</td>
+                                    <td><code>settingSources: ["project"]</code></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </section>
 
-<section id="read"><details open><summary>12. Further reading</summary><div class="body"><ul><li>Claude Agent SDK docs: Overview</li><li>Claude Agent SDK docs: Hooks</li><li>Claude Agent SDK docs: Subagents</li><li>Claude Agent SDK docs: Permissions</li><li>Claude Agent SDK docs: Claude Code features in the SDK</li><li>Anthropic engineering guidance: building effective agents</li></ul></div></details></section></main></div><script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const RX=/(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
-$$("pre code").forEach(c=>{const t=c.textContent;let o="",i=0,m;RX.lastIndex=0;while((m=RX.exec(t))){o+=esc(t.slice(i,m.index));const k=m[1]?"c":m[2]?"s":m[3]?"k":"n";o+='<span class="'+k+'">'+esc(m[0])+"</span>";i=RX.lastIndex}c.innerHTML=o+esc(t.slice(i))});
-const toc=$("#toc");$$("main section").forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.textContent=s.querySelector("summary").textContent;toc.appendChild(a)});
-const links=$$("#toc a");
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-15% 0px -75% 0px"});
-$$("main section").forEach(s=>io.observe(s));
-$("#th").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
-$("#q").oninput=e=>{const v=e.target.value.toLowerCase();$$("main section").forEach((s,i)=>{const hit=!v||s.textContent.toLowerCase().includes(v);s.classList.toggle("hide",!hit);if(links[i])links[i].classList.toggle("hide",!hit)})};
-$$(".cb").forEach(w=>{const b=document.createElement("button");b.className="cp";b.textContent="Copy";b.onclick=()=>{const p=[...w.querySelectorAll("pre")].find(x=>!x.classList.contains("hide"));navigator.clipboard&&navigator.clipboard.writeText(p.textContent).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)})};w.appendChild(b);
-w.querySelectorAll(".bar .btn").forEach(t=>t.onclick=()=>{w.querySelectorAll(".bar .btn").forEach(x=>x.setAttribute("aria-pressed",x===t));w.querySelectorAll("pre").forEach(p=>p.classList.toggle("hide",p.dataset.l!==t.dataset.l))})});
-const Q=[
-["An agent sometimes skips running tests after editing code. You need it to happen every time. Best fix?",["A PostToolUse hook on Edit and Write that runs the tests","A stronger instruction in the system prompt","A line in CLAUDE.md","Switch to a larger model"],0,"Hooks are code the harness runs, so the step is deterministic. Instructions remain advisory."],
-["A compliance pipeline has fixed steps, a required audit trail and low error tolerance. Which architecture?",["A workflow such as a prompt chain","An autonomous agent","Orchestrator with many subagents","Evaluator-optimizer loop"],0,"Known steps and audit needs favor predictable workflows."],
-["An agent’s quality degrades as huge search results fill its context. Best correction?",["Delegate searches to a subagent that returns summaries","Increase max_tokens","Lower temperature","Add more tools"],0,"Subagent isolation keeps raw results out of the parent context."],
-["What returns to the parent when a subagent finishes?",["A summary of its work","Its full transcript","Nothing","Its tool definitions"],0,"Subagents run in a fresh context and return a final summary."],
-["An agent repeatedly calls the same tool and never finishes. Which controls fix this?",["Turn cap, repeat detection and clear stop criteria","Higher temperature","A longer system prompt only","Disabling stop_reason checks"],0,"Termination controls bound a runaway loop."],
-["rm -rf must never run, even if a fetched web page instructs it. Best control?",["A PreToolUse hook or deny rule that blocks it","A system prompt warning","Tell users not to ask","Lower top_p"],0,"Deterministic enforcement holds under adversarial input."]];
+            <section id="read">
+                <details open>
+                    <summary>12. Further reading</summary>
+                    <div class="body">
+                        <ul>
+                            <li>Claude Agent SDK docs: Overview</li>
+                            <li>Claude Agent SDK docs: Hooks</li>
+                            <li>Claude Agent SDK docs: Subagents</li>
+                            <li>Claude Agent SDK docs: Permissions</li>
+                            <li>Claude Agent SDK docs: Claude Code features in the SDK</li>
+                            <li>Anthropic engineering guidance: building effective agents</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+        </main>
+    </div>
+    <script>
+        const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+        const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const RX = /(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
+        $$("pre code").forEach(c => { const t = c.textContent; let o = "", i = 0, m; RX.lastIndex = 0; while ((m = RX.exec(t))) { o += esc(t.slice(i, m.index)); const k = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "n"; o += '<span class="' + k + '">' + esc(m[0]) + "</span>"; i = RX.lastIndex } c.innerHTML = o + esc(t.slice(i)) });
+        const toc = $("#toc"); $$("main section").forEach(s => { const a = document.createElement("a"); a.href = "#" + s.id; a.textContent = s.querySelector("summary").textContent; toc.appendChild(a) });
+        const links = $$("#toc a");
+        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle("on", l.getAttribute("href") === "#" + e.target.id)) }), { rootMargin: "-15% 0px -75% 0px" });
+        $$("main section").forEach(s => io.observe(s));
+        $("#th").onclick = () => { const r = document.documentElement, d = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches); r.dataset.theme = d ? "light" : "dark" };
+        $("#q").oninput = e => { const v = e.target.value.toLowerCase(); $$("main section").forEach((s, i) => { const hit = !v || s.textContent.toLowerCase().includes(v); s.classList.toggle("hide", !hit); if (links[i]) links[i].classList.toggle("hide", !hit) }) };
+        $$(".cb").forEach(w => {
+            const b = document.createElement("button"); b.className = "cp"; b.textContent = "Copy"; b.onclick = () => { const p = [...w.querySelectorAll("pre")].find(x => !x.classList.contains("hide")); navigator.clipboard && navigator.clipboard.writeText(p.textContent).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1200) }) }; w.appendChild(b);
+            w.querySelectorAll(".bar .btn").forEach(t => t.onclick = () => { w.querySelectorAll(".bar .btn").forEach(x => x.setAttribute("aria-pressed", x === t)); w.querySelectorAll("pre").forEach(p => p.classList.toggle("hide", p.dataset.l !== t.dataset.l)) })
+        });
+        const Q = [
+            ["An agent sometimes skips running tests after editing code. You need it to happen every time. Best fix?", ["A PostToolUse hook on Edit and Write that runs the tests", "A stronger instruction in the system prompt", "A line in CLAUDE.md", "Switch to a larger model"], 0, "Hooks are code the harness runs, so the step is deterministic. Instructions remain advisory."],
+            ["A compliance pipeline has fixed steps, a required audit trail and low error tolerance. Which architecture?", ["A workflow such as a prompt chain", "An autonomous agent", "Orchestrator with many subagents", "Evaluator-optimizer loop"], 0, "Known steps and audit needs favor predictable workflows."],
+            ["An agent’s quality degrades as huge search results fill its context. Best correction?", ["Delegate searches to a subagent that returns summaries", "Increase max_tokens", "Lower temperature", "Add more tools"], 0, "Subagent isolation keeps raw results out of the parent context."],
+            ["What returns to the parent when a subagent finishes?", ["A summary of its work", "Its full transcript", "Nothing", "Its tool definitions"], 0, "Subagents run in a fresh context and return a final summary."],
+            ["An agent repeatedly calls the same tool and never finishes. Which controls fix this?", ["Turn cap, repeat detection and clear stop criteria", "Higher temperature", "A longer system prompt only", "Disabling stop_reason checks"], 0, "Termination controls bound a runaway loop."],
+            ["rm -rf must never run, even if a fetched web page instructs it. Best control?", ["A PreToolUse hook or deny rule that blocks it", "A system prompt warning", "Tell users not to ask", "Lower top_p"], 0, "Deterministic enforcement holds under adversarial input."]];
 
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let sc=0,ans=0;const qz=$("#quiz");
-if(qz&&typeof Q!=="undefined")Q.forEach((q,i)=>{const d=document.createElement("div");d.className="q";const h=document.createElement("strong");h.textContent="Q"+(i+1)+". "+q[0];d.appendChild(h);const right=q[1][q[2]];
-shuffle(q[1]).forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>{if(d.classList.contains("done"))return;d.classList.add("done");ans++;if(o===right){sc++;b.classList.add("ok")}else{b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x=>x.textContent===right).classList.add("ok")}$("#score").textContent=sc+" / "+ans};d.appendChild(b)});
-const e=document.createElement("div");e.className="ex";e.textContent="Why: "+q[3];d.appendChild(e);qz.appendChild(d)});
-</script></body></html>
+        const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
+        let sc = 0, ans = 0; const qz = $("#quiz");
+        if (qz && typeof Q !== "undefined") Q.forEach((q, i) => {
+            const d = document.createElement("div"); d.className = "q"; const h = document.createElement("strong"); h.textContent = "Q" + (i + 1) + ". " + q[0]; d.appendChild(h); const right = q[1][q[2]];
+            shuffle(q[1]).forEach(o => { const b = document.createElement("button"); b.className = "opt"; b.textContent = o; b.onclick = () => { if (d.classList.contains("done")) return; d.classList.add("done"); ans++; if (o === right) { sc++; b.classList.add("ok") } else { b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x => x.textContent === right).classList.add("ok") } $("#score").textContent = sc + " / " + ans }; d.appendChild(b) });
+            const e = document.createElement("div"); e.className = "ex"; e.textContent = "Why: " + q[3]; d.appendChild(e); qz.appendChild(d)
+        });
+    </script>
+</body>
+
+</html>

@@ -1,98 +1,746 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tools and MCP · CCDV-F Guides</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"><style>
-:root{--bg:#faf9f5;--panel:#fff;--ink:#141413;--mute:#6b6a63;--line:#e8e6dc;--acc:#d97757;--accd:#b85c3d;--soft:#fbeee8;--code:#1f1e1d;--ci:#ece9df;--tip:#eef2e8;--tipb:#788c5d;--warn:#fbf1de;--warnb:#d9a441;--trap:#fbe9e4;--trapb:#cf5a43;--pro:#e8eff6;--prob:#6a9bcc;--sh:0 1px 2px #1414130d,0 4px 14px #14141308}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:14px;padding:0 22px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.logo{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center;color:#fff;font:700 15px Newsreader,serif}
-header b{font-weight:600;font-size:15px}header span{color:var(--mute);font-size:14px}
-.sp{flex:1}
-.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 12px;font:500 13px Inter,sans-serif;cursor:pointer}
-.btn:hover{border-color:var(--acc)}
-.wrap{display:grid;grid-template-columns:288px minmax(0,1fr);max-width:1200px;margin:0 auto}
-aside{position:sticky;top:56px;align-self:start;height:calc(100vh - 56px);overflow:auto;padding:20px 16px 40px 22px;border-right:1px solid var(--line);font-size:14px}
-aside h4{margin:18px 0 6px;font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-input[type=search]{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:14px Inter}
-aside a{display:block;padding:5px 10px;margin:1px 0;color:var(--mute);text-decoration:none;border-radius:8px;line-height:1.4}
-aside a:hover{background:var(--soft);color:var(--ink)}
-aside a.on{background:var(--soft);color:var(--accd);font-weight:600}
-a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-main{padding:34px 40px 90px;min-width:0;max-width:900px}
-h1{font:600 2.5rem/1.15 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0 0 8px}
-.eyebrow{font:600 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.chips span{font:500 12px Inter;background:var(--soft);color:var(--accd);padding:2px 10px;border-radius:99px}
-main>p{color:var(--mute);font-size:1.05rem}
-section{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:18px 0;box-shadow:var(--sh)}
-section>details>summary{padding:16px 22px;cursor:pointer;font:600 1.3rem Newsreader,Georgia,serif;list-style:none;letter-spacing:-.01em}
-section>details>summary::before{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg);margin-right:12px;transition:transform .15s}
-section>details[open]>summary::before{transform:rotate(45deg)}
-.body{padding:0 22px 20px}.body.wide{max-width:none}
-p{margin:.7em 0}strong{font-weight:600}
-code{font:.84em "Fira Code",ui-monospace,monospace;background:var(--soft);color:var(--accd);padding:1px 6px;border-radius:5px}
-.cb{position:relative;margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--code)}
-.bar{display:flex;gap:4px;padding:8px 10px;background:#ffffff0d;border-bottom:1px solid #ffffff14}
-.bar .btn{background:transparent;color:#a9a69b;border:0;padding:3px 10px;font-size:12px}
-.bar .btn[aria-pressed=true]{background:#ffffff1c;color:#fff}
-pre{margin:0;padding:16px;overflow-x:auto;color:var(--ci);font:13.5px/1.6 "Fira Code",ui-monospace,monospace}
-pre code{background:none;color:inherit;padding:0;font-size:inherit}
-.cp{position:absolute;right:10px;top:7px;background:#ffffff1a;color:#d9d6cb;border:0;border-radius:6px;padding:2px 9px;font:12px Inter;cursor:pointer;z-index:2}
-.k{color:#e8906f}.s{color:#a9c58a}.c{color:#8a877c;font-style:italic}.n{color:#8fb7dc}
-.hide{display:none}
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
-table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px}
-th{background:var(--soft);text-align:left;font:600 12px Inter;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
-th,td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}
-.call{border-radius:10px;padding:10px 16px;margin:14px 0;font-size:15px;border:1px solid;border-left-width:4px}
-.call b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
-.tip{background:var(--tip);border-color:var(--tipb)}.warn{background:var(--warn);border-color:var(--warnb)}.trap{background:var(--trap);border-color:var(--trapb)}.pro{background:var(--pro);border-color:var(--prob)}
-.q{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;background:var(--bg)}
-.q button.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:9px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;font:15px Inter;cursor:pointer}
-.q button.opt:hover{border-color:var(--acc)}
-.q button.ok{background:var(--tip);border-color:var(--tipb)}.q button.bad{background:var(--trap);border-color:var(--trapb)}
-.ex{display:none;font-size:14.5px;margin-top:6px;color:var(--mute)}.q.done .ex{display:block}
-#score{float:right;background:var(--acc);color:#fff;padding:3px 14px;border-radius:99px;font:600 14px Inter}
-svg{max-width:100%;height:auto}svg text{fill:var(--ink);font:13px "Fira Code",monospace}svg rect{fill:var(--soft);stroke:var(--acc);stroke-width:1.5}svg path{stroke:var(--mute);stroke-width:1.6;fill:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:18px 0}
-.card{display:block;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);box-shadow:var(--sh)}
-.card:hover{border-color:var(--acc)}.card b{display:block;font:600 1.1rem Newsreader,serif}.card small{color:var(--mute)}
-@media (max-width:900px){.wrap{display:block}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}main{padding:22px 16px 60px}h1{font-size:1.9rem}}
-@media print{header,aside,.cp,.bar{display:none}.wrap{display:block}section{box-shadow:none;break-inside:avoid}body{background:#fff;color:#000}}
-h3{font:600 1.05rem Inter,system-ui,sans-serif;margin:1.5em 0 .25em;color:var(--ink)}</style></head><body><header><div class="logo">C</div><b>CCDV-F Study Guides</b><span>Tools and MCP</span><div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button></header><div class="wrap"><aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search"><h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html">1. Messages API Fundamentals</a><a href="streaming-and-token-management.html">2. Streaming and Tokens</a><a href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a href="tool-use-and-agent-loops.html">4. Tool Use and Agent Loops</a><a href="prompt-caching-and-batches.html">5. Prompt Caching and Batches</a><a href="thinking-vision-files-citations.html">6. Thinking, Vision, Files, Citations</a><a href="production-readiness.html">7. Production Readiness</a><a href="mock-exam-and-review.html">8. Mock Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents and Workflows</a><a href="context-models-and-cost.html">10. Context, Models and Cost</a><a href="tools-and-mcp.html" class="on">11. Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and Debugging</a><a href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a href="security-and-safety.html">14. Security and Safety</a><a href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a href="full-mock-exam.html">15. Full Mock Exam (CCDV-F)</a><h4>On this page</h4><div id="toc"></div></aside><main><div class="eyebrow">Guide 11 · Claude Certified Developer – Foundations</div><h1>Tools and MCP</h1>
-<div class="chips"><span>Domain 8 · 10%</span><span>Domain 1 · tool loops</span></div>
-<p>Designing tools Claude calls correctly, building MCP servers, and choosing the right capability mechanism among built-in tools, custom tools, Skills and MCP. Most exam items here are diagnosis: a trace shows a wrong call or a bloated result, and you pick the revision that fixes the cause.</p>
-<div class="call warn"><b>Verify before you rely on it</b>The MCP connector is a beta feature: the beta flag (<code>mcp-client-2025-11-20</code>, replacing the deprecated <code>mcp-client-2025-04-04</code>), the <code>mcp_toolset</code> shape and per-tool config options were checked against the connector docs (Dec 2026) but not run. FastMCP and SDK APIs also evolve: check their current docs.</div>
+<!DOCTYPE html>
+<html lang="en">
 
-<section id="overview"><details open><summary>1. Overview</summary><div class="body">
-<p>Claude chooses a tool and its arguments from what it reads: the tool’s <strong>name, description and schema</strong>, plus the conversation. Everything the model knows about your function is in those few lines, so the description is the main control surface. The second half of a tool is its <strong>result</strong>: what you send back becomes context for every later step, so it should be small and actionable, and errors should tell Claude how to recover.</p>
-<p><strong>MCP</strong> (Model Context Protocol) is an open standard for exposing tools, resources and prompts from a server so that any compatible client can use them. It answers “where does the capability live and who maintains it”.</p>
-</div></details></section>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tools and MCP · CCDV-F Guides</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #faf9f5;
+            --panel: #fff;
+            --ink: #141413;
+            --mute: #6b6a63;
+            --line: #e8e6dc;
+            --acc: #d97757;
+            --accd: #b85c3d;
+            --soft: #fbeee8;
+            --code: #1f1e1d;
+            --ci: #ece9df;
+            --tip: #eef2e8;
+            --tipb: #788c5d;
+            --warn: #fbf1de;
+            --warnb: #d9a441;
+            --trap: #fbe9e4;
+            --trapb: #cf5a43;
+            --pro: #e8eff6;
+            --prob: #6a9bcc;
+            --sh: 0 1px 2px #1414130d, 0 4px 14px #14141308
+        }
 
-<section id="model"><details open><summary>2. Mental model</summary><div class="body wide">
-<svg viewBox="0 0 760 130" role="img" aria-label="Where capabilities live" width="100%">
-<rect x="10" y="20" width="170" height="54" rx="8"/><text x="22" y="44">Built-in tool</text><text x="22" y="62">Anthropic runs it</text>
-<rect x="200" y="20" width="170" height="54" rx="8"/><text x="212" y="44">Custom tool</text><text x="212" y="62">your app runs it</text>
-<rect x="390" y="20" width="170" height="54" rx="8"/><text x="402" y="44">Skill</text><text x="402" y="62">instructions + scripts</text>
-<rect x="580" y="20" width="170" height="54" rx="8"/><text x="592" y="44">MCP server</text><text x="592" y="62">shared, remote or local</text>
-<text x="10" y="108">choose by: where it must run, who maintains it, how Claude discovers it</text>
-</svg>
-</div></details></section>
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #1a1918;
+                --panel: #232220;
+                --ink: #f0eee6;
+                --mute: #a3a198;
+                --line: #38362f;
+                --acc: #e8906f;
+                --accd: #e8906f;
+                --soft: #35251f;
+                --code: #121110;
+                --tip: #232d1f;
+                --warn: #33290f;
+                --trap: #35201b;
+                --pro: #1c2733;
+                color-scheme: dark
+            }
+        }
 
-<section id="anatomy"><details open><summary>3. Anatomy: designing a tool</summary><div class="body wide"><div class="tw"><table>
-<tr><th>Part</th><th>What makes it work</th></tr>
-<tr><td>Name</td><td>Verb plus noun, specific (<code>get_invoice</code>, not <code>data</code>). Namespace when tools from many sources mix.</td></tr>
-<tr><td>Description</td><td>What it does, when to use it, when not to, what each parameter means, what it returns. Give formats and an example for identifiers.</td></tr>
-<tr><td>Schema</td><td>Required vs optional, enums for closed sets, precise types, parameter descriptions. Add <code>strict</code> where available (Guide 3).</td></tr>
-<tr><td>Result</td><td>Only the fields needed for the next step, in a stable structure. Not raw database rows or full HTML.</td></tr>
-<tr><td>Errors</td><td>Structured and instructive: what was wrong, the expected format, whether to retry. Send with <code>is_error: true</code>.</td></tr>
-<tr><td>Approval</td><td>Destructive or external actions pass a gate before running (a hook or an approval step), not a prompt request.</td></tr>
-<tr><td>Tool set</td><td>Few tools with distinct jobs. Overlapping tools confuse selection and every definition costs input tokens on every request.</td></tr>
-</table></div></div></details></section>
+        :root[data-theme="dark"] {
+            --bg: #1a1918;
+            --panel: #232220;
+            --ink: #f0eee6;
+            --mute: #a3a198;
+            --line: #38362f;
+            --acc: #e8906f;
+            --accd: #e8906f;
+            --soft: #35251f;
+            --code: #121110;
+            --tip: #232d1f;
+            --warn: #33290f;
+            --trap: #35201b;
+            --pro: #1c2733;
+            color-scheme: dark
+        }
 
-<section id="usage"><details open><summary>4. Core usage: a well-shaped tool</summary><div class="body wide">
-<div class="cb">
+        * {
+            box-sizing: border-box
+        }
 
-<pre data-l="py"><code>import re
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 76px
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.7 Inter, system-ui, -apple-system, "Segoe UI", sans-serif
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 0 22px;
+            background: color-mix(in srgb, var(--bg) 88%, transparent);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--line)
+        }
+
+        .logo {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: var(--acc);
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font: 700 15px Newsreader, serif
+        }
+
+        header b {
+            font-weight: 600;
+            font-size: 15px
+        }
+
+        header span {
+            color: var(--mute);
+            font-size: 14px
+        }
+
+        .sp {
+            flex: 1
+        }
+
+        .btn {
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink);
+            border-radius: 8px;
+            padding: 5px 12px;
+            font: 500 13px Inter, sans-serif;
+            cursor: pointer
+        }
+
+        .btn:hover {
+            border-color: var(--acc)
+        }
+
+        .wrap {
+            display: grid;
+            grid-template-columns: 288px minmax(0, 1fr);
+            max-width: 1200px;
+            margin: 0 auto
+        }
+
+        aside {
+            position: sticky;
+            top: 56px;
+            align-self: start;
+            height: calc(100vh - 56px);
+            overflow: auto;
+            padding: 20px 16px 40px 22px;
+            border-right: 1px solid var(--line);
+            font-size: 14px
+        }
+
+        aside h4 {
+            margin: 18px 0 6px;
+            font: 600 11px Inter;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--mute)
+        }
+
+        input[type=search] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--panel);
+            color: var(--ink);
+            font: 14px Inter
+        }
+
+        aside a {
+            display: block;
+            padding: 5px 10px;
+            margin: 1px 0;
+            color: var(--mute);
+            text-decoration: none;
+            border-radius: 8px;
+            line-height: 1.4
+        }
+
+        aside a:hover {
+            background: var(--soft);
+            color: var(--ink)
+        }
+
+        aside a.on {
+            background: var(--soft);
+            color: var(--accd);
+            font-weight: 600
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        summary:focus-visible,
+        input:focus-visible {
+            outline: 2px solid var(--acc);
+            outline-offset: 2px
+        }
+
+        main {
+            padding: 34px 40px 90px;
+            min-width: 0;
+            max-width: 900px
+        }
+
+        h1 {
+            font: 600 2.5rem/1.15 Newsreader, Georgia, serif;
+            letter-spacing: -.02em;
+            margin: 0 0 8px
+        }
+
+        .eyebrow {
+            font: 600 12px Inter;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--acc);
+            margin-bottom: 8px
+        }
+
+        .chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin: 0 0 14px
+        }
+
+        .chips span {
+            font: 500 12px Inter;
+            background: var(--soft);
+            color: var(--accd);
+            padding: 2px 10px;
+            border-radius: 99px
+        }
+
+        main>p {
+            color: var(--mute);
+            font-size: 1.05rem
+        }
+
+        section {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            margin: 18px 0;
+            box-shadow: var(--sh)
+        }
+
+        section>details>summary {
+            padding: 16px 22px;
+            cursor: pointer;
+            font: 600 1.3rem Newsreader, Georgia, serif;
+            list-style: none;
+            letter-spacing: -.01em
+        }
+
+        section>details>summary::before {
+            content: "";
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-right: 2px solid var(--acc);
+            border-bottom: 2px solid var(--acc);
+            transform: rotate(-45deg);
+            margin-right: 12px;
+            transition: transform .15s
+        }
+
+        section>details[open]>summary::before {
+            transform: rotate(45deg)
+        }
+
+        .body {
+            padding: 0 22px 20px
+        }
+
+        .body.wide {
+            max-width: none
+        }
+
+        p {
+            margin: .7em 0
+        }
+
+        strong {
+            font-weight: 600
+        }
+
+        code {
+            font: .84em "Fira Code", ui-monospace, monospace;
+            background: var(--soft);
+            color: var(--accd);
+            padding: 1px 6px;
+            border-radius: 5px
+        }
+
+        .cb {
+            position: relative;
+            margin: 14px 0;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--code)
+        }
+
+        .bar {
+            display: flex;
+            gap: 4px;
+            padding: 8px 10px;
+            background: #ffffff0d;
+            border-bottom: 1px solid #ffffff14
+        }
+
+        .bar .btn {
+            background: transparent;
+            color: #a9a69b;
+            border: 0;
+            padding: 3px 10px;
+            font-size: 12px
+        }
+
+        .bar .btn[aria-pressed=true] {
+            background: #ffffff1c;
+            color: #fff
+        }
+
+        pre {
+            margin: 0;
+            padding: 16px;
+            overflow-x: auto;
+            color: var(--ci);
+            font: 13.5px/1.6 "Fira Code", ui-monospace, monospace
+        }
+
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+            font-size: inherit
+        }
+
+        .cp {
+            position: absolute;
+            right: 10px;
+            top: 7px;
+            background: #ffffff1a;
+            color: #d9d6cb;
+            border: 0;
+            border-radius: 6px;
+            padding: 2px 9px;
+            font: 12px Inter;
+            cursor: pointer;
+            z-index: 2
+        }
+
+        .k {
+            color: #e8906f
+        }
+
+        .s {
+            color: #a9c58a
+        }
+
+        .c {
+            color: #8a877c;
+            font-style: italic
+        }
+
+        .n {
+            color: #8fb7dc
+        }
+
+        .hide {
+            display: none
+        }
+
+        .tw {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            margin: 12px 0
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 14.5px;
+            min-width: 520px
+        }
+
+        th {
+            background: var(--soft);
+            text-align: left;
+            font: 600 12px Inter;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: var(--mute)
+        }
+
+        th,
+        td {
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top
+        }
+
+        tr:last-child td {
+            border-bottom: 0
+        }
+
+        .call {
+            border-radius: 10px;
+            padding: 10px 16px;
+            margin: 14px 0;
+            font-size: 15px;
+            border: 1px solid;
+            border-left-width: 4px
+        }
+
+        .call b {
+            display: block;
+            font-size: 12px;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            margin-bottom: 2px
+        }
+
+        .tip {
+            background: var(--tip);
+            border-color: var(--tipb)
+        }
+
+        .warn {
+            background: var(--warn);
+            border-color: var(--warnb)
+        }
+
+        .trap {
+            background: var(--trap);
+            border-color: var(--trapb)
+        }
+
+        .pro {
+            background: var(--pro);
+            border-color: var(--prob)
+        }
+
+        .q {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 12px 0;
+            background: var(--bg)
+        }
+
+        .q button.opt {
+            display: block;
+            width: 100%;
+            text-align: left;
+            margin: 7px 0;
+            padding: 9px 14px;
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink);
+            border-radius: 9px;
+            font: 15px Inter;
+            cursor: pointer
+        }
+
+        .q button.opt:hover {
+            border-color: var(--acc)
+        }
+
+        .q button.ok {
+            background: var(--tip);
+            border-color: var(--tipb)
+        }
+
+        .q button.bad {
+            background: var(--trap);
+            border-color: var(--trapb)
+        }
+
+        .ex {
+            display: none;
+            font-size: 14.5px;
+            margin-top: 6px;
+            color: var(--mute)
+        }
+
+        .q.done .ex {
+            display: block
+        }
+
+        #score {
+            float: right;
+            background: var(--acc);
+            color: #fff;
+            padding: 3px 14px;
+            border-radius: 99px;
+            font: 600 14px Inter
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto
+        }
+
+        svg text {
+            fill: var(--ink);
+            font: 13px "Fira Code", monospace
+        }
+
+        svg rect {
+            fill: var(--soft);
+            stroke: var(--acc);
+            stroke-width: 1.5
+        }
+
+        svg path {
+            stroke: var(--mute);
+            stroke-width: 1.6;
+            fill: none
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 14px;
+            margin: 18px 0
+        }
+
+        .card {
+            display: block;
+            padding: 16px 18px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--ink);
+            box-shadow: var(--sh)
+        }
+
+        .card:hover {
+            border-color: var(--acc)
+        }
+
+        .card b {
+            display: block;
+            font: 600 1.1rem Newsreader, serif
+        }
+
+        .card small {
+            color: var(--mute)
+        }
+
+        @media (max-width:900px) {
+            .wrap {
+                display: block
+            }
+
+            aside {
+                position: static;
+                height: auto;
+                border: 0;
+                border-bottom: 1px solid var(--line)
+            }
+
+            main {
+                padding: 22px 16px 60px
+            }
+
+            h1 {
+                font-size: 1.9rem
+            }
+        }
+
+        @media print {
+
+            header,
+            aside,
+            .cp,
+            .bar {
+                display: none
+            }
+
+            .wrap {
+                display: block
+            }
+
+            section {
+                box-shadow: none;
+                break-inside: avoid
+            }
+
+            body {
+                background: #fff;
+                color: #000
+            }
+        }
+
+        h3 {
+            font: 600 1.05rem Inter, system-ui, sans-serif;
+            margin: 1.5em 0 .25em;
+            color: var(--ink)
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">C</div><b>CCDV-F Study Guides</b><span>Tools and MCP</span>
+        <div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button>
+    </header>
+    <div class="wrap">
+        <aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search">
+            <h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html">1. Messages API
+                Fundamentals</a><a href="streaming-and-token-management.html">2. Streaming and Tokens</a><a
+                href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a
+                href="tool-use-and-agent-loops.html">4. Tool Use and Agent Loops</a><a
+                href="prompt-caching-and-batches.html">5. Prompt Caching and Batches</a><a
+                href="thinking-vision-files-citations.html">6. Thinking, Vision, Files, Citations</a><a
+                href="production-readiness.html">7. Production Readiness</a><a href="mock-exam-and-review.html">8. Mock
+                Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents and Workflows</a><a
+                href="context-models-and-cost.html">10. Context, Models and Cost</a><a href="tools-and-mcp.html"
+                class="on">11. Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and
+                Debugging</a><a href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a
+                href="security-and-safety.html">14. Security and Safety</a><a
+                href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a
+                href="full-mock-exam.html">15. Full Mock Exam (CCDV-F)</a>
+            <h4>On this page</h4>
+            <div id="toc"></div>
+        </aside>
+        <main>
+            <div class="eyebrow">Guide 11 · Claude Certified Developer – Foundations</div>
+            <h1>Tools and MCP</h1>
+            <div class="chips"><span>Domain 8 · 10%</span><span>Domain 1 · tool loops</span></div>
+            <p>Designing tools Claude calls correctly, building MCP servers, and choosing the right capability mechanism
+                among built-in tools, custom tools, Skills and MCP. Most exam items here are diagnosis: a trace shows a
+                wrong call or a bloated result, and you pick the revision that fixes the cause.</p>
+            <div class="call warn"><b>Verify before you rely on it</b>The MCP connector is a beta feature: the beta flag
+                (<code>mcp-client-2025-11-20</code>, replacing the deprecated <code>mcp-client-2025-04-04</code>), the
+                <code>mcp_toolset</code> shape and per-tool config options were checked against the connector docs (Dec
+                2026) but not run. FastMCP and SDK APIs also evolve: check their current docs.</div>
+
+            <section id="overview">
+                <details open>
+                    <summary>1. Overview</summary>
+                    <div class="body">
+                        <p>Claude chooses a tool and its arguments from what it reads: the tool’s <strong>name,
+                                description and schema</strong>, plus the conversation. Everything the model knows about
+                            your function is in those few lines, so the description is the main control surface. The
+                            second half of a tool is its <strong>result</strong>: what you send back becomes context for
+                            every later step, so it should be small and actionable, and errors should tell Claude how to
+                            recover.</p>
+                        <p><strong>MCP</strong> (Model Context Protocol) is an open standard for exposing tools,
+                            resources and prompts from a server so that any compatible client can use them. It answers
+                            “where does the capability live and who maintains it”.</p>
+                    </div>
+                </details>
+            </section>
+
+            <section id="model">
+                <details open>
+                    <summary>2. Mental model</summary>
+                    <div class="body wide">
+                        <svg viewBox="0 0 760 130" role="img" aria-label="Where capabilities live" width="100%">
+                            <rect x="10" y="20" width="170" height="54" rx="8" /><text x="22" y="44">Built-in
+                                tool</text><text x="22" y="62">Anthropic runs it</text>
+                            <rect x="200" y="20" width="170" height="54" rx="8" /><text x="212" y="44">Custom
+                                tool</text><text x="212" y="62">your app runs it</text>
+                            <rect x="390" y="20" width="170" height="54" rx="8" /><text x="402" y="44">Skill</text><text
+                                x="402" y="62">instructions + scripts</text>
+                            <rect x="580" y="20" width="170" height="54" rx="8" /><text x="592" y="44">MCP
+                                server</text><text x="592" y="62">shared, remote or local</text>
+                            <text x="10" y="108">choose by: where it must run, who maintains it, how Claude discovers
+                                it</text>
+                        </svg>
+                    </div>
+                </details>
+            </section>
+
+            <section id="anatomy">
+                <details open>
+                    <summary>3. Anatomy: designing a tool</summary>
+                    <div class="body wide">
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Part</th>
+                                    <th>What makes it work</th>
+                                </tr>
+                                <tr>
+                                    <td>Name</td>
+                                    <td>Verb plus noun, specific (<code>get_invoice</code>, not <code>data</code>).
+                                        Namespace when tools from many sources mix.</td>
+                                </tr>
+                                <tr>
+                                    <td>Description</td>
+                                    <td>What it does, when to use it, when not to, what each parameter means, what it
+                                        returns. Give formats and an example for identifiers.</td>
+                                </tr>
+                                <tr>
+                                    <td>Schema</td>
+                                    <td>Required vs optional, enums for closed sets, precise types, parameter
+                                        descriptions. Add <code>strict</code> where available (Guide 3).</td>
+                                </tr>
+                                <tr>
+                                    <td>Result</td>
+                                    <td>Only the fields needed for the next step, in a stable structure. Not raw
+                                        database rows or full HTML.</td>
+                                </tr>
+                                <tr>
+                                    <td>Errors</td>
+                                    <td>Structured and instructive: what was wrong, the expected format, whether to
+                                        retry. Send with <code>is_error: true</code>.</td>
+                                </tr>
+                                <tr>
+                                    <td>Approval</td>
+                                    <td>Destructive or external actions pass a gate before running (a hook or an
+                                        approval step), not a prompt request.</td>
+                                </tr>
+                                <tr>
+                                    <td>Tool set</td>
+                                    <td>Few tools with distinct jobs. Overlapping tools confuse selection and every
+                                        definition costs input tokens on every request.</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </section>
+
+            <section id="usage">
+                <details open>
+                    <summary>4. Core usage: a well-shaped tool</summary>
+                    <div class="body wide">
+                        <div class="cb">
+
+                            <pre data-l="py"><code>import re
 
 TOOL = {
   "name": "get_invoice",
@@ -114,25 +762,75 @@ def handle(args, db):
         return {"error": "not_found", "invoice_id": inv_id}, True
     return {k: row[k] for k in ("id", "status", "amount", "due_date")}, False   # minimal result</code></pre>
 
-</div><p><strong>Sample results returned to Claude</strong> by <code>handle()</code>. A shaped success, and a structured error (second element of the tuple is the <code>is_error</code> flag).</p><div class="cb"><pre><code>handle({"invoice_id": "INV-20418"}, db)
+                        </div>
+                        <p><strong>Sample results returned to Claude</strong> by <code>handle()</code>. A shaped
+                            success, and a structured error (second element of the tuple is the <code>is_error</code>
+                            flag).</p>
+                        <div class="cb">
+                            <pre><code>handle({"invoice_id": "INV-20418"}, db)
 -> ({"id": "INV-20418", "status": "paid", "amount": 1250.0, "due_date": "2026-12-15"}, False)
 
 handle({"invoice_id": "Acme Ltd"}, db)
--> ({"error": "invalid_invoice_id", "expected": "INV-##### e.g. INV-20418", "hint": "Ask the user for the invoice id"}, True)</code></pre></div></div></details></section>
+-> ({"error": "invalid_invoice_id", "expected": "INV-##### e.g. INV-20418", "hint": "Ask the user for the invoice id"}, True)</code></pre>
+                        </div>
+                    </div>
+                </details>
+            </section>
 
-<section id="deep"><details open><summary>5. Deep dive</summary><div class="body">
-<h3>Fix the tool, not the prompt</h3><p>When a trace shows wrong arguments, the strongest correction is in the tool’s own description and schema, because that is what the model reads at call time. A global system-prompt rule is weaker, forcing <code>tool_choice</code> does not change the argument, and adding a second lookup tool that accepts the wrong value expands the surface and can return the wrong record. Add an instructive error so Claude can recover instead of telling the user nothing was found.</p>
-<h3>Response shaping</h3><p>Return what the next step needs. A 200-field row, a full page of HTML or a 10,000-row result floods the context window, raises cost and buries the signal. Select fields, truncate with a count (“showing 20 of 340”), and offer a way to page. This is also the first defense against context bloat (Guide 10).</p>
-<h3>Execution side</h3><p>Built-in and server tools run on Anthropic’s side (web search, code execution). Custom (client) tools run in your application, which is where access to your data, credentials and side effects belongs. Where an action is irreversible or external, add an approval pattern: the tool returns “pending approval” or a hook blocks until a human confirms.</p>
-<h3>Tool set performance</h3><p>Keep the set small and non-overlapping. Large definitions are re-sent every request (cache them, Guide 5), and very large catalogs can be loaded on demand with deferred loading or tool search (<em>verify</em> current feature names).</p>
-<h3>MCP servers</h3><p>A server exposes three primitives: <em>tools</em> (functions Claude can call), <em>resources</em> (readable data, like files or records) and <em>prompts</em> (reusable templates). Two common transports: <strong>stdio</strong> (a local subprocess, ideal for desktop and CLI clients) and <strong>HTTP</strong> (Streamable HTTP, with SSE still supported, for remote and shared servers). Remote servers should authenticate, typically with OAuth bearer tokens, and should apply least privilege per token.</p>
-<h3>The Messages API MCP connector</h3><p>You pass <code>mcp_servers</code> (URL, name, optional <code>authorization_token</code>) and a matching <code>mcp_toolset</code> entry in <code>tools</code>, which can allowlist, denylist or configure individual tools. Limits to remember: only <em>tool calls</em> are supported (not resources or prompts), the server must be reachable over public HTTP (a local stdio server cannot be connected directly), and your application handles the OAuth flow and token refresh.</p>
-<div class="call pro"><b>Pro level</b>Treat the descriptions and results of third-party MCP tools as untrusted input. An unvetted server can carry instructions in a tool description or result. Allowlist only the tools you need.</div>
-</div></details></section>
+            <section id="deep">
+                <details open>
+                    <summary>5. Deep dive</summary>
+                    <div class="body">
+                        <h3>Fix the tool, not the prompt</h3>
+                        <p>When a trace shows wrong arguments, the strongest correction is in the tool’s own description
+                            and schema, because that is what the model reads at call time. A global system-prompt rule
+                            is weaker, forcing <code>tool_choice</code> does not change the argument, and adding a
+                            second lookup tool that accepts the wrong value expands the surface and can return the wrong
+                            record. Add an instructive error so Claude can recover instead of telling the user nothing
+                            was found.</p>
+                        <h3>Response shaping</h3>
+                        <p>Return what the next step needs. A 200-field row, a full page of HTML or a 10,000-row result
+                            floods the context window, raises cost and buries the signal. Select fields, truncate with a
+                            count (“showing 20 of 340”), and offer a way to page. This is also the first defense against
+                            context bloat (Guide 10).</p>
+                        <h3>Execution side</h3>
+                        <p>Built-in and server tools run on Anthropic’s side (web search, code execution). Custom
+                            (client) tools run in your application, which is where access to your data, credentials and
+                            side effects belongs. Where an action is irreversible or external, add an approval pattern:
+                            the tool returns “pending approval” or a hook blocks until a human confirms.</p>
+                        <h3>Tool set performance</h3>
+                        <p>Keep the set small and non-overlapping. Large definitions are re-sent every request (cache
+                            them, Guide 5), and very large catalogs can be loaded on demand with deferred loading or
+                            tool search (<em>verify</em> current feature names).</p>
+                        <h3>MCP servers</h3>
+                        <p>A server exposes three primitives: <em>tools</em> (functions Claude can call),
+                            <em>resources</em> (readable data, like files or records) and <em>prompts</em> (reusable
+                            templates). Two common transports: <strong>stdio</strong> (a local subprocess, ideal for
+                            desktop and CLI clients) and <strong>HTTP</strong> (Streamable HTTP, with SSE still
+                            supported, for remote and shared servers). Remote servers should authenticate, typically
+                            with OAuth bearer tokens, and should apply least privilege per token.</p>
+                        <h3>The Messages API MCP connector</h3>
+                        <p>You pass <code>mcp_servers</code> (URL, name, optional <code>authorization_token</code>) and
+                            a matching <code>mcp_toolset</code> entry in <code>tools</code>, which can allowlist,
+                            denylist or configure individual tools. Limits to remember: only <em>tool calls</em> are
+                            supported (not resources or prompts), the server must be reachable over public HTTP (a local
+                            stdio server cannot be connected directly), and your application handles the OAuth flow and
+                            token refresh.</p>
+                        <div class="call pro"><b>Pro level</b>Treat the descriptions and results of third-party MCP
+                            tools as untrusted input. An unvetted server can carry instructions in a tool description or
+                            result. Allowlist only the tools you need.</div>
+                    </div>
+                </details>
+            </section>
 
-<section id="patterns"><details open><summary>6. Patterns</summary><div class="body wide">
-<h3>A. FastMCP server</h3><p>Type hints become the schema and the docstring becomes the description Claude reads.</p>
-<div class="cb"><pre><code>from fastmcp import FastMCP
+            <section id="patterns">
+                <details open>
+                    <summary>6. Patterns</summary>
+                    <div class="body wide">
+                        <h3>A. FastMCP server</h3>
+                        <p>Type hints become the schema and the docstring becomes the description Claude reads.</p>
+                        <div class="cb">
+                            <pre><code>from fastmcp import FastMCP
 mcp = FastMCP("orders")
 
 @mcp.tool
@@ -141,80 +839,278 @@ def get_order_status(order_id: str) -&gt; dict:
     return {"order_id": order_id, "status": "shipped", "eta": "2026-12-12"}
 
 if __name__ == "__main__":
-    mcp.run(transport="http", port=8000)   # remote: Streamable HTTP. Use "stdio" for local clients.</code></pre></div>
-<h3>B. Connecting it from the Messages API</h3>
-<div class="cb"><pre><code>resp = client.beta.messages.create(
+    mcp.run(transport="http", port=8000)   # remote: Streamable HTTP. Use "stdio" for local clients.</code></pre>
+                        </div>
+                        <h3>B. Connecting it from the Messages API</h3>
+                        <div class="cb">
+                            <pre><code>resp = client.beta.messages.create(
     model="claude-sonnet-5-5", max_tokens=1000,
     betas=["mcp-client-2025-11-20"],                       # verify: beta flag may change
     mcp_servers=[{"type": "url", "url": "https://orders.example.com/mcp",
                   "name": "orders", "authorization_token": token}],
     tools=[{"type": "mcp_toolset", "mcp_server_name": "orders"}],
-    messages=[{"role": "user", "content": "Where is order A-1042?"}])</code></pre></div>
-<h3>C. Capability selection</h3><p>Decide in this order:</p>
-<div class="tw"><table>
-<tr><th>If the need is</th><th>Use</th></tr>
-<tr><td>Generic capability Anthropic already runs (web search, code execution)</td><td>Built-in tool</td></tr>
-<tr><td>Your own data or side effects, used by one application</td><td>Custom tool, run in your code</td></tr>
-<tr><td>Repeatable know-how: instructions, templates and scripts, loaded only when relevant</td><td>Skill</td></tr>
-<tr><td>One integration reused by many clients and teams, maintained separately</td><td>MCP server</td></tr>
-</table></div>
-<h3>D. Approval gate</h3><p>A <code>PreToolUse</code> hook (Guide 9) or an approval step in your loop holds destructive tools until a human answers, and denies by default.</p>
-</div></details></section>
+    messages=[{"role": "user", "content": "Where is order A-1042?"}])</code></pre>
+                        </div>
+                        <h3>C. Capability selection</h3>
+                        <p>Decide in this order:</p>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>If the need is</th>
+                                    <th>Use</th>
+                                </tr>
+                                <tr>
+                                    <td>Generic capability Anthropic already runs (web search, code execution)</td>
+                                    <td>Built-in tool</td>
+                                </tr>
+                                <tr>
+                                    <td>Your own data or side effects, used by one application</td>
+                                    <td>Custom tool, run in your code</td>
+                                </tr>
+                                <tr>
+                                    <td>Repeatable know-how: instructions, templates and scripts, loaded only when
+                                        relevant</td>
+                                    <td>Skill</td>
+                                </tr>
+                                <tr>
+                                    <td>One integration reused by many clients and teams, maintained separately</td>
+                                    <td>MCP server</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <h3>D. Approval gate</h3>
+                        <p>A <code>PreToolUse</code> hook (Guide 9) or an approval step in your loop holds destructive
+                            tools until a human answers, and denies by default.</p>
+                    </div>
+                </details>
+            </section>
 
-<section id="anti"><details open><summary>7. Anti-patterns</summary><div class="body">
-<div class="tw"><table><tr><th>Anti-pattern</th><th>Why it fails and what to do instead</th></tr><tr><td>One-line descriptions</td><td>“Looks up an order” gives the model nothing to disambiguate with.</td></tr><tr><td>Returning raw records</td><td>Shape results to the next step.</td></tr><tr><td>A name-based backup tool “just in case”</td><td>It widens the surface and can match the wrong customer.</td></tr><tr><td>Forcing <code>tool_choice</code> to fix bad arguments</td><td>It forces a call, not a correct one.</td></tr><tr><td>Trusting arguments</td><td>Validate every input in code.</td></tr><tr><td>Dozens of overlapping tools</td><td>Merge or remove them.</td></tr><tr><td>Connecting an unvetted MCP server with every tool enabled</td><td>Allowlist and review.</td></tr><tr><td>Building a custom tool for something reusable across teams</td><td>That is what an MCP server is for.</td></tr></table></div>
-</div></details></section>
+            <section id="anti">
+                <details open>
+                    <summary>7. Anti-patterns</summary>
+                    <div class="body">
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Anti-pattern</th>
+                                    <th>Why it fails and what to do instead</th>
+                                </tr>
+                                <tr>
+                                    <td>One-line descriptions</td>
+                                    <td>“Looks up an order” gives the model nothing to disambiguate with.</td>
+                                </tr>
+                                <tr>
+                                    <td>Returning raw records</td>
+                                    <td>Shape results to the next step.</td>
+                                </tr>
+                                <tr>
+                                    <td>A name-based backup tool “just in case”</td>
+                                    <td>It widens the surface and can match the wrong customer.</td>
+                                </tr>
+                                <tr>
+                                    <td>Forcing <code>tool_choice</code> to fix bad arguments</td>
+                                    <td>It forces a call, not a correct one.</td>
+                                </tr>
+                                <tr>
+                                    <td>Trusting arguments</td>
+                                    <td>Validate every input in code.</td>
+                                </tr>
+                                <tr>
+                                    <td>Dozens of overlapping tools</td>
+                                    <td>Merge or remove them.</td>
+                                </tr>
+                                <tr>
+                                    <td>Connecting an unvetted MCP server with every tool enabled</td>
+                                    <td>Allowlist and review.</td>
+                                </tr>
+                                <tr>
+                                    <td>Building a custom tool for something reusable across teams</td>
+                                    <td>That is what an MCP server is for.</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </section>
 
-<section id="checklist"><details open><summary>8. Production checklist</summary><div class="body"><ul><li>Specific names.</li><li>Descriptions with when, when not, formats and an example.</li><li>Strict schemas and enums.</li><li>Server-side argument validation.</li><li>Minimal results with truncation counts.</li><li>Structured, instructive errors.</li><li>Approval gates on destructive actions.</li><li>A small, non-overlapping tool set, cached.</li><li>For MCP: chosen transport, authentication, least-privilege tokens, an allowlist, and logging of every call.</li></ul></div></details></section>
+            <section id="checklist">
+                <details open>
+                    <summary>8. Production checklist</summary>
+                    <div class="body">
+                        <ul>
+                            <li>Specific names.</li>
+                            <li>Descriptions with when, when not, formats and an example.</li>
+                            <li>Strict schemas and enums.</li>
+                            <li>Server-side argument validation.</li>
+                            <li>Minimal results with truncation counts.</li>
+                            <li>Structured, instructive errors.</li>
+                            <li>Approval gates on destructive actions.</li>
+                            <li>A small, non-overlapping tool set, cached.</li>
+                            <li>For MCP: chosen transport, authentication, least-privilege tokens, an allowlist, and
+                                logging of every call.</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
 
-<section id="exam"><details open><summary>9. Exam focus</summary><div class="body">
-<p>Expect traces with wrong arguments, bloated results or unrecoverable errors, and “which mechanism” scenarios. Map the keywords:</p><div class="tw"><table><tr><th>If the scenario says</th><th>Think</th></tr><tr><td>wrong parameter value</td><td>better description, schema and error</td></tr><tr><td>context filling</td><td>response shaping</td></tr><tr><td>reuse across clients</td><td>MCP</td></tr><tr><td>local subprocess</td><td>stdio, remote shared → HTTP</td></tr><tr><td>reusable instructions and scripts</td><td>Skill</td></tr><tr><td>our data and side effects</td><td>custom tool</td></tr><tr><td>irreversible action</td><td>approval gate</td></tr></table></div>
-<div class="call trap"><b>Exam trap</b>“Connect the local stdio server through the Messages API MCP connector.” The connector needs a publicly reachable HTTP server.</div>
-<div class="call trap"><b>Exam trap</b>“The connector exposes resources and prompts too.” Currently only tool calls are supported there.</div>
-</div></details></section>
+            <section id="exam">
+                <details open>
+                    <summary>9. Exam focus</summary>
+                    <div class="body">
+                        <p>Expect traces with wrong arguments, bloated results or unrecoverable errors, and “which
+                            mechanism” scenarios. Map the keywords:</p>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>If the scenario says</th>
+                                    <th>Think</th>
+                                </tr>
+                                <tr>
+                                    <td>wrong parameter value</td>
+                                    <td>better description, schema and error</td>
+                                </tr>
+                                <tr>
+                                    <td>context filling</td>
+                                    <td>response shaping</td>
+                                </tr>
+                                <tr>
+                                    <td>reuse across clients</td>
+                                    <td>MCP</td>
+                                </tr>
+                                <tr>
+                                    <td>local subprocess</td>
+                                    <td>stdio, remote shared → HTTP</td>
+                                </tr>
+                                <tr>
+                                    <td>reusable instructions and scripts</td>
+                                    <td>Skill</td>
+                                </tr>
+                                <tr>
+                                    <td>our data and side effects</td>
+                                    <td>custom tool</td>
+                                </tr>
+                                <tr>
+                                    <td>irreversible action</td>
+                                    <td>approval gate</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="call trap"><b>Exam trap</b>“Connect the local stdio server through the Messages API
+                            MCP connector.” The connector needs a publicly reachable HTTP server.</div>
+                        <div class="call trap"><b>Exam trap</b>“The connector exposes resources and prompts too.”
+                            Currently only tool calls are supported there.</div>
+                    </div>
+                </details>
+            </section>
 
-<section id="practice"><details open><summary>10. Practice</summary><div class="body wide"><span id="score">0 / 0</span>
-<p>Click an answer. Exam-style scenarios.</p>
-<div id="quiz"></div>
-<p><strong>Build exercises:</strong> (1) Rewrite a vague tool description and measure wrong-call rate on 20 prompts. (2) Add structured errors and watch Claude self-correct. (3) Shape a large result and compare token cost. (4) Build a FastMCP server and connect it through the connector. (5) Take one capability and justify built-in, custom, Skill or MCP in two sentences.</p>
-</div></details></section>
+            <section id="practice">
+                <details open>
+                    <summary>10. Practice</summary>
+                    <div class="body wide"><span id="score">0 / 0</span>
+                        <p>Click an answer. Exam-style scenarios.</p>
+                        <div id="quiz"></div>
+                        <p><strong>Build exercises:</strong> (1) Rewrite a vague tool description and measure wrong-call
+                            rate on 20 prompts. (2) Add structured errors and watch Claude self-correct. (3) Shape a
+                            large result and compare token cost. (4) Build a FastMCP server and connect it through the
+                            connector. (5) Take one capability and justify built-in, custom, Skill or MCP in two
+                            sentences.</p>
+                    </div>
+                </details>
+            </section>
 
-<section id="cheat"><details open><summary>11. Cheat sheet</summary><div class="body wide"><div class="tw"><table>
-<tr><th>Problem</th><th>Fix</th></tr>
-<tr><td>Wrong argument values</td><td>Better description, schema, instructive error</td></tr>
-<tr><td>Context bloat from results</td><td>Response shaping</td></tr>
-<tr><td>Destructive action</td><td>Approval gate</td></tr>
-<tr><td>Reuse across clients</td><td>MCP server</td></tr>
-<tr><td>Local vs remote MCP</td><td>stdio vs Streamable HTTP</td></tr>
-<tr><td>Connector limits</td><td>Tools only, public HTTP, you handle OAuth</td></tr>
-<tr><td>Reusable know-how</td><td>Skill</td></tr>
-</table></div></div></details></section>
+            <section id="cheat">
+                <details open>
+                    <summary>11. Cheat sheet</summary>
+                    <div class="body wide">
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Problem</th>
+                                    <th>Fix</th>
+                                </tr>
+                                <tr>
+                                    <td>Wrong argument values</td>
+                                    <td>Better description, schema, instructive error</td>
+                                </tr>
+                                <tr>
+                                    <td>Context bloat from results</td>
+                                    <td>Response shaping</td>
+                                </tr>
+                                <tr>
+                                    <td>Destructive action</td>
+                                    <td>Approval gate</td>
+                                </tr>
+                                <tr>
+                                    <td>Reuse across clients</td>
+                                    <td>MCP server</td>
+                                </tr>
+                                <tr>
+                                    <td>Local vs remote MCP</td>
+                                    <td>stdio vs Streamable HTTP</td>
+                                </tr>
+                                <tr>
+                                    <td>Connector limits</td>
+                                    <td>Tools only, public HTTP, you handle OAuth</td>
+                                </tr>
+                                <tr>
+                                    <td>Reusable know-how</td>
+                                    <td>Skill</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </section>
 
-<section id="read"><details open><summary>12. Further reading</summary><div class="body"><ul><li>Anthropic platform docs: Tool use</li><li>Anthropic platform docs: Tool reference</li><li>Anthropic platform docs: MCP connector</li><li>Anthropic platform docs: Agent Skills overview</li><li>Model Context Protocol specification</li><li>FastMCP and official MCP SDK documentation</li></ul></div></details></section></main></div><script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const RX=/(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
-$$("pre code").forEach(c=>{const t=c.textContent;let o="",i=0,m;RX.lastIndex=0;while((m=RX.exec(t))){o+=esc(t.slice(i,m.index));const k=m[1]?"c":m[2]?"s":m[3]?"k":"n";o+='<span class="'+k+'">'+esc(m[0])+"</span>";i=RX.lastIndex}c.innerHTML=o+esc(t.slice(i))});
-const toc=$("#toc");$$("main section").forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.textContent=s.querySelector("summary").textContent;toc.appendChild(a)});
-const links=$$("#toc a");
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-15% 0px -75% 0px"});
-$$("main section").forEach(s=>io.observe(s));
-$("#th").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
-$("#q").oninput=e=>{const v=e.target.value.toLowerCase();$$("main section").forEach((s,i)=>{const hit=!v||s.textContent.toLowerCase().includes(v);s.classList.toggle("hide",!hit);if(links[i])links[i].classList.toggle("hide",!hit)})};
-$$(".cb").forEach(w=>{const b=document.createElement("button");b.className="cp";b.textContent="Copy";b.onclick=()=>{const p=[...w.querySelectorAll("pre")].find(x=>!x.classList.contains("hide"));navigator.clipboard&&navigator.clipboard.writeText(p.textContent).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)})};w.appendChild(b);
-w.querySelectorAll(".bar .btn").forEach(t=>t.onclick=()=>{w.querySelectorAll(".bar .btn").forEach(x=>x.setAttribute("aria-pressed",x===t));w.querySelectorAll("pre").forEach(p=>p.classList.toggle("hide",p.dataset.l!==t.dataset.l))})});
-const Q=[
-["A get_invoice tool described only as “Gets an invoice” is often called with a customer name instead of the invoice id. Which revision most reliably fixes it?",["Rewrite the description and parameter doc to state the id format with an example, ask for the id if missing, and return a structured error naming the expected format","Add a system-prompt rule about identifiers","Force tool_choice on every turn","Add a second tool that looks up invoices by name"],0,"The description and schema are what the model reads when deciding arguments, and an instructive error lets it recover."],
-["Your platform team wants one ticketing integration usable from Claude apps, IDE agents and your own agents. Best mechanism?",["An MCP server","A custom tool in each application","A Skill","A longer system prompt"],0,"MCP exposes one maintained integration to any compatible client."],
-["Repeatable instructions and scripts for producing a branded report, loaded only when relevant. Best mechanism?",["A Skill","A built-in tool","An MCP resource","A larger context window"],0,"Skills package instructions and scripts that Claude loads on demand."],
-["Which server setup can the Messages API MCP connector reach?",["A publicly reachable Streamable HTTP or SSE server","A local stdio subprocess","Any file on disk","A private network host with no exposure"],0,"The connector needs a publicly exposed HTTP server; local stdio cannot be connected directly."],
-["A tool returns a 200-field record and the context window fills quickly. Best fix?",["Shape the result to the few fields the next step needs","Raise max_tokens","Lower temperature","Add more tools"],0,"Minimal, actionable results protect context, cost and focus."],
-["Which MCP features does the Messages API MCP connector currently use?",["Tool calls only","Tools, resources and prompts","Resources only","Prompts only"],0,"The connector exposes MCP tools; resources and prompts are not supported there."],
-["An agent can delete customer records. Management wants human sign-off every time. Best control?",["An approval gate enforced in code before the tool runs","A system prompt asking Claude to be careful","Lower temperature","A longer tool description"],0,"Destructive actions need deterministic enforcement, not a request."]];
+            <section id="read">
+                <details open>
+                    <summary>12. Further reading</summary>
+                    <div class="body">
+                        <ul>
+                            <li>Anthropic platform docs: Tool use</li>
+                            <li>Anthropic platform docs: Tool reference</li>
+                            <li>Anthropic platform docs: MCP connector</li>
+                            <li>Anthropic platform docs: Agent Skills overview</li>
+                            <li>Model Context Protocol specification</li>
+                            <li>FastMCP and official MCP SDK documentation</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+        </main>
+    </div>
+    <script>
+        const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+        const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const RX = /(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
+        $$("pre code").forEach(c => { const t = c.textContent; let o = "", i = 0, m; RX.lastIndex = 0; while ((m = RX.exec(t))) { o += esc(t.slice(i, m.index)); const k = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "n"; o += '<span class="' + k + '">' + esc(m[0]) + "</span>"; i = RX.lastIndex } c.innerHTML = o + esc(t.slice(i)) });
+        const toc = $("#toc"); $$("main section").forEach(s => { const a = document.createElement("a"); a.href = "#" + s.id; a.textContent = s.querySelector("summary").textContent; toc.appendChild(a) });
+        const links = $$("#toc a");
+        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle("on", l.getAttribute("href") === "#" + e.target.id)) }), { rootMargin: "-15% 0px -75% 0px" });
+        $$("main section").forEach(s => io.observe(s));
+        $("#th").onclick = () => { const r = document.documentElement, d = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches); r.dataset.theme = d ? "light" : "dark" };
+        $("#q").oninput = e => { const v = e.target.value.toLowerCase(); $$("main section").forEach((s, i) => { const hit = !v || s.textContent.toLowerCase().includes(v); s.classList.toggle("hide", !hit); if (links[i]) links[i].classList.toggle("hide", !hit) }) };
+        $$(".cb").forEach(w => {
+            const b = document.createElement("button"); b.className = "cp"; b.textContent = "Copy"; b.onclick = () => { const p = [...w.querySelectorAll("pre")].find(x => !x.classList.contains("hide")); navigator.clipboard && navigator.clipboard.writeText(p.textContent).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1200) }) }; w.appendChild(b);
+            w.querySelectorAll(".bar .btn").forEach(t => t.onclick = () => { w.querySelectorAll(".bar .btn").forEach(x => x.setAttribute("aria-pressed", x === t)); w.querySelectorAll("pre").forEach(p => p.classList.toggle("hide", p.dataset.l !== t.dataset.l)) })
+        });
+        const Q = [
+            ["A get_invoice tool described only as “Gets an invoice” is often called with a customer name instead of the invoice id. Which revision most reliably fixes it?", ["Rewrite the description and parameter doc to state the id format with an example, ask for the id if missing, and return a structured error naming the expected format", "Add a system-prompt rule about identifiers", "Force tool_choice on every turn", "Add a second tool that looks up invoices by name"], 0, "The description and schema are what the model reads when deciding arguments, and an instructive error lets it recover."],
+            ["Your platform team wants one ticketing integration usable from Claude apps, IDE agents and your own agents. Best mechanism?", ["An MCP server", "A custom tool in each application", "A Skill", "A longer system prompt"], 0, "MCP exposes one maintained integration to any compatible client."],
+            ["Repeatable instructions and scripts for producing a branded report, loaded only when relevant. Best mechanism?", ["A Skill", "A built-in tool", "An MCP resource", "A larger context window"], 0, "Skills package instructions and scripts that Claude loads on demand."],
+            ["Which server setup can the Messages API MCP connector reach?", ["A publicly reachable Streamable HTTP or SSE server", "A local stdio subprocess", "Any file on disk", "A private network host with no exposure"], 0, "The connector needs a publicly exposed HTTP server; local stdio cannot be connected directly."],
+            ["A tool returns a 200-field record and the context window fills quickly. Best fix?", ["Shape the result to the few fields the next step needs", "Raise max_tokens", "Lower temperature", "Add more tools"], 0, "Minimal, actionable results protect context, cost and focus."],
+            ["Which MCP features does the Messages API MCP connector currently use?", ["Tool calls only", "Tools, resources and prompts", "Resources only", "Prompts only"], 0, "The connector exposes MCP tools; resources and prompts are not supported there."],
+            ["An agent can delete customer records. Management wants human sign-off every time. Best control?", ["An approval gate enforced in code before the tool runs", "A system prompt asking Claude to be careful", "Lower temperature", "A longer tool description"], 0, "Destructive actions need deterministic enforcement, not a request."]];
 
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let sc=0,ans=0;const qz=$("#quiz");
-if(qz&&typeof Q!=="undefined")Q.forEach((q,i)=>{const d=document.createElement("div");d.className="q";const h=document.createElement("strong");h.textContent="Q"+(i+1)+". "+q[0];d.appendChild(h);const right=q[1][q[2]];
-shuffle(q[1]).forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>{if(d.classList.contains("done"))return;d.classList.add("done");ans++;if(o===right){sc++;b.classList.add("ok")}else{b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x=>x.textContent===right).classList.add("ok")}$("#score").textContent=sc+" / "+ans};d.appendChild(b)});
-const e=document.createElement("div");e.className="ex";e.textContent="Why: "+q[3];d.appendChild(e);qz.appendChild(d)});
-</script></body></html>
+        const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
+        let sc = 0, ans = 0; const qz = $("#quiz");
+        if (qz && typeof Q !== "undefined") Q.forEach((q, i) => {
+            const d = document.createElement("div"); d.className = "q"; const h = document.createElement("strong"); h.textContent = "Q" + (i + 1) + ". " + q[0]; d.appendChild(h); const right = q[1][q[2]];
+            shuffle(q[1]).forEach(o => { const b = document.createElement("button"); b.className = "opt"; b.textContent = o; b.onclick = () => { if (d.classList.contains("done")) return; d.classList.add("done"); ans++; if (o === right) { sc++; b.classList.add("ok") } else { b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x => x.textContent === right).classList.add("ok") } $("#score").textContent = sc + " / " + ans }; d.appendChild(b) });
+            const e = document.createElement("div"); e.className = "ex"; e.textContent = "Why: " + q[3]; d.appendChild(e); qz.appendChild(d)
+        });
+    </script>
+</body>
+
+</html>

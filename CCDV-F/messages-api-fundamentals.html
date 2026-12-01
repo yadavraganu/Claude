@@ -1,127 +1,852 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Messages API Fundamentals · CCDV-F Guides</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"><style>
-:root{--bg:#faf9f5;--panel:#fff;--ink:#141413;--mute:#6b6a63;--line:#e8e6dc;--acc:#d97757;--accd:#b85c3d;--soft:#fbeee8;--code:#1f1e1d;--ci:#ece9df;--tip:#eef2e8;--tipb:#788c5d;--warn:#fbf1de;--warnb:#d9a441;--trap:#fbe9e4;--trapb:#cf5a43;--pro:#e8eff6;--prob:#6a9bcc;--sh:0 1px 2px #1414130d,0 4px 14px #14141308}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:14px;padding:0 22px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.logo{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center;color:#fff;font:700 15px Newsreader,serif}
-header b{font-weight:600;font-size:15px}header span{color:var(--mute);font-size:14px}
-.sp{flex:1}
-.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 12px;font:500 13px Inter,sans-serif;cursor:pointer}
-.btn:hover{border-color:var(--acc)}
-.wrap{display:grid;grid-template-columns:288px minmax(0,1fr);max-width:1200px;margin:0 auto}
-aside{position:sticky;top:56px;align-self:start;height:calc(100vh - 56px);overflow:auto;padding:20px 16px 40px 22px;border-right:1px solid var(--line);font-size:14px}
-aside h4{margin:18px 0 6px;font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-input[type=search]{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:14px Inter}
-aside a{display:block;padding:5px 10px;margin:1px 0;color:var(--mute);text-decoration:none;border-radius:8px;line-height:1.4}
-aside a:hover{background:var(--soft);color:var(--ink)}
-aside a.on{background:var(--soft);color:var(--accd);font-weight:600}
-a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-main{padding:34px 40px 90px;min-width:0;max-width:900px}
-h1{font:600 2.5rem/1.15 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0 0 8px}
-.eyebrow{font:600 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.chips span{font:500 12px Inter;background:var(--soft);color:var(--accd);padding:2px 10px;border-radius:99px}
-main>p{color:var(--mute);font-size:1.05rem}
-section{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:18px 0;box-shadow:var(--sh)}
-section>details>summary{padding:16px 22px;cursor:pointer;font:600 1.3rem Newsreader,Georgia,serif;list-style:none;letter-spacing:-.01em}
-section>details>summary::before{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg);margin-right:12px;transition:transform .15s}
-section>details[open]>summary::before{transform:rotate(45deg)}
-.body{padding:0 22px 20px}.body.wide{max-width:none}
-p{margin:.7em 0}strong{font-weight:600}
-code{font:.84em "Fira Code",ui-monospace,monospace;background:var(--soft);color:var(--accd);padding:1px 6px;border-radius:5px}
-.cb{position:relative;margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--code)}
-.bar{display:flex;gap:4px;padding:8px 10px;background:#ffffff0d;border-bottom:1px solid #ffffff14}
-.bar .btn{background:transparent;color:#a9a69b;border:0;padding:3px 10px;font-size:12px}
-.bar .btn[aria-pressed=true]{background:#ffffff1c;color:#fff}
-pre{margin:0;padding:16px;overflow-x:auto;color:var(--ci);font:13.5px/1.6 "Fira Code",ui-monospace,monospace}
-pre code{background:none;color:inherit;padding:0;font-size:inherit}
-.cp{position:absolute;right:10px;top:7px;background:#ffffff1a;color:#d9d6cb;border:0;border-radius:6px;padding:2px 9px;font:12px Inter;cursor:pointer;z-index:2}
-.k{color:#e8906f}.s{color:#a9c58a}.c{color:#8a877c;font-style:italic}.n{color:#8fb7dc}
-.hide{display:none}
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
-table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px}
-th{background:var(--soft);text-align:left;font:600 12px Inter;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
-th,td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}
-.call{border-radius:10px;padding:10px 16px;margin:14px 0;font-size:15px;border:1px solid;border-left-width:4px}
-.call b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
-.tip{background:var(--tip);border-color:var(--tipb)}.warn{background:var(--warn);border-color:var(--warnb)}.trap{background:var(--trap);border-color:var(--trapb)}.pro{background:var(--pro);border-color:var(--prob)}
-.q{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;background:var(--bg)}
-.q button.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:9px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;font:15px Inter;cursor:pointer}
-.q button.opt:hover{border-color:var(--acc)}
-.q button.ok{background:var(--tip);border-color:var(--tipb)}.q button.bad{background:var(--trap);border-color:var(--trapb)}
-.ex{display:none;font-size:14.5px;margin-top:6px;color:var(--mute)}.q.done .ex{display:block}
-#score{float:right;background:var(--acc);color:#fff;padding:3px 14px;border-radius:99px;font:600 14px Inter}
-svg{max-width:100%;height:auto}svg text{fill:var(--ink);font:13px "Fira Code",monospace}svg rect{fill:var(--soft);stroke:var(--acc);stroke-width:1.5}svg path{stroke:var(--mute);stroke-width:1.6;fill:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:18px 0}
-.card{display:block;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);box-shadow:var(--sh)}
-.card:hover{border-color:var(--acc)}.card b{display:block;font:600 1.1rem Newsreader,serif}.card small{color:var(--mute)}
-@media (max-width:900px){.wrap{display:block}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}main{padding:22px 16px 60px}h1{font-size:1.9rem}}
-@media print{header,aside,.cp,.bar{display:none}.wrap{display:block}section{box-shadow:none;break-inside:avoid}body{background:#fff;color:#000}}
-h3{font:600 1.05rem Inter,system-ui,sans-serif;margin:1.5em 0 .25em;color:var(--ink)}</style></head><body><header><div class="logo">C</div><b>CCDV-F Study Guides</b><span>Messages API Fundamentals</span><div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button></header><div class="wrap"><aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search"><h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html" class="on">1. Messages API Fundamentals</a><a href="streaming-and-token-management.html">2. Streaming and Tokens</a><a href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a href="tool-use-and-agent-loops.html">4. Tool Use and Agent Loops</a><a href="prompt-caching-and-batches.html">5. Prompt Caching and Batches</a><a href="thinking-vision-files-citations.html">6. Thinking, Vision, Files, Citations</a><a href="production-readiness.html">7. Production Readiness</a><a href="mock-exam-and-review.html">8. Mock Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents and Workflows</a><a href="context-models-and-cost.html">10. Context, Models and Cost</a><a href="tools-and-mcp.html">11. Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and Debugging</a><a href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a href="security-and-safety.html">14. Security and Safety</a><a href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a href="full-mock-exam.html">15. Full Mock Exam (CCDV-F)</a><h4>On this page</h4><div id="toc"></div></aside><main><div class="eyebrow">Guide 1 · Claude Certified Developer – Foundations</div><h1>Messages API Fundamentals</h1>
-<div class="chips"><span>D2</span></div>
-<p>The request and response contract everything else in the Anthropic platform builds on. Read this guide before tool use, caching, batches or agents: each of those is a variation on the same <code>POST /v1/messages</code> call.</p>
-<div class="call warn"><b>Verify before you rely on it</b>Model IDs, beta flags and sampling-parameter rules change quickly. This guide was checked against the stop-reason documentation on platform.claude.com (Nov 2026), which uses <code>claude-opus-5-5</code> in its examples. Items marked <em>verify</em> were not confirmed against the live API reference: check them there.</div>
+<!DOCTYPE html>
+<html lang="en">
 
-<section id="overview"><details open><summary>1. Overview</summary><div class="body wide">
-<p>The Messages API is a single stateless HTTP endpoint. You send a list of conversation turns plus configuration, and you receive one assistant message made of typed content blocks. It exists as one general primitive so that chat, extraction, classification, tool use, vision and agents all share the same shape: what changes between them is which content blocks you put in and read out.</p>
-<p>The word that matters most is <em>stateless</em>. Claude remembers nothing between calls. “Conversation memory” is your application re-sending the full history each time, which is why token cost grows with every turn and why context management becomes a real engineering topic later.</p>
-<div class="tw"><table>
-<tr><th>At a glance</th><th>Detail</th></tr>
-<tr><td>Endpoint</td><td><code>POST /v1/messages</code></td></tr>
-<tr><td>Headers</td><td><code>x-api-key</code>, <code>anthropic-version</code>, <code>content-type: application/json</code></td></tr>
-<tr><td>Required fields</td><td><code>model</code>, <code>max_tokens</code>, <code>messages</code></td></tr>
-<tr><td>Memory</td><td>None server-side: you resend the history every call</td></tr>
-<tr><td>Output</td><td>One assistant message: an array of typed content blocks</td></tr>
-</table></div>
-</div></details></section>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Messages API Fundamentals · CCDV-F Guides</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --panel: #fff;
+      --ink: #141413;
+      --mute: #6b6a63;
+      --line: #e8e6dc;
+      --acc: #d97757;
+      --accd: #b85c3d;
+      --soft: #fbeee8;
+      --code: #1f1e1d;
+      --ci: #ece9df;
+      --tip: #eef2e8;
+      --tipb: #788c5d;
+      --warn: #fbf1de;
+      --warnb: #d9a441;
+      --trap: #fbe9e4;
+      --trapb: #cf5a43;
+      --pro: #e8eff6;
+      --prob: #6a9bcc;
+      --sh: 0 1px 2px #1414130d, 0 4px 14px #14141308
+    }
 
-<section id="model"><details open><summary>2. Mental model</summary><div class="body wide">
-<p>Think of each call as a pure function: <code>(model, system, messages, settings) → message</code>. Nothing lives server-side except what you cache deliberately.</p>
-<svg viewBox="0 0 760 130" role="img" aria-label="Request flow diagram" width="100%">
-<rect x="10" y="30" width="150" height="60" rx="8"/><text x="28" y="65">Your app</text>
-<rect x="300" y="30" width="170" height="60" rx="8"/><text x="320" y="55">POST /v1/messages</text><text x="320" y="75">(stateless)</text>
-<rect x="600" y="30" width="150" height="60" rx="8"/><text x="618" y="65">Message</text>
-<path d="M160 50H300M470 50H600M675 90V115H85V90"/>
-<text x="190" y="42">request</text><text x="500" y="42">response</text><text x="250" y="110">append reply, send full history next turn</text>
-</svg>
-</div></details></section>
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #1a1918;
+        --panel: #232220;
+        --ink: #f0eee6;
+        --mute: #a3a198;
+        --line: #38362f;
+        --acc: #e8906f;
+        --accd: #e8906f;
+        --soft: #35251f;
+        --code: #121110;
+        --tip: #232d1f;
+        --warn: #33290f;
+        --trap: #35201b;
+        --pro: #1c2733;
+        color-scheme: dark
+      }
+    }
 
-<section id="anatomy"><details open><summary>3. Anatomy: every field that matters</summary><div class="body wide">
-<p>Three fields are required: <code>model</code>, <code>max_tokens</code> and <code>messages</code>. Everything else is optional.</p>
-<p><strong>Request fields</strong></p>
-<div class="tw"><table>
-<tr><th>Field</th><th>Type</th><th>Notes and gotchas</th></tr>
-<tr><td><code>model</code></td><td>string</td><td>Pin an explicit ID such as <code>claude-sonnet-5-5</code>, <code>claude-opus-5-5</code> or <code>claude-haiku-5-5</code>. Avoid unpinned aliases in production.</td></tr>
-<tr><td><code>max_tokens</code></td><td>int, required</td><td>A hard ceiling on output, not a target. Hitting it gives <code>stop_reason: "max_tokens"</code> with a truncated answer, and you still pay for what was generated.</td></tr>
-<tr><td><code>messages</code></td><td>array</td><td>Alternating <code>user</code> and <code>assistant</code> turns. Content is a string or an array of blocks (text, image, document, tool_use, tool_result, thinking). Consecutive same-role turns are merged.</td></tr>
-<tr><td><code>system</code></td><td>string or blocks</td><td>Top level, <strong>not</strong> a message role. Blocks form lets you attach cache controls.</td></tr>
-<tr><td><code>temperature</code></td><td>0.0–1.0</td><td>Default 1.0. Use near 0 for extraction and classification. <em>Verify</em>: some newer models restrict or ignore sampling parameters.</td></tr>
-<tr><td><code>top_p</code>, <code>top_k</code></td><td>number</td><td>Alternative sampling controls. Tune temperature or top_p, not both.</td></tr>
-<tr><td><code>stop_sequences</code></td><td>string[]</td><td>Custom strings that end generation. The matched string is returned in <code>stop_sequence</code>.</td></tr>
-<tr><td><code>stream</code></td><td>bool</td><td>Switches the response to server-sent events.</td></tr>
-<tr><td><code>metadata.user_id</code></td><td>string</td><td>Opaque end-user identifier for abuse tracking. Never put an email or name here.</td></tr>
-<tr><td><code>tools</code>, <code>tool_choice</code>, <code>thinking</code></td><td>varies</td><td>Features built on the same call: tool use, tool selection control and extended thinking.</td></tr>
-</table></div>
-<p><strong>Response fields</strong></p>
-<div class="tw"><table>
-<tr><th>Field</th><th>Type</th><th>Notes</th></tr>
-<tr><td><code>id</code></td><td>string</td><td>Unique message id. Log it: it is the handle support and debugging need.</td></tr>
-<tr><td><code>type</code></td><td>string</td><td>Always <code>"message"</code>.</td></tr>
-<tr><td><code>role</code></td><td>string</td><td>Always <code>"assistant"</code>.</td></tr>
-<tr><td><code>content</code></td><td>array</td><td>Typed content blocks (text, tool_use, thinking and so on). Never assume the first block is text.</td></tr>
-<tr><td><code>model</code></td><td>string</td><td>The model that produced the response.</td></tr>
-<tr><td><code>stop_reason</code></td><td>string</td><td>Why generation ended. Your control-flow signal.</td></tr>
-<tr><td><code>stop_sequence</code></td><td>string or null</td><td>The custom stop string that fired, if any.</td></tr>
-<tr><td><code>usage</code></td><td>object</td><td><code>input_tokens</code>, <code>output_tokens</code>, plus cache counters when caching is used.</td></tr>
-</table></div>
-<div class="call tip"><b>Tip</b>Headers are <code>x-api-key</code>, <code>anthropic-version</code> and <code>content-type: application/json</code>. The official SDKs set the version header for you, so you rarely write it by hand.</div>
-</div></details></section>
+    :root[data-theme="dark"] {
+      --bg: #1a1918;
+      --panel: #232220;
+      --ink: #f0eee6;
+      --mute: #a3a198;
+      --line: #38362f;
+      --acc: #e8906f;
+      --accd: #e8906f;
+      --soft: #35251f;
+      --code: #121110;
+      --tip: #232d1f;
+      --warn: #33290f;
+      --trap: #35201b;
+      --pro: #1c2733;
+      color-scheme: dark
+    }
 
-<section id="usage"><details open><summary>4. Core usage</summary><div class="body wide">
-<p>The minimal call. Note that <code>content</code> is a list, so you read the text block, not the response itself.</p>
-<div class="cb">
-<pre data-l="py"><code>import anthropic  # pip install anthropic
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.7 Inter, system-ui, -apple-system, "Segoe UI", sans-serif
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 22px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .logo {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--acc);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font: 700 15px Newsreader, serif
+    }
+
+    header b {
+      font-weight: 600;
+      font-size: 15px
+    }
+
+    header span {
+      color: var(--mute);
+      font-size: 14px
+    }
+
+    .sp {
+      flex: 1
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font: 500 13px Inter, sans-serif;
+      cursor: pointer
+    }
+
+    .btn:hover {
+      border-color: var(--acc)
+    }
+
+    .wrap {
+      display: grid;
+      grid-template-columns: 288px minmax(0, 1fr);
+      max-width: 1200px;
+      margin: 0 auto
+    }
+
+    aside {
+      position: sticky;
+      top: 56px;
+      align-self: start;
+      height: calc(100vh - 56px);
+      overflow: auto;
+      padding: 20px 16px 40px 22px;
+      border-right: 1px solid var(--line);
+      font-size: 14px
+    }
+
+    aside h4 {
+      margin: 18px 0 6px;
+      font: 600 11px Inter;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--mute)
+    }
+
+    input[type=search] {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      color: var(--ink);
+      font: 14px Inter
+    }
+
+    aside a {
+      display: block;
+      padding: 5px 10px;
+      margin: 1px 0;
+      color: var(--mute);
+      text-decoration: none;
+      border-radius: 8px;
+      line-height: 1.4
+    }
+
+    aside a:hover {
+      background: var(--soft);
+      color: var(--ink)
+    }
+
+    aside a.on {
+      background: var(--soft);
+      color: var(--accd);
+      font-weight: 600
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    summary:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--acc);
+      outline-offset: 2px
+    }
+
+    main {
+      padding: 34px 40px 90px;
+      min-width: 0;
+      max-width: 900px
+    }
+
+    h1 {
+      font: 600 2.5rem/1.15 Newsreader, Georgia, serif;
+      letter-spacing: -.02em;
+      margin: 0 0 8px
+    }
+
+    .eyebrow {
+      font: 600 12px Inter;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--acc);
+      margin-bottom: 8px
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 0 0 14px
+    }
+
+    .chips span {
+      font: 500 12px Inter;
+      background: var(--soft);
+      color: var(--accd);
+      padding: 2px 10px;
+      border-radius: 99px
+    }
+
+    main>p {
+      color: var(--mute);
+      font-size: 1.05rem
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin: 18px 0;
+      box-shadow: var(--sh)
+    }
+
+    section>details>summary {
+      padding: 16px 22px;
+      cursor: pointer;
+      font: 600 1.3rem Newsreader, Georgia, serif;
+      list-style: none;
+      letter-spacing: -.01em
+    }
+
+    section>details>summary::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid var(--acc);
+      border-bottom: 2px solid var(--acc);
+      transform: rotate(-45deg);
+      margin-right: 12px;
+      transition: transform .15s
+    }
+
+    section>details[open]>summary::before {
+      transform: rotate(45deg)
+    }
+
+    .body {
+      padding: 0 22px 20px
+    }
+
+    .body.wide {
+      max-width: none
+    }
+
+    p {
+      margin: .7em 0
+    }
+
+    strong {
+      font-weight: 600
+    }
+
+    code {
+      font: .84em "Fira Code", ui-monospace, monospace;
+      background: var(--soft);
+      color: var(--accd);
+      padding: 1px 6px;
+      border-radius: 5px
+    }
+
+    .cb {
+      position: relative;
+      margin: 14px 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--code)
+    }
+
+    .bar {
+      display: flex;
+      gap: 4px;
+      padding: 8px 10px;
+      background: #ffffff0d;
+      border-bottom: 1px solid #ffffff14
+    }
+
+    .bar .btn {
+      background: transparent;
+      color: #a9a69b;
+      border: 0;
+      padding: 3px 10px;
+      font-size: 12px
+    }
+
+    .bar .btn[aria-pressed=true] {
+      background: #ffffff1c;
+      color: #fff
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      color: var(--ci);
+      font: 13.5px/1.6 "Fira Code", ui-monospace, monospace
+    }
+
+    pre code {
+      background: none;
+      color: inherit;
+      padding: 0;
+      font-size: inherit
+    }
+
+    .cp {
+      position: absolute;
+      right: 10px;
+      top: 7px;
+      background: #ffffff1a;
+      color: #d9d6cb;
+      border: 0;
+      border-radius: 6px;
+      padding: 2px 9px;
+      font: 12px Inter;
+      cursor: pointer;
+      z-index: 2
+    }
+
+    .k {
+      color: #e8906f
+    }
+
+    .s {
+      color: #a9c58a
+    }
+
+    .c {
+      color: #8a877c;
+      font-style: italic
+    }
+
+    .n {
+      color: #8fb7dc
+    }
+
+    .hide {
+      display: none
+    }
+
+    .tw {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin: 12px 0
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14.5px;
+      min-width: 520px
+    }
+
+    th {
+      background: var(--soft);
+      text-align: left;
+      font: 600 12px Inter;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--mute)
+    }
+
+    th,
+    td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top
+    }
+
+    tr:last-child td {
+      border-bottom: 0
+    }
+
+    .call {
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin: 14px 0;
+      font-size: 15px;
+      border: 1px solid;
+      border-left-width: 4px
+    }
+
+    .call b {
+      display: block;
+      font-size: 12px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 2px
+    }
+
+    .tip {
+      background: var(--tip);
+      border-color: var(--tipb)
+    }
+
+    .warn {
+      background: var(--warn);
+      border-color: var(--warnb)
+    }
+
+    .trap {
+      background: var(--trap);
+      border-color: var(--trapb)
+    }
+
+    .pro {
+      background: var(--pro);
+      border-color: var(--prob)
+    }
+
+    .q {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 12px 0;
+      background: var(--bg)
+    }
+
+    .q button.opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 7px 0;
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 9px;
+      font: 15px Inter;
+      cursor: pointer
+    }
+
+    .q button.opt:hover {
+      border-color: var(--acc)
+    }
+
+    .q button.ok {
+      background: var(--tip);
+      border-color: var(--tipb)
+    }
+
+    .q button.bad {
+      background: var(--trap);
+      border-color: var(--trapb)
+    }
+
+    .ex {
+      display: none;
+      font-size: 14.5px;
+      margin-top: 6px;
+      color: var(--mute)
+    }
+
+    .q.done .ex {
+      display: block
+    }
+
+    #score {
+      float: right;
+      background: var(--acc);
+      color: #fff;
+      padding: 3px 14px;
+      border-radius: 99px;
+      font: 600 14px Inter
+    }
+
+    svg {
+      max-width: 100%;
+      height: auto
+    }
+
+    svg text {
+      fill: var(--ink);
+      font: 13px "Fira Code", monospace
+    }
+
+    svg rect {
+      fill: var(--soft);
+      stroke: var(--acc);
+      stroke-width: 1.5
+    }
+
+    svg path {
+      stroke: var(--mute);
+      stroke-width: 1.6;
+      fill: none
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+      margin: 18px 0
+    }
+
+    .card {
+      display: block;
+      padding: 16px 18px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      text-decoration: none;
+      color: var(--ink);
+      box-shadow: var(--sh)
+    }
+
+    .card:hover {
+      border-color: var(--acc)
+    }
+
+    .card b {
+      display: block;
+      font: 600 1.1rem Newsreader, serif
+    }
+
+    .card small {
+      color: var(--mute)
+    }
+
+    @media (max-width:900px) {
+      .wrap {
+        display: block
+      }
+
+      aside {
+        position: static;
+        height: auto;
+        border: 0;
+        border-bottom: 1px solid var(--line)
+      }
+
+      main {
+        padding: 22px 16px 60px
+      }
+
+      h1 {
+        font-size: 1.9rem
+      }
+    }
+
+    @media print {
+
+      header,
+      aside,
+      .cp,
+      .bar {
+        display: none
+      }
+
+      .wrap {
+        display: block
+      }
+
+      section {
+        box-shadow: none;
+        break-inside: avoid
+      }
+
+      body {
+        background: #fff;
+        color: #000
+      }
+    }
+
+    h3 {
+      font: 600 1.05rem Inter, system-ui, sans-serif;
+      margin: 1.5em 0 .25em;
+      color: var(--ink)
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo">C</div><b>CCDV-F Study Guides</b><span>Messages API Fundamentals</span>
+    <div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button>
+  </header>
+  <div class="wrap">
+    <aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search">
+      <h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html" class="on">1. Messages
+        API Fundamentals</a><a href="streaming-and-token-management.html">2. Streaming and Tokens</a><a
+        href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a
+        href="tool-use-and-agent-loops.html">4. Tool Use and Agent Loops</a><a href="prompt-caching-and-batches.html">5.
+        Prompt Caching and Batches</a><a href="thinking-vision-files-citations.html">6. Thinking, Vision, Files,
+        Citations</a><a href="production-readiness.html">7. Production Readiness</a><a
+        href="mock-exam-and-review.html">8. Mock Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents
+        and Workflows</a><a href="context-models-and-cost.html">10. Context, Models and Cost</a><a
+        href="tools-and-mcp.html">11. Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and
+        Debugging</a><a href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a
+        href="security-and-safety.html">14. Security and Safety</a><a
+        href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a
+        href="full-mock-exam.html">15. Full Mock Exam (CCDV-F)</a>
+      <h4>On this page</h4>
+      <div id="toc"></div>
+    </aside>
+    <main>
+      <div class="eyebrow">Guide 1 · Claude Certified Developer – Foundations</div>
+      <h1>Messages API Fundamentals</h1>
+      <div class="chips"><span>D2</span></div>
+      <p>The request and response contract everything else in the Anthropic platform builds on. Read this guide before
+        tool use, caching, batches or agents: each of those is a variation on the same <code>POST /v1/messages</code>
+        call.</p>
+      <div class="call warn"><b>Verify before you rely on it</b>Model IDs, beta flags and sampling-parameter rules
+        change quickly. This guide was checked against the stop-reason documentation on platform.claude.com (Nov 2026),
+        which uses <code>claude-opus-5-5</code> in its examples. Items marked <em>verify</em> were not confirmed against
+        the live API reference: check them there.</div>
+
+      <section id="overview">
+        <details open>
+          <summary>1. Overview</summary>
+          <div class="body wide">
+            <p>The Messages API is a single stateless HTTP endpoint. You send a list of conversation turns plus
+              configuration, and you receive one assistant message made of typed content blocks. It exists as one
+              general primitive so that chat, extraction, classification, tool use, vision and agents all share the same
+              shape: what changes between them is which content blocks you put in and read out.</p>
+            <p>The word that matters most is <em>stateless</em>. Claude remembers nothing between calls. “Conversation
+              memory” is your application re-sending the full history each time, which is why token cost grows with
+              every turn and why context management becomes a real engineering topic later.</p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>At a glance</th>
+                  <th>Detail</th>
+                </tr>
+                <tr>
+                  <td>Endpoint</td>
+                  <td><code>POST /v1/messages</code></td>
+                </tr>
+                <tr>
+                  <td>Headers</td>
+                  <td><code>x-api-key</code>, <code>anthropic-version</code>,
+                    <code>content-type: application/json</code></td>
+                </tr>
+                <tr>
+                  <td>Required fields</td>
+                  <td><code>model</code>, <code>max_tokens</code>, <code>messages</code></td>
+                </tr>
+                <tr>
+                  <td>Memory</td>
+                  <td>None server-side: you resend the history every call</td>
+                </tr>
+                <tr>
+                  <td>Output</td>
+                  <td>One assistant message: an array of typed content blocks</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section id="model">
+        <details open>
+          <summary>2. Mental model</summary>
+          <div class="body wide">
+            <p>Think of each call as a pure function: <code>(model, system, messages, settings) → message</code>.
+              Nothing lives server-side except what you cache deliberately.</p>
+            <svg viewBox="0 0 760 130" role="img" aria-label="Request flow diagram" width="100%">
+              <rect x="10" y="30" width="150" height="60" rx="8" /><text x="28" y="65">Your app</text>
+              <rect x="300" y="30" width="170" height="60" rx="8" /><text x="320" y="55">POST /v1/messages</text><text
+                x="320" y="75">(stateless)</text>
+              <rect x="600" y="30" width="150" height="60" rx="8" /><text x="618" y="65">Message</text>
+              <path d="M160 50H300M470 50H600M675 90V115H85V90" />
+              <text x="190" y="42">request</text><text x="500" y="42">response</text><text x="250" y="110">append reply,
+                send full history next turn</text>
+            </svg>
+          </div>
+        </details>
+      </section>
+
+      <section id="anatomy">
+        <details open>
+          <summary>3. Anatomy: every field that matters</summary>
+          <div class="body wide">
+            <p>Three fields are required: <code>model</code>, <code>max_tokens</code> and <code>messages</code>.
+              Everything else is optional.</p>
+            <p><strong>Request fields</strong></p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Field</th>
+                  <th>Type</th>
+                  <th>Notes and gotchas</th>
+                </tr>
+                <tr>
+                  <td><code>model</code></td>
+                  <td>string</td>
+                  <td>Pin an explicit ID such as <code>claude-sonnet-5-5</code>, <code>claude-opus-5-5</code> or
+                    <code>claude-haiku-5-5</code>. Avoid unpinned aliases in production.</td>
+                </tr>
+                <tr>
+                  <td><code>max_tokens</code></td>
+                  <td>int, required</td>
+                  <td>A hard ceiling on output, not a target. Hitting it gives <code>stop_reason: "max_tokens"</code>
+                    with a truncated answer, and you still pay for what was generated.</td>
+                </tr>
+                <tr>
+                  <td><code>messages</code></td>
+                  <td>array</td>
+                  <td>Alternating <code>user</code> and <code>assistant</code> turns. Content is a string or an array of
+                    blocks (text, image, document, tool_use, tool_result, thinking). Consecutive same-role turns are
+                    merged.</td>
+                </tr>
+                <tr>
+                  <td><code>system</code></td>
+                  <td>string or blocks</td>
+                  <td>Top level, <strong>not</strong> a message role. Blocks form lets you attach cache controls.</td>
+                </tr>
+                <tr>
+                  <td><code>temperature</code></td>
+                  <td>0.0–1.0</td>
+                  <td>Default 1.0. Use near 0 for extraction and classification. <em>Verify</em>: some newer models
+                    restrict or ignore sampling parameters.</td>
+                </tr>
+                <tr>
+                  <td><code>top_p</code>, <code>top_k</code></td>
+                  <td>number</td>
+                  <td>Alternative sampling controls. Tune temperature or top_p, not both.</td>
+                </tr>
+                <tr>
+                  <td><code>stop_sequences</code></td>
+                  <td>string[]</td>
+                  <td>Custom strings that end generation. The matched string is returned in <code>stop_sequence</code>.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>stream</code></td>
+                  <td>bool</td>
+                  <td>Switches the response to server-sent events.</td>
+                </tr>
+                <tr>
+                  <td><code>metadata.user_id</code></td>
+                  <td>string</td>
+                  <td>Opaque end-user identifier for abuse tracking. Never put an email or name here.</td>
+                </tr>
+                <tr>
+                  <td><code>tools</code>, <code>tool_choice</code>, <code>thinking</code></td>
+                  <td>varies</td>
+                  <td>Features built on the same call: tool use, tool selection control and extended thinking.</td>
+                </tr>
+              </table>
+            </div>
+            <p><strong>Response fields</strong></p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Field</th>
+                  <th>Type</th>
+                  <th>Notes</th>
+                </tr>
+                <tr>
+                  <td><code>id</code></td>
+                  <td>string</td>
+                  <td>Unique message id. Log it: it is the handle support and debugging need.</td>
+                </tr>
+                <tr>
+                  <td><code>type</code></td>
+                  <td>string</td>
+                  <td>Always <code>"message"</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>role</code></td>
+                  <td>string</td>
+                  <td>Always <code>"assistant"</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>content</code></td>
+                  <td>array</td>
+                  <td>Typed content blocks (text, tool_use, thinking and so on). Never assume the first block is text.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>model</code></td>
+                  <td>string</td>
+                  <td>The model that produced the response.</td>
+                </tr>
+                <tr>
+                  <td><code>stop_reason</code></td>
+                  <td>string</td>
+                  <td>Why generation ended. Your control-flow signal.</td>
+                </tr>
+                <tr>
+                  <td><code>stop_sequence</code></td>
+                  <td>string or null</td>
+                  <td>The custom stop string that fired, if any.</td>
+                </tr>
+                <tr>
+                  <td><code>usage</code></td>
+                  <td>object</td>
+                  <td><code>input_tokens</code>, <code>output_tokens</code>, plus cache counters when caching is used.
+                  </td>
+                </tr>
+              </table>
+            </div>
+            <div class="call tip"><b>Tip</b>Headers are <code>x-api-key</code>, <code>anthropic-version</code> and
+              <code>content-type: application/json</code>. The official SDKs set the version header for you, so you
+              rarely write it by hand.</div>
+          </div>
+        </details>
+      </section>
+
+      <section id="usage">
+        <details open>
+          <summary>4. Core usage</summary>
+          <div class="body wide">
+            <p>The minimal call. Note that <code>content</code> is a list, so you read the text block, not the response
+              itself.</p>
+            <div class="cb">
+              <pre data-l="py"><code>import anthropic  # pip install anthropic
 
 client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
 
@@ -136,12 +861,16 @@ resp = client.messages.create(
 text = "".join(b.text for b in resp.content if b.type == "text")
 print(text)
 print(resp.stop_reason, resp.usage.input_tokens, resp.usage.output_tokens)</code></pre>
-</div>
-<p><strong>Sample output of the script</strong> (wording and token counts vary by model and run):</p>
-<div class="cb"><pre><code>An idempotent load can be re-run with the same input and still leave the target in the same final state, with no duplicate rows or side effects. That makes retries and backfills safe.
-end_turn 28 54</code></pre></div>
-<p><strong>Sample raw response.</strong> This is the JSON the API returns for that call, which the SDK parses into <code>resp</code>. The id and token counts are illustrative.</p>
-<div class="cb"><pre><code>{
+            </div>
+            <p><strong>Sample output of the script</strong> (wording and token counts vary by model and run):</p>
+            <div class="cb">
+              <pre><code>An idempotent load can be re-run with the same input and still leave the target in the same final state, with no duplicate rows or side effects. That makes retries and backfills safe.
+end_turn 28 54</code></pre>
+            </div>
+            <p><strong>Sample raw response.</strong> This is the JSON the API returns for that call, which the SDK
+              parses into <code>resp</code>. The id and token counts are illustrative.</p>
+            <div class="cb">
+              <pre><code>{
   "id": "msg_01XFDUDYJgAACzvnptvVoYEL",
   "type": "message",
   "role": "assistant",
@@ -158,117 +887,378 @@ end_turn 28 54</code></pre></div>
     "input_tokens": 28,
     "output_tokens": 54
   }
-}</code></pre></div>
-<div class="tw"><table>
-<tr><th>JSON field</th><th>Python access</th><th>What you do with it</th></tr>
-<tr><td><code>content[0].text</code></td><td><code>resp.content[0].text</code> or the filtered join above</td><td>Show or process the answer</td></tr>
-<tr><td><code>stop_reason</code></td><td><code>resp.stop_reason</code></td><td>Branch: finished, truncated, tool requested, refused</td></tr>
-<tr><td><code>usage.input_tokens</code></td><td><code>resp.usage.input_tokens</code></td><td>Cost and context tracking</td></tr>
-<tr><td><code>usage.output_tokens</code></td><td><code>resp.usage.output_tokens</code></td><td>Cost tracking and truncation checks</td></tr>
-<tr><td><code>id</code></td><td><code>resp.id</code></td><td>Log for debugging and support</td></tr>
-</table></div>
-</div></details></section>
+}</code></pre>
+            </div>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>JSON field</th>
+                  <th>Python access</th>
+                  <th>What you do with it</th>
+                </tr>
+                <tr>
+                  <td><code>content[0].text</code></td>
+                  <td><code>resp.content[0].text</code> or the filtered join above</td>
+                  <td>Show or process the answer</td>
+                </tr>
+                <tr>
+                  <td><code>stop_reason</code></td>
+                  <td><code>resp.stop_reason</code></td>
+                  <td>Branch: finished, truncated, tool requested, refused</td>
+                </tr>
+                <tr>
+                  <td><code>usage.input_tokens</code></td>
+                  <td><code>resp.usage.input_tokens</code></td>
+                  <td>Cost and context tracking</td>
+                </tr>
+                <tr>
+                  <td><code>usage.output_tokens</code></td>
+                  <td><code>resp.usage.output_tokens</code></td>
+                  <td>Cost tracking and truncation checks</td>
+                </tr>
+                <tr>
+                  <td><code>id</code></td>
+                  <td><code>resp.id</code></td>
+                  <td>Log for debugging and support</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
 
-<section id="deep"><details open><summary>5. Deep dive</summary><div class="body wide">
-<h3>5.1 The request lifecycle</h3>
-<div class="tw"><table>
-<tr><th>Step</th><th>Who</th><th>What happens</th></tr>
-<tr><td>1. Build</td><td>Your app</td><td>Assemble <code>model</code>, <code>max_tokens</code>, optional <code>system</code>, and the full <code>messages</code> history.</td></tr>
-<tr><td>2. Send</td><td>Your app</td><td>POST to <code>/v1/messages</code> with the key and version headers (the SDK does this).</td></tr>
-<tr><td>3. Generate</td><td>Claude</td><td>The model reads the whole request and generates tokens until it finishes, hits <code>max_tokens</code>, or hits a stop condition.</td></tr>
-<tr><td>4. Respond</td><td>API</td><td>You receive one message with content blocks, a <code>stop_reason</code> and <code>usage</code>.</td></tr>
-<tr><td>5. Branch</td><td>Your app</td><td>Check <code>stop_reason</code> before using the content.</td></tr>
-<tr><td>6. Remember</td><td>Your app</td><td>Append the assistant reply to your history. Nothing is stored for you.</td></tr>
-</table></div>
+      <section id="deep">
+        <details open>
+          <summary>5. Deep dive</summary>
+          <div class="body wide">
+            <h3>5.1 The request lifecycle</h3>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Step</th>
+                  <th>Who</th>
+                  <th>What happens</th>
+                </tr>
+                <tr>
+                  <td>1. Build</td>
+                  <td>Your app</td>
+                  <td>Assemble <code>model</code>, <code>max_tokens</code>, optional <code>system</code>, and the full
+                    <code>messages</code> history.</td>
+                </tr>
+                <tr>
+                  <td>2. Send</td>
+                  <td>Your app</td>
+                  <td>POST to <code>/v1/messages</code> with the key and version headers (the SDK does this).</td>
+                </tr>
+                <tr>
+                  <td>3. Generate</td>
+                  <td>Claude</td>
+                  <td>The model reads the whole request and generates tokens until it finishes, hits
+                    <code>max_tokens</code>, or hits a stop condition.</td>
+                </tr>
+                <tr>
+                  <td>4. Respond</td>
+                  <td>API</td>
+                  <td>You receive one message with content blocks, a <code>stop_reason</code> and <code>usage</code>.
+                  </td>
+                </tr>
+                <tr>
+                  <td>5. Branch</td>
+                  <td>Your app</td>
+                  <td>Check <code>stop_reason</code> before using the content.</td>
+                </tr>
+                <tr>
+                  <td>6. Remember</td>
+                  <td>Your app</td>
+                  <td>Append the assistant reply to your history. Nothing is stored for you.</td>
+                </tr>
+              </table>
+            </div>
 
-<h3>5.2 Roles, turns and state</h3>
-<p>Only two roles exist in <code>messages</code>: <code>user</code> and <code>assistant</code>. Turns should alternate, and consecutive turns with the same role are merged into one. System instructions are never a message role: they go in the top-level <code>system</code> parameter. Because the server keeps nothing, a second question like “and what about its cost?” only makes sense if you resend the first question and answer along with it.</p>
+            <h3>5.2 Roles, turns and state</h3>
+            <p>Only two roles exist in <code>messages</code>: <code>user</code> and <code>assistant</code>. Turns should
+              alternate, and consecutive turns with the same role are merged into one. System instructions are never a
+              message role: they go in the top-level <code>system</code> parameter. Because the server keeps nothing, a
+              second question like “and what about its cost?” only makes sense if you resend the first question and
+              answer along with it.</p>
 
-<h3>5.3 stop_reason: your control flow</h3>
-<p><code>stop_reason</code> is present on every successful response and tells you why generation ended. It is different from an error: the request succeeded, and the value tells you what to do with the result. Always branch on it rather than assuming <code>end_turn</code>.</p>
-<div class="tw"><table>
-<tr><th>Value</th><th>Meaning</th><th>What to do</th></tr>
-<tr><td><code>end_turn</code></td><td>Claude finished naturally</td><td>Use the answer.</td></tr>
-<tr><td><code>max_tokens</code></td><td>Hit your <code>max_tokens</code> ceiling: the answer is truncated</td><td>Raise the limit or continue the output. Do not treat it as a transient error.</td></tr>
-<tr><td><code>stop_sequence</code></td><td>One of your <code>stop_sequences</code> fired</td><td>Read <code>stop_sequence</code> to see which. The matched string is not in the text.</td></tr>
-<tr><td><code>tool_use</code></td><td>Claude is requesting a tool call</td><td>Run the tool and send back a <code>tool_result</code>.</td></tr>
-<tr><td><code>pause_turn</code></td><td>A long server-tool turn paused</td><td>Send the response back to let it continue.</td></tr>
-<tr><td><code>refusal</code></td><td>Claude declined to respond</td><td>Read <code>stop_details</code> and consider a fallback.</td></tr>
-</table></div>
+            <h3>5.3 stop_reason: your control flow</h3>
+            <p><code>stop_reason</code> is present on every successful response and tells you why generation ended. It
+              is different from an error: the request succeeded, and the value tells you what to do with the result.
+              Always branch on it rather than assuming <code>end_turn</code>.</p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Value</th>
+                  <th>Meaning</th>
+                  <th>What to do</th>
+                </tr>
+                <tr>
+                  <td><code>end_turn</code></td>
+                  <td>Claude finished naturally</td>
+                  <td>Use the answer.</td>
+                </tr>
+                <tr>
+                  <td><code>max_tokens</code></td>
+                  <td>Hit your <code>max_tokens</code> ceiling: the answer is truncated</td>
+                  <td>Raise the limit or continue the output. Do not treat it as a transient error.</td>
+                </tr>
+                <tr>
+                  <td><code>stop_sequence</code></td>
+                  <td>One of your <code>stop_sequences</code> fired</td>
+                  <td>Read <code>stop_sequence</code> to see which. The matched string is not in the text.</td>
+                </tr>
+                <tr>
+                  <td><code>tool_use</code></td>
+                  <td>Claude is requesting a tool call</td>
+                  <td>Run the tool and send back a <code>tool_result</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>pause_turn</code></td>
+                  <td>A long server-tool turn paused</td>
+                  <td>Send the response back to let it continue.</td>
+                </tr>
+                <tr>
+                  <td><code>refusal</code></td>
+                  <td>Claude declined to respond</td>
+                  <td>Read <code>stop_details</code> and consider a fallback.</td>
+                </tr>
+              </table>
+            </div>
 
-<h3>5.4 Errors and retries</h3>
-<p>Errors return a non-200 HTTP status and a JSON body. Retry only the errors that can succeed on a second attempt: transient server-side and rate-limit errors. A client error means the request itself is wrong, so the same request fails the same way.</p>
-<div class="tw"><table>
-<tr><th>HTTP</th><th><code>error.type</code></th><th>Meaning</th><th>Retry?</th><th>Action</th></tr>
-<tr><td>400</td><td><code>invalid_request_error</code></td><td>Malformed or invalid request</td><td>No</td><td>Fix the request. Read the message.</td></tr>
-<tr><td>401</td><td><code>authentication_error</code></td><td>Missing or bad API key</td><td>No</td><td>Fix credentials.</td></tr>
-<tr><td>403</td><td><code>permission_error</code></td><td>Key lacks permission</td><td>No</td><td>Fix access or use a permitted key.</td></tr>
-<tr><td>404</td><td><code>not_found_error</code></td><td>Resource or model not found</td><td>No</td><td>Check the model ID or path.</td></tr>
-<tr><td>413</td><td><code>request_too_large</code></td><td>Request exceeds size limits</td><td>No</td><td>Shrink or split the input.</td></tr>
-<tr><td>429</td><td><code>rate_limit_error</code></td><td>Rate limit exceeded</td><td>Yes</td><td>Wait for <code>retry-after</code>, then retry. A 429 with no <code>retry-after</code> can mean a spend cap: alert instead of retrying.</td></tr>
-<tr><td>500</td><td><code>api_error</code></td><td>Internal server error</td><td>Yes</td><td>Backoff with jitter, bounded attempts.</td></tr>
-<tr><td>529</td><td><code>overloaded_error</code></td><td>API temporarily overloaded</td><td>Yes</td><td>Backoff, then queue or fall back to another model.</td></tr>
-</table></div>
-<p>An error body looks like this (the message and request id are illustrative):</p>
-<div class="cb"><pre><code>{
+            <h3>5.4 Errors and retries</h3>
+            <p>Errors return a non-200 HTTP status and a JSON body. Retry only the errors that can succeed on a second
+              attempt: transient server-side and rate-limit errors. A client error means the request itself is wrong, so
+              the same request fails the same way.</p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>HTTP</th>
+                  <th><code>error.type</code></th>
+                  <th>Meaning</th>
+                  <th>Retry?</th>
+                  <th>Action</th>
+                </tr>
+                <tr>
+                  <td>400</td>
+                  <td><code>invalid_request_error</code></td>
+                  <td>Malformed or invalid request</td>
+                  <td>No</td>
+                  <td>Fix the request. Read the message.</td>
+                </tr>
+                <tr>
+                  <td>401</td>
+                  <td><code>authentication_error</code></td>
+                  <td>Missing or bad API key</td>
+                  <td>No</td>
+                  <td>Fix credentials.</td>
+                </tr>
+                <tr>
+                  <td>403</td>
+                  <td><code>permission_error</code></td>
+                  <td>Key lacks permission</td>
+                  <td>No</td>
+                  <td>Fix access or use a permitted key.</td>
+                </tr>
+                <tr>
+                  <td>404</td>
+                  <td><code>not_found_error</code></td>
+                  <td>Resource or model not found</td>
+                  <td>No</td>
+                  <td>Check the model ID or path.</td>
+                </tr>
+                <tr>
+                  <td>413</td>
+                  <td><code>request_too_large</code></td>
+                  <td>Request exceeds size limits</td>
+                  <td>No</td>
+                  <td>Shrink or split the input.</td>
+                </tr>
+                <tr>
+                  <td>429</td>
+                  <td><code>rate_limit_error</code></td>
+                  <td>Rate limit exceeded</td>
+                  <td>Yes</td>
+                  <td>Wait for <code>retry-after</code>, then retry. A 429 with no <code>retry-after</code> can mean a
+                    spend cap: alert instead of retrying.</td>
+                </tr>
+                <tr>
+                  <td>500</td>
+                  <td><code>api_error</code></td>
+                  <td>Internal server error</td>
+                  <td>Yes</td>
+                  <td>Backoff with jitter, bounded attempts.</td>
+                </tr>
+                <tr>
+                  <td>529</td>
+                  <td><code>overloaded_error</code></td>
+                  <td>API temporarily overloaded</td>
+                  <td>Yes</td>
+                  <td>Backoff, then queue or fall back to another model.</td>
+                </tr>
+              </table>
+            </div>
+            <p>An error body looks like this (the message and request id are illustrative):</p>
+            <div class="cb">
+              <pre><code>{
   "type": "error",
   "error": {
     "type": "invalid_request_error",
     "message": "max_tokens: Field required"
   },
   "request_id": "req_011CSHoEeqs5C35K2UUqR7Fy"
-}</code></pre></div>
-<p>The official SDKs already retry transient failures a couple of times by default, so check the configured <code>max_retries</code> before you add your own loop on top of it.</p>
+}</code></pre>
+            </div>
+            <p>The official SDKs already retry transient failures a couple of times by default, so check the configured
+              <code>max_retries</code> before you add your own loop on top of it.</p>
 
-<h3>5.5 Token accounting</h3>
-<div class="tw"><table>
-<tr><th>Counter</th><th>What it counts</th></tr>
-<tr><td><code>input_tokens</code></td><td>System prompt, every prior turn, tool definitions and images in the request</td></tr>
-<tr><td><code>output_tokens</code></td><td>Everything Claude generated, billed at a higher rate than input</td></tr>
-<tr><td>Cache counters</td><td>Reported separately when prompt caching is used</td></tr>
-</table></div>
-<p>Because the history is re-sent on every call, input grows with each turn. An illustrative example, assuming each question-and-answer exchange adds about 500 tokens:</p>
-<div class="tw"><table>
-<tr><th>Turn</th><th>Input tokens sent</th><th>Cumulative input billed</th></tr>
-<tr><td>1</td><td>500</td><td>500</td></tr>
-<tr><td>5</td><td>2,500</td><td>7,500</td></tr>
-<tr><td>10</td><td>5,000</td><td>27,500</td></tr>
-<tr><td>20</td><td>10,000</td><td>105,000</td></tr>
-</table></div>
-<p>By turn 20 you have sent 10,000 tokens in that one request but paid for about 105,000 input tokens across the conversation. That is the reason caching, trimming and summarizing history matter.</p>
+            <h3>5.5 Token accounting</h3>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Counter</th>
+                  <th>What it counts</th>
+                </tr>
+                <tr>
+                  <td><code>input_tokens</code></td>
+                  <td>System prompt, every prior turn, tool definitions and images in the request</td>
+                </tr>
+                <tr>
+                  <td><code>output_tokens</code></td>
+                  <td>Everything Claude generated, billed at a higher rate than input</td>
+                </tr>
+                <tr>
+                  <td>Cache counters</td>
+                  <td>Reported separately when prompt caching is used</td>
+                </tr>
+              </table>
+            </div>
+            <p>Because the history is re-sent on every call, input grows with each turn. An illustrative example,
+              assuming each question-and-answer exchange adds about 500 tokens:</p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Turn</th>
+                  <th>Input tokens sent</th>
+                  <th>Cumulative input billed</th>
+                </tr>
+                <tr>
+                  <td>1</td>
+                  <td>500</td>
+                  <td>500</td>
+                </tr>
+                <tr>
+                  <td>5</td>
+                  <td>2,500</td>
+                  <td>7,500</td>
+                </tr>
+                <tr>
+                  <td>10</td>
+                  <td>5,000</td>
+                  <td>27,500</td>
+                </tr>
+                <tr>
+                  <td>20</td>
+                  <td>10,000</td>
+                  <td>105,000</td>
+                </tr>
+              </table>
+            </div>
+            <p>By turn 20 you have sent 10,000 tokens in that one request but paid for about 105,000 input tokens across
+              the conversation. That is the reason caching, trimming and summarizing history matter.</p>
 
-<h3>5.6 Streaming events</h3>
-<p>With <code>stream: true</code> the response arrives as server-sent events in a fixed order. Streaming does not make generation cheaper: it makes it feel faster and avoids long-request timeouts.</p>
-<div class="tw"><table>
-<tr><th>Event</th><th>Carries</th></tr>
-<tr><td><code>message_start</code></td><td>The message shell and initial usage</td></tr>
-<tr><td><code>content_block_start</code></td><td>The start of one content block</td></tr>
-<tr><td><code>content_block_delta</code></td><td>Incremental text or tool-input fragments</td></tr>
-<tr><td><code>content_block_stop</code></td><td>One block is complete</td></tr>
-<tr><td><code>message_delta</code></td><td>The final <code>stop_reason</code> and usage</td></tr>
-<tr><td><code>message_stop</code></td><td>End of the stream</td></tr>
-<tr><td><code>ping</code></td><td>Keep-alive, can appear anywhere</td></tr>
-</table></div>
-<div class="call pro"><b>Pro level</b>Log <code>resp.id</code>, model, stop_reason and both token counts on every call. Those four fields answer almost every production question about cost, truncation and regressions.</div>
-</div></details></section>
+            <h3>5.6 Streaming events</h3>
+            <p>With <code>stream: true</code> the response arrives as server-sent events in a fixed order. Streaming
+              does not make generation cheaper: it makes it feel faster and avoids long-request timeouts.</p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Event</th>
+                  <th>Carries</th>
+                </tr>
+                <tr>
+                  <td><code>message_start</code></td>
+                  <td>The message shell and initial usage</td>
+                </tr>
+                <tr>
+                  <td><code>content_block_start</code></td>
+                  <td>The start of one content block</td>
+                </tr>
+                <tr>
+                  <td><code>content_block_delta</code></td>
+                  <td>Incremental text or tool-input fragments</td>
+                </tr>
+                <tr>
+                  <td><code>content_block_stop</code></td>
+                  <td>One block is complete</td>
+                </tr>
+                <tr>
+                  <td><code>message_delta</code></td>
+                  <td>The final <code>stop_reason</code> and usage</td>
+                </tr>
+                <tr>
+                  <td><code>message_stop</code></td>
+                  <td>End of the stream</td>
+                </tr>
+                <tr>
+                  <td><code>ping</code></td>
+                  <td>Keep-alive, can appear anywhere</td>
+                </tr>
+              </table>
+            </div>
+            <div class="call pro"><b>Pro level</b>Log <code>resp.id</code>, model, stop_reason and both token counts on
+              every call. Those four fields answer almost every production question about cost, truncation and
+              regressions.</div>
+          </div>
+        </details>
+      </section>
 
-<section id="patterns"><details open><summary>6. Patterns</summary><div class="body wide">
-<div class="tw"><table>
-<tr><th>Pattern</th><th>Problem it solves</th><th>Key idea</th></tr>
-<tr><td>A. Multi-turn state</td><td>Claude “forgets” earlier turns</td><td>You own the history: append every user turn and the full assistant content.</td></tr>
-<tr><td>B. Handle truncation</td><td>Answer stopped at <code>max_tokens</code></td><td>Detect it from <code>stop_reason</code> and continue rather than retry.</td></tr>
-<tr><td>C. Bounded retry</td><td>Transient 429, 500 and 529 errors</td><td>Exponential backoff with jitter and a hard attempt limit.</td></tr>
-</table></div>
-<h3>Pattern A: multi-turn state</h3><p>You own the history. Append the assistant’s full content, not just its text, so later features such as tool use keep working.</p>
-<div class="cb"><pre><code>history = []
+      <section id="patterns">
+        <details open>
+          <summary>6. Patterns</summary>
+          <div class="body wide">
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Pattern</th>
+                  <th>Problem it solves</th>
+                  <th>Key idea</th>
+                </tr>
+                <tr>
+                  <td>A. Multi-turn state</td>
+                  <td>Claude “forgets” earlier turns</td>
+                  <td>You own the history: append every user turn and the full assistant content.</td>
+                </tr>
+                <tr>
+                  <td>B. Handle truncation</td>
+                  <td>Answer stopped at <code>max_tokens</code></td>
+                  <td>Detect it from <code>stop_reason</code> and continue rather than retry.</td>
+                </tr>
+                <tr>
+                  <td>C. Bounded retry</td>
+                  <td>Transient 429, 500 and 529 errors</td>
+                  <td>Exponential backoff with jitter and a hard attempt limit.</td>
+                </tr>
+              </table>
+            </div>
+            <h3>Pattern A: multi-turn state</h3>
+            <p>You own the history. Append the assistant’s full content, not just its text, so later features such as
+              tool use keep working.</p>
+            <div class="cb">
+              <pre><code>history = []
 def ask(user_text):
     history.append({"role": "user", "content": user_text})
     r = client.messages.create(model="claude-sonnet-5-5", max_tokens=800, messages=history)
     history.append({"role": "assistant", "content": r.content})  # keep blocks intact
-    return r</code></pre></div>
-<h3>Pattern B: handle truncation</h3><p>If <code>max_tokens</code> fired, continue by sending the partial answer as a trailing assistant turn. <em>Verify</em> that your target model still supports continuing from a final assistant message; if not, ask it to continue in a new user turn.</p>
-<h3>Pattern C: bounded retry</h3>
-<div class="cb"><pre><code>import random, time, anthropic
+    return r</code></pre>
+            </div>
+            <h3>Pattern B: handle truncation</h3>
+            <p>If <code>max_tokens</code> fired, continue by sending the partial answer as a trailing assistant turn.
+              <em>Verify</em> that your target model still supports continuing from a final assistant message; if not,
+              ask it to continue in a new user turn.</p>
+            <h3>Pattern C: bounded retry</h3>
+            <div class="cb">
+              <pre><code>import random, time, anthropic
 
 def call_with_retry(**kw):
     for attempt in range(5):
@@ -276,102 +1266,263 @@ def call_with_retry(**kw):
             return client.messages.create(**kw)
         except (anthropic.RateLimitError, anthropic.InternalServerError):
             time.sleep(min(30, 2 ** attempt) + random.random())  # backoff + jitter
-    raise RuntimeError("exhausted retries")</code></pre></div>
-</div></details></section>
+    raise RuntimeError("exhausted retries")</code></pre>
+            </div>
+          </div>
+        </details>
+      </section>
 
-<section id="anti"><details open><summary>7. Anti-patterns</summary><div class="body wide"><div class="tw"><table>
-<tr><th>Anti-pattern</th><th>Why it fails</th><th>Do instead</th></tr>
-<tr><td>Putting the system prompt in <code>messages</code></td><td><code>{"role":"system",…}</code> inside <code>messages</code> returns a 400</td><td>Use the top-level <code>system</code> parameter</td></tr>
-<tr><td>Reading <code>resp.content[0].text</code> blindly</td><td>With thinking or tool use the first block may not be text</td><td>Filter blocks by <code>type</code></td></tr>
-<tr><td>Ignoring <code>stop_reason</code></td><td>A <code>max_tokens</code> stop returns a valid-looking, silently cut-off answer</td><td>Always check it before using the content</td></tr>
-<tr><td>Hardcoding keys</td><td>Keys leak through repos, logs and client code</td><td>Use environment variables or a secrets manager, and never ship a key to a browser</td></tr>
-<tr><td>Retrying every error</td><td>A 400 will never succeed on retry, and hammering a 429 makes it worse</td><td>Retry only 429, 500 and 529, with backoff</td></tr>
-</table></div></div></details></section>
+      <section id="anti">
+        <details open>
+          <summary>7. Anti-patterns</summary>
+          <div class="body wide">
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Anti-pattern</th>
+                  <th>Why it fails</th>
+                  <th>Do instead</th>
+                </tr>
+                <tr>
+                  <td>Putting the system prompt in <code>messages</code></td>
+                  <td><code>{"role":"system",…}</code> inside <code>messages</code> returns a 400</td>
+                  <td>Use the top-level <code>system</code> parameter</td>
+                </tr>
+                <tr>
+                  <td>Reading <code>resp.content[0].text</code> blindly</td>
+                  <td>With thinking or tool use the first block may not be text</td>
+                  <td>Filter blocks by <code>type</code></td>
+                </tr>
+                <tr>
+                  <td>Ignoring <code>stop_reason</code></td>
+                  <td>A <code>max_tokens</code> stop returns a valid-looking, silently cut-off answer</td>
+                  <td>Always check it before using the content</td>
+                </tr>
+                <tr>
+                  <td>Hardcoding keys</td>
+                  <td>Keys leak through repos, logs and client code</td>
+                  <td>Use environment variables or a secrets manager, and never ship a key to a browser</td>
+                </tr>
+                <tr>
+                  <td>Retrying every error</td>
+                  <td>A 400 will never succeed on retry, and hammering a 429 makes it worse</td>
+                  <td>Retry only 429, 500 and 529, with backoff</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
 
-<section id="checklist"><details open><summary>8. Production checklist</summary><div class="body wide"><div class="tw"><table>
-<tr><th>Area</th><th>Check</th></tr>
-<tr><td>Model</td><td>Pinned model ID</td></tr>
-<tr><td>Output limits</td><td>Explicit <code>max_tokens</code> sized to the task</td></tr>
-<tr><td>Control flow</td><td>Branching on every <code>stop_reason</code></td></tr>
-<tr><td>Resilience</td><td>Backoff with jitter for 429, 500 and 529</td></tr>
-<tr><td>Observability</td><td>Per-request logging of id, usage and latency</td></tr>
-<tr><td>Cost control</td><td>A spend alert and a per-user rate limit</td></tr>
-<tr><td>Secrets</td><td>Keys in a secrets store, server-side only</td></tr>
-<tr><td>Quality</td><td>An eval set that runs before any model or prompt change</td></tr>
-<tr><td>Context</td><td>A plan for history growth: trim, summarize or cache</td></tr>
-</table></div></div></details></section>
+      <section id="checklist">
+        <details open>
+          <summary>8. Production checklist</summary>
+          <div class="body wide">
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Area</th>
+                  <th>Check</th>
+                </tr>
+                <tr>
+                  <td>Model</td>
+                  <td>Pinned model ID</td>
+                </tr>
+                <tr>
+                  <td>Output limits</td>
+                  <td>Explicit <code>max_tokens</code> sized to the task</td>
+                </tr>
+                <tr>
+                  <td>Control flow</td>
+                  <td>Branching on every <code>stop_reason</code></td>
+                </tr>
+                <tr>
+                  <td>Resilience</td>
+                  <td>Backoff with jitter for 429, 500 and 529</td>
+                </tr>
+                <tr>
+                  <td>Observability</td>
+                  <td>Per-request logging of id, usage and latency</td>
+                </tr>
+                <tr>
+                  <td>Cost control</td>
+                  <td>A spend alert and a per-user rate limit</td>
+                </tr>
+                <tr>
+                  <td>Secrets</td>
+                  <td>Keys in a secrets store, server-side only</td>
+                </tr>
+                <tr>
+                  <td>Quality</td>
+                  <td>An eval set that runs before any model or prompt change</td>
+                </tr>
+                <tr>
+                  <td>Context</td>
+                  <td>A plan for history growth: trim, summarize or cache</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
 
-<section id="exam"><details open><summary>9. Exam focus</summary><div class="body wide">
-<p>Expect scenario questions that test the contract, not memorization. Know these cold:</p>
-<div class="tw"><table>
-<tr><th>Topic</th><th>What to know</th></tr>
-<tr><td>System prompt</td><td><code>system</code> is top-level, not a message role</td></tr>
-<tr><td>State</td><td>The API is stateless: you resend the history</td></tr>
-<tr><td>Required fields</td><td><code>max_tokens</code> is required, with <code>model</code> and <code>messages</code></td></tr>
-<tr><td>Stop reasons</td><td>The values and what to do for each</td></tr>
-<tr><td>Errors</td><td>Which HTTP errors are retryable</td></tr>
-<tr><td>Streaming</td><td>The event order, and that <code>message_delta</code> carries the stop reason</td></tr>
-<tr><td>Temperature</td><td>A variability control, not a correctness control</td></tr>
-</table></div>
-<div class="call trap"><b>Exam trap</b>“The model forgot earlier context” is almost always the application not re-sending history, or exceeding the context window: never a server-side memory issue.</div>
-<div class="call trap"><b>Exam trap</b>A response that looks complete but stops mid-sentence is <code>max_tokens</code>, not an error. The right fix is a larger limit or a continuation, not a retry.</div>
-</div></details></section>
+      <section id="exam">
+        <details open>
+          <summary>9. Exam focus</summary>
+          <div class="body wide">
+            <p>Expect scenario questions that test the contract, not memorization. Know these cold:</p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Topic</th>
+                  <th>What to know</th>
+                </tr>
+                <tr>
+                  <td>System prompt</td>
+                  <td><code>system</code> is top-level, not a message role</td>
+                </tr>
+                <tr>
+                  <td>State</td>
+                  <td>The API is stateless: you resend the history</td>
+                </tr>
+                <tr>
+                  <td>Required fields</td>
+                  <td><code>max_tokens</code> is required, with <code>model</code> and <code>messages</code></td>
+                </tr>
+                <tr>
+                  <td>Stop reasons</td>
+                  <td>The values and what to do for each</td>
+                </tr>
+                <tr>
+                  <td>Errors</td>
+                  <td>Which HTTP errors are retryable</td>
+                </tr>
+                <tr>
+                  <td>Streaming</td>
+                  <td>The event order, and that <code>message_delta</code> carries the stop reason</td>
+                </tr>
+                <tr>
+                  <td>Temperature</td>
+                  <td>A variability control, not a correctness control</td>
+                </tr>
+              </table>
+            </div>
+            <div class="call trap"><b>Exam trap</b>“The model forgot earlier context” is almost always the application
+              not re-sending history, or exceeding the context window: never a server-side memory issue.</div>
+            <div class="call trap"><b>Exam trap</b>A response that looks complete but stops mid-sentence is
+              <code>max_tokens</code>, not an error. The right fix is a larger limit or a continuation, not a retry.
+            </div>
+          </div>
+        </details>
+      </section>
 
-<section id="practice"><details open><summary>10. Practice</summary><div class="body wide"><span id="score">0 / 0</span>
-<p>Click an answer. This guide ships 6 questions.</p>
-<div id="quiz"></div>
-<p><strong>Build exercises</strong></p>
-<ol>
-<li>A CLI chat that keeps history.</li>
-<li>A wrapper that logs id, usage and latency to JSONL.</li>
-<li>Add backoff and a truncation continuation.</li>
-<li>Stream tokens to the terminal and print the final stop_reason from <code>message_delta</code>.</li>
-<li>A cost estimator that projects spend for a 30-turn conversation with and without trimming.</li>
-</ol>
-</div></details></section>
+      <section id="practice">
+        <details open>
+          <summary>10. Practice</summary>
+          <div class="body wide"><span id="score">0 / 0</span>
+            <p>Click an answer. This guide ships 6 questions.</p>
+            <div id="quiz"></div>
+            <p><strong>Build exercises</strong></p>
+            <ol>
+              <li>A CLI chat that keeps history.</li>
+              <li>A wrapper that logs id, usage and latency to JSONL.</li>
+              <li>Add backoff and a truncation continuation.</li>
+              <li>Stream tokens to the terminal and print the final stop_reason from <code>message_delta</code>.</li>
+              <li>A cost estimator that projects spend for a 30-turn conversation with and without trimming.</li>
+            </ol>
+          </div>
+        </details>
+      </section>
 
-<section id="cheat"><details open><summary>11. Cheat sheet</summary><div class="body wide"><div class="tw"><table>
-<tr><th>Topic</th><th>Rule</th></tr>
-<tr><td>Required</td><td>model, max_tokens, messages</td></tr>
-<tr><td>Roles</td><td>user and assistant only; system is top-level</td></tr>
-<tr><td>State</td><td>None server-side: resend history</td></tr>
-<tr><td>stop_reason</td><td>end_turn, max_tokens, stop_sequence, tool_use, pause_turn, refusal</td></tr>
-<tr><td>Retry</td><td>429, 500, 529 yes; 400, 401, 403, 404 no</td></tr>
-<tr><td>Stream order</td><td>message_start → block start/delta/stop → message_delta → message_stop</td></tr>
-</table></div></div></details></section>
+      <section id="cheat">
+        <details open>
+          <summary>11. Cheat sheet</summary>
+          <div class="body wide">
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Topic</th>
+                  <th>Rule</th>
+                </tr>
+                <tr>
+                  <td>Required</td>
+                  <td>model, max_tokens, messages</td>
+                </tr>
+                <tr>
+                  <td>Roles</td>
+                  <td>user and assistant only; system is top-level</td>
+                </tr>
+                <tr>
+                  <td>State</td>
+                  <td>None server-side: resend history</td>
+                </tr>
+                <tr>
+                  <td>stop_reason</td>
+                  <td>end_turn, max_tokens, stop_sequence, tool_use, pause_turn, refusal</td>
+                </tr>
+                <tr>
+                  <td>Retry</td>
+                  <td>429, 500, 529 yes; 400, 401, 403, 404 no</td>
+                </tr>
+                <tr>
+                  <td>Stream order</td>
+                  <td>message_start → block start/delta/stop → message_delta → message_stop</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
 
-<section id="read"><details open><summary>12. Further reading</summary><div class="body">
-<ul>
-<li>Anthropic platform docs: Messages API reference (<code>platform.claude.com/docs/en/api/messages/create</code>)</li>
-<li>Anthropic platform docs: Handling stop reasons (<code>platform.claude.com/docs/en/build-with-claude/handling-stop-reasons</code>)</li>
-<li>Anthropic platform docs: Errors</li>
-<li>Anthropic platform docs: Streaming Messages</li>
-<li>Anthropic Python SDK repository on GitHub (<code>anthropics/anthropic-sdk-python</code>)</li>
-</ul>
-</div></details></section></main></div><script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const RX=/(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
-$$("pre code").forEach(c=>{const t=c.textContent;let o="",i=0,m;RX.lastIndex=0;while((m=RX.exec(t))){o+=esc(t.slice(i,m.index));const k=m[1]?"c":m[2]?"s":m[3]?"k":"n";o+='<span class="'+k+'">'+esc(m[0])+"</span>";i=RX.lastIndex}c.innerHTML=o+esc(t.slice(i))});
-const toc=$("#toc");$$("main section").forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.textContent=s.querySelector("summary").textContent;toc.appendChild(a)});
-const links=$$("#toc a");
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-15% 0px -75% 0px"});
-$$("main section").forEach(s=>io.observe(s));
-$("#th").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
-$("#q").oninput=e=>{const v=e.target.value.toLowerCase();$$("main section").forEach((s,i)=>{const hit=!v||s.textContent.toLowerCase().includes(v);s.classList.toggle("hide",!hit);if(links[i])links[i].classList.toggle("hide",!hit)})};
-$$(".cb").forEach(w=>{const b=document.createElement("button");b.className="cp";b.textContent="Copy";b.onclick=()=>{const p=[...w.querySelectorAll("pre")].find(x=>!x.classList.contains("hide"));navigator.clipboard&&navigator.clipboard.writeText(p.textContent).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)})};w.appendChild(b);
-w.querySelectorAll(".bar .btn").forEach(t=>t.onclick=()=>{w.querySelectorAll(".bar .btn").forEach(x=>x.setAttribute("aria-pressed",x===t));w.querySelectorAll("pre").forEach(p=>p.classList.toggle("hide",p.dataset.l!==t.dataset.l))})});
-const Q=[
-["A teammate puts {\"role\":\"system\"} inside messages and gets a 400. What is the correct fix?",["Use role developer","Move it to the top-level system parameter","Add anthropic-beta header","Lower temperature"],1,"System instructions are a top-level parameter. The other options do not change the message schema."],
-["A reply ends mid-sentence with no error. What is the most likely cause?",["Rate limit","stop_reason is max_tokens","Invalid API key","Stream ping event"],1,"Truncation by max_tokens is a successful response. Raise the limit or continue the output."],
-["Your chatbot ‘forgets’ the user’s name after two turns. Most likely cause?",["The model has a 2-turn memory","The app did not resend earlier turns","Temperature is too high","Wrong model family"],1,"The API is stateless: history lives in your application."],
-["Which errors are appropriate to retry with exponential backoff?",["400 and 401","429, 500 and 529","404 and 403","Only 413"],1,"Rate-limit and server-side errors are transient. Client errors repeat identically."],
-["In streaming, which event carries the final stop_reason?",["message_start","content_block_stop","message_delta","ping"],2,"message_delta holds the stop_reason and final usage; message_stop just ends the stream."],
-["You need the most deterministic classification output. Best first adjustment?",["Raise max_tokens","Set temperature near 0","Add more top_k","Enable streaming"],1,"Low temperature reduces variability. It does not guarantee correctness; evals do that."]];
+      <section id="read">
+        <details open>
+          <summary>12. Further reading</summary>
+          <div class="body">
+            <ul>
+              <li>Anthropic platform docs: Messages API reference
+                (<code>platform.claude.com/docs/en/api/messages/create</code>)</li>
+              <li>Anthropic platform docs: Handling stop reasons
+                (<code>platform.claude.com/docs/en/build-with-claude/handling-stop-reasons</code>)</li>
+              <li>Anthropic platform docs: Errors</li>
+              <li>Anthropic platform docs: Streaming Messages</li>
+              <li>Anthropic Python SDK repository on GitHub (<code>anthropics/anthropic-sdk-python</code>)</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+  <script>
+    const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const RX = /(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
+    $$("pre code").forEach(c => { const t = c.textContent; let o = "", i = 0, m; RX.lastIndex = 0; while ((m = RX.exec(t))) { o += esc(t.slice(i, m.index)); const k = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "n"; o += '<span class="' + k + '">' + esc(m[0]) + "</span>"; i = RX.lastIndex } c.innerHTML = o + esc(t.slice(i)) });
+    const toc = $("#toc"); $$("main section").forEach(s => { const a = document.createElement("a"); a.href = "#" + s.id; a.textContent = s.querySelector("summary").textContent; toc.appendChild(a) });
+    const links = $$("#toc a");
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle("on", l.getAttribute("href") === "#" + e.target.id)) }), { rootMargin: "-15% 0px -75% 0px" });
+    $$("main section").forEach(s => io.observe(s));
+    $("#th").onclick = () => { const r = document.documentElement, d = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches); r.dataset.theme = d ? "light" : "dark" };
+    $("#q").oninput = e => { const v = e.target.value.toLowerCase(); $$("main section").forEach((s, i) => { const hit = !v || s.textContent.toLowerCase().includes(v); s.classList.toggle("hide", !hit); if (links[i]) links[i].classList.toggle("hide", !hit) }) };
+    $$(".cb").forEach(w => {
+      const b = document.createElement("button"); b.className = "cp"; b.textContent = "Copy"; b.onclick = () => { const p = [...w.querySelectorAll("pre")].find(x => !x.classList.contains("hide")); navigator.clipboard && navigator.clipboard.writeText(p.textContent).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1200) }) }; w.appendChild(b);
+      w.querySelectorAll(".bar .btn").forEach(t => t.onclick = () => { w.querySelectorAll(".bar .btn").forEach(x => x.setAttribute("aria-pressed", x === t)); w.querySelectorAll("pre").forEach(p => p.classList.toggle("hide", p.dataset.l !== t.dataset.l)) })
+    });
+    const Q = [
+      ["A teammate puts {\"role\":\"system\"} inside messages and gets a 400. What is the correct fix?", ["Use role developer", "Move it to the top-level system parameter", "Add anthropic-beta header", "Lower temperature"], 1, "System instructions are a top-level parameter. The other options do not change the message schema."],
+      ["A reply ends mid-sentence with no error. What is the most likely cause?", ["Rate limit", "stop_reason is max_tokens", "Invalid API key", "Stream ping event"], 1, "Truncation by max_tokens is a successful response. Raise the limit or continue the output."],
+      ["Your chatbot ‘forgets’ the user’s name after two turns. Most likely cause?", ["The model has a 2-turn memory", "The app did not resend earlier turns", "Temperature is too high", "Wrong model family"], 1, "The API is stateless: history lives in your application."],
+      ["Which errors are appropriate to retry with exponential backoff?", ["400 and 401", "429, 500 and 529", "404 and 403", "Only 413"], 1, "Rate-limit and server-side errors are transient. Client errors repeat identically."],
+      ["In streaming, which event carries the final stop_reason?", ["message_start", "content_block_stop", "message_delta", "ping"], 2, "message_delta holds the stop_reason and final usage; message_stop just ends the stream."],
+      ["You need the most deterministic classification output. Best first adjustment?", ["Raise max_tokens", "Set temperature near 0", "Add more top_k", "Enable streaming"], 1, "Low temperature reduces variability. It does not guarantee correctness; evals do that."]];
 
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let sc=0,ans=0;const qz=$("#quiz");
-if(qz&&typeof Q!=="undefined")Q.forEach((q,i)=>{const d=document.createElement("div");d.className="q";const h=document.createElement("strong");h.textContent="Q"+(i+1)+". "+q[0];d.appendChild(h);const right=q[1][q[2]];
-shuffle(q[1]).forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>{if(d.classList.contains("done"))return;d.classList.add("done");ans++;if(o===right){sc++;b.classList.add("ok")}else{b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x=>x.textContent===right).classList.add("ok")}$("#score").textContent=sc+" / "+ans};d.appendChild(b)});
-const e=document.createElement("div");e.className="ex";e.textContent="Why: "+q[3];d.appendChild(e);qz.appendChild(d)});
-</script></body></html>
+    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
+    let sc = 0, ans = 0; const qz = $("#quiz");
+    if (qz && typeof Q !== "undefined") Q.forEach((q, i) => {
+      const d = document.createElement("div"); d.className = "q"; const h = document.createElement("strong"); h.textContent = "Q" + (i + 1) + ". " + q[0]; d.appendChild(h); const right = q[1][q[2]];
+      shuffle(q[1]).forEach(o => { const b = document.createElement("button"); b.className = "opt"; b.textContent = o; b.onclick = () => { if (d.classList.contains("done")) return; d.classList.add("done"); ans++; if (o === right) { sc++; b.classList.add("ok") } else { b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x => x.textContent === right).classList.add("ok") } $("#score").textContent = sc + " / " + ans }; d.appendChild(b) });
+      const e = document.createElement("div"); e.className = "ex"; e.textContent = "Why: " + q[3]; d.appendChild(e); qz.appendChild(d)
+    });
+  </script>
+</body>
+
+</html>

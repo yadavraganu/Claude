@@ -1,107 +1,759 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Streaming and Tokens · CCDV-F Guides</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"><style>
-:root{--bg:#faf9f5;--panel:#fff;--ink:#141413;--mute:#6b6a63;--line:#e8e6dc;--acc:#d97757;--accd:#b85c3d;--soft:#fbeee8;--code:#1f1e1d;--ci:#ece9df;--tip:#eef2e8;--tipb:#788c5d;--warn:#fbf1de;--warnb:#d9a441;--trap:#fbe9e4;--trapb:#cf5a43;--pro:#e8eff6;--prob:#6a9bcc;--sh:0 1px 2px #1414130d,0 4px 14px #14141308}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:14px;padding:0 22px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.logo{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center;color:#fff;font:700 15px Newsreader,serif}
-header b{font-weight:600;font-size:15px}header span{color:var(--mute);font-size:14px}
-.sp{flex:1}
-.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 12px;font:500 13px Inter,sans-serif;cursor:pointer}
-.btn:hover{border-color:var(--acc)}
-.wrap{display:grid;grid-template-columns:288px minmax(0,1fr);max-width:1200px;margin:0 auto}
-aside{position:sticky;top:56px;align-self:start;height:calc(100vh - 56px);overflow:auto;padding:20px 16px 40px 22px;border-right:1px solid var(--line);font-size:14px}
-aside h4{margin:18px 0 6px;font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-input[type=search]{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:14px Inter}
-aside a{display:block;padding:5px 10px;margin:1px 0;color:var(--mute);text-decoration:none;border-radius:8px;line-height:1.4}
-aside a:hover{background:var(--soft);color:var(--ink)}
-aside a.on{background:var(--soft);color:var(--accd);font-weight:600}
-a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-main{padding:34px 40px 90px;min-width:0;max-width:900px}
-h1{font:600 2.5rem/1.15 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0 0 8px}
-.eyebrow{font:600 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.chips span{font:500 12px Inter;background:var(--soft);color:var(--accd);padding:2px 10px;border-radius:99px}
-main>p{color:var(--mute);font-size:1.05rem}
-section{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:18px 0;box-shadow:var(--sh)}
-section>details>summary{padding:16px 22px;cursor:pointer;font:600 1.3rem Newsreader,Georgia,serif;list-style:none;letter-spacing:-.01em}
-section>details>summary::before{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg);margin-right:12px;transition:transform .15s}
-section>details[open]>summary::before{transform:rotate(45deg)}
-.body{padding:0 22px 20px}.body.wide{max-width:none}
-p{margin:.7em 0}strong{font-weight:600}
-code{font:.84em "Fira Code",ui-monospace,monospace;background:var(--soft);color:var(--accd);padding:1px 6px;border-radius:5px}
-.cb{position:relative;margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--code)}
-.bar{display:flex;gap:4px;padding:8px 10px;background:#ffffff0d;border-bottom:1px solid #ffffff14}
-.bar .btn{background:transparent;color:#a9a69b;border:0;padding:3px 10px;font-size:12px}
-.bar .btn[aria-pressed=true]{background:#ffffff1c;color:#fff}
-pre{margin:0;padding:16px;overflow-x:auto;color:var(--ci);font:13.5px/1.6 "Fira Code",ui-monospace,monospace}
-pre code{background:none;color:inherit;padding:0;font-size:inherit}
-.cp{position:absolute;right:10px;top:7px;background:#ffffff1a;color:#d9d6cb;border:0;border-radius:6px;padding:2px 9px;font:12px Inter;cursor:pointer;z-index:2}
-.k{color:#e8906f}.s{color:#a9c58a}.c{color:#8a877c;font-style:italic}.n{color:#8fb7dc}
-.hide{display:none}
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
-table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px}
-th{background:var(--soft);text-align:left;font:600 12px Inter;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
-th,td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}
-.call{border-radius:10px;padding:10px 16px;margin:14px 0;font-size:15px;border:1px solid;border-left-width:4px}
-.call b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
-.tip{background:var(--tip);border-color:var(--tipb)}.warn{background:var(--warn);border-color:var(--warnb)}.trap{background:var(--trap);border-color:var(--trapb)}.pro{background:var(--pro);border-color:var(--prob)}
-.q{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;background:var(--bg)}
-.q button.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:9px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;font:15px Inter;cursor:pointer}
-.q button.opt:hover{border-color:var(--acc)}
-.q button.ok{background:var(--tip);border-color:var(--tipb)}.q button.bad{background:var(--trap);border-color:var(--trapb)}
-.ex{display:none;font-size:14.5px;margin-top:6px;color:var(--mute)}.q.done .ex{display:block}
-#score{float:right;background:var(--acc);color:#fff;padding:3px 14px;border-radius:99px;font:600 14px Inter}
-svg{max-width:100%;height:auto}svg text{fill:var(--ink);font:13px "Fira Code",monospace}svg rect{fill:var(--soft);stroke:var(--acc);stroke-width:1.5}svg path{stroke:var(--mute);stroke-width:1.6;fill:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:18px 0}
-.card{display:block;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);box-shadow:var(--sh)}
-.card:hover{border-color:var(--acc)}.card b{display:block;font:600 1.1rem Newsreader,serif}.card small{color:var(--mute)}
-@media (max-width:900px){.wrap{display:block}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}main{padding:22px 16px 60px}h1{font-size:1.9rem}}
-@media print{header,aside,.cp,.bar{display:none}.wrap{display:block}section{box-shadow:none;break-inside:avoid}body{background:#fff;color:#000}}
-h3{font:600 1.05rem Inter,system-ui,sans-serif;margin:1.5em 0 .25em;color:var(--ink)}</style></head><body><header><div class="logo">C</div><b>CCDV-F Study Guides</b><span>Streaming and Tokens</span><div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button></header><div class="wrap"><aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search"><h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html">1. Messages API Fundamentals</a><a href="streaming-and-token-management.html" class="on">2. Streaming and Tokens</a><a href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a href="tool-use-and-agent-loops.html">4. Tool Use and Agent Loops</a><a href="prompt-caching-and-batches.html">5. Prompt Caching and Batches</a><a href="thinking-vision-files-citations.html">6. Thinking, Vision, Files, Citations</a><a href="production-readiness.html">7. Production Readiness</a><a href="mock-exam-and-review.html">8. Mock Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents and Workflows</a><a href="context-models-and-cost.html">10. Context, Models and Cost</a><a href="tools-and-mcp.html">11. Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and Debugging</a><a href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a href="security-and-safety.html">14. Security and Safety</a><a href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a href="full-mock-exam.html">15. Full Mock Exam (CCDV-F)</a><h4>On this page</h4><div id="toc"></div></aside><main><div class="eyebrow">Guide 2 · Claude Certified Developer – Foundations</div>
-<h1>Streaming and Token Management</h1><div class="chips"><span>D2 · D5</span></div>
-<p>How responses arrive in real time, and how every token turns into latency and money. Master this before tool use and caching, because both are built on the same event stream and the same usage counters.</p>
-<div class="call warn"><b>Verify before you rely on it</b>Event names and delta types below were checked against Anthropic’s streaming reference. Prices, the count-tokens endpoint limits and cache multipliers change: confirm them on the pricing and rate-limit pages. Items marked <em>verify</em> were not confirmed live.</div>
+<!DOCTYPE html>
+<html lang="en">
 
-<section id="overview"><details open><summary>1. Overview</summary><div class="body">
-<p>Set <code>stream: true</code> and the same <code>/v1/messages</code> call returns server-sent events (SSE) instead of one JSON body. The model generates identically, and total generation time is unchanged. What changes is <em>perceived</em> latency: the user sees the first words after a short time-to-first-token (TTFT) rather than waiting for the whole answer.</p>
-<p>Streaming also matters for reliability. Long generations over a single blocking HTTP request risk idle and network timeouts, so large outputs are best streamed. And it matters for cost, because the stream is where you read the authoritative token counts that you bill and budget against.</p>
-</div></details></section>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Streaming and Tokens · CCDV-F Guides</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #faf9f5;
+            --panel: #fff;
+            --ink: #141413;
+            --mute: #6b6a63;
+            --line: #e8e6dc;
+            --acc: #d97757;
+            --accd: #b85c3d;
+            --soft: #fbeee8;
+            --code: #1f1e1d;
+            --ci: #ece9df;
+            --tip: #eef2e8;
+            --tipb: #788c5d;
+            --warn: #fbf1de;
+            --warnb: #d9a441;
+            --trap: #fbe9e4;
+            --trapb: #cf5a43;
+            --pro: #e8eff6;
+            --prob: #6a9bcc;
+            --sh: 0 1px 2px #1414130d, 0 4px 14px #14141308
+        }
 
-<section id="model"><details open><summary>2. Mental model</summary><div class="body wide">
-<p>A stream is a message being assembled piece by piece. Each content block has its own start, deltas and stop, and the numeric <code>index</code> on every event tells you which block of the final <code>content</code> array it belongs to.</p>
-<svg viewBox="0 0 760 150" role="img" aria-label="Stream event timeline" width="100%">
-<rect x="6" y="20" width="110" height="44" rx="6"/><text x="14" y="47">message_start</text>
-<rect x="132" y="20" width="130" height="44" rx="6"/><text x="140" y="47">block_start</text>
-<rect x="278" y="20" width="150" height="44" rx="6"/><text x="286" y="47">block_delta ×N</text>
-<rect x="444" y="20" width="120" height="44" rx="6"/><text x="452" y="47">block_stop</text>
-<rect x="580" y="20" width="170" height="44" rx="6"/><text x="588" y="47">message_delta</text>
-<path d="M116 42H132M262 42H278M428 42H444M564 42H580M503 64V96H210V64"/>
-<text x="230" y="115">repeat per content block (text, tool_use, thinking)</text>
-<text x="590" y="85">stop_reason + output usage</text><text x="590" y="130">then message_stop</text>
-</svg>
-</div></details></section>
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #1a1918;
+                --panel: #232220;
+                --ink: #f0eee6;
+                --mute: #a3a198;
+                --line: #38362f;
+                --acc: #e8906f;
+                --accd: #e8906f;
+                --soft: #35251f;
+                --code: #121110;
+                --tip: #232d1f;
+                --warn: #33290f;
+                --trap: #35201b;
+                --pro: #1c2733;
+                color-scheme: dark
+            }
+        }
 
-<section id="anatomy"><details open><summary>3. Anatomy: events, deltas and usage</summary><div class="body wide">
-<div class="tw"><table>
-<tr><th>Event</th><th>Carries</th></tr>
-<tr><td><code>message_start</code></td><td>A Message shell with empty content and initial <code>usage</code> (input tokens are known here).</td></tr>
-<tr><td><code>content_block_start</code></td><td>Block type and <code>index</code>. For tool use it includes the tool <code>id</code> and <code>name</code> with empty <code>input</code>.</td></tr>
-<tr><td><code>content_block_delta</code></td><td>One delta: <code>text_delta</code> (<code>text</code>), <code>input_json_delta</code> (<code>partial_json</code>), <code>thinking_delta</code> and <code>signature_delta</code> for extended thinking.</td></tr>
-<tr><td><code>content_block_stop</code></td><td>The block at that <code>index</code> is complete: safe to parse tool JSON now.</td></tr>
-<tr><td><code>message_delta</code></td><td>Top-level changes: <code>stop_reason</code>, <code>stop_sequence</code> and <strong>cumulative</strong> output usage.</td></tr>
-<tr><td><code>message_stop</code></td><td>End of stream.</td></tr>
-<tr><td><code>ping</code></td><td>Keep-alive, can appear anywhere. Ignore it.</td></tr>
-<tr><td><code>error</code></td><td>A failure after the stream began, such as an overloaded error. The HTTP status was already 200.</td></tr>
-</table></div>
-<p><strong>Usage fields:</strong> <code>input_tokens</code>, <code>output_tokens</code>, and, when caching is in play, <code>cache_creation_input_tokens</code> and <code>cache_read_input_tokens</code>. The counts in <code>message_delta</code> are cumulative for the response, so take the last value rather than summing deltas.</p>
-</div></details></section>
+        :root[data-theme="dark"] {
+            --bg: #1a1918;
+            --panel: #232220;
+            --ink: #f0eee6;
+            --mute: #a3a198;
+            --line: #38362f;
+            --acc: #e8906f;
+            --accd: #e8906f;
+            --soft: #35251f;
+            --code: #121110;
+            --tip: #232d1f;
+            --warn: #33290f;
+            --trap: #35201b;
+            --pro: #1c2733;
+            color-scheme: dark
+        }
 
-<section id="usage"><details open><summary>4. Core usage</summary><div class="body wide">
-<p>Use the SDK stream helper, which accumulates events for you and gives the final Message.</p>
-<div class="cb">
+        * {
+            box-sizing: border-box
+        }
 
-<pre data-l="py"><code>import anthropic
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 76px
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.7 Inter, system-ui, -apple-system, "Segoe UI", sans-serif
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 0 22px;
+            background: color-mix(in srgb, var(--bg) 88%, transparent);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--line)
+        }
+
+        .logo {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: var(--acc);
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font: 700 15px Newsreader, serif
+        }
+
+        header b {
+            font-weight: 600;
+            font-size: 15px
+        }
+
+        header span {
+            color: var(--mute);
+            font-size: 14px
+        }
+
+        .sp {
+            flex: 1
+        }
+
+        .btn {
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink);
+            border-radius: 8px;
+            padding: 5px 12px;
+            font: 500 13px Inter, sans-serif;
+            cursor: pointer
+        }
+
+        .btn:hover {
+            border-color: var(--acc)
+        }
+
+        .wrap {
+            display: grid;
+            grid-template-columns: 288px minmax(0, 1fr);
+            max-width: 1200px;
+            margin: 0 auto
+        }
+
+        aside {
+            position: sticky;
+            top: 56px;
+            align-self: start;
+            height: calc(100vh - 56px);
+            overflow: auto;
+            padding: 20px 16px 40px 22px;
+            border-right: 1px solid var(--line);
+            font-size: 14px
+        }
+
+        aside h4 {
+            margin: 18px 0 6px;
+            font: 600 11px Inter;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--mute)
+        }
+
+        input[type=search] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--panel);
+            color: var(--ink);
+            font: 14px Inter
+        }
+
+        aside a {
+            display: block;
+            padding: 5px 10px;
+            margin: 1px 0;
+            color: var(--mute);
+            text-decoration: none;
+            border-radius: 8px;
+            line-height: 1.4
+        }
+
+        aside a:hover {
+            background: var(--soft);
+            color: var(--ink)
+        }
+
+        aside a.on {
+            background: var(--soft);
+            color: var(--accd);
+            font-weight: 600
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        summary:focus-visible,
+        input:focus-visible {
+            outline: 2px solid var(--acc);
+            outline-offset: 2px
+        }
+
+        main {
+            padding: 34px 40px 90px;
+            min-width: 0;
+            max-width: 900px
+        }
+
+        h1 {
+            font: 600 2.5rem/1.15 Newsreader, Georgia, serif;
+            letter-spacing: -.02em;
+            margin: 0 0 8px
+        }
+
+        .eyebrow {
+            font: 600 12px Inter;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--acc);
+            margin-bottom: 8px
+        }
+
+        .chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin: 0 0 14px
+        }
+
+        .chips span {
+            font: 500 12px Inter;
+            background: var(--soft);
+            color: var(--accd);
+            padding: 2px 10px;
+            border-radius: 99px
+        }
+
+        main>p {
+            color: var(--mute);
+            font-size: 1.05rem
+        }
+
+        section {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            margin: 18px 0;
+            box-shadow: var(--sh)
+        }
+
+        section>details>summary {
+            padding: 16px 22px;
+            cursor: pointer;
+            font: 600 1.3rem Newsreader, Georgia, serif;
+            list-style: none;
+            letter-spacing: -.01em
+        }
+
+        section>details>summary::before {
+            content: "";
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-right: 2px solid var(--acc);
+            border-bottom: 2px solid var(--acc);
+            transform: rotate(-45deg);
+            margin-right: 12px;
+            transition: transform .15s
+        }
+
+        section>details[open]>summary::before {
+            transform: rotate(45deg)
+        }
+
+        .body {
+            padding: 0 22px 20px
+        }
+
+        .body.wide {
+            max-width: none
+        }
+
+        p {
+            margin: .7em 0
+        }
+
+        strong {
+            font-weight: 600
+        }
+
+        code {
+            font: .84em "Fira Code", ui-monospace, monospace;
+            background: var(--soft);
+            color: var(--accd);
+            padding: 1px 6px;
+            border-radius: 5px
+        }
+
+        .cb {
+            position: relative;
+            margin: 14px 0;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--code)
+        }
+
+        .bar {
+            display: flex;
+            gap: 4px;
+            padding: 8px 10px;
+            background: #ffffff0d;
+            border-bottom: 1px solid #ffffff14
+        }
+
+        .bar .btn {
+            background: transparent;
+            color: #a9a69b;
+            border: 0;
+            padding: 3px 10px;
+            font-size: 12px
+        }
+
+        .bar .btn[aria-pressed=true] {
+            background: #ffffff1c;
+            color: #fff
+        }
+
+        pre {
+            margin: 0;
+            padding: 16px;
+            overflow-x: auto;
+            color: var(--ci);
+            font: 13.5px/1.6 "Fira Code", ui-monospace, monospace
+        }
+
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+            font-size: inherit
+        }
+
+        .cp {
+            position: absolute;
+            right: 10px;
+            top: 7px;
+            background: #ffffff1a;
+            color: #d9d6cb;
+            border: 0;
+            border-radius: 6px;
+            padding: 2px 9px;
+            font: 12px Inter;
+            cursor: pointer;
+            z-index: 2
+        }
+
+        .k {
+            color: #e8906f
+        }
+
+        .s {
+            color: #a9c58a
+        }
+
+        .c {
+            color: #8a877c;
+            font-style: italic
+        }
+
+        .n {
+            color: #8fb7dc
+        }
+
+        .hide {
+            display: none
+        }
+
+        .tw {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            margin: 12px 0
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 14.5px;
+            min-width: 520px
+        }
+
+        th {
+            background: var(--soft);
+            text-align: left;
+            font: 600 12px Inter;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: var(--mute)
+        }
+
+        th,
+        td {
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top
+        }
+
+        tr:last-child td {
+            border-bottom: 0
+        }
+
+        .call {
+            border-radius: 10px;
+            padding: 10px 16px;
+            margin: 14px 0;
+            font-size: 15px;
+            border: 1px solid;
+            border-left-width: 4px
+        }
+
+        .call b {
+            display: block;
+            font-size: 12px;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            margin-bottom: 2px
+        }
+
+        .tip {
+            background: var(--tip);
+            border-color: var(--tipb)
+        }
+
+        .warn {
+            background: var(--warn);
+            border-color: var(--warnb)
+        }
+
+        .trap {
+            background: var(--trap);
+            border-color: var(--trapb)
+        }
+
+        .pro {
+            background: var(--pro);
+            border-color: var(--prob)
+        }
+
+        .q {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 12px 0;
+            background: var(--bg)
+        }
+
+        .q button.opt {
+            display: block;
+            width: 100%;
+            text-align: left;
+            margin: 7px 0;
+            padding: 9px 14px;
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink);
+            border-radius: 9px;
+            font: 15px Inter;
+            cursor: pointer
+        }
+
+        .q button.opt:hover {
+            border-color: var(--acc)
+        }
+
+        .q button.ok {
+            background: var(--tip);
+            border-color: var(--tipb)
+        }
+
+        .q button.bad {
+            background: var(--trap);
+            border-color: var(--trapb)
+        }
+
+        .ex {
+            display: none;
+            font-size: 14.5px;
+            margin-top: 6px;
+            color: var(--mute)
+        }
+
+        .q.done .ex {
+            display: block
+        }
+
+        #score {
+            float: right;
+            background: var(--acc);
+            color: #fff;
+            padding: 3px 14px;
+            border-radius: 99px;
+            font: 600 14px Inter
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto
+        }
+
+        svg text {
+            fill: var(--ink);
+            font: 13px "Fira Code", monospace
+        }
+
+        svg rect {
+            fill: var(--soft);
+            stroke: var(--acc);
+            stroke-width: 1.5
+        }
+
+        svg path {
+            stroke: var(--mute);
+            stroke-width: 1.6;
+            fill: none
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 14px;
+            margin: 18px 0
+        }
+
+        .card {
+            display: block;
+            padding: 16px 18px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--ink);
+            box-shadow: var(--sh)
+        }
+
+        .card:hover {
+            border-color: var(--acc)
+        }
+
+        .card b {
+            display: block;
+            font: 600 1.1rem Newsreader, serif
+        }
+
+        .card small {
+            color: var(--mute)
+        }
+
+        @media (max-width:900px) {
+            .wrap {
+                display: block
+            }
+
+            aside {
+                position: static;
+                height: auto;
+                border: 0;
+                border-bottom: 1px solid var(--line)
+            }
+
+            main {
+                padding: 22px 16px 60px
+            }
+
+            h1 {
+                font-size: 1.9rem
+            }
+        }
+
+        @media print {
+
+            header,
+            aside,
+            .cp,
+            .bar {
+                display: none
+            }
+
+            .wrap {
+                display: block
+            }
+
+            section {
+                box-shadow: none;
+                break-inside: avoid
+            }
+
+            body {
+                background: #fff;
+                color: #000
+            }
+        }
+
+        h3 {
+            font: 600 1.05rem Inter, system-ui, sans-serif;
+            margin: 1.5em 0 .25em;
+            color: var(--ink)
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">C</div><b>CCDV-F Study Guides</b><span>Streaming and Tokens</span>
+        <div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button>
+    </header>
+    <div class="wrap">
+        <aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search">
+            <h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html">1. Messages API
+                Fundamentals</a><a href="streaming-and-token-management.html" class="on">2. Streaming and Tokens</a><a
+                href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a
+                href="tool-use-and-agent-loops.html">4. Tool Use and Agent Loops</a><a
+                href="prompt-caching-and-batches.html">5. Prompt Caching and Batches</a><a
+                href="thinking-vision-files-citations.html">6. Thinking, Vision, Files, Citations</a><a
+                href="production-readiness.html">7. Production Readiness</a><a href="mock-exam-and-review.html">8. Mock
+                Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents and Workflows</a><a
+                href="context-models-and-cost.html">10. Context, Models and Cost</a><a href="tools-and-mcp.html">11.
+                Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and Debugging</a><a
+                href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a
+                href="security-and-safety.html">14. Security and Safety</a><a
+                href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a
+                href="full-mock-exam.html">15. Full Mock Exam (CCDV-F)</a>
+            <h4>On this page</h4>
+            <div id="toc"></div>
+        </aside>
+        <main>
+            <div class="eyebrow">Guide 2 · Claude Certified Developer – Foundations</div>
+            <h1>Streaming and Token Management</h1>
+            <div class="chips"><span>D2 · D5</span></div>
+            <p>How responses arrive in real time, and how every token turns into latency and money. Master this before
+                tool use and caching, because both are built on the same event stream and the same usage counters.</p>
+            <div class="call warn"><b>Verify before you rely on it</b>Event names and delta types below were checked
+                against Anthropic’s streaming reference. Prices, the count-tokens endpoint limits and cache multipliers
+                change: confirm them on the pricing and rate-limit pages. Items marked <em>verify</em> were not
+                confirmed live.</div>
+
+            <section id="overview">
+                <details open>
+                    <summary>1. Overview</summary>
+                    <div class="body">
+                        <p>Set <code>stream: true</code> and the same <code>/v1/messages</code> call returns server-sent
+                            events (SSE) instead of one JSON body. The model generates identically, and total generation
+                            time is unchanged. What changes is <em>perceived</em> latency: the user sees the first words
+                            after a short time-to-first-token (TTFT) rather than waiting for the whole answer.</p>
+                        <p>Streaming also matters for reliability. Long generations over a single blocking HTTP request
+                            risk idle and network timeouts, so large outputs are best streamed. And it matters for cost,
+                            because the stream is where you read the authoritative token counts that you bill and budget
+                            against.</p>
+                    </div>
+                </details>
+            </section>
+
+            <section id="model">
+                <details open>
+                    <summary>2. Mental model</summary>
+                    <div class="body wide">
+                        <p>A stream is a message being assembled piece by piece. Each content block has its own start,
+                            deltas and stop, and the numeric <code>index</code> on every event tells you which block of
+                            the final <code>content</code> array it belongs to.</p>
+                        <svg viewBox="0 0 760 150" role="img" aria-label="Stream event timeline" width="100%">
+                            <rect x="6" y="20" width="110" height="44" rx="6" /><text x="14" y="47">message_start</text>
+                            <rect x="132" y="20" width="130" height="44" rx="6" /><text x="140"
+                                y="47">block_start</text>
+                            <rect x="278" y="20" width="150" height="44" rx="6" /><text x="286" y="47">block_delta
+                                ×N</text>
+                            <rect x="444" y="20" width="120" height="44" rx="6" /><text x="452" y="47">block_stop</text>
+                            <rect x="580" y="20" width="170" height="44" rx="6" /><text x="588"
+                                y="47">message_delta</text>
+                            <path d="M116 42H132M262 42H278M428 42H444M564 42H580M503 64V96H210V64" />
+                            <text x="230" y="115">repeat per content block (text, tool_use, thinking)</text>
+                            <text x="590" y="85">stop_reason + output usage</text><text x="590" y="130">then
+                                message_stop</text>
+                        </svg>
+                    </div>
+                </details>
+            </section>
+
+            <section id="anatomy">
+                <details open>
+                    <summary>3. Anatomy: events, deltas and usage</summary>
+                    <div class="body wide">
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Event</th>
+                                    <th>Carries</th>
+                                </tr>
+                                <tr>
+                                    <td><code>message_start</code></td>
+                                    <td>A Message shell with empty content and initial <code>usage</code> (input tokens
+                                        are known here).</td>
+                                </tr>
+                                <tr>
+                                    <td><code>content_block_start</code></td>
+                                    <td>Block type and <code>index</code>. For tool use it includes the tool
+                                        <code>id</code> and <code>name</code> with empty <code>input</code>.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>content_block_delta</code></td>
+                                    <td>One delta: <code>text_delta</code> (<code>text</code>),
+                                        <code>input_json_delta</code> (<code>partial_json</code>),
+                                        <code>thinking_delta</code> and <code>signature_delta</code> for extended
+                                        thinking.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>content_block_stop</code></td>
+                                    <td>The block at that <code>index</code> is complete: safe to parse tool JSON now.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><code>message_delta</code></td>
+                                    <td>Top-level changes: <code>stop_reason</code>, <code>stop_sequence</code> and
+                                        <strong>cumulative</strong> output usage.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>message_stop</code></td>
+                                    <td>End of stream.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>ping</code></td>
+                                    <td>Keep-alive, can appear anywhere. Ignore it.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>error</code></td>
+                                    <td>A failure after the stream began, such as an overloaded error. The HTTP status
+                                        was already 200.</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <p><strong>Usage fields:</strong> <code>input_tokens</code>, <code>output_tokens</code>, and,
+                            when caching is in play, <code>cache_creation_input_tokens</code> and
+                            <code>cache_read_input_tokens</code>. The counts in <code>message_delta</code> are
+                            cumulative for the response, so take the last value rather than summing deltas.</p>
+                    </div>
+                </details>
+            </section>
+
+            <section id="usage">
+                <details open>
+                    <summary>4. Core usage</summary>
+                    <div class="body wide">
+                        <p>Use the SDK stream helper, which accumulates events for you and gives the final Message.</p>
+                        <div class="cb">
+
+                            <pre data-l="py"><code>import anthropic
 
 client = anthropic.Anthropic()
 
@@ -116,9 +768,14 @@ with client.messages.stream(
 
 print("\n", final.stop_reason, final.usage.input_tokens, final.usage.output_tokens)</code></pre>
 
-</div>
-<p>Expected output: the paragraph appearing progressively, then something like <code>end_turn 18 120</code>.</p>
-<p><strong>Sample raw event stream.</strong> This is what the server sends for the call above (ids, text and token counts are illustrative). The SDK helper assembles these events into the text you printed.</p><div class="cb"><pre><code>event: message_start
+                        </div>
+                        <p>Expected output: the paragraph appearing progressively, then something like
+                            <code>end_turn 18 120</code>.</p>
+                        <p><strong>Sample raw event stream.</strong> This is what the server sends for the call above
+                            (ids, text and token counts are illustrative). The SDK helper assembles these events into
+                            the text you printed.</p>
+                        <div class="cb">
+                            <pre><code>event: message_start
 data: {"type": "message_start", "message": {"id": "msg_01XFDUDYJgAACzvnptvVoYEL", "type": "message", "role": "assistant", "content": [], "model": "claude-sonnet-5-5", "stop_reason": null, "stop_sequence": null, "usage": {"input_tokens": 18, "output_tokens": 1}}}
 
 event: content_block_start
@@ -140,19 +797,153 @@ event: message_delta
 data: {"type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": null}, "usage": {"output_tokens": 120}}
 
 event: message_stop
-data: {"type": "message_stop"}</code></pre></div></div></details></section>
+data: {"type": "message_stop"}</code></pre>
+                        </div>
+                    </div>
+                </details>
+            </section>
 
-<section id="deep"><details open><summary>5. Deep dive</summary><div class="body">
-<h3>Errors mid-stream</h3><p>Once the first byte is sent, the status is already 200, so a later failure arrives as an <code>error</code> event, or as a dropped connection. Your handler must treat a stream without <code>message_stop</code> as incomplete, keep whatever text arrived, and decide whether to retry the whole request.</p>
-<h3>Tool-call JSON</h3><p><code>input_json_delta</code> fragments are partial JSON strings: concatenate them per block <code>index</code> and parse only at <code>content_block_stop</code>. Parsing early throws. Field reports show that for very large tool arguments, deltas can be delivered in one burst after a long silence rather than steadily, so don’t set a short idle-timeout on tool-heavy streams (a user bug report, not official documentation).</p>
-<h3>Counting tokens before you send</h3><p>There is a token-counting endpoint, <code>POST /v1/messages/count_tokens</code>, that accepts the same shape as a message request (system, messages, tools, images) and returns <code>input_tokens</code> without generating. Use it for budget checks, trimming and cost previews. <em>Verify</em> its current rate limits and pricing. The count is an estimate against actual billing, and tokenizers differ between model families, so never reuse a count from one model for another.</p>
-<h3>Where the money goes</h3><p>Cost is roughly: fresh input tokens × input price + output tokens × output price + cache writes + cache reads, with output priced above input and cache reads far cheaper than fresh input (<em>verify</em> the exact multipliers on the pricing page). Three levers dominate: shorter prompts and trimmed history, a lower <code>max_tokens</code> with an instruction for brevity, and a cheaper model for easy tasks.</p>
-<h3>Latency has two parts</h3><p>Users feel two different delays, and each has its own levers.</p><div class="tw"><table><tr><th>Measure</th><th>What drives it</th><th>How to improve it</th></tr><tr><td>Time to first token (TTFT)</td><td>Input size, queueing, and whether the prefix was served from cache</td><td>Shorter prompts, cached prefixes, a smaller model tier</td></tr><tr><td>Total time</td><td>Output length and generation speed</td><td>Ask for shorter answers, lower <code>max_tokens</code>, lower effort or a smaller tier</td></tr><tr><td>Perceived time</td><td>Whether text appears progressively</td><td>Stream and render deltas as they arrive</td></tr></table></div><h3>Handling stream failures</h3><div class="tw"><table><tr><th>Failure</th><th>What you see</th><th>Handling</th></tr><tr><td>Connection drops early</td><td>Stream ends with no <code>message_stop</code></td><td>Keep the partial text, mark the reply incomplete, retry the whole request with backoff</td></tr><tr><td>Error after the stream began</td><td>An <code>error</code> event, status already 200</td><td>Same as above. Do not treat the 200 as success</td></tr><tr><td>User closes the tab</td><td>Your connection to the client closes</td><td>Close the upstream stream so you stop paying for tokens nobody reads</td></tr><tr><td>Partial tool JSON</td><td>Fragments but no <code>content_block_stop</code></td><td>Discard the block. Never execute a tool on unparsed input</td></tr><tr><td>Long silence</td><td>No deltas for a while (<code>ping</code> events still arrive)</td><td>Do not set very short idle timeouts, especially on tool-heavy streams</td></tr></table></div><h3>Budgeting tokens for a request</h3><div class="tw"><table><tr><th>Rule</th><th>Why it matters</th></tr><tr><td>Input + <code>max_tokens</code> (+ thinking) must fit the context window</td><td>Otherwise the request is rejected or output is cut</td></tr><tr><td>Reserve output headroom before trimming history</td><td>Trimming too little leaves no room for the answer</td></tr><tr><td>Pre-count with <code>count_tokens</code> when input can grow</td><td>Cheap guard against oversize requests (limits: <em>verify</em>)</td></tr><tr><td>Rough sizing: about 4 characters of English per token</td><td>A rule of thumb only: code, other languages and images differ</td></tr><tr><td>Images cost roughly width × height ÷ 750 tokens</td><td>A 1,000 × 1,000 px image is about 1,333 tokens (<em>verify</em>)</td></tr></table></div><h3>Worked cost example</h3><p>Assume, for illustration, that output tokens are priced at 5 times input tokens (check current prices). A request with 3,000 input tokens and 600 output tokens costs 3,000 + 600 × 5 = 6,000 units. Output is only 17% of the tokens but 50% of the cost, so shortening answers often saves more than trimming the prompt. Conversely, if that same 3,000-token prefix repeats on every request, caching it (Guide 5) attacks the other half.</p><div class="call pro"><b>Pro level</b>Latency has two components you tune differently: TTFT is mostly input size and queueing, while total time is mostly output length. Cutting verbose output helps both cost and speed.</div>
-</div></details></section>
+            <section id="deep">
+                <details open>
+                    <summary>5. Deep dive</summary>
+                    <div class="body">
+                        <h3>Errors mid-stream</h3>
+                        <p>Once the first byte is sent, the status is already 200, so a later failure arrives as an
+                            <code>error</code> event, or as a dropped connection. Your handler must treat a stream
+                            without <code>message_stop</code> as incomplete, keep whatever text arrived, and decide
+                            whether to retry the whole request.</p>
+                        <h3>Tool-call JSON</h3>
+                        <p><code>input_json_delta</code> fragments are partial JSON strings: concatenate them per block
+                            <code>index</code> and parse only at <code>content_block_stop</code>. Parsing early throws.
+                            Field reports show that for very large tool arguments, deltas can be delivered in one burst
+                            after a long silence rather than steadily, so don’t set a short idle-timeout on tool-heavy
+                            streams (a user bug report, not official documentation).</p>
+                        <h3>Counting tokens before you send</h3>
+                        <p>There is a token-counting endpoint, <code>POST /v1/messages/count_tokens</code>, that accepts
+                            the same shape as a message request (system, messages, tools, images) and returns
+                            <code>input_tokens</code> without generating. Use it for budget checks, trimming and cost
+                            previews. <em>Verify</em> its current rate limits and pricing. The count is an estimate
+                            against actual billing, and tokenizers differ between model families, so never reuse a count
+                            from one model for another.</p>
+                        <h3>Where the money goes</h3>
+                        <p>Cost is roughly: fresh input tokens × input price + output tokens × output price + cache
+                            writes + cache reads, with output priced above input and cache reads far cheaper than fresh
+                            input (<em>verify</em> the exact multipliers on the pricing page). Three levers dominate:
+                            shorter prompts and trimmed history, a lower <code>max_tokens</code> with an instruction for
+                            brevity, and a cheaper model for easy tasks.</p>
+                        <h3>Latency has two parts</h3>
+                        <p>Users feel two different delays, and each has its own levers.</p>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Measure</th>
+                                    <th>What drives it</th>
+                                    <th>How to improve it</th>
+                                </tr>
+                                <tr>
+                                    <td>Time to first token (TTFT)</td>
+                                    <td>Input size, queueing, and whether the prefix was served from cache</td>
+                                    <td>Shorter prompts, cached prefixes, a smaller model tier</td>
+                                </tr>
+                                <tr>
+                                    <td>Total time</td>
+                                    <td>Output length and generation speed</td>
+                                    <td>Ask for shorter answers, lower <code>max_tokens</code>, lower effort or a
+                                        smaller tier</td>
+                                </tr>
+                                <tr>
+                                    <td>Perceived time</td>
+                                    <td>Whether text appears progressively</td>
+                                    <td>Stream and render deltas as they arrive</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <h3>Handling stream failures</h3>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Failure</th>
+                                    <th>What you see</th>
+                                    <th>Handling</th>
+                                </tr>
+                                <tr>
+                                    <td>Connection drops early</td>
+                                    <td>Stream ends with no <code>message_stop</code></td>
+                                    <td>Keep the partial text, mark the reply incomplete, retry the whole request with
+                                        backoff</td>
+                                </tr>
+                                <tr>
+                                    <td>Error after the stream began</td>
+                                    <td>An <code>error</code> event, status already 200</td>
+                                    <td>Same as above. Do not treat the 200 as success</td>
+                                </tr>
+                                <tr>
+                                    <td>User closes the tab</td>
+                                    <td>Your connection to the client closes</td>
+                                    <td>Close the upstream stream so you stop paying for tokens nobody reads</td>
+                                </tr>
+                                <tr>
+                                    <td>Partial tool JSON</td>
+                                    <td>Fragments but no <code>content_block_stop</code></td>
+                                    <td>Discard the block. Never execute a tool on unparsed input</td>
+                                </tr>
+                                <tr>
+                                    <td>Long silence</td>
+                                    <td>No deltas for a while (<code>ping</code> events still arrive)</td>
+                                    <td>Do not set very short idle timeouts, especially on tool-heavy streams</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <h3>Budgeting tokens for a request</h3>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Rule</th>
+                                    <th>Why it matters</th>
+                                </tr>
+                                <tr>
+                                    <td>Input + <code>max_tokens</code> (+ thinking) must fit the context window</td>
+                                    <td>Otherwise the request is rejected or output is cut</td>
+                                </tr>
+                                <tr>
+                                    <td>Reserve output headroom before trimming history</td>
+                                    <td>Trimming too little leaves no room for the answer</td>
+                                </tr>
+                                <tr>
+                                    <td>Pre-count with <code>count_tokens</code> when input can grow</td>
+                                    <td>Cheap guard against oversize requests (limits: <em>verify</em>)</td>
+                                </tr>
+                                <tr>
+                                    <td>Rough sizing: about 4 characters of English per token</td>
+                                    <td>A rule of thumb only: code, other languages and images differ</td>
+                                </tr>
+                                <tr>
+                                    <td>Images cost roughly width × height ÷ 750 tokens</td>
+                                    <td>A 1,000 × 1,000 px image is about 1,333 tokens (<em>verify</em>)</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <h3>Worked cost example</h3>
+                        <p>Assume, for illustration, that output tokens are priced at 5 times input tokens (check
+                            current prices). A request with 3,000 input tokens and 600 output tokens costs 3,000 + 600 ×
+                            5 = 6,000 units. Output is only 17% of the tokens but 50% of the cost, so shortening answers
+                            often saves more than trimming the prompt. Conversely, if that same 3,000-token prefix
+                            repeats on every request, caching it (Guide 5) attacks the other half.</p>
+                        <div class="call pro"><b>Pro level</b>Latency has two components you tune differently: TTFT is
+                            mostly input size and queueing, while total time is mostly output length. Cutting verbose
+                            output helps both cost and speed.</div>
+                    </div>
+                </details>
+            </section>
 
-<section id="patterns"><details open><summary>6. Patterns</summary><div class="body wide">
-<h3>Pattern A: raw event loop with usage capture</h3><p>Use this when you need the events themselves, for example to forward them to a browser.</p>
-<div class="cb"><pre><code>usage = {}
+            <section id="patterns">
+                <details open>
+                    <summary>6. Patterns</summary>
+                    <div class="body wide">
+                        <h3>Pattern A: raw event loop with usage capture</h3>
+                        <p>Use this when you need the events themselves, for example to forward them to a browser.</p>
+                        <div class="cb">
+                            <pre><code>usage = {}
 with client.messages.stream(model="claude-sonnet-5-5", max_tokens=1024,
                             messages=msgs) as s:
     for ev in s:
@@ -161,71 +952,211 @@ with client.messages.stream(model="claude-sonnet-5-5", max_tokens=1024,
         elif ev.type == "message_delta":
             usage = {"out": ev.usage.output_tokens}   # cumulative: keep the last
     final = s.get_final_message()
-log(final.id, final.stop_reason, final.usage)</code></pre></div>
-<h3>Pattern B: pre-flight budget</h3><p>Count first, trim if over budget, then send.</p>
-<div class="cb"><pre><code>def fits(messages, budget=150_000):
+log(final.id, final.stop_reason, final.usage)</code></pre>
+                        </div>
+                        <h3>Pattern B: pre-flight budget</h3>
+                        <p>Count first, trim if over budget, then send.</p>
+                        <div class="cb">
+                            <pre><code>def fits(messages, budget=150_000):
     n = client.messages.count_tokens(model="claude-sonnet-5-5", messages=messages)
     return n.input_tokens &lt;= budget
 
 while not fits(history) and len(history) &gt; 2:
-    history = history[2:]   # drop the oldest user/assistant pair</code></pre></div>
-<h3>Pattern C: cost ledger</h3><p>Record per request: model, input, output, cache read and write tokens, then multiply by current prices in one place. Never scatter price constants through the codebase.</p>
-<h3>Pattern D: cancel on disconnect</h3><p>When the end user closes the tab, close the stream so you stop generating tokens you will pay for.</p>
-</div></details></section>
+    history = history[2:]   # drop the oldest user/assistant pair</code></pre>
+                        </div>
+                        <h3>Pattern C: cost ledger</h3>
+                        <p>Record per request: model, input, output, cache read and write tokens, then multiply by
+                            current prices in one place. Never scatter price constants through the codebase.</p>
+                        <h3>Pattern D: cancel on disconnect</h3>
+                        <p>When the end user closes the tab, close the stream so you stop generating tokens you will pay
+                            for.</p>
+                    </div>
+                </details>
+            </section>
 
-<section id="anti"><details open><summary>7. Anti-patterns</summary><div class="body">
-<div class="tw"><table><tr><th>Anti-pattern</th><th>Why it fails and what to do instead</th></tr><tr><td>Summing <code>message_delta</code> usage</td><td>Wrong: adding every delta’s output tokens, which double counts. Right: take the final cumulative value.</td></tr><tr><td>Parsing tool JSON per delta</td><td>Wrong: <code>json.loads(partial_json)</code> on each fragment. Right: accumulate by <code>index</code>, parse at <code>content_block_stop</code>.</td></tr><tr><td>Trusting HTTP 200</td><td>Wrong: assuming success once the stream opens. Right: require <code>message_stop</code> and inspect <code>stop_reason</code>.</td></tr><tr><td>Assuming streaming is cheaper</td><td>It is billed identically.</td></tr><tr><td>Reusing a token count across models</td><td>Counts depend on the tokenizer of the target model.</td></tr></table></div>
-</div></details></section>
+            <section id="anti">
+                <details open>
+                    <summary>7. Anti-patterns</summary>
+                    <div class="body">
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Anti-pattern</th>
+                                    <th>Why it fails and what to do instead</th>
+                                </tr>
+                                <tr>
+                                    <td>Summing <code>message_delta</code> usage</td>
+                                    <td>Wrong: adding every delta’s output tokens, which double counts. Right: take the
+                                        final cumulative value.</td>
+                                </tr>
+                                <tr>
+                                    <td>Parsing tool JSON per delta</td>
+                                    <td>Wrong: <code>json.loads(partial_json)</code> on each fragment. Right: accumulate
+                                        by <code>index</code>, parse at <code>content_block_stop</code>.</td>
+                                </tr>
+                                <tr>
+                                    <td>Trusting HTTP 200</td>
+                                    <td>Wrong: assuming success once the stream opens. Right: require
+                                        <code>message_stop</code> and inspect <code>stop_reason</code>.</td>
+                                </tr>
+                                <tr>
+                                    <td>Assuming streaming is cheaper</td>
+                                    <td>It is billed identically.</td>
+                                </tr>
+                                <tr>
+                                    <td>Reusing a token count across models</td>
+                                    <td>Counts depend on the tokenizer of the target model.</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </section>
 
-<section id="checklist"><details open><summary>8. Production checklist</summary><div class="body"><ul><li>Stream anything user-facing or long.</li><li>Handle the <code>error</code> event and truncated streams.</li><li>Accumulate tool JSON by index.</li><li>Capture final usage on every request and write it to a ledger.</li><li>Set <code>max_tokens</code> deliberately.</li><li>Pre-count prompts that can grow without bound.</li><li>Abort streams on client disconnect.</li><li>Alert on daily spend and on unusual output-token spikes.</li><li>Keep price constants in one config.</li></ul></div></details></section>
+            <section id="checklist">
+                <details open>
+                    <summary>8. Production checklist</summary>
+                    <div class="body">
+                        <ul>
+                            <li>Stream anything user-facing or long.</li>
+                            <li>Handle the <code>error</code> event and truncated streams.</li>
+                            <li>Accumulate tool JSON by index.</li>
+                            <li>Capture final usage on every request and write it to a ledger.</li>
+                            <li>Set <code>max_tokens</code> deliberately.</li>
+                            <li>Pre-count prompts that can grow without bound.</li>
+                            <li>Abort streams on client disconnect.</li>
+                            <li>Alert on daily spend and on unusual output-token spikes.</li>
+                            <li>Keep price constants in one config.</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
 
-<section id="exam"><details open><summary>9. Exam focus</summary><div class="body">
-<p>Know the event order and what each event carries, especially that <code>message_start</code> holds the input usage and <code>message_delta</code> holds the stop reason and cumulative output usage. Know the four delta types and which block each belongs to. Know that streaming changes perceived latency, not billing or generation time.</p>
-<div class="call trap"><b>Exam trap</b>“The stream returned 200, so the request succeeded.” Errors can still arrive as events after the status line.</div>
-<div class="call trap"><b>Exam trap</b>Reducing cost: the best first answers are fewer input tokens, shorter outputs, caching and a cheaper model: not “enable streaming.”</div>
-<div class="call trap"><b>Exam trap: terminal event</b><code>content_block_stop</code> closes one content block, not the message. A reply with text then a tool call emits several. Treat <code>message_stop</code> as the terminal event, read <code>stop_reason</code> from <code>message_delta</code>, and flag any stream that ends without <code>message_stop</code> as incomplete. A handler that stops at the first block stop truncates answers silently.</div></div></details></section>
+            <section id="exam">
+                <details open>
+                    <summary>9. Exam focus</summary>
+                    <div class="body">
+                        <p>Know the event order and what each event carries, especially that <code>message_start</code>
+                            holds the input usage and <code>message_delta</code> holds the stop reason and cumulative
+                            output usage. Know the four delta types and which block each belongs to. Know that streaming
+                            changes perceived latency, not billing or generation time.</p>
+                        <div class="call trap"><b>Exam trap</b>“The stream returned 200, so the request succeeded.”
+                            Errors can still arrive as events after the status line.</div>
+                        <div class="call trap"><b>Exam trap</b>Reducing cost: the best first answers are fewer input
+                            tokens, shorter outputs, caching and a cheaper model: not “enable streaming.”</div>
+                        <div class="call trap"><b>Exam trap: terminal event</b><code>content_block_stop</code> closes
+                            one content block, not the message. A reply with text then a tool call emits several. Treat
+                            <code>message_stop</code> as the terminal event, read <code>stop_reason</code> from
+                            <code>message_delta</code>, and flag any stream that ends without <code>message_stop</code>
+                            as incomplete. A handler that stops at the first block stop truncates answers silently.
+                        </div>
+                    </div>
+                </details>
+            </section>
 
-<section id="practice"><details open><summary>10. Practice</summary><div class="body wide"><span id="score">0 / 0</span>
-<p>Click an answer. Six questions here; the larger set arrives with the mock exam in Guide 8.</p>
-<div id="quiz"></div>
-<p><strong>Build exercises:</strong> (1) Terminal streamer that prints text and the final usage. (2) Forward events to a browser via SSE from a small server. (3) Accumulate a tool call’s JSON and parse it at block stop. (4) A <code>count_tokens</code> guard that trims history to a budget. (5) A cost ledger that reports spend per model per day.</p>
-</div></details></section>
+            <section id="practice">
+                <details open>
+                    <summary>10. Practice</summary>
+                    <div class="body wide"><span id="score">0 / 0</span>
+                        <p>Click an answer. Six questions here; the larger set arrives with the mock exam in Guide 8.
+                        </p>
+                        <div id="quiz"></div>
+                        <p><strong>Build exercises:</strong> (1) Terminal streamer that prints text and the final usage.
+                            (2) Forward events to a browser via SSE from a small server. (3) Accumulate a tool call’s
+                            JSON and parse it at block stop. (4) A <code>count_tokens</code> guard that trims history to
+                            a budget. (5) A cost ledger that reports spend per model per day.</p>
+                    </div>
+                </details>
+            </section>
 
-<section id="cheat"><details open><summary>11. Cheat sheet</summary><div class="body wide"><div class="tw"><table>
-<tr><th>Topic</th><th>Rule</th></tr>
-<tr><td>Order</td><td>message_start → (block_start, deltas, block_stop)× → message_delta → message_stop</td></tr>
-<tr><td>Deltas</td><td>text_delta, input_json_delta, thinking_delta, signature_delta</td></tr>
-<tr><td>Final usage</td><td>Last cumulative value in message_delta</td></tr>
-<tr><td>Tool JSON</td><td>Concatenate by index, parse at block_stop</td></tr>
-<tr><td>Pre-count</td><td>count_tokens, per target model</td></tr>
-<tr><td>Cost levers</td><td>Input size, output length, caching, model choice</td></tr>
-</table></div></div></details></section>
+            <section id="cheat">
+                <details open>
+                    <summary>11. Cheat sheet</summary>
+                    <div class="body wide">
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Topic</th>
+                                    <th>Rule</th>
+                                </tr>
+                                <tr>
+                                    <td>Order</td>
+                                    <td>message_start → (block_start, deltas, block_stop)× → message_delta →
+                                        message_stop</td>
+                                </tr>
+                                <tr>
+                                    <td>Deltas</td>
+                                    <td>text_delta, input_json_delta, thinking_delta, signature_delta</td>
+                                </tr>
+                                <tr>
+                                    <td>Final usage</td>
+                                    <td>Last cumulative value in message_delta</td>
+                                </tr>
+                                <tr>
+                                    <td>Tool JSON</td>
+                                    <td>Concatenate by index, parse at block_stop</td>
+                                </tr>
+                                <tr>
+                                    <td>Pre-count</td>
+                                    <td>count_tokens, per target model</td>
+                                </tr>
+                                <tr>
+                                    <td>Cost levers</td>
+                                    <td>Input size, output length, caching, model choice</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </section>
 
-<section id="read"><details open><summary>12. Further reading</summary><div class="body"><ul><li>Anthropic platform docs: Streaming Messages</li><li>Anthropic platform docs: Token counting</li><li>Anthropic platform docs: Pricing</li><li>Anthropic platform docs: Rate limits</li><li>Anthropic platform docs: Handling stop reasons</li></ul></div></details></section>
-</main></div><script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const RX=/(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
-$$("pre code").forEach(c=>{const t=c.textContent;let o="",i=0,m;RX.lastIndex=0;while((m=RX.exec(t))){o+=esc(t.slice(i,m.index));const k=m[1]?"c":m[2]?"s":m[3]?"k":"n";o+='<span class="'+k+'">'+esc(m[0])+"</span>";i=RX.lastIndex}c.innerHTML=o+esc(t.slice(i))});
-const toc=$("#toc");$$("main section").forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.textContent=s.querySelector("summary").textContent;toc.appendChild(a)});
-const links=$$("#toc a");
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-15% 0px -75% 0px"});
-$$("main section").forEach(s=>io.observe(s));
-$("#th").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
-$("#q").oninput=e=>{const v=e.target.value.toLowerCase();$$("main section").forEach((s,i)=>{const hit=!v||s.textContent.toLowerCase().includes(v);s.classList.toggle("hide",!hit);if(links[i])links[i].classList.toggle("hide",!hit)})};
-$$(".cb").forEach(w=>{const b=document.createElement("button");b.className="cp";b.textContent="Copy";b.onclick=()=>{const p=[...w.querySelectorAll("pre")].find(x=>!x.classList.contains("hide"));navigator.clipboard&&navigator.clipboard.writeText(p.textContent).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)})};w.appendChild(b);
-w.querySelectorAll(".bar .btn").forEach(t=>t.onclick=()=>{w.querySelectorAll(".bar .btn").forEach(x=>x.setAttribute("aria-pressed",x===t));w.querySelectorAll("pre").forEach(p=>p.classList.toggle("hide",p.dataset.l!==t.dataset.l))})});
-const Q=[
-["A stream opens with HTTP 200 and later fails. How do you learn about it?",["The HTTP status changes to 500","An error event arrives in the stream","message_stop is sent anyway","It cannot happen"],1,"The status line was already sent. Failures after that appear as an error event or a dropped connection, so require message_stop."],
-["Where do you read the final stop_reason in a stream?",["message_start","content_block_stop","message_delta","ping"],2,"message_delta carries stop_reason and cumulative output usage."],
-["How should you handle input_json_delta events for a tool call?",["Parse each partial_json immediately","Concatenate by block index and parse at content_block_stop","Ignore them and read message_start","Sum them as numbers"],1,"The fragments are pieces of one JSON string: it is only valid once the block is complete."],
-["Which statement about streaming and cost is correct?",["Streaming halves output price","Streaming is billed the same as non-streaming","Streaming removes input charges","Streaming disables caching"],1,"Streaming changes delivery, not pricing."],
-["You sum output_tokens across every message_delta event. What is wrong?",["Nothing, deltas are increments","The counts are cumulative, so you double count","Output tokens are only in message_start","Deltas contain input tokens"],1,"Take the last cumulative value instead."],
-["What does count_tokens help you do?",["Generate text cheaply","Measure input size before sending so you can trim or budget","Count output tokens in advance","Bypass rate limits"],1,"It returns the input token count for a request shape without generating output."]];
+            <section id="read">
+                <details open>
+                    <summary>12. Further reading</summary>
+                    <div class="body">
+                        <ul>
+                            <li>Anthropic platform docs: Streaming Messages</li>
+                            <li>Anthropic platform docs: Token counting</li>
+                            <li>Anthropic platform docs: Pricing</li>
+                            <li>Anthropic platform docs: Rate limits</li>
+                            <li>Anthropic platform docs: Handling stop reasons</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+        </main>
+    </div>
+    <script>
+        const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+        const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const RX = /(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
+        $$("pre code").forEach(c => { const t = c.textContent; let o = "", i = 0, m; RX.lastIndex = 0; while ((m = RX.exec(t))) { o += esc(t.slice(i, m.index)); const k = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "n"; o += '<span class="' + k + '">' + esc(m[0]) + "</span>"; i = RX.lastIndex } c.innerHTML = o + esc(t.slice(i)) });
+        const toc = $("#toc"); $$("main section").forEach(s => { const a = document.createElement("a"); a.href = "#" + s.id; a.textContent = s.querySelector("summary").textContent; toc.appendChild(a) });
+        const links = $$("#toc a");
+        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle("on", l.getAttribute("href") === "#" + e.target.id)) }), { rootMargin: "-15% 0px -75% 0px" });
+        $$("main section").forEach(s => io.observe(s));
+        $("#th").onclick = () => { const r = document.documentElement, d = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches); r.dataset.theme = d ? "light" : "dark" };
+        $("#q").oninput = e => { const v = e.target.value.toLowerCase(); $$("main section").forEach((s, i) => { const hit = !v || s.textContent.toLowerCase().includes(v); s.classList.toggle("hide", !hit); if (links[i]) links[i].classList.toggle("hide", !hit) }) };
+        $$(".cb").forEach(w => {
+            const b = document.createElement("button"); b.className = "cp"; b.textContent = "Copy"; b.onclick = () => { const p = [...w.querySelectorAll("pre")].find(x => !x.classList.contains("hide")); navigator.clipboard && navigator.clipboard.writeText(p.textContent).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1200) }) }; w.appendChild(b);
+            w.querySelectorAll(".bar .btn").forEach(t => t.onclick = () => { w.querySelectorAll(".bar .btn").forEach(x => x.setAttribute("aria-pressed", x === t)); w.querySelectorAll("pre").forEach(p => p.classList.toggle("hide", p.dataset.l !== t.dataset.l)) })
+        });
+        const Q = [
+            ["A stream opens with HTTP 200 and later fails. How do you learn about it?", ["The HTTP status changes to 500", "An error event arrives in the stream", "message_stop is sent anyway", "It cannot happen"], 1, "The status line was already sent. Failures after that appear as an error event or a dropped connection, so require message_stop."],
+            ["Where do you read the final stop_reason in a stream?", ["message_start", "content_block_stop", "message_delta", "ping"], 2, "message_delta carries stop_reason and cumulative output usage."],
+            ["How should you handle input_json_delta events for a tool call?", ["Parse each partial_json immediately", "Concatenate by block index and parse at content_block_stop", "Ignore them and read message_start", "Sum them as numbers"], 1, "The fragments are pieces of one JSON string: it is only valid once the block is complete."],
+            ["Which statement about streaming and cost is correct?", ["Streaming halves output price", "Streaming is billed the same as non-streaming", "Streaming removes input charges", "Streaming disables caching"], 1, "Streaming changes delivery, not pricing."],
+            ["You sum output_tokens across every message_delta event. What is wrong?", ["Nothing, deltas are increments", "The counts are cumulative, so you double count", "Output tokens are only in message_start", "Deltas contain input tokens"], 1, "Take the last cumulative value instead."],
+            ["What does count_tokens help you do?", ["Generate text cheaply", "Measure input size before sending so you can trim or budget", "Count output tokens in advance", "Bypass rate limits"], 1, "It returns the input token count for a request shape without generating output."]];
 
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let sc=0,ans=0;const qz=$("#quiz");
-if(qz&&typeof Q!=="undefined")Q.forEach((q,i)=>{const d=document.createElement("div");d.className="q";const h=document.createElement("strong");h.textContent="Q"+(i+1)+". "+q[0];d.appendChild(h);const right=q[1][q[2]];
-shuffle(q[1]).forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>{if(d.classList.contains("done"))return;d.classList.add("done");ans++;if(o===right){sc++;b.classList.add("ok")}else{b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x=>x.textContent===right).classList.add("ok")}$("#score").textContent=sc+" / "+ans};d.appendChild(b)});
-const e=document.createElement("div");e.className="ex";e.textContent="Why: "+q[3];d.appendChild(e);qz.appendChild(d)});
-</script></body></html>
+        const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
+        let sc = 0, ans = 0; const qz = $("#quiz");
+        if (qz && typeof Q !== "undefined") Q.forEach((q, i) => {
+            const d = document.createElement("div"); d.className = "q"; const h = document.createElement("strong"); h.textContent = "Q" + (i + 1) + ". " + q[0]; d.appendChild(h); const right = q[1][q[2]];
+            shuffle(q[1]).forEach(o => { const b = document.createElement("button"); b.className = "opt"; b.textContent = o; b.onclick = () => { if (d.classList.contains("done")) return; d.classList.add("done"); ans++; if (o === right) { sc++; b.classList.add("ok") } else { b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x => x.textContent === right).classList.add("ok") } $("#score").textContent = sc + " / " + ans }; d.appendChild(b) });
+            const e = document.createElement("div"); e.className = "ex"; e.textContent = "Why: " + q[3]; d.appendChild(e); qz.appendChild(d)
+        });
+    </script>
+</body>
+
+</html>
