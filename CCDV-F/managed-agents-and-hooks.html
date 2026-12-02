@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Managed Agents and Hooks · CCDV-F Guides</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --panel: #fff;
+      --ink: #141413;
+      --mute: #6b6a63;
+      --line: #e8e6dc;
+      --acc: #d97757;
+      --accd: #b85c3d;
+      --soft: #fbeee8;
+      --code: #1f1e1d;
+      --ci: #ece9df;
+      --tip: #eef2e8;
+      --tipb: #788c5d;
+      --warn: #fbf1de;
+      --warnb: #d9a441;
+      --trap: #fbe9e4;
+      --trapb: #cf5a43;
+      --pro: #e8eff6;
+      --prob: #6a9bcc;
+      --sh: 0 1px 2px #1414130d, 0 4px 14px #14141308
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #1a1918;
+        --panel: #232220;
+        --ink: #f0eee6;
+        --mute: #a3a198;
+        --line: #38362f;
+        --acc: #e8906f;
+        --accd: #e8906f;
+        --soft: #35251f;
+        --code: #121110;
+        --tip: #232d1f;
+        --warn: #33290f;
+        --trap: #35201b;
+        --pro: #1c2733;
+        color-scheme: dark
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #1a1918;
+      --panel: #232220;
+      --ink: #f0eee6;
+      --mute: #a3a198;
+      --line: #38362f;
+      --acc: #e8906f;
+      --accd: #e8906f;
+      --soft: #35251f;
+      --code: #121110;
+      --tip: #232d1f;
+      --warn: #33290f;
+      --trap: #35201b;
+      --pro: #1c2733;
+      color-scheme: dark
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.7 Inter, system-ui, -apple-system, "Segoe UI", sans-serif
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 22px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .logo {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--acc);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font: 700 15px Newsreader, serif
+    }
+
+    header b {
+      font-weight: 600;
+      font-size: 15px
+    }
+
+    header span {
+      color: var(--mute);
+      font-size: 14px
+    }
+
+    .sp {
+      flex: 1
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font: 500 13px Inter, sans-serif;
+      cursor: pointer
+    }
+
+    .btn:hover {
+      border-color: var(--acc)
+    }
+
+    .wrap {
+      display: grid;
+      grid-template-columns: 288px minmax(0, 1fr);
+      max-width: 1200px;
+      margin: 0 auto
+    }
+
+    aside {
+      position: sticky;
+      top: 56px;
+      align-self: start;
+      height: calc(100vh - 56px);
+      overflow: auto;
+      padding: 20px 16px 40px 22px;
+      border-right: 1px solid var(--line);
+      font-size: 14px
+    }
+
+    aside h4 {
+      margin: 18px 0 6px;
+      font: 600 11px Inter;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--mute)
+    }
+
+    input[type=search] {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      color: var(--ink);
+      font: 14px Inter
+    }
+
+    aside a {
+      display: block;
+      padding: 5px 10px;
+      margin: 1px 0;
+      color: var(--mute);
+      text-decoration: none;
+      border-radius: 8px;
+      line-height: 1.4
+    }
+
+    aside a:hover {
+      background: var(--soft);
+      color: var(--ink)
+    }
+
+    aside a.on {
+      background: var(--soft);
+      color: var(--accd);
+      font-weight: 600
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    summary:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--acc);
+      outline-offset: 2px
+    }
+
+    main {
+      padding: 34px 40px 90px;
+      min-width: 0;
+      max-width: 900px
+    }
+
+    h1 {
+      font: 600 2.5rem/1.15 Newsreader, Georgia, serif;
+      letter-spacing: -.02em;
+      margin: 0 0 8px
+    }
+
+    .eyebrow {
+      font: 600 12px Inter;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--acc);
+      margin-bottom: 8px
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 0 0 14px
+    }
+
+    .chips span {
+      font: 500 12px Inter;
+      background: var(--soft);
+      color: var(--accd);
+      padding: 2px 10px;
+      border-radius: 99px
+    }
+
+    main>p {
+      color: var(--mute);
+      font-size: 1.05rem
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin: 18px 0;
+      box-shadow: var(--sh)
+    }
+
+    section>details>summary {
+      padding: 16px 22px;
+      cursor: pointer;
+      font: 600 1.3rem Newsreader, Georgia, serif;
+      list-style: none;
+      letter-spacing: -.01em
+    }
+
+    section>details>summary::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid var(--acc);
+      border-bottom: 2px solid var(--acc);
+      transform: rotate(-45deg);
+      margin-right: 12px;
+      transition: transform .15s
+    }
+
+    section>details[open]>summary::before {
+      transform: rotate(45deg)
+    }
+
+    .body {
+      padding: 0 22px 20px
+    }
+
+    .body.wide {
+      max-width: none
+    }
+
+    p {
+      margin: .7em 0
+    }
+
+    strong {
+      font-weight: 600
+    }
+
+    code {
+      font: .84em "Fira Code", ui-monospace, monospace;
+      background: var(--soft);
+      color: var(--accd);
+      padding: 1px 6px;
+      border-radius: 5px
+    }
+
+    .cb {
+      position: relative;
+      margin: 14px 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--code)
+    }
+
+    .bar {
+      display: flex;
+      gap: 4px;
+      padding: 8px 10px;
+      background: #ffffff0d;
+      border-bottom: 1px solid #ffffff14
+    }
+
+    .bar .btn {
+      background: transparent;
+      color: #a9a69b;
+      border: 0;
+      padding: 3px 10px;
+      font-size: 12px
+    }
+
+    .bar .btn[aria-pressed=true] {
+      background: #ffffff1c;
+      color: #fff
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      color: var(--ci);
+      font: 13.5px/1.6 "Fira Code", ui-monospace, monospace
+    }
+
+    pre code {
+      background: none;
+      color: inherit;
+      padding: 0;
+      font-size: inherit
+    }
+
+    .cp {
+      position: absolute;
+      right: 10px;
+      top: 7px;
+      background: #ffffff1a;
+      color: #d9d6cb;
+      border: 0;
+      border-radius: 6px;
+      padding: 2px 9px;
+      font: 12px Inter;
+      cursor: pointer;
+      z-index: 2
+    }
+
+    .k {
+      color: #e8906f
+    }
+
+    .s {
+      color: #a9c58a
+    }
+
+    .c {
+      color: #8a877c;
+      font-style: italic
+    }
+
+    .n {
+      color: #8fb7dc
+    }
+
+    .hide {
+      display: none
+    }
+
+    .tw {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin: 12px 0
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14.5px;
+      min-width: 520px
+    }
+
+    th {
+      background: var(--soft);
+      text-align: left;
+      font: 600 12px Inter;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--mute)
+    }
+
+    th,
+    td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top
+    }
+
+    tr:last-child td {
+      border-bottom: 0
+    }
+
+    .call {
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin: 14px 0;
+      font-size: 15px;
+      border: 1px solid;
+      border-left-width: 4px
+    }
+
+    .call b {
+      display: block;
+      font-size: 12px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 2px
+    }
+
+    .tip {
+      background: var(--tip);
+      border-color: var(--tipb)
+    }
+
+    .warn {
+      background: var(--warn);
+      border-color: var(--warnb)
+    }
+
+    .trap {
+      background: var(--trap);
+      border-color: var(--trapb)
+    }
+
+    .pro {
+      background: var(--pro);
+      border-color: var(--prob)
+    }
+
+    .q {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 12px 0;
+      background: var(--bg)
+    }
+
+    .q button.opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 7px 0;
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 9px;
+      font: 15px Inter;
+      cursor: pointer
+    }
+
+    .q button.opt:hover {
+      border-color: var(--acc)
+    }
+
+    .q button.ok {
+      background: var(--tip);
+      border-color: var(--tipb)
+    }
+
+    .q button.bad {
+      background: var(--trap);
+      border-color: var(--trapb)
+    }
+
+    .ex {
+      display: none;
+      font-size: 14.5px;
+      margin-top: 6px;
+      color: var(--mute)
+    }
+
+    .q.done .ex {
+      display: block
+    }
+
+    #score {
+      float: right;
+      background: var(--acc);
+      color: #fff;
+      padding: 3px 14px;
+      border-radius: 99px;
+      font: 600 14px Inter
+    }
+
+    svg {
+      max-width: 100%;
+      height: auto
+    }
+
+    svg text {
+      fill: var(--ink);
+      font: 13px "Fira Code", monospace
+    }
+
+    svg rect {
+      fill: var(--soft);
+      stroke: var(--acc);
+      stroke-width: 1.5
+    }
+
+    svg path {
+      stroke: var(--mute);
+      stroke-width: 1.6;
+      fill: none
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+      margin: 18px 0
+    }
+
+    .card {
+      display: block;
+      padding: 16px 18px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      text-decoration: none;
+      color: var(--ink);
+      box-shadow: var(--sh)
+    }
+
+    .card:hover {
+      border-color: var(--acc)
+    }
+
+    .card b {
+      display: block;
+      font: 600 1.1rem Newsreader, serif
+    }
+
+    .card small {
+      color: var(--mute)
+    }
+
+    @media (max-width:900px) {
+      .wrap {
+        display: block
+      }
+
+      aside {
+        position: static;
+        height: auto;
+        border: 0;
+        border-bottom: 1px solid var(--line)
+      }
+
+      main {
+        padding: 22px 16px 60px
+      }
+
+      h1 {
+        font-size: 1.9rem
+      }
+    }
+
+    @media print {
+
+      header,
+      aside,
+      .cp,
+      .bar {
+        display: none
+      }
+
+      .wrap {
+        display: block
+      }
+
+      section {
+        box-shadow: none;
+        break-inside: avoid
+      }
+
+      body {
+        background: #fff;
+        color: #000
+      }
+    }
+
+    h3 {
+      font: 600 1.05rem Inter, system-ui, sans-serif;
+      margin: 1.5em 0 .25em;
+      color: var(--ink)
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo">C</div><b>CCDV-F Study Guides</b><span>Managed Agents and Hooks</span>
+    <div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button>
+  </header>
+  <div class="wrap">
+    <aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search">
+      <h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html">1. Messages API
+        Fundamentals</a><a href="streaming-and-token-management.html">2. Streaming and Tokens</a><a
+        href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a
+        href="tool-use-and-agent-loops.html">4. Tool Use and Agent Loops</a><a href="prompt-caching-and-batches.html">5.
+        Prompt Caching and Batches</a><a href="thinking-vision-files-citations.html">6. Thinking, Vision, Files,
+        Citations</a><a href="production-readiness.html">7. Production Readiness</a><a
+        href="mock-exam-and-review.html">8. Mock Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents
+        and Workflows</a><a href="context-models-and-cost.html">10. Context, Models and Cost</a><a
+        href="tools-and-mcp.html">11. Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and
+        Debugging</a><a href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a
+        href="security-and-safety.html">14. Security and Safety</a><a
+        href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a class="on"
+        href="managed-agents-and-hooks.html">17. Managed Agents and Hooks</a><a href="full-mock-exam.html">15. Full Mock
+        Exam (CCDV-F)</a>
+      <h4>On this page</h4>
+      <div id="toc"></div>
+    </aside>
+    <main>
+      <div class="eyebrow">Guide 17 · Claude Certified Developer – Foundations</div>
+      <h1>Managed Agents and Hook Configuration</h1>
+      <div class="chips"><span>Domain 1 · 17%</span><span>Domain 7 · guardrails</span></div>
+      <p>Two things the Domain 1 blueprint names that Guide 9 only sketched: choosing the execution environment
+        (self-hosted harness or a managed, sandboxed runtime) and configuring hooks so required actions run
+        deterministically. Exam items give you a hook configuration or a runtime constraint and ask what will happen or
+        which option fits.</p>
+      <div class="call warn"><b>Verify before you rely on it</b>Hook behavior follows the Claude Code hooks reference
+        (Dec 2026), whose event list and options grow with each version. Claude Managed Agents is new: its description
+        here comes from Anthropic’s product page and engineering posts, not API reference docs, so request fields are
+        not covered. Availability, the $0.08 per session-hour price, HIPAA status and the private-beta self-hosted
+        option can all change: confirm them on the product page.</div>
+      <section id="overview">
+        <details open>
+          <summary>1. Overview</summary>
+          <div class="body wide">
+            <p><strong>Where the agent runs.</strong> You can run the agent loop yourself on the Messages API, embed the
+              Claude Agent SDK, which runs locally on your machines, or use Claude Managed Agents, a suite of composable
+              APIs for cloud-hosted agents where Anthropic runs the harness and isolated sandboxes and manages sessions,
+              memory, permissions and scheduled runs. The choice turns on who must own the infrastructure, where code
+              and credentials may live, and how long and how often the agent runs.</p>
+            <p><strong>How required actions are enforced.</strong> Hooks are user-defined shell commands, HTTP
+              endpoints, MCP tool calls, LLM prompts or subagents that run at fixed points in the agent’s lifecycle.
+              Because the harness runs them, they hold when a prompt instruction would not.</p>
+          </div>
+        </details>
+      </section>
+      <section id="model">
+        <details open>
+          <summary>2. Mental model</summary>
+          <div class="body wide"><svg viewBox="0 0 760 170" role="img" aria-label="Managed agent architecture"
+              width="100%">
+              <rect x="10" y="20" width="200" height="60" rx="8" /><text x="24" y="46">harness</text><text x="24"
+                y="66">the agent loop</text>
+              <rect x="280" y="20" width="200" height="60" rx="8" /><text x="294" y="46">session</text><text x="294"
+                y="66">append-only event log</text>
+              <rect x="550" y="20" width="200" height="60" rx="8" /><text x="564" y="46">sandbox</text><text x="564"
+                y="66">where code executes</text>
+              <rect x="280" y="110" width="200" height="50" rx="8" /><text x="294" y="140">vault (credentials)</text>
+              <path d="M210 50H280M480 50H550M380 80V110" /><text x="500" y="130">injected at the network
+                boundary:</text><text x="500" y="150">the sandbox sees a placeholder</text>
+            </svg>
+            <p>The three parts are separate on purpose: the loop and the session history stay outside the sandbox where
+              generated code runs, so injected code cannot reach credentials or instructions.</p>
+          </div>
+        </details>
+      </section>
+      <section id="anatomy">
+        <details open>
+          <summary>3. Anatomy: runtimes and hooks</summary>
+          <div class="body wide">
+            <p><strong>Managed Agents building blocks</strong></p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Piece</th>
+                  <th>What it is</th>
+                </tr>
+                <tr>
+                  <td>Agent</td>
+                  <td>The definition you write once: model, instructions, tools</td>
+                </tr>
+                <tr>
+                  <td>Environment</td>
+                  <td>The execution context: sandbox container, networking rules and pre-installed packages, hosted by
+                    Anthropic or on infrastructure you control</td>
+                </tr>
+                <tr>
+                  <td>Session</td>
+                  <td>One run: an agent paired with an environment, with its own isolated sandbox instance</td>
+                </tr>
+                <tr>
+                  <td>Session log</td>
+                  <td>Append-only record of every model call, tool call and result. It is not Claude’s context window,
+                    and a whole run can be reconstructed from it</td>
+                </tr>
+                <tr>
+                  <td>Vault</td>
+                  <td>Credentials stored outside the sandbox and added at the network boundary</td>
+                </tr>
+                <tr>
+                  <td>Memory and schedules</td>
+                  <td>Memory that persists between sessions, and deployments that run on a schedule</td>
+                </tr>
+                <tr>
+                  <td>Multiagent orchestration</td>
+                  <td>A lead agent assigns work to specialists</td>
+                </tr>
+              </table>
+            </div>
+            <p><strong>Choosing the runtime</strong></p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Option</th>
+                  <th>Who runs the loop</th>
+                  <th>Where code executes</th>
+                  <th>State</th>
+                  <th>Best for</th>
+                </tr>
+                <tr>
+                  <td>Messages API plus your own harness</td>
+                  <td>You</td>
+                  <td>Your infrastructure</td>
+                  <td>You store it</td>
+                  <td>Maximum control, simple loops</td>
+                </tr>
+                <tr>
+                  <td>Agent SDK</td>
+                  <td>Your machines or servers</td>
+                  <td>Your sandbox</td>
+                  <td>Sessions on disk (Guide 16)</td>
+                  <td>Embedding Claude Code’s loop in your own product</td>
+                </tr>
+                <tr>
+                  <td>Claude Managed Agents</td>
+                  <td>Anthropic-managed harness</td>
+                  <td>Isolated sandbox on the Claude Platform</td>
+                  <td>Managed session log and memory</td>
+                  <td>Long-running or scheduled cloud agents without running infrastructure</td>
+                </tr>
+                <tr>
+                  <td>Self-hosted Managed Agents (private beta)</td>
+                  <td>Your cloud or on-premise</td>
+                  <td>Your cloud or on-premise</td>
+                  <td>Your session history and credentials</td>
+                  <td>Code and data must stay in your environment</td>
+                </tr>
+              </table>
+            </div>
+            <p><strong>Hook handler types</strong> (the docs list five)</p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Type</th>
+                  <th>What runs</th>
+                  <th>Result path</th>
+                </tr>
+                <tr>
+                  <td><code>command</code></td>
+                  <td>A shell command; event JSON arrives on stdin</td>
+                  <td>Exit code and stdout</td>
+                </tr>
+                <tr>
+                  <td><code>http</code></td>
+                  <td>POST of the event JSON to a URL</td>
+                  <td>JSON in a 2xx response body</td>
+                </tr>
+                <tr>
+                  <td><code>mcp_tool</code></td>
+                  <td>A tool on a configured MCP server</td>
+                  <td>Tool result</td>
+                </tr>
+                <tr>
+                  <td><code>prompt</code></td>
+                  <td>An LLM prompt</td>
+                  <td>Model decision</td>
+                </tr>
+                <tr>
+                  <td><code>agent</code></td>
+                  <td>A subagent</td>
+                  <td>Subagent result</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section id="usage">
+        <details open>
+          <summary>4. Core usage: a blocking hook</summary>
+          <div class="body wide">
+            <p>Hooks live in a JSON settings file in three nested levels: the event, a matcher group that filters when
+              it fires, and the handlers that run. Here, one hook guards shell commands and one runs tests after every
+              edit.</p>
+            <div class="cb">
+              <pre><code>{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-rm.py" }] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Edit|Write",
+        "hooks": [{ "type": "command", "command": "npm test --silent" }] }
+    ]
+  }
+}</code></pre>
+            </div>
+            <p>The guard script reads the event from stdin and answers with a decision:</p>
+            <div class="cb">
+              <pre><code>#!/usr/bin/env python3
+# .claude/hooks/block-rm.py  (make it executable: chmod +x)
+import json, sys
+
+data = json.load(sys.stdin)                       # the event JSON arrives on stdin
+cmd = data.get("tool_input", {}).get("command", "")
+
+if "rm -rf" in cmd:                               # deterministic: no prompt can override this
+    print(json.dumps({"hookSpecificOutput": {
+        "hookEventName": "PreToolUse",
+        "permissionDecision": "deny",
+        "permissionDecisionReason": "Destructive command blocked by policy"}}))
+sys.exit(0)                                       # exit 0 with no output = no decision, normal flow</code></pre>
+            </div>
+            <p><strong>Sample event input</strong> (fields illustrative) that the script receives for
+              <code>rm -rf build/</code>:</p>
+            <div class="cb">
+              <pre><code>{
+  "session_id": "abc123",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": { "command": "rm -rf build/" }
+}</code></pre>
+            </div>
+            <p><strong>What happens.</strong> The script prints a deny decision and exits 0, so the tool call is blocked
+              and Claude is told the reason, then continues. For <code>ls</code> the script prints nothing and exits 0,
+              so the call goes through the normal permission flow. The alternative style is to write the reason to
+              stderr and exit 2, which also blocks the call.</p>
+          </div>
+        </details>
+      </section>
+      <section id="deep">
+        <details open>
+          <summary>5. Deep dive</summary>
+          <div class="body wide">
+            <h3>5.1 Events and what can be blocked</h3>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Event</th>
+                  <th>When it fires</th>
+                  <th>Can it block?</th>
+                </tr>
+                <tr>
+                  <td><code>SessionStart</code></td>
+                  <td>A session begins or resumes (source: startup, resume, clear, compact, fork)</td>
+                  <td>No: observes and can add context</td>
+                </tr>
+                <tr>
+                  <td><code>UserPromptSubmit</code></td>
+                  <td>The user submits a prompt, once per turn</td>
+                  <td>Yes: blocking erases the prompt</td>
+                </tr>
+                <tr>
+                  <td><code>PreToolUse</code></td>
+                  <td>Before every tool call</td>
+                  <td>Yes: allow, deny, ask or defer</td>
+                </tr>
+                <tr>
+                  <td><code>PermissionRequest</code></td>
+                  <td>A permission prompt is about to be shown</td>
+                  <td>Answers with JSON, not exit 2</td>
+                </tr>
+                <tr>
+                  <td><code>PostToolUse</code></td>
+                  <td>After a tool call returns</td>
+                  <td>The tool already ran: can feed back a decision with a reason or change the output</td>
+                </tr>
+                <tr>
+                  <td><code>Stop</code></td>
+                  <td>Claude finishes responding, once per turn</td>
+                  <td>Yes: exit 2 keeps the agent working, with the reason as its next instruction</td>
+                </tr>
+                <tr>
+                  <td><code>SubagentStart</code>, <code>SubagentStop</code></td>
+                  <td>A subagent starts or finishes</td>
+                  <td>Start only observes (the subagent has already run). Stop can block</td>
+                </tr>
+                <tr>
+                  <td><code>PreCompact</code></td>
+                  <td>Before compaction</td>
+                  <td>Yes: <code>/compact</code> is cancelled</td>
+                </tr>
+                <tr>
+                  <td><code>Notification</code>, <code>SessionEnd</code></td>
+                  <td>Notices and session end</td>
+                  <td>No: observe only</td>
+                </tr>
+              </table>
+            </div>
+            <p>The docs list more than thirty events in total: most work uses <code>PreToolUse</code>,
+              <code>PostToolUse</code>, <code>Stop</code>, <code>SessionStart</code> and <code>Notification</code>. The
+              same events fire in the terminal, IDE extensions, the desktop app and cloud sessions, and tool events fire
+              the same hooks when a subagent calls a tool, with <code>agent_id</code> and <code>agent_type</code> in the
+              input.</p>
+            <h3>5.2 Matchers</h3>
+            <p>The matcher filters which tool or source triggers the hook, for example <code>Bash</code> or
+              <code>Edit|Write</code>. MCP server tools appear as ordinary tool names in tool events, so you match them
+              the same way. Tool events can also carry a more specific condition so that a hook runs only for certain
+              inputs, which keeps expensive hooks off most calls.</p>
+            <h3>5.3 Decisions: exit codes and JSON</h3>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Signal</th>
+                  <th>Effect</th>
+                </tr>
+                <tr>
+                  <td>Exit 0, no output</td>
+                  <td>No decision: the call continues through the normal permission flow</td>
+                </tr>
+                <tr>
+                  <td>Exit 0 with JSON</td>
+                  <td>Structured control (see the fields below)</td>
+                </tr>
+                <tr>
+                  <td>Exit 2 with stderr</td>
+                  <td>Blocking error on events that can block: the action stops and stderr becomes the reason. It wins
+                    even if JSON on stdout says allow</td>
+                </tr>
+                <tr>
+                  <td>Any other exit code</td>
+                  <td>Non-blocking error: the action proceeds, a notice is shown</td>
+                </tr>
+                <tr>
+                  <td>HTTP hook non-2xx or timeout</td>
+                  <td>Non-blocking error. A 2xx body carries the same JSON as a command hook</td>
+                </tr>
+              </table>
+            </div>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Output field</th>
+                  <th>Meaning</th>
+                </tr>
+                <tr>
+                  <td><code>continue: false</code>, <code>stopReason</code></td>
+                  <td>Stop Claude entirely and show the reason</td>
+                </tr>
+                <tr>
+                  <td><code>systemMessage</code></td>
+                  <td>A note shown to you, not to the agent</td>
+                </tr>
+                <tr>
+                  <td><code>hookSpecificOutput.permissionDecision</code> (PreToolUse)</td>
+                  <td><code>allow</code> skips the permission prompt, <code>deny</code> blocks like exit 2,
+                    <code>ask</code> requires human confirmation, <code>defer</code> leaves it to the normal flow</td>
+                </tr>
+                <tr>
+                  <td><code>permissionDecisionReason</code>, <code>updatedInput</code>, <code>additionalContext</code>
+                  </td>
+                  <td>Explanation, rewritten tool input, and extra context for the model</td>
+                </tr>
+                <tr>
+                  <td>Top-level <code>decision: "block"</code> with <code>reason</code> (PostToolUse, Stop)</td>
+                  <td>Feeds the reason back so the agent acts on it</td>
+                </tr>
+              </table>
+            </div>
+            <p>Pick one style per hook: exit 2 with stderr, or exit 0 with JSON. Mixing them is a common source of
+              confusion.</p>
+            <h3>5.4 Where hooks come from and who controls them</h3>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Source</th>
+                  <th>Notes</th>
+                </tr>
+                <tr>
+                  <td>Settings files</td>
+                  <td>User, project, local and managed scopes (Guide 13). Committed project hooks reach the whole team
+                    and CI</td>
+                </tr>
+                <tr>
+                  <td>Plugin <code>hooks/hooks.json</code></td>
+                  <td>Hooks packaged and distributed with a plugin</td>
+                </tr>
+                <tr>
+                  <td>Agent SDK</td>
+                  <td>Programmatic callbacks (Guide 9), and filesystem hooks when you load setting sources</td>
+                </tr>
+                <tr>
+                  <td>Managed policy</td>
+                  <td>Organizations can restrict which HTTP hook URLs may run through an allowlist setting</td>
+                </tr>
+              </table>
+            </div>
+            <h3>5.5 Choosing the execution environment</h3>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Constraint</th>
+                  <th>Choice</th>
+                </tr>
+                <tr>
+                  <td>Code, data and credentials must stay in your network</td>
+                  <td>Self-hosted harness, or self-hosted Managed Agents (private beta) in your cloud or on-premise</td>
+                </tr>
+                <tr>
+                  <td>No infrastructure team, long-running or scheduled work, persistent memory</td>
+                  <td>Claude Managed Agents</td>
+                </tr>
+                <tr>
+                  <td>Embed an agent in your own product with full control</td>
+                  <td>Agent SDK on your infrastructure</td>
+                </tr>
+                <tr>
+                  <td>A simple tool loop with tight cost control</td>
+                  <td>Messages API with your own harness</td>
+                </tr>
+                <tr>
+                  <td>Regulated health data</td>
+                  <td>Check eligibility first: the product page says Managed Agents is not currently HIPAA eligible, so
+                    a hosted runtime may be ruled out</td>
+                </tr>
+              </table>
+            </div>
+            <h3>5.6 Why the harness and the sandbox are separate</h3>
+            <p>In a coupled design, the session, the harness and the sandbox share one container, so untrusted code
+              Claude generates runs next to credentials, and a prompt injection only has to convince Claude to read its
+              own environment. The structural fix is to make credentials unreachable from the sandbox. Managed Agents
+              does this by holding secrets in a vault and adding them at the network boundary (the agent sees a
+              placeholder), wiring repository tokens in during sandbox setup so git works without the agent handling the
+              token, and routing MCP calls through a proxy that fetches credentials by session token. Network egress can
+              also be limited with domain allowlists. The same idea applies to any harness you build: keep the loop,
+              secrets and session history outside the place generated code runs.</p>
+            <p>The session being an append-only log outside Claude’s context window has a second benefit. The harness
+              can crash and resume from the log, and any run can be replayed for debugging, which is what you want when
+              diagnosing an agent from a trace.</p>
+          </div>
+        </details>
+      </section>
+      <section id="patterns">
+        <details open>
+          <summary>6. Patterns</summary>
+          <div class="body wide">
+            <h3>A. Required-action hook</h3>
+            <p>A <code>PostToolUse</code> hook on <code>Edit|Write</code> runs the tests and returns a block decision
+              with the failures, so the agent must fix them. If you use a <code>Stop</code> hook to prevent finishing
+              early, make it conditional and guard against loops (the input carries a flag that tells you a stop hook
+              already ran: <em>verify</em>), otherwise the agent never finishes.</p>
+            <h3>B. Deny list for destructive commands</h3>
+            <p>A <code>PreToolUse</code> hook on <code>Bash</code>, as in the core example, with a permission deny rule
+              as a second layer.</p>
+            <h3>C. Human approval for sensitive actions</h3>
+            <p>Return <code>permissionDecision: "ask"</code> for commands such as deployments, so a person confirms
+              instead of the model deciding.</p>
+            <h3>D. Context injection</h3>
+            <p>A <code>SessionStart</code> hook adds <code>additionalContext</code> such as the current branch or
+              ticket, so every session begins informed.</p>
+            <h3>E. Audit trail</h3>
+            <p>An HTTP hook on <code>PostToolUse</code> posts each tool call to your log service. Treat it as
+              observation: a failing logger is a non-blocking error and must not stop the agent.</p>
+            <h3>F. Scheduled cloud agent</h3>
+            <p>On Managed Agents: define the agent and environment once, store credentials in the vault, restrict egress
+              to the hosts the job needs, schedule the run, and let memory carry what it learned into the next session.
+            </p>
+          </div>
+        </details>
+      </section>
+      <section id="anti">
+        <details open>
+          <summary>7. Anti-patterns</summary>
+          <div class="body wide">
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Anti-pattern</th>
+                  <th>Why it fails and what to do instead</th>
+                </tr>
+                <tr>
+                  <td>Enforcing a requirement with a prompt or <code>CLAUDE.md</code> line</td>
+                  <td>It is advice. Use a hook or permission rule</td>
+                </tr>
+                <tr>
+                  <td>Mixing exit 2 and JSON decisions in one hook</td>
+                  <td>Behavior becomes confusing (exit 2 wins). Pick one style</td>
+                </tr>
+                <tr>
+                  <td>A <code>Stop</code> hook that always blocks</td>
+                  <td>The agent never finishes. Make it conditional and add a loop guard</td>
+                </tr>
+                <tr>
+                  <td>Expecting <code>SubagentStart</code> to prevent a subagent</td>
+                  <td>It only observes. Gate the launch with a <code>PreToolUse</code> hook on the delegating tool</td>
+                </tr>
+                <tr>
+                  <td>Interpolating hook input into a shell string without validation</td>
+                  <td>Tool input is model-controlled data. Validate it</td>
+                </tr>
+                <tr>
+                  <td>Slow synchronous hooks on every tool call</td>
+                  <td>They add latency to the whole loop. Narrow the matcher</td>
+                </tr>
+                <tr>
+                  <td>Credentials in the sandbox environment</td>
+                  <td>Injected code can read them. Use a vault or proxy outside the sandbox</td>
+                </tr>
+                <tr>
+                  <td>Hosted Managed Agents when data must stay in your network</td>
+                  <td>Use a self-hosted runtime or your own harness</td>
+                </tr>
+                <tr>
+                  <td>Hooks only in a local settings file</td>
+                  <td>Teammates and CI do not get them. Commit project hooks or ship a plugin</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section id="checklist">
+        <details open>
+          <summary>8. Production checklist</summary>
+          <div class="body">
+            <ul>
+              <li>Runtime chosen against stated constraints: data location, infrastructure ownership, run length,
+                compliance.</li>
+              <li>Every must-happen and must-never-happen rule implemented as a hook or permission rule.</li>
+              <li>Hooks use one decision style, with matchers as narrow as possible.</li>
+              <li>Stop and similar hooks are conditional with loop guards.</li>
+              <li>Hook scripts validate their input and fail safely.</li>
+              <li>Project hooks committed, or shipped in a plugin, so CI and teammates match.</li>
+              <li>Credentials held outside the sandbox (vault, proxy), never in its environment.</li>
+              <li>Egress restricted to the hosts the agent needs.</li>
+              <li>Session logs retained and used for debugging and evals.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+      <section id="exam">
+        <details open>
+          <summary>9. Exam focus</summary>
+          <div class="body wide">
+            <p>Expect a hook configuration or script and a question about its effect, a requirement that points at one
+              runtime, or a trace that points at a missing control. Keywords:</p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>If the scenario says</th>
+                  <th>Think</th>
+                </tr>
+                <tr>
+                  <td>An action must always happen or never happen</td>
+                  <td>Hook (or permission rule), not instructions</td>
+                </tr>
+                <tr>
+                  <td>Tool call should be refused</td>
+                  <td><code>PreToolUse</code> with deny, or exit 2</td>
+                </tr>
+                <tr>
+                  <td>Failures should be fed back after an edit</td>
+                  <td><code>PostToolUse</code> with a block decision and reason</td>
+                </tr>
+                <tr>
+                  <td>Require a human to confirm</td>
+                  <td><code>permissionDecision: "ask"</code> or an approval gate</td>
+                </tr>
+                <tr>
+                  <td>Code must stay in our own cloud</td>
+                  <td>Self-hosted harness or self-hosted Managed Agents</td>
+                </tr>
+                <tr>
+                  <td>Long-running, scheduled, no infrastructure to run</td>
+                  <td>Claude Managed Agents</td>
+                </tr>
+                <tr>
+                  <td>Injected code might steal a token</td>
+                  <td>Credentials outside the sandbox: vault or proxy</td>
+                </tr>
+                <tr>
+                  <td>Agent keeps running after a Stop hook</td>
+                  <td>Missing loop guard or unconditional block</td>
+                </tr>
+              </table>
+            </div>
+            <div class="call trap"><b>Exam trap</b>“Exit 2 and a JSON allow together means allow.” Exit 2 is a blocking
+              error and wins.</div>
+            <div class="call trap"><b>Exam trap</b>“Blocking <code>SubagentStart</code> stops the subagent.” That event
+              only observes.</div>
+          </div>
+        </details>
+      </section>
+      <section id="practice">
+        <details open>
+          <summary>10. Practice</summary>
+          <div class="body wide"><span id="score">0 / 0</span>
+            <p>Click an answer. Exam-style scenarios.</p>
+            <div id="quiz"></div>
+            <p><strong>Build exercises</strong></p>
+            <ol>
+              <li>The deny hook above, tested with five commands.</li>
+              <li>A <code>PostToolUse</code> hook that runs tests and feeds failures back.</li>
+              <li>A <code>Stop</code> hook with a loop guard.</li>
+              <li>An <code>ask</code> decision for deployment commands.</li>
+              <li>Write a one-page runtime decision for a real project, naming the constraint that decided it.</li>
+            </ol>
+          </div>
+        </details>
+      </section>
+      <section id="cheat">
+        <details open>
+          <summary>11. Cheat sheet</summary>
+          <div class="body wide">
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Topic</th>
+                  <th>Rule</th>
+                </tr>
+                <tr>
+                  <td>Hook structure</td>
+                  <td>Event, matcher group, handler</td>
+                </tr>
+                <tr>
+                  <td>Handler types</td>
+                  <td>command, http, mcp_tool, prompt, agent</td>
+                </tr>
+                <tr>
+                  <td>Exit codes</td>
+                  <td>0 no decision, 2 block (wins over JSON), other non-blocking</td>
+                </tr>
+                <tr>
+                  <td>PreToolUse decisions</td>
+                  <td>allow, deny, ask, defer</td>
+                </tr>
+                <tr>
+                  <td>Feedback after a tool</td>
+                  <td>PostToolUse or Stop with decision block and reason</td>
+                </tr>
+                <tr>
+                  <td>Observe only</td>
+                  <td>SubagentStart, Notification, SessionEnd</td>
+                </tr>
+                <tr>
+                  <td>Managed Agents parts</td>
+                  <td>Agent, environment, session, harness, vault, memory</td>
+                </tr>
+                <tr>
+                  <td>Data must stay in network</td>
+                  <td>Self-hosted runtime</td>
+                </tr>
+                <tr>
+                  <td>Credential safety</td>
+                  <td>Outside the sandbox, injected at the boundary</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section id="read">
+        <details open>
+          <summary>12. Further reading</summary>
+          <div class="body">
+            <ul>
+              <li>Claude Code docs: Hooks reference</li>
+              <li>Claude Code docs: Automate actions with hooks</li>
+              <li>Claude Agent SDK docs: Hooks</li>
+              <li>Claude Managed Agents: product page and platform documentation (overview and self-hosted guides)</li>
+              <li>Anthropic engineering: Scaling Managed Agents: decoupling the brain from the hands</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+  <script>
+    const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const RX = /(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
+    $$("pre code").forEach(c => { const t = c.textContent; let o = "", i = 0, m; RX.lastIndex = 0; while ((m = RX.exec(t))) { o += esc(t.slice(i, m.index)); const k = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "n"; o += '<span class="' + k + '">' + esc(m[0]) + "</span>"; i = RX.lastIndex } c.innerHTML = o + esc(t.slice(i)) });
+    const toc = $("#toc"); $$("main section").forEach(s => { const a = document.createElement("a"); a.href = "#" + s.id; a.textContent = s.querySelector("summary").textContent; toc.appendChild(a) });
+    const links = $$("#toc a");
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle("on", l.getAttribute("href") === "#" + e.target.id)) }), { rootMargin: "-15% 0px -75% 0px" });
+    $$("main section").forEach(s => io.observe(s));
+    $("#th").onclick = () => { const r = document.documentElement, d = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches); r.dataset.theme = d ? "light" : "dark" };
+    $("#q").oninput = e => { const v = e.target.value.toLowerCase(); $$("main section").forEach((s, i) => { const hit = !v || s.textContent.toLowerCase().includes(v); s.classList.toggle("hide", !hit); if (links[i]) links[i].classList.toggle("hide", !hit) }) };
+    $$(".cb").forEach(w => {
+      const b = document.createElement("button"); b.className = "cp"; b.textContent = "Copy"; b.onclick = () => { const p = [...w.querySelectorAll("pre")].find(x => !x.classList.contains("hide")); navigator.clipboard && navigator.clipboard.writeText(p.textContent).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1200) }) }; w.appendChild(b);
+      w.querySelectorAll(".bar .btn").forEach(t => t.onclick = () => { w.querySelectorAll(".bar .btn").forEach(x => x.setAttribute("aria-pressed", x === t)); w.querySelectorAll("pre").forEach(p => p.classList.toggle("hide", p.dataset.l !== t.dataset.l)) })
+    });
+    const Q = [
+      ["A PreToolUse command hook writes a reason to stderr and exits with code 2. What happens?", ["The tool call is blocked and the reason is given to Claude", "The tool call runs and the reason is ignored", "The session ends", "Nothing: exit codes are ignored"], 0, "Exit 2 is a blocking error on events that can block, and stderr becomes the reason."],
+      ["A hook exits 2 but also prints JSON with permissionDecision allow. Which wins?", ["Exit 2: the call is blocked", "The JSON allow", "Whichever prints first", "The user decides"], 0, "Exit 2 is a blocking error and wins. Pick one style per hook."],
+      ["Tests must run after every file edit and failures must be fed back so the agent fixes them. Best implementation?", ["A PostToolUse hook matching Edit and Write that runs the tests and returns a block decision with the failures", "A line in CLAUDE.md", "A SessionStart hook", "A larger model"], 0, "The harness runs the hook every time, and the block decision returns the reason to the agent."],
+      ["A healthcare team requires agent code and data to stay inside its own network. Which runtime fits?", ["A self-hosted harness, or self-hosted Managed Agents in its own cloud", "Hosted Managed Agents on the Claude Platform", "A browser client", "Any runtime: location does not matter"], 0, "Data residency needs the loop, sandbox and credentials in your environment, and hosted Managed Agents is stated as not HIPAA eligible."],
+      ["Prompt injection convinces an agent to read credentials from its own sandbox environment. Which design prevents this?", ["Keep credentials in a vault outside the sandbox and inject them at the network boundary", "Tell the agent not to read the environment", "Rename the environment variables", "Lower the temperature"], 0, "If tokens are unreachable from the sandbox, injected code has nothing to steal."],
+      ["A Stop hook exits 2 every time and the agent never finishes. What is the fix?", ["Make it conditional on real remaining work and guard against re-triggering", "Remove all hooks", "Raise max_tokens", "Use a smaller model"], 0, "An unconditional blocking Stop hook creates an endless loop."],
+      ["You want to prevent a subagent from launching. Why will a SubagentStart hook not work?", ["It only observes: the subagent has already run, so gate the launch with a PreToolUse hook on the delegating tool", "It requires a plugin", "Subagents cannot be hooked", "It only works in headless mode"], 0, "SubagentStart observes. Blocking happens earlier, on the tool call that launches it."],
+      ["Which handler types can a Claude Code hook use?", ["command, http, mcp_tool, prompt and agent", "command only", "http and prompt only", "Only JavaScript functions"], 0, "The hooks reference lists five handler types."],
+      ["A team wants a cloud agent that runs on a schedule, remembers prior runs, and needs no infrastructure to operate. Best fit?", ["Claude Managed Agents with scheduled deployments and memory", "A cron job calling the Messages API with no state", "The Agent SDK on a laptop", "A slash command"], 0, "Managed Agents provides hosted sessions, memory and scheduled execution."]];
+    let sc = 0, ans = 0; const qz = $("#quiz");
+    if (qz && typeof Q !== "undefined") Q.forEach((q, i) => {
+      const d = document.createElement("div"); d.className = "q"; const h = document.createElement("strong"); h.textContent = "Q" + (i + 1) + ". " + q[0]; d.appendChild(h); const right = q[1][q[2]];
+      shuffle(q[1]).forEach(o => { const b = document.createElement("button"); b.className = "opt"; b.textContent = o; b.onclick = () => { if (d.classList.contains("done")) return; d.classList.add("done"); ans++; if (o === right) { sc++; b.classList.add("ok") } else { b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x => x.textContent === right).classList.add("ok") } $("#score").textContent = sc + " / " + ans }; d.appendChild(b) });
+      const e = document.createElement("div"); e.className = "ex"; e.textContent = "Why: " + q[3]; d.appendChild(e); qz.appendChild(d)
+    });
+  </script>
+</body>
+
+</html>
