@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Code Reference · CCDV-F Guides</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --panel: #fff;
+      --ink: #141413;
+      --mute: #6b6a63;
+      --line: #e8e6dc;
+      --acc: #d97757;
+      --accd: #b85c3d;
+      --soft: #fbeee8;
+      --code: #1f1e1d;
+      --ci: #ece9df;
+      --tip: #eef2e8;
+      --tipb: #788c5d;
+      --warn: #fbf1de;
+      --warnb: #d9a441;
+      --trap: #fbe9e4;
+      --trapb: #cf5a43;
+      --pro: #e8eff6;
+      --prob: #6a9bcc;
+      --sh: 0 1px 2px #1414130d, 0 4px 14px #14141308
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #1a1918;
+        --panel: #232220;
+        --ink: #f0eee6;
+        --mute: #a3a198;
+        --line: #38362f;
+        --acc: #e8906f;
+        --accd: #e8906f;
+        --soft: #35251f;
+        --code: #121110;
+        --tip: #232d1f;
+        --warn: #33290f;
+        --trap: #35201b;
+        --pro: #1c2733;
+        color-scheme: dark
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #1a1918;
+      --panel: #232220;
+      --ink: #f0eee6;
+      --mute: #a3a198;
+      --line: #38362f;
+      --acc: #e8906f;
+      --accd: #e8906f;
+      --soft: #35251f;
+      --code: #121110;
+      --tip: #232d1f;
+      --warn: #33290f;
+      --trap: #35201b;
+      --pro: #1c2733;
+      color-scheme: dark
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.7 Inter, system-ui, -apple-system, "Segoe UI", sans-serif
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 22px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .logo {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--acc);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font: 700 15px Newsreader, serif
+    }
+
+    header b {
+      font-weight: 600;
+      font-size: 15px
+    }
+
+    header span {
+      color: var(--mute);
+      font-size: 14px
+    }
+
+    .sp {
+      flex: 1
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font: 500 13px Inter, sans-serif;
+      cursor: pointer
+    }
+
+    .btn:hover {
+      border-color: var(--acc)
+    }
+
+    .wrap {
+      display: grid;
+      grid-template-columns: 288px minmax(0, 1fr);
+      max-width: 1200px;
+      margin: 0 auto
+    }
+
+    aside {
+      position: sticky;
+      top: 56px;
+      align-self: start;
+      height: calc(100vh - 56px);
+      overflow: auto;
+      padding: 20px 16px 40px 22px;
+      border-right: 1px solid var(--line);
+      font-size: 14px
+    }
+
+    aside h4 {
+      margin: 18px 0 6px;
+      font: 600 11px Inter;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--mute)
+    }
+
+    input[type=search] {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      color: var(--ink);
+      font: 14px Inter
+    }
+
+    aside a {
+      display: block;
+      padding: 5px 10px;
+      margin: 1px 0;
+      color: var(--mute);
+      text-decoration: none;
+      border-radius: 8px;
+      line-height: 1.4
+    }
+
+    aside a:hover {
+      background: var(--soft);
+      color: var(--ink)
+    }
+
+    aside a.on {
+      background: var(--soft);
+      color: var(--accd);
+      font-weight: 600
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    summary:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--acc);
+      outline-offset: 2px
+    }
+
+    main {
+      padding: 34px 40px 90px;
+      min-width: 0;
+      max-width: 900px
+    }
+
+    h1 {
+      font: 600 2.5rem/1.15 Newsreader, Georgia, serif;
+      letter-spacing: -.02em;
+      margin: 0 0 8px
+    }
+
+    .eyebrow {
+      font: 600 12px Inter;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--acc);
+      margin-bottom: 8px
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 0 0 14px
+    }
+
+    .chips span {
+      font: 500 12px Inter;
+      background: var(--soft);
+      color: var(--accd);
+      padding: 2px 10px;
+      border-radius: 99px
+    }
+
+    main>p {
+      color: var(--mute);
+      font-size: 1.05rem
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin: 18px 0;
+      box-shadow: var(--sh)
+    }
+
+    section>details>summary {
+      padding: 16px 22px;
+      cursor: pointer;
+      font: 600 1.3rem Newsreader, Georgia, serif;
+      list-style: none;
+      letter-spacing: -.01em
+    }
+
+    section>details>summary::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid var(--acc);
+      border-bottom: 2px solid var(--acc);
+      transform: rotate(-45deg);
+      margin-right: 12px;
+      transition: transform .15s
+    }
+
+    section>details[open]>summary::before {
+      transform: rotate(45deg)
+    }
+
+    .body {
+      padding: 0 22px 20px
+    }
+
+    .body.wide {
+      max-width: none
+    }
+
+    p {
+      margin: .7em 0
+    }
+
+    strong {
+      font-weight: 600
+    }
+
+    code {
+      font: .84em "Fira Code", ui-monospace, monospace;
+      background: var(--soft);
+      color: var(--accd);
+      padding: 1px 6px;
+      border-radius: 5px
+    }
+
+    .cb {
+      position: relative;
+      margin: 14px 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--code)
+    }
+
+    .bar {
+      display: flex;
+      gap: 4px;
+      padding: 8px 10px;
+      background: #ffffff0d;
+      border-bottom: 1px solid #ffffff14
+    }
+
+    .bar .btn {
+      background: transparent;
+      color: #a9a69b;
+      border: 0;
+      padding: 3px 10px;
+      font-size: 12px
+    }
+
+    .bar .btn[aria-pressed=true] {
+      background: #ffffff1c;
+      color: #fff
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      color: var(--ci);
+      font: 13.5px/1.6 "Fira Code", ui-monospace, monospace
+    }
+
+    pre code {
+      background: none;
+      color: inherit;
+      padding: 0;
+      font-size: inherit
+    }
+
+    .cp {
+      position: absolute;
+      right: 10px;
+      top: 7px;
+      background: #ffffff1a;
+      color: #d9d6cb;
+      border: 0;
+      border-radius: 6px;
+      padding: 2px 9px;
+      font: 12px Inter;
+      cursor: pointer;
+      z-index: 2
+    }
+
+    .k {
+      color: #e8906f
+    }
+
+    .s {
+      color: #a9c58a
+    }
+
+    .c {
+      color: #8a877c;
+      font-style: italic
+    }
+
+    .n {
+      color: #8fb7dc
+    }
+
+    .hide {
+      display: none
+    }
+
+    .tw {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin: 12px 0
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14.5px;
+      min-width: 520px
+    }
+
+    th {
+      background: var(--soft);
+      text-align: left;
+      font: 600 12px Inter;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--mute)
+    }
+
+    th,
+    td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top
+    }
+
+    tr:last-child td {
+      border-bottom: 0
+    }
+
+    .call {
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin: 14px 0;
+      font-size: 15px;
+      border: 1px solid;
+      border-left-width: 4px
+    }
+
+    .call b {
+      display: block;
+      font-size: 12px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 2px
+    }
+
+    .tip {
+      background: var(--tip);
+      border-color: var(--tipb)
+    }
+
+    .warn {
+      background: var(--warn);
+      border-color: var(--warnb)
+    }
+
+    .trap {
+      background: var(--trap);
+      border-color: var(--trapb)
+    }
+
+    .pro {
+      background: var(--pro);
+      border-color: var(--prob)
+    }
+
+    .q {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 12px 0;
+      background: var(--bg)
+    }
+
+    .q button.opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 7px 0;
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 9px;
+      font: 15px Inter;
+      cursor: pointer
+    }
+
+    .q button.opt:hover {
+      border-color: var(--acc)
+    }
+
+    .q button.ok {
+      background: var(--tip);
+      border-color: var(--tipb)
+    }
+
+    .q button.bad {
+      background: var(--trap);
+      border-color: var(--trapb)
+    }
+
+    .ex {
+      display: none;
+      font-size: 14.5px;
+      margin-top: 6px;
+      color: var(--mute)
+    }
+
+    .q.done .ex {
+      display: block
+    }
+
+    #score {
+      float: right;
+      background: var(--acc);
+      color: #fff;
+      padding: 3px 14px;
+      border-radius: 99px;
+      font: 600 14px Inter
+    }
+
+    svg {
+      max-width: 100%;
+      height: auto
+    }
+
+    svg text {
+      fill: var(--ink);
+      font: 13px "Fira Code", monospace
+    }
+
+    svg rect {
+      fill: var(--soft);
+      stroke: var(--acc);
+      stroke-width: 1.5
+    }
+
+    svg path {
+      stroke: var(--mute);
+      stroke-width: 1.6;
+      fill: none
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+      margin: 18px 0
+    }
+
+    .card {
+      display: block;
+      padding: 16px 18px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      text-decoration: none;
+      color: var(--ink);
+      box-shadow: var(--sh)
+    }
+
+    .card:hover {
+      border-color: var(--acc)
+    }
+
+    .card b {
+      display: block;
+      font: 600 1.1rem Newsreader, serif
+    }
+
+    .card small {
+      color: var(--mute)
+    }
+
+    @media (max-width:900px) {
+      .wrap {
+        display: block
+      }
+
+      aside {
+        position: static;
+        height: auto;
+        border: 0;
+        border-bottom: 1px solid var(--line)
+      }
+
+      main {
+        padding: 22px 16px 60px
+      }
+
+      h1 {
+        font-size: 1.9rem
+      }
+    }
+
+    @media print {
+
+      header,
+      aside,
+      .cp,
+      .bar {
+        display: none
+      }
+
+      .wrap {
+        display: block
+      }
+
+      section {
+        box-shadow: none;
+        break-inside: avoid
+      }
+
+      body {
+        background: #fff;
+        color: #000
+      }
+    }
+
+    h3 {
+      font: 600 1.05rem Inter, system-ui, sans-serif;
+      margin: 1.5em 0 .25em;
+      color: var(--ink)
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo">C</div><b>CCDV-F Study Guides</b><span>Claude Code Reference</span>
+    <div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button>
+  </header>
+  <div class="wrap">
+    <aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search">
+      <h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html">1. Messages API
+        Fundamentals</a><a href="streaming-and-token-management.html">2. Streaming and Tokens</a><a
+        href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a
+        href="tool-use-and-agent-loops.html">4. Tool Use and Agent Loops</a><a href="prompt-caching-and-batches.html">5.
+        Prompt Caching and Batches</a><a href="thinking-vision-files-citations.html">6. Thinking, Vision, Files,
+        Citations</a><a href="production-readiness.html">7. Production Readiness</a><a
+        href="mock-exam-and-review.html">8. Mock Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents
+        and Workflows</a><a href="context-models-and-cost.html">10. Context, Models and Cost</a><a
+        href="tools-and-mcp.html">11. Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and
+        Debugging</a><a href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a
+        href="security-and-safety.html">14. Security and Safety</a><a
+        href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a
+        href="managed-agents-and-hooks.html">17. Managed Agents and Hooks</a><a href="mcp-server-development.html">18.
+        MCP Server Development</a><a class="on" href="claude-code-reference.html">19. Claude Code Reference</a><a
+        href="full-mock-exam.html">15. Full Mock Exam (CCDV-F)</a>
+      <h4>On this page</h4>
+      <div id="toc"></div>
+    </aside>
+    <main>
+      <div class="eyebrow">Guide 19 · Claude Certified Developer – Foundations</div>
+      <h1>Claude Code Reference: Commands, Modes and Extension Formats</h1>
+      <div class="chips"><span>Domain 3 · 8%</span><span>Domain 2 · configuration</span></div>
+      <p>Guide 13 explained how Claude Code is configured and how to choose an extension mechanism. This guide is the
+        operating and authoring reference the blueprint also names: built-in commands, surfaces, sessions, permission
+        modes, headless mode, and the exact file formats for skills, subagents, plugins and their packaging.</p>
+      <div class="call warn"><b>Verify before you rely on it</b>Claude Code ships changes often. The command list comes
+        from Anthropic’s commands page and cheat sheets, and several frontmatter and flag details come from secondary
+        references. Treat names as a study map and confirm with <code>/help</code>, <code>claude --help</code> and the
+        current docs. Items marked <em>verify</em> were not confirmed in an official page.</div>
+      <section id="overview">
+        <details open>
+          <summary>1. Overview</summary>
+          <div class="body wide">
+            <p>Three kinds of knowledge are tested. <strong>Operation:</strong> which command, mode or flag fits a
+              situation. <strong>Authoring:</strong> what a skill, subagent, rule or plugin file must contain to work.
+              <strong>Packaging:</strong> how to distribute and validate extensions so teams get identical behavior. The
+              recurring skill is choosing the smallest correct mechanism and knowing its file layout.</p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Area</th>
+                  <th>You must be able to</th>
+                </tr>
+                <tr>
+                  <td>Operation</td>
+                  <td>Run a session well: set up, manage context, switch tasks, choose a permission mode, script it
+                    headlessly</td>
+                </tr>
+                <tr>
+                  <td>Authoring</td>
+                  <td>Write a valid skill, subagent, command, rule or hook with the right fields</td>
+                </tr>
+                <tr>
+                  <td>Packaging</td>
+                  <td>Bundle extensions as a plugin, validate it, and roll it out with pinned versions</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section id="model">
+        <details open>
+          <summary>2. Mental model</summary>
+          <div class="body wide"><svg viewBox="0 0 760 140" role="img" aria-label="Session lifecycle" width="100%">
+              <rect x="10" y="30" width="130" height="60" rx="8" /><text x="22" y="56">set up</text><text x="22"
+                y="76">/init /memory</text>
+              <rect x="165" y="30" width="130" height="60" rx="8" /><text x="177" y="56">work</text><text x="177"
+                y="76">/plan, edit</text>
+              <rect x="320" y="30" width="140" height="60" rx="8" /><text x="332" y="56">manage context</text><text
+                x="332" y="76">/context /compact</text>
+              <rect x="485" y="30" width="130" height="60" rx="8" /><text x="497" y="56">switch</text><text x="497"
+                y="76">/clear /resume</text>
+              <rect x="640" y="30" width="110" height="60" rx="8" /><text x="652" y="56">ship</text><text x="652"
+                y="76">claude -p, CI</text>
+              <path d="M140 60H165M295 60H320M460 60H485M615 60H640" /><text x="10" y="120">extensions (skills, agents,
+                hooks, plugins) shape every stage</text>
+            </svg></div>
+        </details>
+      </section>
+      <section id="anatomy">
+        <details open>
+          <summary>3. Anatomy: surfaces, commands, modes and flags</summary>
+          <div class="body wide">
+            <p><strong>Surfaces</strong></p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Surface</th>
+                  <th>Notes</th>
+                </tr>
+                <tr>
+                  <td>Terminal (CLI)</td>
+                  <td>The reference surface. Full command set, headless mode, scripting</td>
+                </tr>
+                <tr>
+                  <td>Desktop app and IDE extensions (VS Code, JetBrains)</td>
+                  <td>Same agent and configuration. Tool events and hooks fire the same way across terminal, IDE,
+                    desktop and cloud sessions</td>
+                </tr>
+                <tr>
+                  <td>Web (cloud sessions)</td>
+                  <td>Runs in the cloud rather than on your machine. <code>/teleport</code> pulls a web session into
+                    your terminal</td>
+                </tr>
+                <tr>
+                  <td>Mobile</td>
+                  <td>Starting and monitoring work remotely (<em>verify</em>). <code>/remote-control</code> lets you
+                    continue a local session from another device</td>
+                </tr>
+              </table>
+            </div>
+            <p><strong>Built-in commands by task</strong> (type <code>/</code> to see everything in your setup,
+              including custom, plugin and MCP-provided ones)</p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Task</th>
+                  <th>Commands</th>
+                </tr>
+                <tr>
+                  <td>Start and configure</td>
+                  <td><code>/init</code> (generate a starter CLAUDE.md), <code>/memory</code> (view and edit memory
+                    files), <code>/permissions</code>, <code>/model</code>, <code>/effort</code>, <code>/hooks</code>,
+                    <code>/agents</code>, <code>/skills</code>, <code>/mcp</code>, <code>/plugin</code>,
+                    <code>/add-dir</code>, <code>/help</code></td>
+                </tr>
+                <tr>
+                  <td>Plan and steer</td>
+                  <td><code>/plan</code> (enter Plan Mode before big changes), <code>/btw</code> (a quick side question
+                    that should not bloat history)</td>
+                </tr>
+                <tr>
+                  <td>Manage context</td>
+                  <td><code>/context</code> (usage breakdown), <code>/compact [focus]</code> (summarize and continue),
+                    <code>/clear [name]</code> (new conversation, project memory kept; aliases <code>/reset</code>,
+                    <code>/new</code>)</td>
+                </tr>
+                <tr>
+                  <td>Move between sessions</td>
+                  <td><code>/resume [session]</code>, <code>/branch</code> (fork), <code>/rewind</code> (restore an
+                    earlier checkpoint; <code>/undo</code> alias), <code>/export</code></td>
+                </tr>
+                <tr>
+                  <td>Extensions at runtime</td>
+                  <td><code>/reload-plugins</code> (pick up plugin changes without restarting), custom commands and
+                    skills invoked as <code>/name</code></td>
+                </tr>
+              </table>
+            </div>
+            <p><strong>Permission modes</strong> (set with <code>--permission-mode</code>, settings, or Shift+Tab for
+              some)</p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Mode</th>
+                  <th>Behavior</th>
+                </tr>
+                <tr>
+                  <td><code>default</code></td>
+                  <td>Asks before tools that need approval (newer versions may label it Manual: <em>verify</em>)</td>
+                </tr>
+                <tr>
+                  <td><code>acceptEdits</code></td>
+                  <td>Auto-accepts file edits, still asks for shell commands</td>
+                </tr>
+                <tr>
+                  <td><code>plan</code></td>
+                  <td>Read-only analysis: no edits, no commands</td>
+                </tr>
+                <tr>
+                  <td><code>auto</code></td>
+                  <td>A less interactive mode with safety checks, enabled with <code>--permission-mode auto</code>
+                    (<em>verify</em> details)</td>
+                </tr>
+                <tr>
+                  <td><code>dontAsk</code></td>
+                  <td>Listed in secondary references: confirm behavior before relying on it</td>
+                </tr>
+                <tr>
+                  <td><code>bypassPermissions</code></td>
+                  <td>Skips prompts. Admins can disable it in managed settings. Use only in isolated sandboxes</td>
+                </tr>
+              </table>
+            </div>
+            <p><strong>Headless and scripting flags</strong></p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Flag</th>
+                  <th>Purpose</th>
+                </tr>
+                <tr>
+                  <td><code>-p</code> / <code>--print</code></td>
+                  <td>Run non-interactively and exit</td>
+                </tr>
+                <tr>
+                  <td><code>--output-format text | json | stream-json</code></td>
+                  <td>Plain text, one JSON result, or a stream of events (stream-json needs <code>--verbose</code>)</td>
+                </tr>
+                <tr>
+                  <td><code>--input-format stream-json</code></td>
+                  <td>Feed streaming input from another program (<em>verify</em>)</td>
+                </tr>
+                <tr>
+                  <td><code>--max-turns</code>, <code>--allowed-tools</code>, <code>--disallowed-tools</code></td>
+                  <td>Bound cost and scope of unattended runs</td>
+                </tr>
+                <tr>
+                  <td><code>--continue</code>, <code>--resume &lt;id&gt;</code></td>
+                  <td>Continue the latest session or a specific one</td>
+                </tr>
+                <tr>
+                  <td><code>--model</code>, <code>--permission-mode</code>, <code>--append-system-prompt</code>,
+                    <code>--json-schema</code></td>
+                  <td>Choose a model, set the mode, add instructions at system level, request structured results</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section id="usage">
+        <details open>
+          <summary>4. Core usage: the files and a session</summary>
+          <div class="body wide">
+            <p><strong>A skill</strong> at <code>.claude/skills/deploy/SKILL.md</code>. Frontmatter configures it, the
+              body is the instruction Claude follows.</p>
+            <div class="cb">
+              <pre><code>---
+name: deploy
+description: Deploy the current branch to staging. Use only when the user asks to deploy.
+disable-model-invocation: true      # side effects: only the user may trigger it with /deploy
+allowed-tools: Bash(git *), Read
+argument-hint: "[environment]"
+---
+Deploy to $ARGUMENTS (default: staging).
+1. Run the test suite and stop if anything fails.
+2. Run scripts/deploy.sh with the chosen environment.
+3. Report the deployment URL and the commit deployed.</code></pre>
+            </div>
+            <p><strong>A subagent</strong> at <code>.claude/agents/reviewer.md</code>. The body is its system prompt.
+            </p>
+            <div class="cb">
+              <pre><code>---
+name: reviewer
+description: Reviews diffs for bugs and style. Use proactively after code changes.
+tools: Read, Grep, Glob
+model: haiku
+---
+You are a strict code reviewer. Report findings only. Never edit files.</code></pre>
+            </div>
+            <p><strong>A plugin</strong> that bundles them, with its layout and manifest:</p>
+            <div class="cb">
+              <pre><code>my-plugin/
+├── .claude-plugin/
+│   └── plugin.json          # the manifest (only this file goes in .claude-plugin/)
+├── skills/
+│   └── review/SKILL.md      # becomes /my-plugin:review
+├── agents/
+│   └── reviewer.md          # loads as my-plugin:reviewer
+├── hooks/
+│   └── hooks.json
+└── .mcp.json</code></pre>
+            </div>
+            <div class="cb">
+              <pre><code>{
+  "name": "team-review",
+  "version": "1.2.0",
+  "description": "Review skill, read-only reviewer agent and lint hook",
+  "author": { "name": "Platform Team" }
+}</code></pre>
+            </div>
+            <p>Validate before you distribute: <code>claude plugin validate ./my-plugin</code>.</p>
+            <p><strong>A typical session</strong> (commands and comments are illustrative):</p>
+            <div class="cb">
+              <pre><code>$ claude
+> /init                      # explore the repo and generate a starter CLAUDE.md
+> /memory                    # review and trim it
+> /permissions               # approve safe commands such as the test runner
+> /plan                      # switch to Plan Mode before a big change
+  ... Claude proposes a plan, you approve, then work happens ...
+> /context                   # where is the window going?
+> /compact focus on the auth refactor      # continue the same task with less clutter
+> /clear billing-spike       # unrelated task: new context, project memory kept
+> /resume                    # the earlier conversation is still in the picker</code></pre>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section id="deep">
+        <details open>
+          <summary>5. Deep dive</summary>
+          <div class="body wide">
+            <h3>5.1 Session management</h3>
+            <p>Every turn is a branching point: after Claude ends a turn you can continue, rewind, clear, compact, or
+              hand work to a subagent, depending on how much context you need to carry forward.</p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Situation</th>
+                  <th>Use</th>
+                  <th>Why</th>
+                </tr>
+                <tr>
+                  <td>Mid-task, window filling, fuzzy detail is fine</td>
+                  <td><code>/compact [focus]</code></td>
+                  <td>Lossy but keeps momentum</td>
+                </tr>
+                <tr>
+                  <td>New unrelated task</td>
+                  <td><code>/clear [name]</code></td>
+                  <td>Fresh context, project memory kept, old conversation still in <code>/resume</code></td>
+                </tr>
+                <tr>
+                  <td>High-stakes next step where you control what carries over</td>
+                  <td><code>/clear</code> plus a short written brief</td>
+                  <td>You choose exactly what survives</td>
+                </tr>
+                <tr>
+                  <td>Return to or fork an earlier conversation</td>
+                  <td><code>/resume</code>, <code>/branch</code></td>
+                  <td>Continue or try another direction</td>
+                </tr>
+                <tr>
+                  <td>A change went wrong</td>
+                  <td><code>/rewind</code></td>
+                  <td>Restore an earlier checkpoint</td>
+                </tr>
+                <tr>
+                  <td>A side investigation with huge output</td>
+                  <td>A subagent</td>
+                  <td>Only the summary returns to the main context</td>
+                </tr>
+              </table>
+            </div>
+            <p>Project-root <code>CLAUDE.md</code> and unscoped rules are loaded again after compaction, while
+              instructions that existed only in chat may be lost. Use <code>/context</code> to see what is consuming the
+              window, including skill descriptions and memory files.</p>
+            <h3>5.2 Choosing a permission mode</h3>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Task</th>
+                  <th>Mode</th>
+                </tr>
+                <tr>
+                  <td>Understanding an unfamiliar codebase</td>
+                  <td><code>plan</code></td>
+                </tr>
+                <tr>
+                  <td>Routine, reviewable edits</td>
+                  <td><code>acceptEdits</code> with an allow list for the test and lint commands</td>
+                </tr>
+                <tr>
+                  <td>Unfamiliar or untrusted repository</td>
+                  <td><code>default</code>, so you approve each action</td>
+                </tr>
+                <tr>
+                  <td>CI or scripts</td>
+                  <td>Headless with <code>--allowed-tools</code> and <code>--max-turns</code>: not bypass</td>
+                </tr>
+                <tr>
+                  <td>Truly isolated container or VM</td>
+                  <td><code>bypassPermissions</code> only inside that sandbox</td>
+                </tr>
+              </table>
+            </div>
+            <h3>5.3 Headless and streaming modes</h3>
+            <p><code>claude -p "prompt"</code> runs once and prints the result. Use <code>--output-format json</code>
+              when a script must parse the answer, which returns an object like this (fields illustrative):</p>
+            <div class="cb">
+              <pre><code>{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "result": "Found 2 issues: an unchecked null in auth.py and a missing test for refresh.",
+  "session_id": "5f2a9c1e-0d41-4c0a-9b1e-2c7f3a8d9e10",
+  "num_turns": 4,
+  "total_cost_usd": 0.0231
+}</code></pre>
+            </div>
+            <p>Use <code>stream-json</code> when you need events as they happen (it requires <code>--verbose</code>),
+              and <code>--json-schema</code> to get a result in a shape you define. Capture <code>session_id</code> to
+              continue the same work in a later call with <code>--resume</code>. Always bound unattended runs with
+              <code>--max-turns</code> and a tool whitelist, and keep the API key in your CI secrets.</p>
+            <h3>5.4 Authoring skills</h3>
+            <p>Skills follow the open Agent Skills standard, with Claude Code extensions such as invocation control,
+              subagent execution and dynamic context injection. A skill lives in a folder containing
+              <code>SKILL.md</code>, and the folder name (or the <code>name</code> field) becomes the
+              <code>/command</code>. The <code>description</code> is what Claude reads to decide when to load the skill,
+              so it must say what the skill does and when to use it.</p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Frontmatter field</th>
+                  <th>Effect</th>
+                </tr>
+                <tr>
+                  <td><code>name</code>, <code>description</code></td>
+                  <td>Invocation name, and the text that drives automatic loading</td>
+                </tr>
+                <tr>
+                  <td><code>when_to_use</code>, <code>argument-hint</code>, <code>arguments</code></td>
+                  <td>Extra trigger guidance and argument handling (<code>$ARGUMENTS</code> in the body)</td>
+                </tr>
+                <tr>
+                  <td><code>disable-model-invocation: true</code></td>
+                  <td>Only the user can run it with <code>/name</code>. Use for workflows with side effects</td>
+                </tr>
+                <tr>
+                  <td><code>user-invocable: false</code></td>
+                  <td>Only Claude can load it: background knowledge, not a command</td>
+                </tr>
+                <tr>
+                  <td><code>allowed-tools</code>, <code>disallowed-tools</code></td>
+                  <td>Scopes the tools available while the skill runs. It scopes the tool surface: it is not a
+                    substitute for permission rules</td>
+                </tr>
+                <tr>
+                  <td><code>model</code>, <code>effort</code></td>
+                  <td>Run the skill on a chosen model and effort level</td>
+                </tr>
+                <tr>
+                  <td><code>context: fork</code> with <code>agent</code></td>
+                  <td>Run the skill in an isolated subagent</td>
+                </tr>
+                <tr>
+                  <td><code>paths</code></td>
+                  <td>Activate it when matching files are involved</td>
+                </tr>
+                <tr>
+                  <td><code>hooks</code></td>
+                  <td>Hooks scoped to the skill’s lifetime</td>
+                </tr>
+              </table>
+            </div>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Symptom</th>
+                  <th>Likely cause</th>
+                  <th>Fix</th>
+                </tr>
+                <tr>
+                  <td>The skill never triggers automatically</td>
+                  <td>Vague or missing description</td>
+                  <td>Say what it does and when to use it, with likely user phrasings</td>
+                </tr>
+                <tr>
+                  <td>It triggers but does the wrong thing</td>
+                  <td>Body too broad or ambiguous</td>
+                  <td>Narrow the instructions, add steps and examples, move detail to supporting files</td>
+                </tr>
+                <tr>
+                  <td>It runs when it should not</td>
+                  <td>Side-effect skill left model-invocable</td>
+                  <td>Set <code>disable-model-invocation: true</code></td>
+                </tr>
+                <tr>
+                  <td>A new skill is not found</td>
+                  <td>Not loaded yet</td>
+                  <td>Restart or reload, and check <code>/skills</code></td>
+                </tr>
+                <tr>
+                  <td>Window crowded by many skills</td>
+                  <td>Long descriptions load every session</td>
+                  <td>Trim descriptions, put detail in the body or supporting files</td>
+                </tr>
+              </table>
+            </div>
+            <p>Custom slash commands are now skills: a file at <code>.claude/commands/name.md</code> still works, but a
+              skill folder adds supporting files and the options above.</p>
+            <h3>5.5 Authoring subagents</h3>
+            <p>A subagent is a markdown file in <code>.claude/agents/</code> (project) or <code>~/.claude/agents/</code>
+              (user). The frontmatter sets <code>name</code>, <code>description</code>, <code>tools</code>,
+              <code>disallowedTools</code>, <code>model</code> and <code>permissionMode</code>; plugin agents also
+              support fields such as <code>maxTurns</code>, <code>skills</code>, <code>memory</code>,
+              <code>background</code> and <code>isolation</code>. The body is the subagent’s system prompt. The
+              description drives delegation, so write it like a tool description, and keep it short because descriptions
+              load into the main context every session while the body loads only when the subagent runs. Agent files on
+              disk load at session start, so a new file may need a restart.</p>
+            <p>One failure is easy to miss: if the frontmatter does not parse, Claude Code names the agent after the
+              file, gives it a generic description and ignores every field in the file. The tools restriction you wrote
+              silently does not apply. <code>claude plugin validate</code> finds these files.</p>
+            <h3>5.6 Packaging and distribution</h3>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Step</th>
+                  <th>Detail</th>
+                </tr>
+                <tr>
+                  <td>Bundle</td>
+                  <td>A plugin directory with <code>.claude-plugin/plugin.json</code> and any of <code>skills/</code>
+                    (or <code>commands/</code>), <code>agents/</code>, <code>hooks/hooks.json</code>,
+                    <code>.mcp.json</code></td>
+                </tr>
+                <tr>
+                  <td>Name things</td>
+                  <td>Plugin skills and agents are namespaced by plugin name, for example
+                    <code>my-plugin:reviewer</code></td>
+                </tr>
+                <tr>
+                  <td>Validate</td>
+                  <td><code>claude plugin validate ./my-plugin</code>, with <code>--strict</code> in CI</td>
+                </tr>
+                <tr>
+                  <td>List</td>
+                  <td>A marketplace repo with <code>.claude-plugin/marketplace.json</code> listing plugins</td>
+                </tr>
+                <tr>
+                  <td>Install</td>
+                  <td><code>/plugin marketplace add</code> then <code>/plugin install name@marketplace</code>, at user,
+                    project or local scope</td>
+                </tr>
+                <tr>
+                  <td>Roll out</td>
+                  <td>Enable the plugin in committed project settings and pin the version so CI and teammates match
+                    (<em>verify</em> setting names)</td>
+                </tr>
+                <tr>
+                  <td>Iterate</td>
+                  <td><code>/reload-plugins</code> picks up changes without a restart</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section id="patterns">
+        <details open>
+          <summary>6. Patterns</summary>
+          <div class="body wide">
+            <h3>A. Onboarding a repository</h3>
+            <p><code>/init</code>, then <code>/memory</code> to trim, <code>/permissions</code> for safe commands,
+              <code>/mcp</code> and <code>/agents</code> for what the project needs.</p>
+            <h3>B. A long task</h3>
+            <p>Plan with <code>/plan</code>, work in <code>acceptEdits</code>, watch <code>/context</code>,
+              <code>/compact</code> with a focus when it fills, and delegate noisy investigations to a subagent.</p>
+            <h3>C. CI review job</h3>
+            <p><code>claude -p</code> with <code>--output-format json</code>, a read-only <code>--allowed-tools</code>
+              list and <code>--max-turns</code>, failing the check on findings.</p>
+            <h3>D. Team workflow as a plugin</h3>
+            <p>A skill for the playbook, a read-only subagent for review, a hook that enforces linting, bundled and
+              validated as a plugin, published through a team marketplace.</p>
+            <h3>E. Safe exploration</h3>
+            <p>Start in <code>plan</code>, switch to <code>acceptEdits</code> only after the plan is approved, and keep
+              deny rules for secrets.</p>
+          </div>
+        </details>
+      </section>
+      <section id="anti">
+        <details open>
+          <summary>7. Anti-patterns</summary>
+          <div class="body wide">
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Anti-pattern</th>
+                  <th>Why it fails and what to do instead</th>
+                </tr>
+                <tr>
+                  <td>A side-effect skill left model-invocable</td>
+                  <td>Claude may deploy or delete on its own initiative. Set <code>disable-model-invocation: true</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td>A one-word skill description</td>
+                  <td>It never triggers reliably. Describe what and when</td>
+                </tr>
+                <tr>
+                  <td>A subagent with every tool</td>
+                  <td>No isolation or least privilege. Restrict <code>tools</code></td>
+                </tr>
+                <tr>
+                  <td>Unparsed frontmatter nobody checks</td>
+                  <td>Fields are ignored without an error. Run <code>claude plugin validate</code></td>
+                </tr>
+                <tr>
+                  <td><code>bypassPermissions</code> on a developer laptop or in shared CI</td>
+                  <td>No safety net. Use an allow list, or a real sandbox</td>
+                </tr>
+                <tr>
+                  <td><code>/compact</code> when the task has changed</td>
+                  <td>You carry irrelevant context forward. <code>/clear</code> instead</td>
+                </tr>
+                <tr>
+                  <td>Everything in one huge <code>CLAUDE.md</code></td>
+                  <td>Loads every session. Use scoped rules and skills</td>
+                </tr>
+                <tr>
+                  <td>Unpinned plugin versions</td>
+                  <td>Environments drift. Pin in committed settings</td>
+                </tr>
+                <tr>
+                  <td>Headless runs without <code>--max-turns</code> or a tool list</td>
+                  <td>Runaway cost and scope</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section id="checklist">
+        <details open>
+          <summary>8. Production checklist</summary>
+          <div class="body">
+            <ul>
+              <li><code>/init</code> run once, the result trimmed with <code>/memory</code> and committed.</li>
+              <li>Permissions: allow list for routine commands, deny rules for secrets, no bypass outside sandboxes.
+              </li>
+              <li>Skills have precise descriptions, and side-effect skills disable model invocation.</li>
+              <li>Subagents have narrow tools, a short description and a focused system prompt.</li>
+              <li>Hooks enforce anything that must always or never happen.</li>
+              <li>Plugins validated with <code>claude plugin validate --strict</code> in CI and pinned in project
+                settings.</li>
+              <li>Headless jobs bounded by <code>--max-turns</code> and a tool whitelist, with keys from CI secrets.
+              </li>
+              <li>Team habits: clear between tasks, compact with a focus, watch <code>/context</code>.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+      <section id="exam">
+        <details open>
+          <summary>9. Exam focus</summary>
+          <div class="body wide">
+            <p>Expect a workflow description and a request to choose the command, mode, mechanism or file layout, or a
+              broken extension and a request to find why. Keywords:</p>
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>If the scenario says</th>
+                  <th>Think</th>
+                </tr>
+                <tr>
+                  <td>First time in a repository</td>
+                  <td><code>/init</code> then <code>/memory</code></td>
+                </tr>
+                <tr>
+                  <td>Context nearly full, same task</td>
+                  <td><code>/compact</code> with a focus</td>
+                </tr>
+                <tr>
+                  <td>New unrelated task</td>
+                  <td><code>/clear</code></td>
+                </tr>
+                <tr>
+                  <td>Undo a bad change</td>
+                  <td><code>/rewind</code></td>
+                </tr>
+                <tr>
+                  <td>Only the user should trigger it</td>
+                  <td><code>disable-model-invocation: true</code></td>
+                </tr>
+                <tr>
+                  <td>Claude should apply it automatically when relevant</td>
+                  <td>A skill with a strong description</td>
+                </tr>
+                <tr>
+                  <td>Agent ignores its tool restriction</td>
+                  <td>Frontmatter did not parse: validate</td>
+                </tr>
+                <tr>
+                  <td>No edits at all</td>
+                  <td><code>plan</code> mode</td>
+                </tr>
+                <tr>
+                  <td>Script needs parseable output</td>
+                  <td><code>claude -p --output-format json</code></td>
+                </tr>
+                <tr>
+                  <td>Distribute to many repositories</td>
+                  <td>A plugin in a marketplace, version pinned</td>
+                </tr>
+              </table>
+            </div>
+            <div class="call trap"><b>Exam trap</b>“<code>allowed-tools</code> in a skill grants permission.” It scopes
+              the tools the skill can use: approval is still handled by the permission system.</div>
+            <div class="call trap"><b>Exam trap</b>“Use <code>/compact</code> to start a new task.” Compaction keeps the
+              same conversation: use <code>/clear</code>.</div>
+          </div>
+        </details>
+      </section>
+      <section id="practice">
+        <details open>
+          <summary>10. Practice</summary>
+          <div class="body wide"><span id="score">0 / 0</span>
+            <p>Click an answer. Exam-style scenarios.</p>
+            <div id="quiz"></div>
+            <p><strong>Build exercises</strong></p>
+            <ol>
+              <li>Run the session workflow on a real repository and note what <code>/context</code> shows before and
+                after <code>/compact</code>.</li>
+              <li>Write the deploy skill, then confirm Claude does not run it on its own.</li>
+              <li>Write a read-only reviewer subagent and break its frontmatter on purpose to see the silent fallback.
+              </li>
+              <li>Bundle both into a plugin and validate it.</li>
+              <li>A headless CI step that outputs JSON and stops at five turns.</li>
+            </ol>
+          </div>
+        </details>
+      </section>
+      <section id="cheat">
+        <details open>
+          <summary>11. Cheat sheet</summary>
+          <div class="body wide">
+            <div class="tw">
+              <table>
+                <tr>
+                  <th>Topic</th>
+                  <th>Rule</th>
+                </tr>
+                <tr>
+                  <td>Set up</td>
+                  <td><code>/init</code>, <code>/memory</code>, <code>/permissions</code>, <code>/mcp</code>,
+                    <code>/agents</code></td>
+                </tr>
+                <tr>
+                  <td>Context</td>
+                  <td><code>/context</code>, <code>/compact [focus]</code>, <code>/clear [name]</code></td>
+                </tr>
+                <tr>
+                  <td>Sessions</td>
+                  <td><code>/resume</code>, <code>/branch</code>, <code>/rewind</code></td>
+                </tr>
+                <tr>
+                  <td>Read-only mode</td>
+                  <td><code>plan</code></td>
+                </tr>
+                <tr>
+                  <td>Skill location</td>
+                  <td><code>.claude/skills/&lt;name&gt;/SKILL.md</code></td>
+                </tr>
+                <tr>
+                  <td>Subagent location</td>
+                  <td><code>.claude/agents/&lt;name&gt;.md</code></td>
+                </tr>
+                <tr>
+                  <td>Plugin manifest</td>
+                  <td><code>.claude-plugin/plugin.json</code></td>
+                </tr>
+                <tr>
+                  <td>Validate</td>
+                  <td><code>claude plugin validate [--strict]</code></td>
+                </tr>
+                <tr>
+                  <td>Headless</td>
+                  <td><code>-p</code>, <code>--output-format</code>, <code>--max-turns</code>,
+                    <code>--allowed-tools</code></td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section id="read">
+        <details open>
+          <summary>12. Further reading</summary>
+          <div class="body">
+            <ul>
+              <li>Claude Code docs: Commands</li>
+              <li>Claude Code docs: Skills</li>
+              <li>Claude Code docs: Subagents</li>
+              <li>Claude Code docs: Plugins reference</li>
+              <li>Claude Code docs: Permissions and modes</li>
+              <li>Claude Code docs: Headless mode and CLI reference</li>
+              <li>Claude Code docs: Memory and CLAUDE.md</li>
+              <li>Anthropic guidance: steering Claude Code with CLAUDE.md, rules, skills, subagents and hooks</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+  <script>
+    const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const RX = /(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
+    $$("pre code").forEach(c => { const t = c.textContent; let o = "", i = 0, m; RX.lastIndex = 0; while ((m = RX.exec(t))) { o += esc(t.slice(i, m.index)); const k = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "n"; o += '<span class="' + k + '">' + esc(m[0]) + "</span>"; i = RX.lastIndex } c.innerHTML = o + esc(t.slice(i)) });
+    const toc = $("#toc"); $$("main section").forEach(s => { const a = document.createElement("a"); a.href = "#" + s.id; a.textContent = s.querySelector("summary").textContent; toc.appendChild(a) });
+    const links = $$("#toc a");
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle("on", l.getAttribute("href") === "#" + e.target.id)) }), { rootMargin: "-15% 0px -75% 0px" });
+    $$("main section").forEach(s => io.observe(s));
+    $("#th").onclick = () => { const r = document.documentElement, d = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches); r.dataset.theme = d ? "light" : "dark" };
+    $("#q").oninput = e => { const v = e.target.value.toLowerCase(); $$("main section").forEach((s, i) => { const hit = !v || s.textContent.toLowerCase().includes(v); s.classList.toggle("hide", !hit); if (links[i]) links[i].classList.toggle("hide", !hit) }) };
+    $$(".cb").forEach(w => {
+      const b = document.createElement("button"); b.className = "cp"; b.textContent = "Copy"; b.onclick = () => { const p = [...w.querySelectorAll("pre")].find(x => !x.classList.contains("hide")); navigator.clipboard && navigator.clipboard.writeText(p.textContent).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1200) }) }; w.appendChild(b);
+      w.querySelectorAll(".bar .btn").forEach(t => t.onclick = () => { w.querySelectorAll(".bar .btn").forEach(x => x.setAttribute("aria-pressed", x === t)); w.querySelectorAll("pre").forEach(p => p.classList.toggle("hide", p.dataset.l !== t.dataset.l)) })
+    });
+    const Q = [
+      ["You open Claude Code in a repository for the first time. Best way to give it project context?", ["Run /init, then refine the generated CLAUDE.md with /memory", "Paste the whole codebase into the first prompt", "Create an empty CLAUDE.md", "Run /compact"], 0, "/init explores the codebase and generates a starter CLAUDE.md, and /memory lets you review and edit it."],
+      ["Mid-task the window is nearly full but you want to continue the same task. Best command?", ["/compact with a focus", "/clear", "/resume", "/rewind"], 0, "Compaction summarizes the conversation so you can continue with less clutter."],
+      ["You finish one task and start an unrelated one. You want project memory kept but a clean context. Which command?", ["/clear", "/compact", "/export", "/context"], 0, "/clear starts a new conversation with empty context while keeping project memory, and the old one remains in /resume."],
+      ["A skill that deploys to staging must only run when a person types /deploy. Which setting?", ["disable-model-invocation: true", "user-invocable: false", "allowed-tools: Read", "context: fork"], 0, "That field stops Claude from loading the skill on its own, which is what side-effect workflows need."],
+      ["A skill never triggers automatically even when the task matches. Most likely cause?", ["A vague or missing description", "The skill folder is too short", "Plan mode is on", "The model is too small"], 0, "The description is what Claude reads to decide when to load a skill."],
+      ["A plugin’s reviewer agent ignores its tools and model fields and appears under the file name with a generic description. What happened and how do you find it?", ["Its frontmatter failed to parse: run claude plugin validate", "The model overrides tools", "The plugin is too new", "Agents cannot have tools"], 0, "Unparseable frontmatter makes Claude Code fall back to defaults and ignore every field in the file."],
+      ["A CI step must produce machine-readable output and stop a runaway agent. Which invocation?", ["claude -p with --output-format json, --max-turns and --allowed-tools", "claude in an interactive session", "claude with bypassPermissions and all tools", "claude --continue"], 0, "Headless mode with a format, a turn cap and a tool whitelist is predictable and parseable."],
+      ["You want Claude to analyze a service but make no edits and run no commands. Which mode?", ["plan", "acceptEdits", "default with allow rules", "bypassPermissions"], 0, "Plan mode is read-only analysis."],
+      ["A cloud (web) session should continue in your terminal. Which command?", ["/teleport", "/clear", "/export", "/plan"], 0, "/teleport pulls a web session into the terminal."]];
+    let sc = 0, ans = 0; const qz = $("#quiz");
+    if (qz && typeof Q !== "undefined") Q.forEach((q, i) => {
+      const d = document.createElement("div"); d.className = "q"; const h = document.createElement("strong"); h.textContent = "Q" + (i + 1) + ". " + q[0]; d.appendChild(h); const right = q[1][q[2]];
+      shuffle(q[1]).forEach(o => { const b = document.createElement("button"); b.className = "opt"; b.textContent = o; b.onclick = () => { if (d.classList.contains("done")) return; d.classList.add("done"); ans++; if (o === right) { sc++; b.classList.add("ok") } else { b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x => x.textContent === right).classList.add("ok") } $("#score").textContent = sc + " / " + ans }; d.appendChild(b) });
+      const e = document.createElement("div"); e.className = "ex"; e.textContent = "Why: " + q[3]; d.appendChild(e); qz.appendChild(d)
+    });
+  </script>
+</body>
+
+</html>

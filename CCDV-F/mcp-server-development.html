@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MCP Server Development · CCDV-F Guides</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #faf9f5;
+            --panel: #fff;
+            --ink: #141413;
+            --mute: #6b6a63;
+            --line: #e8e6dc;
+            --acc: #d97757;
+            --accd: #b85c3d;
+            --soft: #fbeee8;
+            --code: #1f1e1d;
+            --ci: #ece9df;
+            --tip: #eef2e8;
+            --tipb: #788c5d;
+            --warn: #fbf1de;
+            --warnb: #d9a441;
+            --trap: #fbe9e4;
+            --trapb: #cf5a43;
+            --pro: #e8eff6;
+            --prob: #6a9bcc;
+            --sh: 0 1px 2px #1414130d, 0 4px 14px #14141308
+        }
+
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #1a1918;
+                --panel: #232220;
+                --ink: #f0eee6;
+                --mute: #a3a198;
+                --line: #38362f;
+                --acc: #e8906f;
+                --accd: #e8906f;
+                --soft: #35251f;
+                --code: #121110;
+                --tip: #232d1f;
+                --warn: #33290f;
+                --trap: #35201b;
+                --pro: #1c2733;
+                color-scheme: dark
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #1a1918;
+            --panel: #232220;
+            --ink: #f0eee6;
+            --mute: #a3a198;
+            --line: #38362f;
+            --acc: #e8906f;
+            --accd: #e8906f;
+            --soft: #35251f;
+            --code: #121110;
+            --tip: #232d1f;
+            --warn: #33290f;
+            --trap: #35201b;
+            --pro: #1c2733;
+            color-scheme: dark
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 76px
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.7 Inter, system-ui, -apple-system, "Segoe UI", sans-serif
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 0 22px;
+            background: color-mix(in srgb, var(--bg) 88%, transparent);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--line)
+        }
+
+        .logo {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: var(--acc);
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font: 700 15px Newsreader, serif
+        }
+
+        header b {
+            font-weight: 600;
+            font-size: 15px
+        }
+
+        header span {
+            color: var(--mute);
+            font-size: 14px
+        }
+
+        .sp {
+            flex: 1
+        }
+
+        .btn {
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink);
+            border-radius: 8px;
+            padding: 5px 12px;
+            font: 500 13px Inter, sans-serif;
+            cursor: pointer
+        }
+
+        .btn:hover {
+            border-color: var(--acc)
+        }
+
+        .wrap {
+            display: grid;
+            grid-template-columns: 288px minmax(0, 1fr);
+            max-width: 1200px;
+            margin: 0 auto
+        }
+
+        aside {
+            position: sticky;
+            top: 56px;
+            align-self: start;
+            height: calc(100vh - 56px);
+            overflow: auto;
+            padding: 20px 16px 40px 22px;
+            border-right: 1px solid var(--line);
+            font-size: 14px
+        }
+
+        aside h4 {
+            margin: 18px 0 6px;
+            font: 600 11px Inter;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--mute)
+        }
+
+        input[type=search] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--panel);
+            color: var(--ink);
+            font: 14px Inter
+        }
+
+        aside a {
+            display: block;
+            padding: 5px 10px;
+            margin: 1px 0;
+            color: var(--mute);
+            text-decoration: none;
+            border-radius: 8px;
+            line-height: 1.4
+        }
+
+        aside a:hover {
+            background: var(--soft);
+            color: var(--ink)
+        }
+
+        aside a.on {
+            background: var(--soft);
+            color: var(--accd);
+            font-weight: 600
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        summary:focus-visible,
+        input:focus-visible {
+            outline: 2px solid var(--acc);
+            outline-offset: 2px
+        }
+
+        main {
+            padding: 34px 40px 90px;
+            min-width: 0;
+            max-width: 900px
+        }
+
+        h1 {
+            font: 600 2.5rem/1.15 Newsreader, Georgia, serif;
+            letter-spacing: -.02em;
+            margin: 0 0 8px
+        }
+
+        .eyebrow {
+            font: 600 12px Inter;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--acc);
+            margin-bottom: 8px
+        }
+
+        .chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin: 0 0 14px
+        }
+
+        .chips span {
+            font: 500 12px Inter;
+            background: var(--soft);
+            color: var(--accd);
+            padding: 2px 10px;
+            border-radius: 99px
+        }
+
+        main>p {
+            color: var(--mute);
+            font-size: 1.05rem
+        }
+
+        section {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            margin: 18px 0;
+            box-shadow: var(--sh)
+        }
+
+        section>details>summary {
+            padding: 16px 22px;
+            cursor: pointer;
+            font: 600 1.3rem Newsreader, Georgia, serif;
+            list-style: none;
+            letter-spacing: -.01em
+        }
+
+        section>details>summary::before {
+            content: "";
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-right: 2px solid var(--acc);
+            border-bottom: 2px solid var(--acc);
+            transform: rotate(-45deg);
+            margin-right: 12px;
+            transition: transform .15s
+        }
+
+        section>details[open]>summary::before {
+            transform: rotate(45deg)
+        }
+
+        .body {
+            padding: 0 22px 20px
+        }
+
+        .body.wide {
+            max-width: none
+        }
+
+        p {
+            margin: .7em 0
+        }
+
+        strong {
+            font-weight: 600
+        }
+
+        code {
+            font: .84em "Fira Code", ui-monospace, monospace;
+            background: var(--soft);
+            color: var(--accd);
+            padding: 1px 6px;
+            border-radius: 5px
+        }
+
+        .cb {
+            position: relative;
+            margin: 14px 0;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--code)
+        }
+
+        .bar {
+            display: flex;
+            gap: 4px;
+            padding: 8px 10px;
+            background: #ffffff0d;
+            border-bottom: 1px solid #ffffff14
+        }
+
+        .bar .btn {
+            background: transparent;
+            color: #a9a69b;
+            border: 0;
+            padding: 3px 10px;
+            font-size: 12px
+        }
+
+        .bar .btn[aria-pressed=true] {
+            background: #ffffff1c;
+            color: #fff
+        }
+
+        pre {
+            margin: 0;
+            padding: 16px;
+            overflow-x: auto;
+            color: var(--ci);
+            font: 13.5px/1.6 "Fira Code", ui-monospace, monospace
+        }
+
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+            font-size: inherit
+        }
+
+        .cp {
+            position: absolute;
+            right: 10px;
+            top: 7px;
+            background: #ffffff1a;
+            color: #d9d6cb;
+            border: 0;
+            border-radius: 6px;
+            padding: 2px 9px;
+            font: 12px Inter;
+            cursor: pointer;
+            z-index: 2
+        }
+
+        .k {
+            color: #e8906f
+        }
+
+        .s {
+            color: #a9c58a
+        }
+
+        .c {
+            color: #8a877c;
+            font-style: italic
+        }
+
+        .n {
+            color: #8fb7dc
+        }
+
+        .hide {
+            display: none
+        }
+
+        .tw {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            margin: 12px 0
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 14.5px;
+            min-width: 520px
+        }
+
+        th {
+            background: var(--soft);
+            text-align: left;
+            font: 600 12px Inter;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: var(--mute)
+        }
+
+        th,
+        td {
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top
+        }
+
+        tr:last-child td {
+            border-bottom: 0
+        }
+
+        .call {
+            border-radius: 10px;
+            padding: 10px 16px;
+            margin: 14px 0;
+            font-size: 15px;
+            border: 1px solid;
+            border-left-width: 4px
+        }
+
+        .call b {
+            display: block;
+            font-size: 12px;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            margin-bottom: 2px
+        }
+
+        .tip {
+            background: var(--tip);
+            border-color: var(--tipb)
+        }
+
+        .warn {
+            background: var(--warn);
+            border-color: var(--warnb)
+        }
+
+        .trap {
+            background: var(--trap);
+            border-color: var(--trapb)
+        }
+
+        .pro {
+            background: var(--pro);
+            border-color: var(--prob)
+        }
+
+        .q {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 12px 0;
+            background: var(--bg)
+        }
+
+        .q button.opt {
+            display: block;
+            width: 100%;
+            text-align: left;
+            margin: 7px 0;
+            padding: 9px 14px;
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink);
+            border-radius: 9px;
+            font: 15px Inter;
+            cursor: pointer
+        }
+
+        .q button.opt:hover {
+            border-color: var(--acc)
+        }
+
+        .q button.ok {
+            background: var(--tip);
+            border-color: var(--tipb)
+        }
+
+        .q button.bad {
+            background: var(--trap);
+            border-color: var(--trapb)
+        }
+
+        .ex {
+            display: none;
+            font-size: 14.5px;
+            margin-top: 6px;
+            color: var(--mute)
+        }
+
+        .q.done .ex {
+            display: block
+        }
+
+        #score {
+            float: right;
+            background: var(--acc);
+            color: #fff;
+            padding: 3px 14px;
+            border-radius: 99px;
+            font: 600 14px Inter
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto
+        }
+
+        svg text {
+            fill: var(--ink);
+            font: 13px "Fira Code", monospace
+        }
+
+        svg rect {
+            fill: var(--soft);
+            stroke: var(--acc);
+            stroke-width: 1.5
+        }
+
+        svg path {
+            stroke: var(--mute);
+            stroke-width: 1.6;
+            fill: none
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 14px;
+            margin: 18px 0
+        }
+
+        .card {
+            display: block;
+            padding: 16px 18px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--ink);
+            box-shadow: var(--sh)
+        }
+
+        .card:hover {
+            border-color: var(--acc)
+        }
+
+        .card b {
+            display: block;
+            font: 600 1.1rem Newsreader, serif
+        }
+
+        .card small {
+            color: var(--mute)
+        }
+
+        @media (max-width:900px) {
+            .wrap {
+                display: block
+            }
+
+            aside {
+                position: static;
+                height: auto;
+                border: 0;
+                border-bottom: 1px solid var(--line)
+            }
+
+            main {
+                padding: 22px 16px 60px
+            }
+
+            h1 {
+                font-size: 1.9rem
+            }
+        }
+
+        @media print {
+
+            header,
+            aside,
+            .cp,
+            .bar {
+                display: none
+            }
+
+            .wrap {
+                display: block
+            }
+
+            section {
+                box-shadow: none;
+                break-inside: avoid
+            }
+
+            body {
+                background: #fff;
+                color: #000
+            }
+        }
+
+        h3 {
+            font: 600 1.05rem Inter, system-ui, sans-serif;
+            margin: 1.5em 0 .25em;
+            color: var(--ink)
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">C</div><b>CCDV-F Study Guides</b><span>MCP Server Development</span>
+        <div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button>
+    </header>
+    <div class="wrap">
+        <aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search">
+            <h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html">1. Messages API
+                Fundamentals</a><a href="streaming-and-token-management.html">2. Streaming and Tokens</a><a
+                href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a
+                href="tool-use-and-agent-loops.html">4. Tool Use and Agent Loops</a><a
+                href="prompt-caching-and-batches.html">5. Prompt Caching and Batches</a><a
+                href="thinking-vision-files-citations.html">6. Thinking, Vision, Files, Citations</a><a
+                href="production-readiness.html">7. Production Readiness</a><a href="mock-exam-and-review.html">8. Mock
+                Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents and Workflows</a><a
+                href="context-models-and-cost.html">10. Context, Models and Cost</a><a href="tools-and-mcp.html">11.
+                Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and Debugging</a><a
+                href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a
+                href="security-and-safety.html">14. Security and Safety</a><a
+                href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a
+                href="managed-agents-and-hooks.html">17. Managed Agents and Hooks</a><a class="on"
+                href="mcp-server-development.html">18. MCP Server Development</a><a
+                href="claude-code-reference.html">19. Claude Code Reference</a><a href="full-mock-exam.html">15. Full
+                Mock Exam (CCDV-F)</a>
+            <h4>On this page</h4>
+            <div id="toc"></div>
+        </aside>
+        <main>
+            <div class="eyebrow">Guide 18 · Claude Certified Developer – Foundations</div>
+            <h1>Building and Integrating MCP Servers</h1>
+            <div class="chips"><span>Domain 8 · 10%</span><span>Domain 7 · authorization</span></div>
+            <p>The blueprint asks you to build, deploy and integrate an MCP server: its tools, resources and prompts,
+                the transport, and authentication. Guide 11 covered when MCP is the right mechanism and how the Messages
+                API connector works. This guide covers building the server itself.</p>
+            <div class="call warn"><b>Verify before you rely on it</b>Protocol and authorization points follow the MCP
+                specification pages on modelcontextprotocol.io, which are revised often (the authorization section is
+                still being tightened). FastMCP decorators, Claude Code CLI commands and the
+                <code>mcp__server__tool</code> naming were not run: check each against current docs. Code here is a
+                sketch, not production-ready.</div>
+            <section id="overview">
+                <details open>
+                    <summary>1. Overview</summary>
+                    <div class="body wide">
+                        <p>An MCP server is a program that exposes capabilities to any compatible client over a standard
+                            protocol. The client lists what the server offers, then calls it. Claude reaches your server
+                            through a host application: Claude Code, Claude Desktop, the Agent SDK, or the Messages API
+                            connector. Build once and every client can use it.</p>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Design question</th>
+                                    <th>Decided by</th>
+                                </tr>
+                                <tr>
+                                    <td>What do we expose: actions, data or templates?</td>
+                                    <td>Primitive: tools, resources, prompts</td>
+                                </tr>
+                                <tr>
+                                    <td>Where does it run and who connects?</td>
+                                    <td>Transport: stdio or Streamable HTTP</td>
+                                </tr>
+                                <tr>
+                                    <td>Who may call it and as whom?</td>
+                                    <td>Authorization: environment credentials or OAuth 2.1</td>
+                                </tr>
+                                <tr>
+                                    <td>How do we ship and trust it?</td>
+                                    <td>Deployment, versioning, testing, logging</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </section>
+            <section id="model">
+                <details open>
+                    <summary>2. Mental model</summary>
+                    <div class="body wide"><svg viewBox="0 0 760 150" role="img" aria-label="MCP architecture"
+                            width="100%">
+                            <rect x="10" y="30" width="170" height="70" rx="8" /><text x="24" y="58">host +
+                                client</text><text x="24" y="78">Claude Code, Desktop,</text><text x="24" y="94">Agent
+                                SDK, connector</text>
+                            <rect x="260" y="30" width="170" height="70" rx="8" /><text x="274"
+                                y="58">transport</text><text x="274" y="78">stdio or</text><text x="274"
+                                y="94">Streamable HTTP</text>
+                            <rect x="510" y="30" width="240" height="70" rx="8" /><text x="524" y="58">your MCP
+                                server</text><text x="524" y="78">tools, resources, prompts</text><text x="524"
+                                y="94">then your backend</text>
+                            <path d="M180 65H260M430 65H510" /><text x="10" y="130">HTTP adds authorization: a bearer
+                                token on every request</text>
+                        </svg></div>
+                </details>
+            </section>
+            <section id="anatomy">
+                <details open>
+                    <summary>3. Anatomy: primitives, transports and authorization</summary>
+                    <div class="body wide">
+                        <p><strong>The three server primitives</strong></p>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Primitive</th>
+                                    <th>Controlled by</th>
+                                    <th>Purpose</th>
+                                    <th>Protocol methods</th>
+                                </tr>
+                                <tr>
+                                    <td>Tools</td>
+                                    <td>The model</td>
+                                    <td>Functions Claude can call to act or compute</td>
+                                    <td><code>tools/list</code>, <code>tools/call</code></td>
+                                </tr>
+                                <tr>
+                                    <td>Resources</td>
+                                    <td>The application or user</td>
+                                    <td>Readable data identified by a URI (files, records, logs), including URI
+                                        templates</td>
+                                    <td><code>resources/list</code>, <code>resources/read</code>,
+                                        <code>resources/templates/list</code></td>
+                                </tr>
+                                <tr>
+                                    <td>Prompts</td>
+                                    <td>The user</td>
+                                    <td>Reusable templates a client can surface, for example as commands</td>
+                                    <td><code>prompts/list</code>, <code>prompts/get</code></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <p><strong>Transports</strong></p>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th></th>
+                                    <th>stdio</th>
+                                    <th>Streamable HTTP</th>
+                                </tr>
+                                <tr>
+                                    <td>Runs</td>
+                                    <td>As a local subprocess of the client</td>
+                                    <td>As a network service</td>
+                                </tr>
+                                <tr>
+                                    <td>Best for</td>
+                                    <td>Single-user local tools, desktop and CLI clients</td>
+                                    <td>Remote, shared, multi-user servers</td>
+                                </tr>
+                                <tr>
+                                    <td>Messages travel over</td>
+                                    <td>stdin and stdout</td>
+                                    <td>HTTP requests to one endpoint (SSE kept for older clients)</td>
+                                </tr>
+                                <tr>
+                                    <td>Credentials</td>
+                                    <td>Retrieved from the environment</td>
+                                    <td>Authorization per the MCP spec (OAuth 2.1)</td>
+                                </tr>
+                                <tr>
+                                    <td>Main gotcha</td>
+                                    <td>Printing to stdout corrupts the protocol</td>
+                                    <td>You own TLS, scaling, auth and abuse limits</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </section>
+            <section id="usage">
+                <details open>
+                    <summary>4. Core usage: one server, three primitives</summary>
+                    <div class="body wide">
+                        <p>Type hints become the input schema and the docstring becomes the description Claude reads.
+                        </p>
+                        <div class="cb">
+                            <pre><code>from fastmcp import FastMCP
+
+mcp = FastMCP("orders")
+
+@mcp.tool(annotations={"readOnlyHint": True})       # a hint to clients, not a security control
+def get_order_status(order_id: str) -> dict:
+    """Look up an order by id like A-1042 (not a customer name). Returns status and eta."""
+    if not order_id.startswith("A-"):
+        raise ValueError("order_id must look like A-1042")   # becomes a tool error Claude can read
+    return {"order_id": order_id, "status": "shipped", "eta": "2026-12-12"}
+
+@mcp.resource("orders://{order_id}/receipt")         # data the app or user can attach
+def receipt(order_id: str) -> str:
+    """Plain-text receipt for an order."""
+    return f"Receipt for {order_id}: total 42.00 EUR"
+
+@mcp.prompt                                           # a template the user can invoke
+def triage_order(order_id: str) -> str:
+    """Ask Claude to triage a delayed order."""
+    return f"Check order {order_id}, explain any delay, and propose next steps."
+
+if __name__ == "__main__":
+    mcp.run()                                         # stdio by default: local clients
+    # mcp.run(transport="http", host="0.0.0.0", port=8000)   # Streamable HTTP: remote clients</code></pre>
+                        </div>
+                        <p><strong>Sample protocol messages</strong> (illustrative). The client first discovers the
+                            tool. This is its entry in the <code>tools/list</code> result, generated from the function
+                            above:</p>
+                        <div class="cb">
+                            <pre><code>{
+  "name": "get_order_status",
+  "description": "Look up an order by id like A-1042 (not a customer name). Returns status and eta.",
+  "inputSchema": {
+    "type": "object",
+    "properties": { "order_id": { "type": "string" } },
+    "required": ["order_id"]
+  }
+}</code></pre>
+                        </div>
+                        <p>Then Claude’s call, as the client sends it:</p>
+                        <div class="cb">
+                            <pre><code>{ "jsonrpc": "2.0", "id": 7, "method": "tools/call",
+  "params": { "name": "get_order_status", "arguments": { "order_id": "A-1042" } } }</code></pre>
+                        </div>
+                        <p>A successful result:</p>
+                        <div class="cb">
+                            <pre><code>{ "jsonrpc": "2.0", "id": 7,
+  "result": { "content": [ { "type": "text",
+      "text": "{\"order_id\": \"A-1042\", \"status\": \"shipped\", \"eta\": \"2026-12-12\"}" } ],
+    "isError": false } }</code></pre>
+                        </div>
+                        <p>And what a bad id produces. The failure is data inside a normal result
+                            (<code>isError: true</code>), so Claude can read the message and retry with a valid id:</p>
+                        <div class="cb">
+                            <pre><code>{ "jsonrpc": "2.0", "id": 8,
+  "result": { "content": [ { "type": "text", "text": "order_id must look like A-1042" } ],
+    "isError": true } }</code></pre>
+                        </div>
+                    </div>
+                </details>
+            </section>
+            <section id="deep">
+                <details open>
+                    <summary>5. Deep dive</summary>
+                    <div class="body wide">
+                        <h3>5.1 Choosing the primitive</h3>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>You want to…</th>
+                                    <th>Use</th>
+                                </tr>
+                                <tr>
+                                    <td>Let Claude perform an action or query on demand</td>
+                                    <td>Tool</td>
+                                </tr>
+                                <tr>
+                                    <td>Make data available for the app or user to attach as context</td>
+                                    <td>Resource (with a URI template for families of items)</td>
+                                </tr>
+                                <tr>
+                                    <td>Offer a reusable workflow the user starts by name</td>
+                                    <td>Prompt</td>
+                                </tr>
+                                <tr>
+                                    <td>Serve a client that only supports tool calls (the Messages API connector)</td>
+                                    <td>Expose the data through a read-only tool as well</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <h3>5.2 Transport details that cause bugs</h3>
+                        <p><strong>stdio.</strong> The client and server exchange newline-delimited messages over stdin
+                            and stdout, so anything else written to stdout corrupts the stream. Send logs to stderr.
+                            Credentials come from the environment, because the OAuth flow in the specification is
+                            defined for HTTP transports and stdio implementations are advised not to follow it.</p>
+                        <p><strong>Streamable HTTP.</strong> One endpoint (for example <code>/mcp</code>) accepts
+                            requests, and older SSE clients are still supported for compatibility. Prefer a stateless
+                            design so you can scale horizontally, serve only over TLS, and validate the
+                            <code>Origin</code> header on servers reachable from a browser (<em>verify</em>).</p>
+                        <h3>5.3 Authorization on HTTP</h3>
+                        <p>Authorization is optional in the specification, but any server that exposes data or actions
+                            over HTTP needs it. When supported, the MCP client acts as an OAuth 2.1 client and the
+                            server acts as an OAuth resource server that accepts access tokens.</p>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Requirement</th>
+                                    <th>What it means for your server</th>
+                                </tr>
+                                <tr>
+                                    <td>Protected Resource Metadata (RFC 9728)</td>
+                                    <td>The server must publish it, so clients can discover which authorization server
+                                        to use</td>
+                                </tr>
+                                <tr>
+                                    <td>Resource indicators (RFC 8707)</td>
+                                    <td>Clients name the target resource in the token request, so tokens are issued for
+                                        your server</td>
+                                </tr>
+                                <tr>
+                                    <td>Bearer token on every request</td>
+                                    <td>The <code>Authorization</code> header must accompany every HTTP request, even
+                                        within one session</td>
+                                </tr>
+                                <tr>
+                                    <td>Validate the token</td>
+                                    <td>Check signature, expiry, issuer, <strong>audience (this server)</strong> and
+                                        scopes. Reject with 401 and point to your metadata</td>
+                                </tr>
+                                <tr>
+                                    <td>No token passthrough</td>
+                                    <td>Do not forward the client’s token to upstream APIs: use your own credentials or
+                                        a proper delegation flow (<em>verify</em>)</td>
+                                </tr>
+                                <tr>
+                                    <td>Scopes</td>
+                                    <td>Separate read tools from write tools so tokens can be least-privilege</td>
+                                </tr>
+                                <tr>
+                                    <td>Identity</td>
+                                    <td>Use the token subject for per-user authorization and audit in your backend</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <p>Through the Messages API connector, your application performs the OAuth flow and passes the
+                            resulting token as <code>authorization_token</code> (Guide 11).</p>
+                        <h3>5.4 Implementing good tools</h3>
+                        <p>Everything from Guide 11 applies: specific names, descriptions with formats and examples,
+                            narrow schemas, validation of every argument, minimal results and instructive errors. Two
+                            MCP-specific points. First, there are two kinds of failure: a tool execution error is
+                            returned as a normal result with <code>isError: true</code> so the model can recover, while
+                            a malformed request is a protocol error. Second, annotations such as
+                            <code>readOnlyHint</code>, <code>destructiveHint</code>, <code>idempotentHint</code> and
+                            <code>openWorldHint</code> describe behavior to clients, which may use them to decide when
+                            to ask for approval. They are hints from the server, not a security boundary: enforce
+                            permissions in your backend, and do not trust annotations from servers you did not write.
+                        </p>
+                        <h3>5.5 Deployment and operations</h3>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Concern</th>
+                                    <th>Practice</th>
+                                </tr>
+                                <tr>
+                                    <td>Packaging</td>
+                                    <td>A container for remote servers. A runnable package for stdio servers so clients
+                                        can launch them</td>
+                                </tr>
+                                <tr>
+                                    <td>Configuration distribution</td>
+                                    <td>A project-level <code>.mcp.json</code> committed to the repository, or a plugin
+                                        that bundles the server (Guide 13)</td>
+                                </tr>
+                                <tr>
+                                    <td>Secrets</td>
+                                    <td>From the environment or a secrets manager, never in tool descriptions or results
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Versioning</td>
+                                    <td>Add tools and optional fields freely, avoid renaming or changing meaning, and
+                                        deprecate before removing</td>
+                                </tr>
+                                <tr>
+                                    <td>Observability</td>
+                                    <td>Log every call with user id, tool, duration and outcome (stderr for stdio
+                                        servers)</td>
+                                </tr>
+                                <tr>
+                                    <td>Limits</td>
+                                    <td>Timeouts on slow upstreams, per-token rate limits, pagination for large results
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Availability</td>
+                                    <td>Health checks, TLS, and a stateless design for scaling</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <h3>5.6 Testing and debugging</h3>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Layer</th>
+                                    <th>How</th>
+                                </tr>
+                                <tr>
+                                    <td>Tool logic</td>
+                                    <td>Unit-test the plain functions without MCP</td>
+                                </tr>
+                                <tr>
+                                    <td>Protocol and schemas</td>
+                                    <td>Use the MCP Inspector to list and call tools, read resources and get prompts,
+                                        and add a contract test on the <code>tools/list</code> output</td>
+                                </tr>
+                                <tr>
+                                    <td>Model behavior</td>
+                                    <td>Run an eval (Guide 12) measuring wrong-call rate and recovery after errors</td>
+                                </tr>
+                                <tr>
+                                    <td>Auth</td>
+                                    <td>Test expired, wrong-audience and under-scoped tokens, and confirm each is
+                                        rejected</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <h3>5.7 Connecting Claude to the server</h3>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Client</th>
+                                    <th>How it connects</th>
+                                </tr>
+                                <tr>
+                                    <td>Claude Code</td>
+                                    <td>Add the server through the <code>claude mcp</code> command or a project
+                                        <code>.mcp.json</code>, local (stdio) or remote (HTTP), at user, project or
+                                        local scope (<em>verify</em> flags)</td>
+                                </tr>
+                                <tr>
+                                    <td>Claude Desktop</td>
+                                    <td>A local stdio server configured in its settings file</td>
+                                </tr>
+                                <tr>
+                                    <td>Messages API connector</td>
+                                    <td>A public HTTP server named in <code>mcp_servers</code>, tools only (Guide 11)
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Agent SDK</td>
+                                    <td>The <code>mcp_servers</code> option. Tools appear as
+                                        <code>mcp__server__tool</code>, which is the form to use in allow lists and hook
+                                        matchers (<em>verify</em>)</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </section>
+            <section id="patterns">
+                <details open>
+                    <summary>6. Patterns</summary>
+                    <div class="body wide">
+                        <h3>A. Read-only data server</h3>
+                        <p>Resources for browsable data, read tools for clients that only call tools,
+                            <code>readOnlyHint</code> on every tool, and read-only backend credentials.</p>
+                        <h3>B. Write tools with approval</h3>
+                        <p>Narrow, idempotent write tools marked with a destructive hint, a separate write scope, and an
+                            approval step in the client or a hook that asks a person (Guide 17).</p>
+                        <h3>C. Remote multi-tenant server</h3>
+                        <p>Streamable HTTP behind TLS, OAuth 2.1 token validation, and per-user authorization from the
+                            token subject. A sketch of validation:</p>
+                        <div class="cb">
+                            <pre><code>import jwt   # pip install "pyjwt[crypto]"
+
+def authenticate(authorization_header):
+    token = authorization_header.removeprefix("Bearer ").strip()
+    claims = jwt.decode(
+        token, key=SIGNING_KEY, algorithms=["RS256"],
+        audience="https://orders.example.com/mcp",   # must be THIS server, never accept others
+        issuer="https://auth.example.com",
+    )
+    scopes = set(claims.get("scope", "").split())
+    return claims["sub"], scopes                      # user id for per-user authorization
+
+def require(scopes, needed):
+    if needed not in scopes:
+        raise PermissionError(f"missing scope: {needed}")   # e.g. orders:write for write tools</code></pre>
+                        </div>
+                        <h3>D. Wrapper around an internal REST API</h3>
+                        <p>Expose a few task-shaped tools, not one tool per endpoint. Shape responses to the fields the
+                            next step needs, and translate upstream errors into instructive tool errors.</p>
+                        <h3>E. Distribution</h3>
+                        <p>Package the server with its <code>.mcp.json</code> inside a plugin so teams install it with
+                            pinned versions (Guide 13).</p>
+                    </div>
+                </details>
+            </section>
+            <section id="anti">
+                <details open>
+                    <summary>7. Anti-patterns</summary>
+                    <div class="body wide">
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Anti-pattern</th>
+                                    <th>Why it fails and what to do instead</th>
+                                </tr>
+                                <tr>
+                                    <td>Printing to stdout in a stdio server</td>
+                                    <td>It corrupts the protocol stream. Log to stderr</td>
+                                </tr>
+                                <tr>
+                                    <td>An unauthenticated remote server</td>
+                                    <td>Anyone can call it. Require OAuth 2.1 bearer tokens</td>
+                                </tr>
+                                <tr>
+                                    <td>Accepting any valid token</td>
+                                    <td>A token issued for another service is not for yours. Check the audience</td>
+                                </tr>
+                                <tr>
+                                    <td>Passing the client’s token to upstream APIs</td>
+                                    <td>Confused-deputy risk. Use separate credentials or delegation</td>
+                                </tr>
+                                <tr>
+                                    <td>One tool per REST endpoint</td>
+                                    <td>Overlapping, chatty tool sets confuse selection. Build task-shaped tools</td>
+                                </tr>
+                                <tr>
+                                    <td>Returning raw rows and full payloads</td>
+                                    <td>Bloats context. Shape responses</td>
+                                </tr>
+                                <tr>
+                                    <td>Throwing an unhandled exception from a tool</td>
+                                    <td>The call fails opaquely. Return an instructive tool error</td>
+                                </tr>
+                                <tr>
+                                    <td>Treating annotations as security</td>
+                                    <td>They are hints. Enforce permissions in the backend</td>
+                                </tr>
+                                <tr>
+                                    <td>Resources only, for a connector client</td>
+                                    <td>The connector supports tool calls only. Add read tools</td>
+                                </tr>
+                                <tr>
+                                    <td>Renaming tools in place</td>
+                                    <td>Breaks prompts and allow lists. Add, then deprecate</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </section>
+            <section id="checklist">
+                <details open>
+                    <summary>8. Production checklist</summary>
+                    <div class="body">
+                        <ul>
+                            <li>Primitive chosen per capability: tools for actions, resources for data, prompts for
+                                templates.</li>
+                            <li>Transport matches the audience: stdio for local, Streamable HTTP for shared.</li>
+                            <li>stdio servers log to stderr only.</li>
+                            <li>HTTP servers use TLS and OAuth 2.1, publish Protected Resource Metadata, and validate
+                                signature, expiry, issuer, audience and scopes.</li>
+                            <li>No token passthrough to upstream services.</li>
+                            <li>Read and write scopes separated, with per-user authorization in the backend.</li>
+                            <li>Descriptions, schemas, validation, minimal responses and instructive errors on every
+                                tool.</li>
+                            <li>Calls logged with user, tool, duration and outcome.</li>
+                            <li>Inspector tests, contract tests on schemas, and an eval for wrong-call rate.</li>
+                            <li>Versioning policy: add freely, deprecate before removing.</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+            <section id="exam">
+                <details open>
+                    <summary>9. Exam focus</summary>
+                    <div class="body wide">
+                        <p>Expect a design brief (who connects, what is exposed, where it runs) or a broken server (bad
+                            logs, wrong audience, missing scopes). Keywords:</p>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>If the scenario says</th>
+                                    <th>Think</th>
+                                </tr>
+                                <tr>
+                                    <td>Local, single user, desktop or CLI</td>
+                                    <td>stdio</td>
+                                </tr>
+                                <tr>
+                                    <td>Shared, remote, many users</td>
+                                    <td>Streamable HTTP plus OAuth 2.1</td>
+                                </tr>
+                                <tr>
+                                    <td>Client cannot find the authorization server</td>
+                                    <td>Protected Resource Metadata (RFC 9728)</td>
+                                </tr>
+                                <tr>
+                                    <td>Token valid but issued for another API</td>
+                                    <td>Reject: audience must be this server</td>
+                                </tr>
+                                <tr>
+                                    <td>Client fails to parse a stdio server</td>
+                                    <td>Something wrote to stdout</td>
+                                </tr>
+                                <tr>
+                                    <td>Model should act or query</td>
+                                    <td>Tool</td>
+                                </tr>
+                                <tr>
+                                    <td>Data to attach as context</td>
+                                    <td>Resource</td>
+                                </tr>
+                                <tr>
+                                    <td>Reusable template the user starts</td>
+                                    <td>Prompt</td>
+                                </tr>
+                                <tr>
+                                    <td>Connector client sees no data</td>
+                                    <td>Resources are not supported there: add tools</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="call trap"><b>Exam trap</b>“Annotations make a tool safe.” They are hints from the
+                            server, not enforcement.</div>
+                        <div class="call trap"><b>Exam trap</b>“Forward the user’s token to the downstream API.” Token
+                            passthrough is the wrong pattern.</div>
+                    </div>
+                </details>
+            </section>
+            <section id="practice">
+                <details open>
+                    <summary>10. Practice</summary>
+                    <div class="body wide"><span id="score">0 / 0</span>
+                        <p>Click an answer. Exam-style scenarios.</p>
+                        <div id="quiz"></div>
+                        <p><strong>Build exercises</strong></p>
+                        <ol>
+                            <li>The server above, tested in the MCP Inspector over stdio.</li>
+                            <li>Serve the same server over Streamable HTTP behind token validation.</li>
+                            <li>Write tests for expired, wrong-audience and under-scoped tokens.</li>
+                            <li>Add a read tool that mirrors a resource, and connect it through the Messages API
+                                connector.</li>
+                            <li>Run a 20-prompt eval of wrong-call rate before and after improving a description.</li>
+                        </ol>
+                    </div>
+                </details>
+            </section>
+            <section id="cheat">
+                <details open>
+                    <summary>11. Cheat sheet</summary>
+                    <div class="body wide">
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Topic</th>
+                                    <th>Rule</th>
+                                </tr>
+                                <tr>
+                                    <td>Primitives</td>
+                                    <td>Tools (model), resources (app or user, URI), prompts (user templates)</td>
+                                </tr>
+                                <tr>
+                                    <td>Methods</td>
+                                    <td>tools/list, tools/call, resources/list, resources/read, prompts/list,
+                                        prompts/get</td>
+                                </tr>
+                                <tr>
+                                    <td>stdio</td>
+                                    <td>Local subprocess, env credentials, never print to stdout</td>
+                                </tr>
+                                <tr>
+                                    <td>Streamable HTTP</td>
+                                    <td>Remote, TLS, OAuth 2.1 bearer on every request</td>
+                                </tr>
+                                <tr>
+                                    <td>Discovery</td>
+                                    <td>Protected Resource Metadata (RFC 9728)</td>
+                                </tr>
+                                <tr>
+                                    <td>Token checks</td>
+                                    <td>Signature, expiry, issuer, audience, scope</td>
+                                </tr>
+                                <tr>
+                                    <td>Tool failure</td>
+                                    <td>Result with isError true, not a crash</td>
+                                </tr>
+                                <tr>
+                                    <td>Annotations</td>
+                                    <td>Hints only</td>
+                                </tr>
+                                <tr>
+                                    <td>Connector</td>
+                                    <td>Tools only, public HTTP</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+            </section>
+            <section id="read">
+                <details open>
+                    <summary>12. Further reading</summary>
+                    <div class="body">
+                        <ul>
+                            <li>Model Context Protocol docs: Build an MCP server</li>
+                            <li>Model Context Protocol specification: Authorization</li>
+                            <li>Model Context Protocol specification: Transports</li>
+                            <li>FastMCP documentation</li>
+                            <li>MCP Inspector (testing tool)</li>
+                            <li>Claude Code docs: Connect to tools with MCP</li>
+                            <li>Anthropic platform docs: MCP connector</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+        </main>
+    </div>
+    <script>
+        const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+        const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const RX = /(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
+        $$("pre code").forEach(c => { const t = c.textContent; let o = "", i = 0, m; RX.lastIndex = 0; while ((m = RX.exec(t))) { o += esc(t.slice(i, m.index)); const k = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "n"; o += '<span class="' + k + '">' + esc(m[0]) + "</span>"; i = RX.lastIndex } c.innerHTML = o + esc(t.slice(i)) });
+        const toc = $("#toc"); $$("main section").forEach(s => { const a = document.createElement("a"); a.href = "#" + s.id; a.textContent = s.querySelector("summary").textContent; toc.appendChild(a) });
+        const links = $$("#toc a");
+        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle("on", l.getAttribute("href") === "#" + e.target.id)) }), { rootMargin: "-15% 0px -75% 0px" });
+        $$("main section").forEach(s => io.observe(s));
+        $("#th").onclick = () => { const r = document.documentElement, d = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches); r.dataset.theme = d ? "light" : "dark" };
+        $("#q").oninput = e => { const v = e.target.value.toLowerCase(); $$("main section").forEach((s, i) => { const hit = !v || s.textContent.toLowerCase().includes(v); s.classList.toggle("hide", !hit); if (links[i]) links[i].classList.toggle("hide", !hit) }) };
+        $$(".cb").forEach(w => {
+            const b = document.createElement("button"); b.className = "cp"; b.textContent = "Copy"; b.onclick = () => { const p = [...w.querySelectorAll("pre")].find(x => !x.classList.contains("hide")); navigator.clipboard && navigator.clipboard.writeText(p.textContent).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1200) }) }; w.appendChild(b);
+            w.querySelectorAll(".bar .btn").forEach(t => t.onclick = () => { w.querySelectorAll(".bar .btn").forEach(x => x.setAttribute("aria-pressed", x === t)); w.querySelectorAll("pre").forEach(p => p.classList.toggle("hide", p.dataset.l !== t.dataset.l)) })
+        });
+        const Q = [
+            ["An internal tool will be used by one developer from a desktop app on their own machine. Best transport?", ["stdio", "Streamable HTTP with OAuth", "SSE behind a public load balancer", "The Messages API connector"], 0, "Local, single-user integrations are what stdio is for."],
+            ["A stdio server’s client fails to parse messages after you add print() debugging. Why?", ["stdout is the protocol channel: log to stderr", "The server needs more memory", "Tools cannot log", "The schema is too large"], 0, "Anything written to stdout other than protocol messages corrupts the stream."],
+            ["A shared remote server will be used by hundreds of employees. What do you build?", ["Streamable HTTP with OAuth 2.1 bearer tokens, TLS and per-user authorization", "stdio with a shared password", "HTTP with no auth behind a hard-to-guess URL", "A resource only"], 0, "Remote multi-user servers need real authorization on every request."],
+            ["A client cannot discover which authorization server to use for your MCP server. What must the server provide?", ["Protected Resource Metadata (RFC 9728)", "A larger tool list", "A prompt primitive", "An API key in the URL"], 0, "MCP servers must publish Protected Resource Metadata so clients can discover the authorization server."],
+            ["Users should be able to start a reusable ‘incident triage’ workflow by name from the client. Which primitive?", ["Prompt", "Tool", "Resource", "Annotation"], 0, "Prompts are user-controlled templates that clients can surface as commands."],
+            ["A tool receives an invalid order id. What should it do?", ["Return a result with isError true and an instructive message", "Crash the server process", "Return an empty string", "Silently guess the closest id"], 0, "A tool error is data Claude can read and use to retry correctly."],
+            ["Your data is exposed only as MCP resources. A team connects through the Messages API connector and sees nothing usable. Why and fix?", ["The connector supports tool calls only: add read tools", "The resources are too large", "Resources need OAuth", "The connector requires stdio"], 0, "Only MCP tool calls are supported by the connector, so expose the data through tools too."],
+            ["A request arrives with a valid signed token issued for a different API. What should the server do?", ["Reject it: the audience is not this server", "Accept it because the signature is valid", "Forward it upstream", "Downgrade it to read-only"], 0, "Tokens must be issued for this server. Never accept or pass through tokens for other resources."],
+            ["A tool is marked readOnlyHint true. What does that guarantee?", ["Nothing enforceable: it is a hint, so enforce read-only access in the backend", "The tool cannot modify data", "Claude will never ask for approval", "The client blocks all writes"], 0, "Annotations describe behavior to clients but are not a security boundary."]];
+        let sc = 0, ans = 0; const qz = $("#quiz");
+        if (qz && typeof Q !== "undefined") Q.forEach((q, i) => {
+            const d = document.createElement("div"); d.className = "q"; const h = document.createElement("strong"); h.textContent = "Q" + (i + 1) + ". " + q[0]; d.appendChild(h); const right = q[1][q[2]];
+            shuffle(q[1]).forEach(o => { const b = document.createElement("button"); b.className = "opt"; b.textContent = o; b.onclick = () => { if (d.classList.contains("done")) return; d.classList.add("done"); ans++; if (o === right) { sc++; b.classList.add("ok") } else { b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x => x.textContent === right).classList.add("ok") } $("#score").textContent = sc + " / " + ans }; d.appendChild(b) });
+            const e = document.createElement("div"); e.className = "ex"; e.textContent = "Why: " + q[3]; d.appendChild(e); qz.appendChild(d)
+        });
+    </script>
+</body>
+
+</html>

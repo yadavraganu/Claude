@@ -1,774 +1,107 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Claude Code and Configuration · CCDV-F Guides</title>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap"
-    rel="stylesheet">
-  <style>
-    :root {
-      --bg: #faf9f5;
-      --panel: #fff;
-      --ink: #141413;
-      --mute: #6b6a63;
-      --line: #e8e6dc;
-      --acc: #d97757;
-      --accd: #b85c3d;
-      --soft: #fbeee8;
-      --code: #1f1e1d;
-      --ci: #ece9df;
-      --tip: #eef2e8;
-      --tipb: #788c5d;
-      --warn: #fbf1de;
-      --warnb: #d9a441;
-      --trap: #fbe9e4;
-      --trapb: #cf5a43;
-      --pro: #e8eff6;
-      --prob: #6a9bcc;
-      --sh: 0 1px 2px #1414130d, 0 4px 14px #14141308
-    }
-
-    @media (prefers-color-scheme:dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #1a1918;
-        --panel: #232220;
-        --ink: #f0eee6;
-        --mute: #a3a198;
-        --line: #38362f;
-        --acc: #e8906f;
-        --accd: #e8906f;
-        --soft: #35251f;
-        --code: #121110;
-        --tip: #232d1f;
-        --warn: #33290f;
-        --trap: #35201b;
-        --pro: #1c2733;
-        color-scheme: dark
-      }
-    }
-
-    :root[data-theme="dark"] {
-      --bg: #1a1918;
-      --panel: #232220;
-      --ink: #f0eee6;
-      --mute: #a3a198;
-      --line: #38362f;
-      --acc: #e8906f;
-      --accd: #e8906f;
-      --soft: #35251f;
-      --code: #121110;
-      --tip: #232d1f;
-      --warn: #33290f;
-      --trap: #35201b;
-      --pro: #1c2733;
-      color-scheme: dark
-    }
-
-    * {
-      box-sizing: border-box
-    }
-
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 76px
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font: 16px/1.7 Inter, system-ui, -apple-system, "Segoe UI", sans-serif
-    }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      height: 56px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 0 22px;
-      background: color-mix(in srgb, var(--bg) 88%, transparent);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--line)
-    }
-
-    .logo {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      background: var(--acc);
-      display: grid;
-      place-items: center;
-      color: #fff;
-      font: 700 15px Newsreader, serif
-    }
-
-    header b {
-      font-weight: 600;
-      font-size: 15px
-    }
-
-    header span {
-      color: var(--mute);
-      font-size: 14px
-    }
-
-    .sp {
-      flex: 1
-    }
-
-    .btn {
-      border: 1px solid var(--line);
-      background: var(--panel);
-      color: var(--ink);
-      border-radius: 8px;
-      padding: 5px 12px;
-      font: 500 13px Inter, sans-serif;
-      cursor: pointer
-    }
-
-    .btn:hover {
-      border-color: var(--acc)
-    }
-
-    .wrap {
-      display: grid;
-      grid-template-columns: 288px minmax(0, 1fr);
-      max-width: 1200px;
-      margin: 0 auto
-    }
-
-    aside {
-      position: sticky;
-      top: 56px;
-      align-self: start;
-      height: calc(100vh - 56px);
-      overflow: auto;
-      padding: 20px 16px 40px 22px;
-      border-right: 1px solid var(--line);
-      font-size: 14px
-    }
-
-    aside h4 {
-      margin: 18px 0 6px;
-      font: 600 11px Inter;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      color: var(--mute)
-    }
-
-    input[type=search] {
-      width: 100%;
-      padding: 8px 12px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: var(--panel);
-      color: var(--ink);
-      font: 14px Inter
-    }
-
-    aside a {
-      display: block;
-      padding: 5px 10px;
-      margin: 1px 0;
-      color: var(--mute);
-      text-decoration: none;
-      border-radius: 8px;
-      line-height: 1.4
-    }
-
-    aside a:hover {
-      background: var(--soft);
-      color: var(--ink)
-    }
-
-    aside a.on {
-      background: var(--soft);
-      color: var(--accd);
-      font-weight: 600
-    }
-
-    a:focus-visible,
-    button:focus-visible,
-    summary:focus-visible,
-    input:focus-visible {
-      outline: 2px solid var(--acc);
-      outline-offset: 2px
-    }
-
-    main {
-      padding: 34px 40px 90px;
-      min-width: 0;
-      max-width: 900px
-    }
-
-    h1 {
-      font: 600 2.5rem/1.15 Newsreader, Georgia, serif;
-      letter-spacing: -.02em;
-      margin: 0 0 8px
-    }
-
-    .eyebrow {
-      font: 600 12px Inter;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      color: var(--acc);
-      margin-bottom: 8px
-    }
-
-    .chips {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin: 0 0 14px
-    }
-
-    .chips span {
-      font: 500 12px Inter;
-      background: var(--soft);
-      color: var(--accd);
-      padding: 2px 10px;
-      border-radius: 99px
-    }
-
-    main>p {
-      color: var(--mute);
-      font-size: 1.05rem
-    }
-
-    section {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      margin: 18px 0;
-      box-shadow: var(--sh)
-    }
-
-    section>details>summary {
-      padding: 16px 22px;
-      cursor: pointer;
-      font: 600 1.3rem Newsreader, Georgia, serif;
-      list-style: none;
-      letter-spacing: -.01em
-    }
-
-    section>details>summary::before {
-      content: "";
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-right: 2px solid var(--acc);
-      border-bottom: 2px solid var(--acc);
-      transform: rotate(-45deg);
-      margin-right: 12px;
-      transition: transform .15s
-    }
-
-    section>details[open]>summary::before {
-      transform: rotate(45deg)
-    }
-
-    .body {
-      padding: 0 22px 20px
-    }
-
-    .body.wide {
-      max-width: none
-    }
-
-    p {
-      margin: .7em 0
-    }
-
-    strong {
-      font-weight: 600
-    }
-
-    code {
-      font: .84em "Fira Code", ui-monospace, monospace;
-      background: var(--soft);
-      color: var(--accd);
-      padding: 1px 6px;
-      border-radius: 5px
-    }
-
-    .cb {
-      position: relative;
-      margin: 14px 0;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      overflow: hidden;
-      background: var(--code)
-    }
-
-    .bar {
-      display: flex;
-      gap: 4px;
-      padding: 8px 10px;
-      background: #ffffff0d;
-      border-bottom: 1px solid #ffffff14
-    }
-
-    .bar .btn {
-      background: transparent;
-      color: #a9a69b;
-      border: 0;
-      padding: 3px 10px;
-      font-size: 12px
-    }
-
-    .bar .btn[aria-pressed=true] {
-      background: #ffffff1c;
-      color: #fff
-    }
-
-    pre {
-      margin: 0;
-      padding: 16px;
-      overflow-x: auto;
-      color: var(--ci);
-      font: 13.5px/1.6 "Fira Code", ui-monospace, monospace
-    }
-
-    pre code {
-      background: none;
-      color: inherit;
-      padding: 0;
-      font-size: inherit
-    }
-
-    .cp {
-      position: absolute;
-      right: 10px;
-      top: 7px;
-      background: #ffffff1a;
-      color: #d9d6cb;
-      border: 0;
-      border-radius: 6px;
-      padding: 2px 9px;
-      font: 12px Inter;
-      cursor: pointer;
-      z-index: 2
-    }
-
-    .k {
-      color: #e8906f
-    }
-
-    .s {
-      color: #a9c58a
-    }
-
-    .c {
-      color: #8a877c;
-      font-style: italic
-    }
-
-    .n {
-      color: #8fb7dc
-    }
-
-    .hide {
-      display: none
-    }
-
-    .tw {
-      overflow-x: auto;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      margin: 12px 0
-    }
-
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      font-size: 14.5px;
-      min-width: 520px
-    }
-
-    th {
-      background: var(--soft);
-      text-align: left;
-      font: 600 12px Inter;
-      letter-spacing: .04em;
-      text-transform: uppercase;
-      color: var(--mute)
-    }
-
-    th,
-    td {
-      padding: 9px 14px;
-      border-bottom: 1px solid var(--line);
-      vertical-align: top
-    }
-
-    tr:last-child td {
-      border-bottom: 0
-    }
-
-    .call {
-      border-radius: 10px;
-      padding: 10px 16px;
-      margin: 14px 0;
-      font-size: 15px;
-      border: 1px solid;
-      border-left-width: 4px
-    }
-
-    .call b {
-      display: block;
-      font-size: 12px;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      margin-bottom: 2px
-    }
-
-    .tip {
-      background: var(--tip);
-      border-color: var(--tipb)
-    }
-
-    .warn {
-      background: var(--warn);
-      border-color: var(--warnb)
-    }
-
-    .trap {
-      background: var(--trap);
-      border-color: var(--trapb)
-    }
-
-    .pro {
-      background: var(--pro);
-      border-color: var(--prob)
-    }
-
-    .q {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px 16px;
-      margin: 12px 0;
-      background: var(--bg)
-    }
-
-    .q button.opt {
-      display: block;
-      width: 100%;
-      text-align: left;
-      margin: 7px 0;
-      padding: 9px 14px;
-      border: 1px solid var(--line);
-      background: var(--panel);
-      color: var(--ink);
-      border-radius: 9px;
-      font: 15px Inter;
-      cursor: pointer
-    }
-
-    .q button.opt:hover {
-      border-color: var(--acc)
-    }
-
-    .q button.ok {
-      background: var(--tip);
-      border-color: var(--tipb)
-    }
-
-    .q button.bad {
-      background: var(--trap);
-      border-color: var(--trapb)
-    }
-
-    .ex {
-      display: none;
-      font-size: 14.5px;
-      margin-top: 6px;
-      color: var(--mute)
-    }
-
-    .q.done .ex {
-      display: block
-    }
-
-    #score {
-      float: right;
-      background: var(--acc);
-      color: #fff;
-      padding: 3px 14px;
-      border-radius: 99px;
-      font: 600 14px Inter
-    }
-
-    svg {
-      max-width: 100%;
-      height: auto
-    }
-
-    svg text {
-      fill: var(--ink);
-      font: 13px "Fira Code", monospace
-    }
-
-    svg rect {
-      fill: var(--soft);
-      stroke: var(--acc);
-      stroke-width: 1.5
-    }
-
-    svg path {
-      stroke: var(--mute);
-      stroke-width: 1.6;
-      fill: none
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 14px;
-      margin: 18px 0
-    }
-
-    .card {
-      display: block;
-      padding: 16px 18px;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      text-decoration: none;
-      color: var(--ink);
-      box-shadow: var(--sh)
-    }
-
-    .card:hover {
-      border-color: var(--acc)
-    }
-
-    .card b {
-      display: block;
-      font: 600 1.1rem Newsreader, serif
-    }
-
-    .card small {
-      color: var(--mute)
-    }
-
-    @media (max-width:900px) {
-      .wrap {
-        display: block
-      }
-
-      aside {
-        position: static;
-        height: auto;
-        border: 0;
-        border-bottom: 1px solid var(--line)
-      }
-
-      main {
-        padding: 22px 16px 60px
-      }
-
-      h1 {
-        font-size: 1.9rem
-      }
-    }
-
-    @media print {
-
-      header,
-      aside,
-      .cp,
-      .bar {
-        display: none
-      }
-
-      .wrap {
-        display: block
-      }
-
-      section {
-        box-shadow: none;
-        break-inside: avoid
-      }
-
-      body {
-        background: #fff;
-        color: #000
-      }
-    }
-
-    h3 {
-      font: 600 1.05rem Inter, system-ui, sans-serif;
-      margin: 1.5em 0 .25em;
-      color: var(--ink)
-    }
-  </style>
-</head>
-
-<body>
-  <header>
-    <div class="logo">C</div><b>CCDV-F Study Guides</b><span>Claude Code and Configuration</span>
-    <div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button>
-  </header>
-  <div class="wrap">
-    <aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search">
-      <h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html">1. Messages API
-        Fundamentals</a><a href="streaming-and-token-management.html">2. Streaming and Tokens</a><a
-        href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a
-        href="tool-use-and-agent-loops.html">4. Tool Use and Agent Loops</a><a href="prompt-caching-and-batches.html">5.
-        Prompt Caching and Batches</a><a href="thinking-vision-files-citations.html">6. Thinking, Vision, Files,
-        Citations</a><a href="production-readiness.html">7. Production Readiness</a><a
-        href="mock-exam-and-review.html">8. Mock Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents
-        and Workflows</a><a href="context-models-and-cost.html">10. Context, Models and Cost</a><a
-        href="tools-and-mcp.html">11. Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and
-        Debugging</a><a href="claude-code-and-configuration.html" class="on">13. Claude Code and Configuration</a><a
-        href="security-and-safety.html">14. Security and Safety</a><a
-        href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a
-        href="managed-agents-and-hooks.html">17. Managed Agents and Hooks</a><a href="full-mock-exam.html">15. Full Mock
-        Exam (CCDV-F)</a>
-      <h4>On this page</h4>
-      <div id="toc"></div>
-    </aside>
-    <main>
-      <div class="eyebrow">Guide 13 · Claude Certified Developer – Foundations</div>
-      <h1>Claude Code and Configuration</h1>
-      <div class="chips"><span>Domain 3 · 8%</span><span>Domain 2 · configuration and SDLC</span></div>
-      <p>Operating Claude Code correctly, choosing the right extension mechanism for a team workflow, and reasoning
-        about configuration across environments. The exam gives you configuration artifacts (a settings file, a
-        CLAUDE.md, a plugin layout, a CI step) and asks what will happen, or which mechanism fits.</p>
-      <div class="call warn"><b>Verify before you rely on it</b>Claude Code changes quickly. Precedence order, file
-        locations and permission modes below follow the current settings and IAM docs (Dec 2026). Exact permission-mode
-        names, hook event names and plugin dependency behavior were partly confirmed from secondary sources: check
-        <code>code.claude.com/docs</code> and <code>claude --help</code> on your version.</div>
-
-      <section id="overview">
-        <details open>
-          <summary>1. Overview</summary>
-          <div class="body">
-            <p>Claude Code is an agentic coding tool that runs across the terminal, desktop app, IDE extensions, web and
-              mobile. It uses the same agent loop and filesystem-based features as the Agent SDK (Guide 9): project
-              instructions, rules, skills, subagents and hooks. Its behavior is shaped by two kinds of files:
-              <strong>memory files</strong> (<code>CLAUDE.md</code>, rules) that load instructions into context, and
-              <strong>settings files</strong> (JSON) that configure permissions, environment, hooks and tool behavior.
-            </p>
-            <p>The central skill is matching a need to the right mechanism and the right scope. The same instruction can
-              live in several places: the question is who it must reach and how strongly it must be enforced.</p>
-          </div>
-        </details>
-      </section>
-
-      <section id="model">
-        <details open>
-          <summary>2. Mental model</summary>
-          <div class="body wide">
-            <svg viewBox="0 0 760 170" role="img" aria-label="Settings precedence" width="100%">
-              <rect x="10" y="10" width="740" height="28" rx="6" /><text x="22" y="29">1 managed policy (admin-deployed,
-                cannot be overridden)</text>
-              <rect x="10" y="44" width="740" height="28" rx="6" /><text x="22" y="63">2 command-line arguments (this
-                session)</text>
-              <rect x="10" y="78" width="740" height="28" rx="6" /><text x="22" y="97">3 .claude/settings.local.json
-                (personal, gitignored)</text>
-              <rect x="10" y="112" width="740" height="28" rx="6" /><text x="22" y="131">4 .claude/settings.json
-                (shared, committed)</text>
-              <rect x="10" y="146" width="740" height="20" rx="6" /><text x="22" y="161">5 ~/.claude/settings.json
-                (user, all projects)</text>
-            </svg>
-            <p>Higher beats lower for ordinary values. Permission rules behave differently: they merge across scopes,
-              and a deny is not something a lower scope can undo.</p>
-          </div>
-        </details>
-      </section>
-
-      <section id="anatomy">
-        <details open>
-          <summary>3. Anatomy: files, modes and mechanisms</summary>
-          <div class="body wide">
-            <div class="tw">
-              <table>
-                <tr>
-                  <th>File</th>
-                  <th>Scope and purpose</th>
-                </tr>
-                <tr>
-                  <td><code>~/.claude/CLAUDE.md</code></td>
-                  <td>Your personal instructions for every project</td>
-                </tr>
-                <tr>
-                  <td><code>CLAUDE.md</code> or <code>.claude/CLAUDE.md</code></td>
-                  <td>Project instructions, committed and shared</td>
-                </tr>
-                <tr>
-                  <td><code>CLAUDE.local.md</code></td>
-                  <td>Your private notes for this project, not shared</td>
-                </tr>
-                <tr>
-                  <td>Subdirectory <code>CLAUDE.md</code></td>
-                  <td>Loads when Claude reads files in that directory</td>
-                </tr>
-                <tr>
-                  <td><code>.claude/rules/*.md</code></td>
-                  <td>Rules; add <code>paths</code> frontmatter to scope them to matching files</td>
-                </tr>
-                <tr>
-                  <td><code>.claude/settings.json</code></td>
-                  <td>Shared permissions, hooks, env, plugins</td>
-                </tr>
-                <tr>
-                  <td><code>.claude/settings.local.json</code></td>
-                  <td>Personal overrides, gitignored; “don’t ask again” approvals land here</td>
-                </tr>
-                <tr>
-                  <td><code>.mcp.json</code></td>
-                  <td>Project-scoped MCP servers</td>
-                </tr>
-                <tr>
-                  <td><code>.claude/skills/name/SKILL.md</code>, <code>.claude/agents/name.md</code>,
-                    <code>.claude/commands/name.md</code></td>
-                  <td>Skills, subagents, slash commands</td>
-                </tr>
-              </table>
-            </div>
-            <div class="tw">
-              <table>
-                <tr>
-                  <th>Permission mode</th>
-                  <th>Behavior</th>
-                </tr>
-                <tr>
-                  <td><code>default</code></td>
-                  <td>Prompts on first use of each tool</td>
-                </tr>
-                <tr>
-                  <td><code>acceptEdits</code></td>
-                  <td>Auto-accepts file edits, still prompts for shell commands</td>
-                </tr>
-                <tr>
-                  <td><code>plan</code></td>
-                  <td>Read-only: analyze but not modify files or run commands</td>
-                </tr>
-                <tr>
-                  <td><code>bypassPermissions</code></td>
-                  <td>Skips prompts. Admins can disable it in managed settings.</td>
-                </tr>
-              </table>
-            </div>
-          </div>
-        </details>
-      </section>
-
-      <section id="usage">
-        <details open>
-          <summary>4. Core usage: shared configuration</summary>
-          <div class="body wide">
-            <p>A committed project <code>settings.json</code>: pre-approved safe commands, denied secrets, a hook that
-              enforces linting.</p>
-            <div class="cb">
-              <pre><code>{
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Claude Code and Configuration · CCDV-F Guides</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"><style>
+:root{--bg:#faf9f5;--panel:#fff;--ink:#141413;--mute:#6b6a63;--line:#e8e6dc;--acc:#d97757;--accd:#b85c3d;--soft:#fbeee8;--code:#1f1e1d;--ci:#ece9df;--tip:#eef2e8;--tipb:#788c5d;--warn:#fbf1de;--warnb:#d9a441;--trap:#fbe9e4;--trapb:#cf5a43;--pro:#e8eff6;--prob:#6a9bcc;--sh:0 1px 2px #1414130d,0 4px 14px #14141308}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:14px;padding:0 22px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center;color:#fff;font:700 15px Newsreader,serif}
+header b{font-weight:600;font-size:15px}header span{color:var(--mute);font-size:14px}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 12px;font:500 13px Inter,sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--acc)}
+.wrap{display:grid;grid-template-columns:288px minmax(0,1fr);max-width:1200px;margin:0 auto}
+aside{position:sticky;top:56px;align-self:start;height:calc(100vh - 56px);overflow:auto;padding:20px 16px 40px 22px;border-right:1px solid var(--line);font-size:14px}
+aside h4{margin:18px 0 6px;font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+input[type=search]{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:14px Inter}
+aside a{display:block;padding:5px 10px;margin:1px 0;color:var(--mute);text-decoration:none;border-radius:8px;line-height:1.4}
+aside a:hover{background:var(--soft);color:var(--ink)}
+aside a.on{background:var(--soft);color:var(--accd);font-weight:600}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{padding:34px 40px 90px;min-width:0;max-width:900px}
+h1{font:600 2.5rem/1.15 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0 0 8px}
+.eyebrow{font:600 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.chips span{font:500 12px Inter;background:var(--soft);color:var(--accd);padding:2px 10px;border-radius:99px}
+main>p{color:var(--mute);font-size:1.05rem}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:18px 0;box-shadow:var(--sh)}
+section>details>summary{padding:16px 22px;cursor:pointer;font:600 1.3rem Newsreader,Georgia,serif;list-style:none;letter-spacing:-.01em}
+section>details>summary::before{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg);margin-right:12px;transition:transform .15s}
+section>details[open]>summary::before{transform:rotate(45deg)}
+.body{padding:0 22px 20px}.body.wide{max-width:none}
+p{margin:.7em 0}strong{font-weight:600}
+code{font:.84em "Fira Code",ui-monospace,monospace;background:var(--soft);color:var(--accd);padding:1px 6px;border-radius:5px}
+.cb{position:relative;margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--code)}
+.bar{display:flex;gap:4px;padding:8px 10px;background:#ffffff0d;border-bottom:1px solid #ffffff14}
+.bar .btn{background:transparent;color:#a9a69b;border:0;padding:3px 10px;font-size:12px}
+.bar .btn[aria-pressed=true]{background:#ffffff1c;color:#fff}
+pre{margin:0;padding:16px;overflow-x:auto;color:var(--ci);font:13.5px/1.6 "Fira Code",ui-monospace,monospace}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.cp{position:absolute;right:10px;top:7px;background:#ffffff1a;color:#d9d6cb;border:0;border-radius:6px;padding:2px 9px;font:12px Inter;cursor:pointer;z-index:2}
+.k{color:#e8906f}.s{color:#a9c58a}.c{color:#8a877c;font-style:italic}.n{color:#8fb7dc}
+.hide{display:none}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px}
+th{background:var(--soft);text-align:left;font:600 12px Inter;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+th,td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}
+.call{border-radius:10px;padding:10px 16px;margin:14px 0;font-size:15px;border:1px solid;border-left-width:4px}
+.call b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.tip{background:var(--tip);border-color:var(--tipb)}.warn{background:var(--warn);border-color:var(--warnb)}.trap{background:var(--trap);border-color:var(--trapb)}.pro{background:var(--pro);border-color:var(--prob)}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;background:var(--bg)}
+.q button.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:9px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;font:15px Inter;cursor:pointer}
+.q button.opt:hover{border-color:var(--acc)}
+.q button.ok{background:var(--tip);border-color:var(--tipb)}.q button.bad{background:var(--trap);border-color:var(--trapb)}
+.ex{display:none;font-size:14.5px;margin-top:6px;color:var(--mute)}.q.done .ex{display:block}
+#score{float:right;background:var(--acc);color:#fff;padding:3px 14px;border-radius:99px;font:600 14px Inter}
+svg{max-width:100%;height:auto}svg text{fill:var(--ink);font:13px "Fira Code",monospace}svg rect{fill:var(--soft);stroke:var(--acc);stroke-width:1.5}svg path{stroke:var(--mute);stroke-width:1.6;fill:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:18px 0}
+.card{display:block;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);box-shadow:var(--sh)}
+.card:hover{border-color:var(--acc)}.card b{display:block;font:600 1.1rem Newsreader,serif}.card small{color:var(--mute)}
+@media (max-width:900px){.wrap{display:block}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}main{padding:22px 16px 60px}h1{font-size:1.9rem}}
+@media print{header,aside,.cp,.bar{display:none}.wrap{display:block}section{box-shadow:none;break-inside:avoid}body{background:#fff;color:#000}}
+h3{font:600 1.05rem Inter,system-ui,sans-serif;margin:1.5em 0 .25em;color:var(--ink)}</style></head><body><header><div class="logo">C</div><b>CCDV-F Study Guides</b><span>Claude Code and Configuration</span><div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button></header><div class="wrap"><aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search"><h4>Guides</h4><a href="index.html">Overview</a><a href="messages-api-fundamentals.html">1. Messages API Fundamentals</a><a href="streaming-and-token-management.html">2. Streaming and Tokens</a><a href="prompting-for-the-api.html">3. Prompting and Structured Output</a><a href="tool-use-and-agent-loops.html">4. Tool Use and Agent Loops</a><a href="prompt-caching-and-batches.html">5. Prompt Caching and Batches</a><a href="thinking-vision-files-citations.html">6. Thinking, Vision, Files, Citations</a><a href="production-readiness.html">7. Production Readiness</a><a href="mock-exam-and-review.html">8. Mock Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents and Workflows</a><a href="context-models-and-cost.html">10. Context, Models and Cost</a><a href="tools-and-mcp.html">11. Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and Debugging</a><a href="claude-code-and-configuration.html" class="on">13. Claude Code and Configuration</a><a href="security-and-safety.html">14. Security and Safety</a><a href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a href="managed-agents-and-hooks.html">17. Managed Agents and Hooks</a><a href="mcp-server-development.html">18. MCP Server Development</a><a href="claude-code-reference.html">19. Claude Code Reference</a><a href="full-mock-exam.html">15. Full Mock Exam (CCDV-F)</a><h4>On this page</h4><div id="toc"></div></aside><main><div class="eyebrow">Guide 13 · Claude Certified Developer – Foundations</div><h1>Claude Code and Configuration</h1>
+<div class="chips"><span>Domain 3 · 8%</span><span>Domain 2 · configuration and SDLC</span></div>
+<p>Operating Claude Code correctly, choosing the right extension mechanism for a team workflow, and reasoning about configuration across environments. The exam gives you configuration artifacts (a settings file, a CLAUDE.md, a plugin layout, a CI step) and asks what will happen, or which mechanism fits.</p>
+<div class="call warn"><b>Verify before you rely on it</b>Claude Code changes quickly. Precedence order, file locations and permission modes below follow the current settings and IAM docs (Dec 2026). Exact permission-mode names, hook event names and plugin dependency behavior were partly confirmed from secondary sources: check <code>code.claude.com/docs</code> and <code>claude --help</code> on your version.</div>
+
+<section id="overview"><details open><summary>1. Overview</summary><div class="body">
+<p>Claude Code is an agentic coding tool that runs across the terminal, desktop app, IDE extensions, web and mobile. It uses the same agent loop and filesystem-based features as the Agent SDK (Guide 9): project instructions, rules, skills, subagents and hooks. Its behavior is shaped by two kinds of files: <strong>memory files</strong> (<code>CLAUDE.md</code>, rules) that load instructions into context, and <strong>settings files</strong> (JSON) that configure permissions, environment, hooks and tool behavior.</p>
+<p>The central skill is matching a need to the right mechanism and the right scope. The same instruction can live in several places: the question is who it must reach and how strongly it must be enforced.</p>
+</div></details></section>
+
+<section id="model"><details open><summary>2. Mental model</summary><div class="body wide">
+<svg viewBox="0 0 760 170" role="img" aria-label="Settings precedence" width="100%">
+<rect x="10" y="10" width="740" height="28" rx="6"/><text x="22" y="29">1  managed policy (admin-deployed, cannot be overridden)</text>
+<rect x="10" y="44" width="740" height="28" rx="6"/><text x="22" y="63">2  command-line arguments (this session)</text>
+<rect x="10" y="78" width="740" height="28" rx="6"/><text x="22" y="97">3  .claude/settings.local.json (personal, gitignored)</text>
+<rect x="10" y="112" width="740" height="28" rx="6"/><text x="22" y="131">4  .claude/settings.json (shared, committed)</text>
+<rect x="10" y="146" width="740" height="20" rx="6"/><text x="22" y="161">5  ~/.claude/settings.json (user, all projects)</text>
+</svg>
+<p>Higher beats lower for ordinary values. Permission rules behave differently: they merge across scopes, and a deny is not something a lower scope can undo.</p>
+</div></details></section>
+
+<section id="anatomy"><details open><summary>3. Anatomy: files, modes and mechanisms</summary><div class="body wide"><div class="tw"><table>
+<tr><th>File</th><th>Scope and purpose</th></tr>
+<tr><td><code>~/.claude/CLAUDE.md</code></td><td>Your personal instructions for every project</td></tr>
+<tr><td><code>CLAUDE.md</code> or <code>.claude/CLAUDE.md</code></td><td>Project instructions, committed and shared</td></tr>
+<tr><td><code>CLAUDE.local.md</code></td><td>Your private notes for this project, not shared</td></tr>
+<tr><td>Subdirectory <code>CLAUDE.md</code></td><td>Loads when Claude reads files in that directory</td></tr>
+<tr><td><code>.claude/rules/*.md</code></td><td>Rules; add <code>paths</code> frontmatter to scope them to matching files</td></tr>
+<tr><td><code>.claude/settings.json</code></td><td>Shared permissions, hooks, env, plugins</td></tr>
+<tr><td><code>.claude/settings.local.json</code></td><td>Personal overrides, gitignored; “don’t ask again” approvals land here</td></tr>
+<tr><td><code>.mcp.json</code></td><td>Project-scoped MCP servers</td></tr>
+<tr><td><code>.claude/skills/name/SKILL.md</code>, <code>.claude/agents/name.md</code>, <code>.claude/commands/name.md</code></td><td>Skills, subagents, slash commands</td></tr>
+</table></div>
+<div class="tw"><table>
+<tr><th>Permission mode</th><th>Behavior</th></tr>
+<tr><td><code>default</code></td><td>Prompts on first use of each tool</td></tr>
+<tr><td><code>acceptEdits</code></td><td>Auto-accepts file edits, still prompts for shell commands</td></tr>
+<tr><td><code>plan</code></td><td>Read-only: analyze but not modify files or run commands</td></tr>
+<tr><td><code>bypassPermissions</code></td><td>Skips prompts. Admins can disable it in managed settings.</td></tr>
+</table></div></div></details></section>
+
+<section id="usage"><details open><summary>4. Core usage: shared configuration</summary><div class="body wide">
+<p>A committed project <code>settings.json</code>: pre-approved safe commands, denied secrets, a hook that enforces linting.</p>
+<div class="cb"><pre><code>{
   "permissions": {
     "allow": ["Bash(npm run test:*)", "Bash(npm run lint)"],
     "deny": ["Read(./.env)", "Bash(rm -rf:*)"],
@@ -780,389 +113,114 @@
         "hooks": [{ "type": "command", "command": "npm run lint --silent" }] }
     ]
   }
-}</code></pre>
-            </div>
-            <p>A skill: the description tells Claude when to load it.</p>
-            <div class="cb">
-              <pre><code>---
+}</code></pre></div>
+<p>A skill: the description tells Claude when to load it.</p>
+<div class="cb"><pre><code>---
 name: release-notes
 description: Draft release notes from merged PRs. Use when the user asks for release notes or a changelog.
 ---
 1. List PRs merged since the last tag.
 2. Group by feature, fix and breaking change.
-3. Write notes in the team's template (see reference.md).</code></pre>
-            </div>
-            <p>A read-only subagent:</p>
-            <div class="cb">
-              <pre><code>---
+3. Write notes in the team's template (see reference.md).</code></pre></div>
+<p>A read-only subagent:</p>
+<div class="cb"><pre><code>---
 name: reviewer
 description: Reviews diffs for bugs and style. Use after code changes.
 tools: Read, Grep, Glob
 ---
-You are a strict reviewer. Report findings only. Never edit files.</code></pre>
-            </div>
-            <p>Headless use in CI: no prompts, parseable output, bounded cost and scope.</p>
-            <div class="cb">
-              <pre><code># .github/workflows/review.yml (step)
+You are a strict reviewer. Report findings only. Never edit files.</code></pre></div>
+<p>Headless use in CI: no prompts, parseable output, bounded cost and scope.</p>
+<div class="cb"><pre><code># .github/workflows/review.yml (step)
 - run: npx @anthropic-ai/claude-code -p "Review this diff for security issues" --output-format json --allowed-tools "Read,Grep" --max-turns 8
   env:
-    ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # a scoped key from CI secrets, never in the repo</code></pre>
-            </div>
-          </div>
-        </details>
-      </section>
+    ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # a scoped key from CI secrets, never in the repo</code></pre></div>
+</div></details></section>
 
-      <section id="deep">
-        <details open>
-          <summary>5. Deep dive</summary>
-          <div class="body">
-            <h3>Instructions are context, not enforcement</h3>
-            <p><code>CLAUDE.md</code> and rules load into context, so Claude weighs them like any instructions. Unscoped
-              rules behave like <code>CLAUDE.md</code>: always loaded at session start and re-injected after compaction,
-              which spends tokens even when irrelevant. Scoping a rule with <code>paths</code> (for example
-              <code>src/api/**</code>) loads it only when Claude touches matching files. For guarantees, use hooks and
-              permission rules (Guide 9). A <code>PreToolUse</code> hook runs before the permission system and can
-              approve or deny the call.</p>
-            <h3>Precedence in practice</h3>
-            <p>Managed policy wins and cannot be overridden by users or projects. Command-line flags override the files
-              for one session. Local beats project beats user for ordinary values, so a project value overrides the same
-              key in user settings. Permission rules merge across scopes, and a deny rule at any level holds. Assess a
-              configuration change by asking which scope it is in: a change to the committed project file reaches every
-              teammate and the CI environment, a change to the local file reaches only you, and a managed change reaches
-              the whole organization.</p>
-            <h3>Choosing the mechanism</h3>
-            <p>Match the workflow:</p>
-            <div class="tw">
-              <table>
-                <tr>
-                  <th>Need</th>
-                  <th>Mechanism</th>
-                </tr>
-                <tr>
-                  <td>Always-on conventions, build commands, architecture notes</td>
-                  <td><code>CLAUDE.md</code>; path-scoped rule if only some files need it</td>
-                </tr>
-                <tr>
-                  <td>Know-how plus steps, loaded only when relevant</td>
-                  <td>Skill (<code>description</code> drives discovery)</td>
-                </tr>
-                <tr>
-                  <td>A reusable prompt the user triggers by name</td>
-                  <td>Slash command</td>
-                </tr>
-                <tr>
-                  <td>Something must always or never happen</td>
-                  <td>Hook or permission rule</td>
-                </tr>
-                <tr>
-                  <td>Isolated worker with its own context and tool limits</td>
-                  <td>Subagent</td>
-                </tr>
-                <tr>
-                  <td>Connect an external system</td>
-                  <td>MCP server (Guide 11)</td>
-                </tr>
-                <tr>
-                  <td>Distribute any of the above to many repos or teams</td>
-                  <td>Plugin, listed in a marketplace</td>
-                </tr>
-              </table>
-            </div>
-            <h3>Plugins</h3>
-            <p>A plugin is a directory with <code>.claude-plugin/plugin.json</code> and any of: <code>skills/</code>,
-              <code>commands/</code>, <code>agents/</code>, <code>hooks/hooks.json</code>, <code>.mcp.json</code>. A
-              marketplace is a repo with <code>.claude-plugin/marketplace.json</code> listing plugins. Users add the
-              marketplace (<code>/plugin marketplace add</code>) then install by <code>name@marketplace</code>, at a
-              chosen scope (user, project or local). Dependencies between plugins resolve only from marketplaces already
-              added, and the version should be set in one place only, since <code>plugin.json</code> takes precedence
-              over the marketplace entry (<em>verify</em> both). Pin plugin versions in project settings so CI and
-              teammates match.</p>
-            <h3>Headless and CI</h3>
-            <p><code>claude -p</code> runs non-interactively. Use <code>--output-format json</code> (or
-              <code>stream-json</code>, which needs <code>--verbose</code>) for parseable output,
-              <code>--allowed-tools</code> to whitelist, <code>--max-turns</code> to cap, and <code>--json-schema</code>
-              for structured results. Continue earlier work with <code>--continue</code> or
-              <code>--resume &lt;session_id&gt;</code>. Keep the API key in CI secrets, scoped to a workspace.</p>
-            <h3>Environment configuration</h3>
-            <p>Pin the model ID per environment and change it only after a regression run (Guide 10). Version prompts as
-              files in the repo, tie each change to an eval result, and review them like code. Under restrictive IT
-              policies, managed settings can enforce an MCP allowlist (<code>allowedMcpServers</code>), disable bypass
-              mode, and fix permissions org-wide.</p>
-            <h3>Sessions</h3>
-            <p>Use <code>/clear</code> to start fresh when the task changes, <code>/compact</code> to summarize a long
-              session you want to continue, and resume to return to earlier work. Long, polluted sessions are a common
-              cause of drift (Guide 10).</p>
-            <div class="call pro"><b>Pro level</b>A deny rule in settings can be bypassed by routes you did not list (a
-              shell command that reads the same file). Combine deny rules with a <code>PreToolUse</code> hook and, for
-              real isolation, sandboxing.</div>
-          </div>
-        </details>
-      </section>
+<section id="deep"><details open><summary>5. Deep dive</summary><div class="body">
+<h3>Instructions are context, not enforcement</h3><p><code>CLAUDE.md</code> and rules load into context, so Claude weighs them like any instructions. Unscoped rules behave like <code>CLAUDE.md</code>: always loaded at session start and re-injected after compaction, which spends tokens even when irrelevant. Scoping a rule with <code>paths</code> (for example <code>src/api/**</code>) loads it only when Claude touches matching files. For guarantees, use hooks and permission rules (Guide 9). A <code>PreToolUse</code> hook runs before the permission system and can approve or deny the call.</p>
+<h3>Precedence in practice</h3><p>Managed policy wins and cannot be overridden by users or projects. Command-line flags override the files for one session. Local beats project beats user for ordinary values, so a project value overrides the same key in user settings. Permission rules merge across scopes, and a deny rule at any level holds. Assess a configuration change by asking which scope it is in: a change to the committed project file reaches every teammate and the CI environment, a change to the local file reaches only you, and a managed change reaches the whole organization.</p>
+<h3>Choosing the mechanism</h3><p>Match the workflow:</p>
+<div class="tw"><table>
+<tr><th>Need</th><th>Mechanism</th></tr>
+<tr><td>Always-on conventions, build commands, architecture notes</td><td><code>CLAUDE.md</code>; path-scoped rule if only some files need it</td></tr>
+<tr><td>Know-how plus steps, loaded only when relevant</td><td>Skill (<code>description</code> drives discovery)</td></tr>
+<tr><td>A reusable prompt the user triggers by name</td><td>Slash command</td></tr>
+<tr><td>Something must always or never happen</td><td>Hook or permission rule</td></tr>
+<tr><td>Isolated worker with its own context and tool limits</td><td>Subagent</td></tr>
+<tr><td>Connect an external system</td><td>MCP server (Guide 11)</td></tr>
+<tr><td>Distribute any of the above to many repos or teams</td><td>Plugin, listed in a marketplace</td></tr>
+</table></div>
+<h3>Plugins</h3><p>A plugin is a directory with <code>.claude-plugin/plugin.json</code> and any of: <code>skills/</code>, <code>commands/</code>, <code>agents/</code>, <code>hooks/hooks.json</code>, <code>.mcp.json</code>. A marketplace is a repo with <code>.claude-plugin/marketplace.json</code> listing plugins. Users add the marketplace (<code>/plugin marketplace add</code>) then install by <code>name@marketplace</code>, at a chosen scope (user, project or local). Dependencies between plugins resolve only from marketplaces already added, and the version should be set in one place only, since <code>plugin.json</code> takes precedence over the marketplace entry (<em>verify</em> both). Pin plugin versions in project settings so CI and teammates match.</p>
+<h3>Headless and CI</h3><p><code>claude -p</code> runs non-interactively. Use <code>--output-format json</code> (or <code>stream-json</code>, which needs <code>--verbose</code>) for parseable output, <code>--allowed-tools</code> to whitelist, <code>--max-turns</code> to cap, and <code>--json-schema</code> for structured results. Continue earlier work with <code>--continue</code> or <code>--resume &lt;session_id&gt;</code>. Keep the API key in CI secrets, scoped to a workspace.</p>
+<h3>Environment configuration</h3><p>Pin the model ID per environment and change it only after a regression run (Guide 10). Version prompts as files in the repo, tie each change to an eval result, and review them like code. Under restrictive IT policies, managed settings can enforce an MCP allowlist (<code>allowedMcpServers</code>), disable bypass mode, and fix permissions org-wide.</p>
+<h3>Sessions</h3><p>Use <code>/clear</code> to start fresh when the task changes, <code>/compact</code> to summarize a long session you want to continue, and resume to return to earlier work. Long, polluted sessions are a common cause of drift (Guide 10).</p>
+<div class="call pro"><b>Pro level</b>A deny rule in settings can be bypassed by routes you did not list (a shell command that reads the same file). Combine deny rules with a <code>PreToolUse</code> hook and, for real isolation, sandboxing.</div>
+</div></details></section>
 
-      <section id="patterns">
-        <details open>
-          <summary>6. Patterns</summary>
-          <div class="body wide">
-            <h3>A. Team baseline</h3>
-            <p>Commit <code>CLAUDE.md</code>, a shared <code>settings.json</code> with allow and deny rules, and a lint
-              hook. Developers keep personal tweaks in <code>settings.local.json</code>.</p>
-            <h3>B. Org policy</h3>
-            <p>Managed settings enforce denies, the MCP allowlist and no bypass mode. Teams add on top and cannot remove
-              it.</p>
-            <h3>C. Packaged workflow</h3>
-            <p>Turn a repeated review process into a skill plus a read-only subagent plus a lint hook, bundle them as a
-              plugin, and publish through a team marketplace with a pinned version.</p>
-            <h3>D. CI gate</h3>
-            <p>A pull-request job runs <code>claude -p</code> with a read-only tool whitelist and a turn cap, parses the
-              JSON, and fails the check on findings.</p>
-            <h3>E. Scoped rules</h3>
-            <p>Put API conventions in a <code>paths</code>-scoped rule for <code>src/api/**</code> so docs-only sessions
-              stay light.</p>
-          </div>
-        </details>
-      </section>
+<section id="patterns"><details open><summary>6. Patterns</summary><div class="body wide">
+<h3>A. Team baseline</h3><p>Commit <code>CLAUDE.md</code>, a shared <code>settings.json</code> with allow and deny rules, and a lint hook. Developers keep personal tweaks in <code>settings.local.json</code>.</p>
+<h3>B. Org policy</h3><p>Managed settings enforce denies, the MCP allowlist and no bypass mode. Teams add on top and cannot remove it.</p>
+<h3>C. Packaged workflow</h3><p>Turn a repeated review process into a skill plus a read-only subagent plus a lint hook, bundle them as a plugin, and publish through a team marketplace with a pinned version.</p>
+<h3>D. CI gate</h3><p>A pull-request job runs <code>claude -p</code> with a read-only tool whitelist and a turn cap, parses the JSON, and fails the check on findings.</p>
+<h3>E. Scoped rules</h3><p>Put API conventions in a <code>paths</code>-scoped rule for <code>src/api/**</code> so docs-only sessions stay light.</p>
+</div></details></section>
 
-      <section id="anti">
-        <details open>
-          <summary>7. Anti-patterns</summary>
-          <div class="body">
-            <div class="tw">
-              <table>
-                <tr>
-                  <th>Anti-pattern</th>
-                  <th>Why it fails and what to do instead</th>
-                </tr>
-                <tr>
-                  <td>Enforcing with <code>CLAUDE.md</code></td>
-                  <td>“Never touch <code>.env</code>” is advice. Add a deny rule and a hook.</td>
-                </tr>
-                <tr>
-                  <td>Committing personal settings</td>
-                  <td>Use <code>settings.local.json</code>.</td>
-                </tr>
-                <tr>
-                  <td>Everything in one huge <code>CLAUDE.md</code></td>
-                  <td>It loads every session: scope with rules and skills.</td>
-                </tr>
-                <tr>
-                  <td>A slash command for something Claude should apply on its own</td>
-                  <td>That is a skill.</td>
-                </tr>
-                <tr>
-                  <td>A skill for something that must always happen</td>
-                  <td>That is a hook.</td>
-                </tr>
-                <tr>
-                  <td>Bypass mode in shared or CI environments</td>
-                  <td>Whitelist tools instead.</td>
-                </tr>
-                <tr>
-                  <td>Unpinned plugin and model versions</td>
-                  <td>Environments drift apart.</td>
-                </tr>
-                <tr>
-                  <td>Long-lived sessions for unrelated tasks</td>
-                  <td>Clear or compact.</td>
-                </tr>
-              </table>
-            </div>
-          </div>
-        </details>
-      </section>
+<section id="anti"><details open><summary>7. Anti-patterns</summary><div class="body">
+<div class="tw"><table><tr><th>Anti-pattern</th><th>Why it fails and what to do instead</th></tr><tr><td>Enforcing with <code>CLAUDE.md</code></td><td>“Never touch <code>.env</code>” is advice. Add a deny rule and a hook.</td></tr><tr><td>Committing personal settings</td><td>Use <code>settings.local.json</code>.</td></tr><tr><td>Everything in one huge <code>CLAUDE.md</code></td><td>It loads every session: scope with rules and skills.</td></tr><tr><td>A slash command for something Claude should apply on its own</td><td>That is a skill.</td></tr><tr><td>A skill for something that must always happen</td><td>That is a hook.</td></tr><tr><td>Bypass mode in shared or CI environments</td><td>Whitelist tools instead.</td></tr><tr><td>Unpinned plugin and model versions</td><td>Environments drift apart.</td></tr><tr><td>Long-lived sessions for unrelated tasks</td><td>Clear or compact.</td></tr></table></div>
+</div></details></section>
 
-      <section id="checklist">
-        <details open>
-          <summary>8. Production checklist</summary>
-          <div class="body">
-            <ul>
-              <li>Committed <code>CLAUDE.md</code> and shared settings.</li>
-              <li>Personal overrides kept local.</li>
-              <li>Deny rules plus hooks for anything that must not happen.</li>
-              <li>Path-scoped rules for file-specific guidance.</li>
-              <li>Skills for on-demand workflows.</li>
-              <li>Plugins with pinned versions for distribution.</li>
-              <li>Managed settings for organization policy.</li>
-              <li>Headless runs with tool whitelists, turn caps and secrets from CI.</li>
-              <li>Model IDs pinned per environment.</li>
-              <li>Prompts versioned with evals.</li>
-            </ul>
-          </div>
-        </details>
-      </section>
+<section id="checklist"><details open><summary>8. Production checklist</summary><div class="body"><ul><li>Committed <code>CLAUDE.md</code> and shared settings.</li><li>Personal overrides kept local.</li><li>Deny rules plus hooks for anything that must not happen.</li><li>Path-scoped rules for file-specific guidance.</li><li>Skills for on-demand workflows.</li><li>Plugins with pinned versions for distribution.</li><li>Managed settings for organization policy.</li><li>Headless runs with tool whitelists, turn caps and secrets from CI.</li><li>Model IDs pinned per environment.</li><li>Prompts versioned with evals.</li></ul></div></details></section>
 
-      <section id="exam">
-        <details open>
-          <summary>9. Exam focus</summary>
-          <div class="body">
-            <p>Expect: read a settings or plugin layout and predict the effective behavior; pick among Skill, plugin,
-              rules file, hook, subagent and slash command for a stated workflow; and judge how a configuration change
-              affects dev, CI and production. Keywords:</p>
-            <div class="tw">
-              <table>
-                <tr>
-                  <th>If the scenario says</th>
-                  <th>Think</th>
-                </tr>
-                <tr>
-                  <td>“every developer, committed”</td>
-                  <td>project settings</td>
-                </tr>
-                <tr>
-                  <td>“only me”</td>
-                  <td>local</td>
-                </tr>
-                <tr>
-                  <td>“cannot be overridden”</td>
-                  <td>managed</td>
-                </tr>
-                <tr>
-                  <td>“always must happen”</td>
-                  <td>hook</td>
-                </tr>
-                <tr>
-                  <td>“only when relevant”</td>
-                  <td>skill</td>
-                </tr>
-                <tr>
-                  <td>“distribute to teams”</td>
-                  <td>plugin</td>
-                </tr>
-                <tr>
-                  <td>“isolated, limited tools”</td>
-                  <td>subagent</td>
-                </tr>
-                <tr>
-                  <td>“no prompts in CI”</td>
-                  <td>headless with whitelist</td>
-                </tr>
-              </table>
-            </div>
-            <div class="call trap"><b>Exam trap</b>Choosing <code>CLAUDE.md</code> for a hard requirement. It guides, it
-              does not guarantee.</div>
-            <div class="call trap"><b>Exam trap</b>Assuming a project setting can override a managed policy. Managed
-              settings sit at the top.</div>
-          </div>
-        </details>
-      </section>
+<section id="exam"><details open><summary>9. Exam focus</summary><div class="body">
+<p>Expect: read a settings or plugin layout and predict the effective behavior; pick among Skill, plugin, rules file, hook, subagent and slash command for a stated workflow; and judge how a configuration change affects dev, CI and production. Keywords:</p><div class="tw"><table><tr><th>If the scenario says</th><th>Think</th></tr><tr><td>“every developer, committed”</td><td>project settings</td></tr><tr><td>“only me”</td><td>local</td></tr><tr><td>“cannot be overridden”</td><td>managed</td></tr><tr><td>“always must happen”</td><td>hook</td></tr><tr><td>“only when relevant”</td><td>skill</td></tr><tr><td>“distribute to teams”</td><td>plugin</td></tr><tr><td>“isolated, limited tools”</td><td>subagent</td></tr><tr><td>“no prompts in CI”</td><td>headless with whitelist</td></tr></table></div>
+<div class="call trap"><b>Exam trap</b>Choosing <code>CLAUDE.md</code> for a hard requirement. It guides, it does not guarantee.</div>
+<div class="call trap"><b>Exam trap</b>Assuming a project setting can override a managed policy. Managed settings sit at the top.</div>
+</div></details></section>
 
-      <section id="practice">
-        <details open>
-          <summary>10. Practice</summary>
-          <div class="body wide"><span id="score">0 / 0</span>
-            <p>Click an answer. Exam-style scenarios.</p>
-            <div id="quiz"></div>
-            <p><strong>Build exercises:</strong> (1) A project <code>settings.json</code> with allow, deny and a lint
-              hook. (2) A skill and a read-only subagent for code review. (3) Package both as a plugin with a
-              marketplace manifest and install it at project scope. (4) A GitHub Actions job running
-              <code>claude -p</code> with a whitelist and JSON output. (5) A path-scoped rule and a test showing it does
-              not load for docs-only edits.</p>
-          </div>
-        </details>
-      </section>
+<section id="practice"><details open><summary>10. Practice</summary><div class="body wide"><span id="score">0 / 0</span>
+<p>Click an answer. Exam-style scenarios.</p>
+<div id="quiz"></div>
+<p><strong>Build exercises:</strong> (1) A project <code>settings.json</code> with allow, deny and a lint hook. (2) A skill and a read-only subagent for code review. (3) Package both as a plugin with a marketplace manifest and install it at project scope. (4) A GitHub Actions job running <code>claude -p</code> with a whitelist and JSON output. (5) A path-scoped rule and a test showing it does not load for docs-only edits.</p>
+</div></details></section>
 
-      <section id="cheat">
-        <details open>
-          <summary>11. Cheat sheet</summary>
-          <div class="body wide">
-            <div class="tw">
-              <table>
-                <tr>
-                  <th>Need</th>
-                  <th>Use</th>
-                </tr>
-                <tr>
-                  <td>Shared with the team</td>
-                  <td><code>.claude/settings.json</code>, <code>CLAUDE.md</code></td>
-                </tr>
-                <tr>
-                  <td>Personal, one project</td>
-                  <td><code>.claude/settings.local.json</code>, <code>CLAUDE.local.md</code></td>
-                </tr>
-                <tr>
-                  <td>Org-enforced</td>
-                  <td>Managed settings</td>
-                </tr>
-                <tr>
-                  <td>Precedence</td>
-                  <td>Managed, CLI, local, project, user</td>
-                </tr>
-                <tr>
-                  <td>Guarantee</td>
-                  <td>Hook or deny rule</td>
-                </tr>
-                <tr>
-                  <td>On-demand know-how</td>
-                  <td>Skill</td>
-                </tr>
-                <tr>
-                  <td>Read-only analysis</td>
-                  <td>Plan mode</td>
-                </tr>
-                <tr>
-                  <td>CI</td>
-                  <td><code>claude -p</code> + <code>--allowed-tools</code> + <code>--max-turns</code> + JSON output
-                  </td>
-                </tr>
-              </table>
-            </div>
-          </div>
-        </details>
-      </section>
+<section id="cheat"><details open><summary>11. Cheat sheet</summary><div class="body wide"><div class="tw"><table>
+<tr><th>Need</th><th>Use</th></tr>
+<tr><td>Shared with the team</td><td><code>.claude/settings.json</code>, <code>CLAUDE.md</code></td></tr>
+<tr><td>Personal, one project</td><td><code>.claude/settings.local.json</code>, <code>CLAUDE.local.md</code></td></tr>
+<tr><td>Org-enforced</td><td>Managed settings</td></tr>
+<tr><td>Precedence</td><td>Managed, CLI, local, project, user</td></tr>
+<tr><td>Guarantee</td><td>Hook or deny rule</td></tr>
+<tr><td>On-demand know-how</td><td>Skill</td></tr>
+<tr><td>Read-only analysis</td><td>Plan mode</td></tr>
+<tr><td>CI</td><td><code>claude -p</code> + <code>--allowed-tools</code> + <code>--max-turns</code> + JSON output</td></tr>
+</table></div></div></details></section>
 
-      <section id="read">
-        <details open>
-          <summary>12. Further reading</summary>
-          <div class="body">
-            <ul>
-              <li>Claude Code docs: Settings</li>
-              <li>Claude Code docs: Permissions and IAM</li>
-              <li>Claude Code docs: Memory and CLAUDE.md</li>
-              <li>Claude Code docs: Hooks</li>
-              <li>Claude Code docs: Subagents</li>
-              <li>Claude Code docs: Skills</li>
-              <li>Claude Code docs: Plugins and marketplaces</li>
-              <li>Claude Code docs: Headless mode</li>
-              <li>Claude Code docs: GitHub Actions</li>
-              <li>Anthropic guidance: steering Claude Code with CLAUDE.md, rules, skills, subagents and hooks</li>
-            </ul>
-          </div>
-        </details>
-      </section>
-    </main>
-  </div>
-  <script>
-    const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const RX = /(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
-    $$("pre code").forEach(c => { const t = c.textContent; let o = "", i = 0, m; RX.lastIndex = 0; while ((m = RX.exec(t))) { o += esc(t.slice(i, m.index)); const k = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "n"; o += '<span class="' + k + '">' + esc(m[0]) + "</span>"; i = RX.lastIndex } c.innerHTML = o + esc(t.slice(i)) });
-    const toc = $("#toc"); $$("main section").forEach(s => { const a = document.createElement("a"); a.href = "#" + s.id; a.textContent = s.querySelector("summary").textContent; toc.appendChild(a) });
-    const links = $$("#toc a");
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle("on", l.getAttribute("href") === "#" + e.target.id)) }), { rootMargin: "-15% 0px -75% 0px" });
-    $$("main section").forEach(s => io.observe(s));
-    $("#th").onclick = () => { const r = document.documentElement, d = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches); r.dataset.theme = d ? "light" : "dark" };
-    $("#q").oninput = e => { const v = e.target.value.toLowerCase(); $$("main section").forEach((s, i) => { const hit = !v || s.textContent.toLowerCase().includes(v); s.classList.toggle("hide", !hit); if (links[i]) links[i].classList.toggle("hide", !hit) }) };
-    $$(".cb").forEach(w => {
-      const b = document.createElement("button"); b.className = "cp"; b.textContent = "Copy"; b.onclick = () => { const p = [...w.querySelectorAll("pre")].find(x => !x.classList.contains("hide")); navigator.clipboard && navigator.clipboard.writeText(p.textContent).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1200) }) }; w.appendChild(b);
-      w.querySelectorAll(".bar .btn").forEach(t => t.onclick = () => { w.querySelectorAll(".bar .btn").forEach(x => x.setAttribute("aria-pressed", x === t)); w.querySelectorAll("pre").forEach(p => p.classList.toggle("hide", p.dataset.l !== t.dataset.l)) })
-    });
-    const Q = [
-      ["Every developer’s Claude Code must run the linter after each edit, and CI should behave the same. Where do you configure it?", ["A PostToolUse hook in the committed .claude/settings.json", "A line in your personal CLAUDE.local.md", "A request in each developer’s prompt", "User settings on one laptop"], 0, "Committed project settings reach every teammate, and a hook enforces the action."],
-      ["A personal permission tweak for one project must not affect teammates. Where does it go?", [".claude/settings.local.json", ".claude/settings.json", "Managed settings", "The shared CLAUDE.md"], 0, "The local file is personal and gitignored."],
-      ["Security requires a policy developers cannot override. Which mechanism?", ["Managed settings", "Project settings", "Local settings", "A CLAUDE.md instruction"], 0, "Managed policy sits at the top of the precedence order."],
-      ["User settings choose model X and the committed project settings choose model Y for the same key. Which applies?", ["Y, because project overrides user", "X, because it is personal", "Neither", "Whichever was edited last"], 0, "More specific scopes override broader ones for ordinary values."],
-      ["A repeatable review workflow with instructions and scripts must be distributed to many repositories. Best packaging?", ["A plugin published through a marketplace", "Copy the files by hand", "A long CLAUDE.md", "A slash command only"], 0, "Plugins bundle skills, agents, hooks and commands for distribution."],
-      ["Run Claude in CI with no prompts, machine-readable output and a bounded scope. Which invocation fits?", ["claude -p with --output-format json, --allowed-tools and --max-turns", "Interactive session with default mode", "bypassPermissions with all tools", "Ask a developer to run it"], 0, "Headless mode with a whitelist and turn cap is predictable and parseable."],
-      ["API conventions matter only when editing src/api/. How do you avoid spending tokens elsewhere?", ["A rule with paths scoped to src/api/**", "Put it in the root CLAUDE.md", "A hook", "Repeat it in every prompt"], 0, "Path-scoped rules load only when matching files are touched."],
-      ["You want analysis of a codebase with no edits and no commands. Which mode?", ["plan", "acceptEdits", "bypassPermissions", "default with allow rules"], 0, "Plan mode is read-only."]];
+<section id="read"><details open><summary>12. Further reading</summary><div class="body"><ul><li>Claude Code docs: Settings</li><li>Claude Code docs: Permissions and IAM</li><li>Claude Code docs: Memory and CLAUDE.md</li><li>Claude Code docs: Hooks</li><li>Claude Code docs: Subagents</li><li>Claude Code docs: Skills</li><li>Claude Code docs: Plugins and marketplaces</li><li>Claude Code docs: Headless mode</li><li>Claude Code docs: GitHub Actions</li><li>Anthropic guidance: steering Claude Code with CLAUDE.md, rules, skills, subagents and hooks</li></ul></div></details></section></main></div><script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const RX=/(#.*$|\/\/.*$)|("""[\s\S]*?"""|`[\s\S]*?`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
+$$("pre code").forEach(c=>{const t=c.textContent;let o="",i=0,m;RX.lastIndex=0;while((m=RX.exec(t))){o+=esc(t.slice(i,m.index));const k=m[1]?"c":m[2]?"s":m[3]?"k":"n";o+='<span class="'+k+'">'+esc(m[0])+"</span>";i=RX.lastIndex}c.innerHTML=o+esc(t.slice(i))});
+const toc=$("#toc");$$("main section").forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.textContent=s.querySelector("summary").textContent;toc.appendChild(a)});
+const links=$$("#toc a");
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-15% 0px -75% 0px"});
+$$("main section").forEach(s=>io.observe(s));
+$("#th").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
+$("#q").oninput=e=>{const v=e.target.value.toLowerCase();$$("main section").forEach((s,i)=>{const hit=!v||s.textContent.toLowerCase().includes(v);s.classList.toggle("hide",!hit);if(links[i])links[i].classList.toggle("hide",!hit)})};
+$$(".cb").forEach(w=>{const b=document.createElement("button");b.className="cp";b.textContent="Copy";b.onclick=()=>{const p=[...w.querySelectorAll("pre")].find(x=>!x.classList.contains("hide"));navigator.clipboard&&navigator.clipboard.writeText(p.textContent).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)})};w.appendChild(b);
+w.querySelectorAll(".bar .btn").forEach(t=>t.onclick=()=>{w.querySelectorAll(".bar .btn").forEach(x=>x.setAttribute("aria-pressed",x===t));w.querySelectorAll("pre").forEach(p=>p.classList.toggle("hide",p.dataset.l!==t.dataset.l))})});
+const Q=[
+["Every developer’s Claude Code must run the linter after each edit, and CI should behave the same. Where do you configure it?",["A PostToolUse hook in the committed .claude/settings.json","A line in your personal CLAUDE.local.md","A request in each developer’s prompt","User settings on one laptop"],0,"Committed project settings reach every teammate, and a hook enforces the action."],
+["A personal permission tweak for one project must not affect teammates. Where does it go?",[".claude/settings.local.json",".claude/settings.json","Managed settings","The shared CLAUDE.md"],0,"The local file is personal and gitignored."],
+["Security requires a policy developers cannot override. Which mechanism?",["Managed settings","Project settings","Local settings","A CLAUDE.md instruction"],0,"Managed policy sits at the top of the precedence order."],
+["User settings choose model X and the committed project settings choose model Y for the same key. Which applies?",["Y, because project overrides user","X, because it is personal","Neither","Whichever was edited last"],0,"More specific scopes override broader ones for ordinary values."],
+["A repeatable review workflow with instructions and scripts must be distributed to many repositories. Best packaging?",["A plugin published through a marketplace","Copy the files by hand","A long CLAUDE.md","A slash command only"],0,"Plugins bundle skills, agents, hooks and commands for distribution."],
+["Run Claude in CI with no prompts, machine-readable output and a bounded scope. Which invocation fits?",["claude -p with --output-format json, --allowed-tools and --max-turns","Interactive session with default mode","bypassPermissions with all tools","Ask a developer to run it"],0,"Headless mode with a whitelist and turn cap is predictable and parseable."],
+["API conventions matter only when editing src/api/. How do you avoid spending tokens elsewhere?",["A rule with paths scoped to src/api/**","Put it in the root CLAUDE.md","A hook","Repeat it in every prompt"],0,"Path-scoped rules load only when matching files are touched."],
+["You want analysis of a codebase with no edits and no commands. Which mode?",["plan","acceptEdits","bypassPermissions","default with allow rules"],0,"Plan mode is read-only."]];
 
-    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
-    let sc = 0, ans = 0; const qz = $("#quiz");
-    if (qz && typeof Q !== "undefined") Q.forEach((q, i) => {
-      const d = document.createElement("div"); d.className = "q"; const h = document.createElement("strong"); h.textContent = "Q" + (i + 1) + ". " + q[0]; d.appendChild(h); const right = q[1][q[2]];
-      shuffle(q[1]).forEach(o => { const b = document.createElement("button"); b.className = "opt"; b.textContent = o; b.onclick = () => { if (d.classList.contains("done")) return; d.classList.add("done"); ans++; if (o === right) { sc++; b.classList.add("ok") } else { b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x => x.textContent === right).classList.add("ok") } $("#score").textContent = sc + " / " + ans }; d.appendChild(b) });
-      const e = document.createElement("div"); e.className = "ex"; e.textContent = "Why: " + q[3]; d.appendChild(e); qz.appendChild(d)
-    });
-  </script>
-</body>
-
-</html>
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let sc=0,ans=0;const qz=$("#quiz");
+if(qz&&typeof Q!=="undefined")Q.forEach((q,i)=>{const d=document.createElement("div");d.className="q";const h=document.createElement("strong");h.textContent="Q"+(i+1)+". "+q[0];d.appendChild(h);const right=q[1][q[2]];
+shuffle(q[1]).forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>{if(d.classList.contains("done"))return;d.classList.add("done");ans++;if(o===right){sc++;b.classList.add("ok")}else{b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x=>x.textContent===right).classList.add("ok")}$("#score").textContent=sc+" / "+ans};d.appendChild(b)});
+const e=document.createElement("div");e.className="ex";e.textContent="Why: "+q[3];d.appendChild(e);qz.appendChild(d)});
+</script></body></html>

@@ -630,7 +630,9 @@
                 href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a
                 href="security-and-safety.html">14. Security and Safety</a><a
                 href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a
-                href="managed-agents-and-hooks.html">17. Managed Agents and Hooks</a><a href="full-mock-exam.html"
+                href="managed-agents-and-hooks.html">17. Managed Agents and Hooks</a><a
+                href="mcp-server-development.html">18. MCP Server Development</a><a
+                href="claude-code-reference.html">19. Claude Code Reference</a><a href="full-mock-exam.html"
                 class="on">15. Full Mock Exam (CCDV-F)</a>
             <h4>On this page</h4>
             <div id="toc"></div>
@@ -770,7 +772,7 @@
             w.querySelectorAll(".bar .btn").forEach(t => t.onclick = () => { w.querySelectorAll(".bar .btn").forEach(x => x.setAttribute("aria-pressed", x === t)); w.querySelectorAll("pre").forEach(p => p.classList.toggle("hide", p.dataset.l !== t.dataset.l)) })
         });
         const D = ["Agents and Workflows", "Applications and Integration", "Claude Code", "Eval, Testing, Debugging", "Model Selection and Optimization", "Prompt and Context Engineering", "Security and Safety", "Tools and MCP"];
-        const G = ["9, 17", "1, 2, 5, 6, 7, 13, 16", "13", "12", "10", "3, 6, 10", "14", "4, 11"];
+        const G = ["9, 17", "1, 2, 5, 6, 7, 13, 16", "13, 19", "12", "10", "3, 6, 10", "14", "4, 11, 18"];
         const Q = [
             [0, "An order-fulfilment process has fixed steps (validate, reserve stock, charge, email), a required audit trail and very low error tolerance. Which architecture fits best?", ["A workflow with code-controlled steps and model calls inside them", "An autonomous agent with every tool available", "An orchestrator that spawns parallel subagents for each step", "A single long prompt that does everything"], [0], "Known steps, auditability and low error tolerance favor predictable workflows over agents."],
             [0, "An agent sometimes skips running the tests after editing code. The team needs the tests to run every time. What is the best implementation?", ["A PostToolUse hook matching Edit and Write that runs the tests", "A stronger instruction in CLAUDE.md", "A larger model tier", "A higher turn cap"], [0], "Hooks run as code, so the step is deterministic. Instructions remain advisory."],
