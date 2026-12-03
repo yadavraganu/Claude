@@ -879,7 +879,7 @@ print(agent("Where is order A-1042?"))</code></pre>
                             schema-valid arguments; it does not execute the tool. For unsupported models, use the
                             JSON-schema output approach in Guide 3 for extraction.</p>
                         <div class="cb">
-                            <pre><code>r = client.messages.create(model=MODEL_WITH_FORCED_TOOL_CHOICE_SUPPORT, max_tokens=512,
+                            <pre><code>r = client.messages.create(model="claude-sonnet-5", max_tokens=512,
     tools=[record_invoice_tool],
     tool_choice={"type": "tool", "name": "record_invoice"},
     messages=[{"role": "user", "content": text}])
