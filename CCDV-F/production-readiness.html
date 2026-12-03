@@ -717,10 +717,11 @@
                                     <td>Wait for <code>retry-after</code>, then retry.</td>
                                 </tr>
                                 <tr>
-                                    <td>429 without <code>retry-after</code></td>
-                                    <td>Possible organization spend cap (a distinct error code)</td>
-                                    <td>Do not retry: usage stays blocked until the limit resets or is raised. Alert an
-                                        admin.</td>
+                                    <td>429 with <code>error.details.error_code = enforced_spend_limit_reached</code></td>
+                                    <td>Confirmed enforced spend cap</td>
+                                    <td>Do not retry: usage stays blocked until access resumes or the limit is raised.
+                                        Alert an administrator. A missing <code>retry-after</code> header alone is not
+                                        proof of a spend cap.</td>
                                 </tr>
                                 <tr>
                                     <td>500, 504</td>
@@ -764,11 +765,20 @@ def call(**kw):
                      (time.time() - t0) * 1000)
             return r
         except anthropic.RateLimitError as e:
-            ra = e.response.headers.get("retry-after")
-            if ra is None:                       # likely spend cap: retrying cannot help
-                log.error("429 without retry-after: alert admin")
+            # Distinguish a spend cap from ordinary throttling using the API error code.
+            body = {}
+            try:
+                body = e.response.json()
+            except Exception:
+                pass
+            error_code = body.get("error", {}).get("details", {}).get("error_code")
+            if error_code == "enforced_spend_limit_reached":
+                log.error("429 enforced spend cap reached; alert an administrator")
                 raise
-            time.sleep(float(ra))
+            # A missing retry-after header alone is not proof of a spend cap.
+            retry_after = e.response.headers.get("retry-after")
+            delay = float(retry_after) if retry_after else min(30, 2 ** attempt) + random.random()
+            time.sleep(delay)
         except (anthropic.InternalServerError, anthropic.APIConnectionError):
             time.sleep(min(30, 2 ** attempt) + random.random())   # backoff + jitter
         except anthropic.APIStatusError as e:    # other 4xx: caller's bug
@@ -781,7 +791,7 @@ def call(**kw):
                             success, a spend-cap style 429, and a client error.</p>
                         <div class="cb">
                             <pre><code>ok id=msg_01Aq9w938a90dw8q model=claude-sonnet-5-5 stop=end_turn in=412 out=96 ms=1840
-429 without retry-after: alert admin
+429 enforced_spend_limit_reached: alert admin
 client error 400 id=req_011CSHoEeqs5C35K2UUqR7Fy</code></pre>
                         </div>
                     </div>
@@ -873,8 +883,9 @@ assert score("v2") &gt;= score("v1"), "regression: do not ship v2"</code></pre>
                                 </tr>
                                 <tr>
                                     <td>Retrying every 429 blindly</td>
-                                    <td>A spend-cap 429 cannot succeed until access resumes: check for
-                                        <code>retry-after</code> and alert.</td>
+                                    <td>A confirmed spend-cap 429 cannot succeed until access resumes: inspect
+                                        <code>error.details.error_code</code>. Do not infer a spend cap from a missing
+                                        <code>retry-after</code> header alone.</td>
                                 </tr>
                                 <tr>
                                     <td>Retry loops on top of SDK retries</td>
@@ -928,7 +939,7 @@ assert score("v2") &gt;= score("v1"), "regression: do not ship v2"</code></pre>
                     <summary>9. Exam focus</summary>
                     <div class="body">
                         <p>Know which errors are retryable and with what policy; that 529 is overload (not your limit);
-                            that a 429 lacking <code>retry-after</code> can be a spend cap; what the SDK retries by
+                            that a 429 with <code>error.details.error_code = enforced_spend_limit_reached</code> is a spend cap; what the SDK retries by
                             default; what belongs in logs; and how evals, caching, batching and model choice combine to
                             control cost and quality. Scenario questions usually ask for the <em>first</em> thing to do:
                             classify the failure before choosing a remedy.</p>
