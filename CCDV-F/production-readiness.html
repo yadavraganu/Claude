@@ -678,8 +678,7 @@
                             <rect x="480" y="90" width="270" height="44" rx="8" /><text x="492" y="117">backoff +
                                 jitter, bounded</text>
                             <path d="M180 32H230M430 32H480M330 54V90M430 112H480" />
-                            <text x="20" y="150">exception: a 429 with no retry-after can be a spend cap: alert, don't
-                                retry</text>
+                            <text x="20" y="150">429: inspect error.details.error_code; follow x-should-retry and retry-after</text>
                         </svg>
                     </div>
                 </details>
@@ -765,7 +764,8 @@ def call(**kw):
                      (time.time() - t0) * 1000)
             return r
         except anthropic.RateLimitError as e:
-            # Distinguish a spend cap from ordinary throttling using the API error code.
+            # Inspect the Messages API error code: the monthly spend-cap 429
+            # is still rate_limit_error, but includes enforced_spend_limit_reached.
             body = {}
             try:
                 body = e.response.json()
@@ -775,9 +775,15 @@ def call(**kw):
             if error_code == "enforced_spend_limit_reached":
                 log.error("429 enforced spend cap reached; alert an administrator")
                 raise
-            # A missing retry-after header alone is not proof of a spend cap.
-            retry_after = e.response.headers.get("retry-after")
-            delay = float(retry_after) if retry_after else min(30, 2 ** attempt) + random.random()
+
+            # Follow the API retry directives. Missing retry-after alone
+            # does not prove a spend cap; use bounded exponential backoff if absent.
+            headers = e.response.headers
+            should_retry = headers.get("x-should-retry")
+            if should_retry and should_retry.lower() == "false":
+                raise
+            retry_after = headers.get("retry-after")
+            delay = float(retry_after) if retry_after else min(8, 0.5 * (2 ** attempt)) + random.random()
             time.sleep(delay)
         except (anthropic.InternalServerError, anthropic.APIConnectionError):
             time.sleep(min(30, 2 ** attempt) + random.random())   # backoff + jitter
@@ -981,12 +987,12 @@ assert score("v2") &gt;= score("v1"), "regression: do not ship v2"</code></pre>
                                     <td>Fix and resend: never retry as is</td>
                                 </tr>
                                 <tr>
-                                    <td>429 with retry-after</td>
-                                    <td>Wait that long, retry</td>
+                                    <td>429 with <code>error.details.error_code = enforced_spend_limit_reached</code></td>
+                                    <td>Confirmed Messages API spend cap: do not retry; alert the administrator.</td>
                                 </tr>
                                 <tr>
-                                    <td>429 without retry-after</td>
-                                    <td>Possible spend cap: alert, no retry</td>
+                                    <td>Other 429 responses</td>
+                                    <td>Follow <code>x-should-retry</code> and <code>retry-after</code> when present; otherwise use bounded exponential backoff. Do not infer a spend cap from a missing header alone.</td>
                                 </tr>
                                 <tr>
                                     <td>500, 504</td>
