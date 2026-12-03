@@ -729,8 +729,9 @@
                                 </tr>
                                 <tr>
                                     <td>Price multipliers</td>
-                                    <td>5-minute write 1.25×, 1-hour write 2×, read 0.1× of base input price (0.05× on
-                                        Opus 5.5 and Sonnet 5.5).</td>
+                                    <td>5-minute write 1.25× and 1-hour write 2× of base input price. Cache reads are
+                                        model-specific: 0.025× on Fable 5.2, Mythos 5.2, Fable 5.1 and Mythos 5.1;
+                                        0.05× on Opus 5.5 and Sonnet 5.5; 0.1× on other models.</td>
                                 </tr>
                                 <tr>
                                     <td>Usage counters</td>
@@ -945,8 +946,9 @@ write: 0 read: 18250 fresh: 38</code></pre>
                                 </tr>
                                 <tr>
                                     <td>Prices</td>
-                                    <td>Writes cost 1.25× (5 minutes) or 2× (1 hour) of the base input price. Reads cost
-                                        0.1×, or 0.05× on Opus 5.5 and Sonnet 5.5. The batch discount stacks</td>
+                                    <td>Writes cost 1.25× (5 minutes) or 2× (1 hour) of the base input price. Cache reads
+                                        are model-specific: 0.025× on Fable 5.2, Mythos 5.2, Fable 5.1 and Mythos 5.1;
+                                        0.05× on Opus 5.5 and Sonnet 5.5; and 0.1× on other models. The batch discount stacks</td>
                                 </tr>
                                 <tr>
                                     <td>Lifetime clock</td>
@@ -1238,7 +1240,7 @@ for res in client.messages.batches.results(batch.id):
             ["Nightly classification of 200,000 records with no deadline. Best approach?", ["Streaming", "The Message Batches API", "Prompt caching alone", "Lower temperature"], 1, "Latency-tolerant bulk work earns the batch discount."],
             ["How do you match batch results to inputs?", ["By line order", "By custom_id", "By token count", "By timestamp"], 1, "Results order is not guaranteed."],
             ["50 parallel requests share a cold 20,000-token prefix. Best tactic?", ["Fire all at once", "Send one first to write the cache, then fan out", "Use top_k", "Disable caching"], 1, "The entry is only readable after the first response starts, so a warm-up avoids repeated writes."],
-            ["What is the read price of cached tokens relative to base input?", ["1.25×", "2×", "0.1×", "Free"], 2, "Reads cost 0.1× base input price, while writes cost 1.25× or 2×."]];
+            ["Which cache-read statement is correct for the current model examples?", ["Every model uses 0.1× base input", "Fable 5.2: 0.025×; Opus 5.5 and Sonnet 5.5: 0.05×; other models: 0.1×", "Fable 5.2 uses 0.1×", "Cache reads are free"], 1, "Cache-read multipliers vary by model; do not assume a single multiplier."]];
 
         const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
         let sc = 0, ans = 0; const qz = $("#quiz");
