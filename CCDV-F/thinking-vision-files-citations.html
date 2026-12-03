@@ -973,13 +973,7 @@ for b in r.content:
             <div class="call pro"><b>Pro level</b>For long-lived files, upload through the Files API and reference the
               id, then mark the document block with a cache breakpoint. You skip re-uploading and you pay the
               cached-read rate after the first call.</div>
-            <div class="call tip"><b>Update: thinking configuration (checked Dec 2026)</b>Current docs say
-              <code>thinking.type: "enabled"</code> with <code>budget_tokens</code> is deprecated on Opus 4.6 and Sonnet
-              4.6 in favor of <code>thinking: {"type": "adaptive"}</code> plus an effort setting
-              (<code>output_config.effort</code>). Adaptive thinking also enables interleaved thinking between tool
-              calls. On Claude Sonnet 5, thinking is on by default and can be turned off. Secondary migration guides
-              report that on Opus 5.5 thinking cannot be disabled and budget_tokens is rejected, and that Sonnet 5.5
-              adds a between_tools mode. Guide 10 has the details.</div>
+            <div class="call tip"><b>Update: current model behavior (checked Dec 3, 2026)</b>Claude Fable 5.2 has adaptive thinking always on; it cannot be disabled, and <code>effort</code> controls thinking depth. Use a comfortably sized <code>max_tokens</code> because thinking counts toward the output limit. The adaptive configuration shown in Pattern A is explicit and valid for Fable 5.2. Manual thinking with <code>type="enabled"</code> and <code>budget_tokens</code> remains relevant only to models whose current model page documents that mode; do not copy a manual-budget example onto an adaptive-only model. When a tool call follows a thinking response, preserve the returned thinking block exactly as received in the same tool round trip. Guide 10 compares model-selection implications.</div>
           </div>
         </details>
       </section>
@@ -991,8 +985,8 @@ for b in r.content:
             <h3>Pattern A: extended thinking for a hard problem</h3>
             <div class="cb">
               <pre><code>r = client.messages.create(
-    model="claude-sonnet-5-5", max_tokens=16000,
-    thinking={"type": "enabled", "budget_tokens": 8000},   # verify setting for your model
+    model="claude-fable-5-2", max_tokens=16000,
+    thinking={"type": "adaptive"}, output_config={"effort": "high"},
     messages=[{"role": "user", "content": "Plan a zero-downtime migration of a 2 TB Oracle schema."}])
 answer = "".join(b.text for b in r.content if b.type == "text")
 print(r.usage.output_tokens)   # includes thinking tokens</code></pre>
