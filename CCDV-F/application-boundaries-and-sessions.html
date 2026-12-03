@@ -82,7 +82,7 @@ history_store = {}   # user_id -> list of messages (use a database in production
 def chat(user_id, text):
     msgs = history_store.setdefault(user_id, [])
     msgs.append({"role": "user", "content": text})
-    r = client.messages.create(model="claude-sonnet-5-5", max_tokens=800,
+    r = client.messages.create(model="claude-sonnet-5", max_tokens=800,
                                system=SYSTEM, messages=msgs)
     # store plain JSON, not SDK objects, so the history survives a restart
     msgs.append({"role": "assistant", "content": [b.model_dump() for b in r.content]})
@@ -102,7 +102,7 @@ def to_block(path, client):
     if ext in (".docx", ".xlsx", ".csv"):
         raise ValueError(f"convert {ext} to PDF or plain text first")
     raise ValueError(f"unsupported type: {ext}")</code></pre></div><h3>C. Prompt registry</h3><div class="cb"><pre><code>PROMPTS = {
-    "support-v3": {"model": "claude-sonnet-5-5", "eval_pass_rate": 0.94, "system": open("prompts/support-v3.txt").read()},
+    "support-v3": {"model": "claude-sonnet-5", "eval_pass_rate": 0.94, "system": open("prompts/support-v3.txt").read()},
 }
 
 def call(version, user_text):
