@@ -796,9 +796,14 @@ print(classify("App crashes when I tap export"))  # expected: bug</code></pre>
               Claude’s text response to your schema, so the first text block holds valid, parseable JSON. <strong>Strict
                 tool use</strong> (<code>strict: true</code> on a tool) guarantees that the tool name and arguments
               conform to the tool’s <code>input_schema</code>.</p>
-            <p>The clean distinction: JSON outputs control <em>what Claude says</em>, strict tool use controls <em>how
-                Claude calls your functions</em>. They can be combined in one request for agent workflows that need
-              reliable tool calls and a structured final answer.</p>
+            <p>The clean distinction: JSON outputs control <em>what Claude says</em>, while strict tool use controls the
+              shape of arguments <em>when Claude calls a function</em>. They can be combined in one request for agent
+              workflows that need reliable tool calls and a structured final answer. Important: <code>strict: true</code>
+              validates a tool call if one is made; it does not force Claude to make that call. Forced tool choice
+              (<code>tool_choice: any</code> or a named tool) is model-specific and returns HTTP 400 on Claude Sonnet 5.5,
+              Claude Opus 5.5, Claude Fable 5.2 and other models listed as unsupported in the current model documentation.
+              For those models, use <code>tool_choice: auto</code> with clear instructions when a tool should be considered,
+              or use <code>output_config.format</code> with a JSON schema when the task is extraction rather than an action.</p>
             <h3>Limits to remember</h3>
             <p>Schemas use a supported subset of JSON Schema: objects need <code>additionalProperties: false</code>, and
               numeric and string length constraints are not supported. Documentation on partner platforms notes a cap on
