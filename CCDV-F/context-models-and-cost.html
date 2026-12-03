@@ -644,12 +644,7 @@
             <p>How to control what Claude sees, how much it thinks, which model runs, and what it costs. Exam items in
                 these two domains hand you a symptom or a usage report and ask for the technique that fixes the cause,
                 not the symptom.</p>
-            <div class="call warn"><b>Verify before you rely on it</b>Thinking settings were checked against the
-                adaptive-thinking and effort docs (Dec 2026): <code>budget_tokens</code> is deprecated on Opus 4.6 and
-                Sonnet 4.6 in favor of adaptive thinking with <code>effort</code>. Effort levels vary by model: low,
-                Effort levels are model-specific. Claude Fable 5.2 supports low, medium, high, xhigh and max; consult the current model-specific Effort page before assuming another model supports the same levels. Compaction and context editing are beta features whose headers and
-                strategy names are listed in the table below (checked Dec 2026), and all prices change by release:
-                confirm on the models and pricing pages.</div>
+            <div class="call warn"><b>Verify before you rely on it</b>Thinking behavior and sampling support are model-specific. Claude Fable 5.2 uses adaptive thinking with effort; it does not accept the legacy <code>thinking.type: "enabled"</code> plus <code>budget_tokens</code>, or <code>thinking.type: "disabled</code>. Claude 4.7 and later reject that legacy manual mode with HTTP 400. Claude Sonnet 5.5 is the only current model in this group that supports <code>thinking.type: "between_tools"</code>. Confirm model behavior, defaults and effort levels against the live model-specific reference. Context editing and compaction can be beta features; confirm their headers and strategy names before implementation.</div>
 
             <section id="overview">
                 <details open>
@@ -769,6 +764,11 @@
                                     <td>Hardest reasoning, long-horizon agents, where a wrong answer costs more than the
                                         tokens</td>
                                 </tr>
+                                <tr>
+                                    <td>Fable 5.2</td>
+                                    <td>Demanding reasoning and long-horizon agentic work when Opus at higher effort
+                                        still does not meet the workload's evaluation requirements</td>
+                                </tr>
                             </table>
                         </div>
                     </div>
@@ -825,12 +825,13 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                             <code>high</code>. Step up to <code>xhigh</code> only when evaluations show a benefit, and
                             reserve <code>max</code> for ceiling tests where cost and latency are secondary.</p>
                         <p>First-party Claude API list prices checked December 3, 2026 (verify before budgeting):
-                            Haiku 5.5 is $0.10 per million input tokens and $0.50 per million output tokens; Sonnet 5.5
-                            is $2 and $10; Opus 5.5 is $4 and $20; Fable 5.2 is $8 and $40. Fable 5.2 has a 1M-token
-                            context window and supports up to 128k output tokens. Its adaptive thinking is always on
-                            and supports five effort levels (low, medium, high, xhigh, max), with a default of high.
-                            At high effort and above, leave generous <code>max_tokens</code> headroom: it caps thinking
-                            plus visible response text. Partner-platform pricing and feature availability can differ.</p>
+                            Haiku 5.5 starts at $0.10 per million input tokens and $0.50 per million output tokens
+                            (higher rates apply to prompts over 100,000 tokens); Sonnet 5.5 is $2 and $10; Opus 5.5
+                            is $4 and $20; Fable 5.2 is $8 and $40. Fable 5.2 has a 1M-token context window and
+                            supports up to 128k output tokens. Its adaptive thinking is always on and supports low,
+                            medium, high, xhigh and max effort, with a default of high. At high effort and above,
+                            leave generous <code>max_tokens</code> headroom: it caps thinking plus visible response
+                            text. Partner-platform pricing and feature availability can differ.</p>
                         <h3>Release planning</h3>
                         <p>Behavior changes between model releases (verbosity, tone, tool-call habits, formatting). Pin
                             explicit model IDs, keep a golden set, run the regression suite on the new model, compare
@@ -842,8 +843,9 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                             <code>max_tokens</code>. If volume is non-urgent, batch. If cost spikes for some users, add
                             budgets. A worked estimate: 5,000 static plus 3,000 policy tokens plus a 200-token question
                             costs 8,200 input units uncached. With both layers cached and warm at the standard 0.1× read
-                            price it is about 5,000×0.1 + 3,000×0.1 + 200 = 1,000 units, roughly 88% less on input. At
-                            the 0.05× read price of Opus 5.5 and Sonnet 5.5 it is 600 units, about 93% less. Both ignore
+                            price it is about 5,000×0.1 + 3,000×0.1 + 200 = 1,000 units, roughly 88% less on input.
+                            At the 0.05× read price of Opus 5.5 and Sonnet 5.5 it is 600 units, about 93% less.
+                            At Fable 5.2's 0.025× read price it is 400 units, about 95% less. These estimates ignore
                             the one-time write premium (1.25×) per TTL.</p>
                         <h3>Context management in long sessions</h3>
                         <p>Symptoms: the agent ignores early constraints, repeats work, or quality sags as old tool
@@ -914,8 +916,8 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                                 </tr>
                             </table>
                         </div>
-                        <h3>Thinking and sampling on Claude 5-generation models</h3>
-                        <p>Checked against the current first-party model, thinking and effort references on December 3, 2026. These are model-specific API behaviors, not rules to apply blindly to every Claude model.</p>
+                        <h3>Thinking, sampling and tool-choice compatibility by model</h3>
+                        <p>Checked against the first-party model, thinking, effort and API error references on December 3, 2026. Treat each row as model-specific, not as a blanket rule for every Claude model.</p>
                         <div class="tw">
                             <table>
                                 <tr>
@@ -924,20 +926,22 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                                 </tr>
                                 <tr>
                                     <td>Sampling</td>
-                                    <td><code>temperature</code>, <code>top_p</code> and <code>top_k</code> are removed:
-                                        ignored on Sonnet 5, and non-default values are not supported on Opus 5.5 and
-                                        Sonnet 5.5</td>
+                                    <td>Claude Fable 5.2 requires you to omit <code>temperature</code>,
+                                        <code>top_p</code> and <code>top_k</code>. Check the selected model's reference
+                                        before assuming the same restrictions apply elsewhere.</td>
                                 </tr>
                                 <tr>
                                     <td>Assistant prefill</td>
-                                    <td>A final assistant turn is removed on these models</td>
+                                    <td>Model-specific. Do not rely on assistant-prefill prompting for Fable 5.2;
+                                        use system instructions, examples and a normal user turn.</td>
                                 </tr>
                                 <tr>
-                                    <td>Thinking on Opus 5.5 and Fable 5.2</td>
-                                    <td>Adaptive thinking is always on. Omit <code>thinking</code> or set
-                                        <code>{"type":"adaptive"}</code>. Fable 5.2 rejects <code>enabled</code> with
-                                        <code>budget_tokens</code> and <code>disabled</code> with HTTP 400. Effort controls
-                                        thinking depth.</td>
+                                    <td>Always-on adaptive models</td>
+                                    <td>Adaptive thinking is always on for Fable 5.2 and Opus 5.5. For Fable 5.2,
+                                        omit <code>thinking</code> or set <code>{"type":"adaptive"}</code>;
+                                        <code>enabled</code> with <code>budget_tokens</code> and <code>disabled</code>
+                                        both return HTTP 400. Use <code>output_config.effort</code> to control thinking
+                                        depth.</td>
                                 </tr>
                                 <tr>
                                     <td>Thinking on Sonnet 5</td>
@@ -951,7 +955,9 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                                 </tr>
                                 <tr>
                                     <td>Effort scale</td>
-                                    <td>low, medium, high, xhigh, max. Opus 5.5 is reported to default to medium</td>
+                                    <td>Fable 5.2 supports low, medium, high, xhigh and max, with high as its default.
+                                        Opus 5.5 defaults to medium; consult the selected model's page for its supported
+                                        levels and default.</td>
                                 </tr>
                                 <tr>
                                     <td>Forced tool choice</td>
@@ -960,8 +966,9 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                                 </tr>
                                 <tr>
                                     <td>Tokenizer</td>
-                                    <td>Reported to produce about 30% more tokens than 4.x for the same text: recount
-                                        before budgeting</td>
+                                    <td>Token counts vary by model and input type. Re-run <code>count_tokens</code>
+                                        after changing model families; do not use a fixed cross-model conversion
+                                        percentage for budgeting.</td>
                                 </tr>
                                 <tr>
                                     <td>Output handling</td>
