@@ -785,7 +785,7 @@
 client = anthropic.Anthropic()
 
 resp = client.messages.create(
-    model="claude-opus-5-5",              # pin explicitly; verify effort support for your model
+    model="claude-opus-5",              # pin explicitly; verify effort support for your model
     max_tokens=16000,                     # room for thinking plus the answer
     thinking={"type": "adaptive"},        # Claude decides when and how much to think
     output_config={"effort": "medium"},   # soft guidance: lower = cheaper and faster
