@@ -647,8 +647,7 @@
             <div class="call warn"><b>Verify before you rely on it</b>Thinking settings were checked against the
                 adaptive-thinking and effort docs (Dec 2026): <code>budget_tokens</code> is deprecated on Opus 4.6 and
                 Sonnet 4.6 in favor of adaptive thinking with <code>effort</code>. Effort levels vary by model: low,
-                medium, high, xhigh and max exist across the Claude 5 generation, and secondary migration guides report
-                that some models reject xhigh or max. Compaction and context editing are beta features whose headers and
+                Effort levels are model-specific. Claude Fable 5.2 supports low, medium, high, xhigh and max; consult the current model-specific Effort page before assuming another model supports the same levels. Compaction and context editing are beta features whose headers and
                 strategy names are listed in the table below (checked Dec 2026), and all prices change by release:
                 confirm on the models and pricing pages.</div>
 
@@ -713,13 +712,14 @@
                                     <td>Adaptive thinking + effort</td>
                                     <td>Whether and how deeply Claude reasons</td>
                                     <td><code>thinking: {"type":"adaptive"}</code> plus
-                                        <code>output_config.effort</code> (low, medium, high, xhigh, max, depending on
-                                        the model). Effort is soft guidance.</td>
+                                        <code>output_config.effort</code>. Supported levels and defaults vary by model.
+                                        Fable 5.2 always thinks adaptively and supports low, medium, high, xhigh and max;
+                                        its API default is high. Effort is guidance, while <code>max_tokens</code> is a hard cap.</td>
                                 </tr>
                                 <tr>
                                     <td>Model tier</td>
                                     <td>Quality, latency, cost</td>
-                                    <td>Haiku fast and cheap, Sonnet balanced, Opus most capable.</td>
+                                    <td>Haiku for high-volume latency-sensitive work; Sonnet for balanced general workloads; Opus for demanding reasoning; Fable 5.2 for long-horizon reasoning and agentic work when its higher cost is justified by evals.</td>
                                 </tr>
                                 <tr>
                                     <td>Prompt caching</td>
@@ -819,9 +819,18 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                         <p>Name the binding constraint first (latency budget, cost ceiling, or minimum quality), then
                             pick the cheapest tier that passes your eval at that constraint. “Use the biggest model” is
                             rarely defensible; neither is “use the smallest” without an eval. Within a tier, lower
-                            effort first, and raise it only where the eval shows a gap.</p>
-                        <p>Listed prices on the prompt caching page (Dec 2026): Claude Sonnet 5.5 is $2 per million
-                            input tokens and $10 per million output tokens, and Claude Opus 5.5 is $4 and $20.</p>
+                            effort first, and raise it only where the eval shows a gap. For demanding reasoning and
+                            long-horizon agentic work, evaluate Fable 5.2 against Opus and Sonnet on your own workload;
+                            it is not automatically the right choice for every task. Fable 5.2's API default effort is
+                            <code>high</code>. Step up to <code>xhigh</code> only when evaluations show a benefit, and
+                            reserve <code>max</code> for ceiling tests where cost and latency are secondary.</p>
+                        <p>First-party Claude API list prices checked December 3, 2026 (verify before budgeting):
+                            Haiku 5.5 is $0.10 per million input tokens and $0.50 per million output tokens; Sonnet 5.5
+                            is $2 and $10; Opus 5.5 is $4 and $20; Fable 5.2 is $8 and $40. Fable 5.2 has a 1M-token
+                            context window and supports up to 128k output tokens. Its adaptive thinking is always on
+                            and supports five effort levels (low, medium, high, xhigh, max), with a default of high.
+                            At high effort and above, leave generous <code>max_tokens</code> headroom: it caps thinking
+                            plus visible response text. Partner-platform pricing and feature availability can differ.</p>
                         <h3>Release planning</h3>
                         <p>Behavior changes between model releases (verbosity, tone, tool-call habits, formatting). Pin
                             explicit model IDs, keep a golden set, run the regression suite on the new model, compare
@@ -906,8 +915,7 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                             </table>
                         </div>
                         <h3>Thinking and sampling on Claude 5-generation models</h3>
-                        <p>Reported by migration guides and provider docs (secondary sources: <em>verify</em> on the
-                            models page).</p>
+                        <p>Checked against the current first-party model, thinking and effort references on December 3, 2026. These are model-specific API behaviors, not rules to apply blindly to every Claude model.</p>
                         <div class="tw">
                             <table>
                                 <tr>
@@ -925,9 +933,11 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                                     <td>A final assistant turn is removed on these models</td>
                                 </tr>
                                 <tr>
-                                    <td>Thinking on Opus 5.5</td>
-                                    <td>Adaptive only. Omitting <code>thinking</code> or setting adaptive are the valid
-                                        forms, and disabling it or setting <code>budget_tokens</code> returns 400</td>
+                                    <td>Thinking on Opus 5.5 and Fable 5.2</td>
+                                    <td>Adaptive thinking is always on. Omit <code>thinking</code> or set
+                                        <code>{"type":"adaptive"}</code>. Fable 5.2 rejects <code>enabled</code> with
+                                        <code>budget_tokens</code> and <code>disabled</code> with HTTP 400. Effort controls
+                                        thinking depth.</td>
                                 </tr>
                                 <tr>
                                     <td>Thinking on Sonnet 5</td>
@@ -945,7 +955,8 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                                 </tr>
                                 <tr>
                                     <td>Forced tool choice</td>
-                                    <td>Reported to be rejected on Sonnet 5.5</td>
+                                    <td>Rejected on Opus 5.5, Sonnet 5.5, Fable 5.2, Mythos 5.2, Fable 5.1 and Mythos 5.1;
+                                        use <code>auto</code> with strict tool schemas or JSON outputs instead.</td>
                                 </tr>
                                 <tr>
                                     <td>Tokenizer</td>
