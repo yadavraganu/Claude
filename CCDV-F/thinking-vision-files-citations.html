@@ -645,8 +645,8 @@
       <div class="call warn"><b>Verify before you rely on it</b>Thinking configuration is the fastest-moving part of
         this guide. Current docs say <code>budget_tokens</code> (manual thinking) is deprecated on some recent models in
         favor of adaptive thinking controlled by an <code>effort</code> parameter, and that how thinking is enabled
-        depends on the model. Check the extended-thinking page for the exact setting your model takes. File-size, page
-        and image limits below are typical values, not confirmed live.</div>
+        depends on the model. Check the extended-thinking page for the exact setting your model takes. Image limits were
+        checked against the vision docs (Dec 2026). PDF page and size limits were not confirmed.</div>
 
       <section id="overview">
         <details open>
@@ -712,8 +712,7 @@
                 </tr>
                 <tr>
                   <td>Files API</td>
-                  <td>Upload once, then reference <code>{"type":"file","file_id":"..."}</code>. May need a beta header:
-                    <em>verify</em>.</td>
+                  <td>Upload once, then reference <code>{"type":"file","file_id":"..."}</code>.</td>
                   <td>Saves upload bandwidth and request size. Files can also be listed and deleted.</td>
                 </tr>
                 <tr>
@@ -738,13 +737,12 @@
               <pre data-l="py"><code>import anthropic
 client = anthropic.Anthropic()
 
-# 1) upload once (Files API; check whether your SDK version needs client.beta.files)
-f = client.beta.files.upload(file=("policy.pdf", open("policy.pdf", "rb"), "application/pdf"))
+# 1) upload once (the Files API is generally available: no beta header needed)
+f = client.files.upload(file=("policy.pdf", open("policy.pdf", "rb"), "application/pdf"))
 
 # 2) reference by id, with citations on
-r = client.beta.messages.create(
+r = client.messages.create(
     model="claude-sonnet-5-5", max_tokens=800,
-    betas=["files-api-2025-04-14"],   # verify: may no longer be required
     messages=[{"role": "user", "content": [
         {"type": "document", "source": {"type": "file", "file_id": f.id},
          "title": "Leave policy", "citations": {"enabled": True}},
@@ -892,8 +890,16 @@ for b in r.content:
                 </tr>
                 <tr>
                   <td>Cost</td>
-                  <td>About width × height ÷ 750 tokens: a 1,000 × 1,000 px image is roughly 1,333 tokens
-                    (<em>verify</em>)</td>
+                  <td>One visual token per 28 × 28 pixel patch: ⌈width ÷ 28⌉ × ⌈height ÷ 28⌉, so a 1,000 × 1,000 px
+                    image is about 1,296 tokens (older docs estimated width × height ÷ 750). Oversized images are
+                    downscaled first, so extra resolution is discarded</td>
+                </tr>
+                <tr>
+                  <td>Limits</td>
+                  <td>Up to 100 images per request on models with a 200k context window (600 on others), at most 8000 ×
+                    8000 px each, and a stricter 2000 × 2000 px limit when a request has more than 20 images. The
+                    standard endpoint has a 32 MB request size limit: upload large or numerous images through the Files
+                    API</td>
                 </tr>
                 <tr>
                   <td>Large images</td>
@@ -915,8 +921,7 @@ for b in r.content:
                 </tr>
                 <tr>
                   <td>Upload once</td>
-                  <td>You receive a <code>file_id</code>. Check whether your SDK needs the beta namespace and header
-                  </td>
+                  <td>You receive a <code>file_id</code>. The API is generally available: no beta header is needed</td>
                 </tr>
                 <tr>
                   <td>Reference it</td>
@@ -929,7 +934,9 @@ for b in r.content:
                 </tr>
                 <tr>
                   <td>Manage</td>
-                  <td>List and delete files you no longer need. Check size and retention limits (<em>verify</em>)</td>
+                  <td>List and delete files you no longer need. Files persist until deleted (or until an expiry you
+                    set), up to 500 MB each and 1 TB per organization. Every key in the workspace can use them, so never
+                    accept a <code>file_id</code> from end users</td>
                 </tr>
               </table>
             </div>
@@ -970,8 +977,9 @@ for b in r.content:
               <code>thinking.type: "enabled"</code> with <code>budget_tokens</code> is deprecated on Opus 4.6 and Sonnet
               4.6 in favor of <code>thinking: {"type": "adaptive"}</code> plus an effort setting
               (<code>output_config.effort</code>). Adaptive thinking also enables interleaved thinking between tool
-              calls. On Claude Sonnet 5, thinking is on by default and can be turned off. Guide 10 covers effort levels.
-            </div>
+              calls. On Claude Sonnet 5, thinking is on by default and can be turned off. Secondary migration guides
+              report that on Opus 5.5 thinking cannot be disabled and budget_tokens is rejected, and that Sonnet 5.5
+              adds a between_tools mode. Guide 10 has the details.</div>
           </div>
         </details>
       </section>

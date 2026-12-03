@@ -644,10 +644,10 @@
             <p>The two biggest cost levers on the platform, and they stack. Caching cuts the price of re-reading the
                 same prefix; batching cuts the price of work that can wait. Both appear on the exam as “choose the right
                 optimization” scenarios.</p>
-            <div class="call warn"><b>Verify before you rely on it</b>Multipliers below (1.25× for 5-minute writes, 2×
-                for 1-hour writes, 0.1× for reads) match the current caching docs. Minimum cacheable lengths differ by
-                model, and batch size limits and result retention were not confirmed live: check the pricing and batch
-                pages before you size a job.</div>
+            <div class="call warn"><b>Verify before you rely on it</b>Verified against the prompt caching and batch docs
+                (Dec 2026): writes cost 1.25× (5 minutes) or 2× (1 hour) of the base input price, and reads cost 0.1×,
+                or 0.05× on Opus 5.5 and Sonnet 5.5. Check the model’s row in the pricing table before quoting a figure.
+            </div>
 
             <section id="overview">
                 <details open>
@@ -723,12 +723,14 @@
                                 </tr>
                                 <tr>
                                     <td>Minimum length</td>
-                                    <td>Per model (1,024 tokens on some). Shorter prompts are processed uncached with no
-                                        error.</td>
+                                    <td>Per model: 512 tokens on Opus 5.5, Sonnet 5.5 and Haiku 5.5; 1,024 on Sonnet 5,
+                                        Sonnet 4.6 and Opus 4.8; 2,048 on Opus 4.7; 4,096 on Opus 4.6, Opus 4.5 and
+                                        Haiku 4.5. Shorter prompts are processed uncached with no error.</td>
                                 </tr>
                                 <tr>
                                     <td>Price multipliers</td>
-                                    <td>5-minute write 1.25×, 1-hour write 2×, read 0.1× of base input price.</td>
+                                    <td>5-minute write 1.25×, 1-hour write 2×, read 0.1× of base input price (0.05× on
+                                        Opus 5.5 and Sonnet 5.5).</td>
                                 </tr>
                                 <tr>
                                     <td>Usage counters</td>
@@ -816,8 +818,10 @@ write: 0 read: 18250 fresh: 38</code></pre>
                             <code>params</code>. The batch moves through <code>in_progress</code> to <code>ended</code>.
                             You then download a JSONL results file. Each line is one of <code>succeeded</code>,
                             <code>errored</code>, <code>canceled</code> or <code>expired</code>. <strong>Order is not
-                                guaranteed</strong>, so always join on <code>custom_id</code>. <em>Verify</em> the
-                            current per-batch request and size limits and the result retention period.</p>
+                                guaranteed</strong>, so always join on <code>custom_id</code>. Limits: 100,000 requests
+                            or 256 MB per batch, whichever comes first. Most batches finish within an hour, unfinished
+                            ones expire after 24 hours, and results stay available for 29 days. Validation errors are
+                            reported asynchronously, at the end.</p>
                         <h3>Stacking</h3>
                         <p>The batch discount and caching multipliers stack, so a batch of requests sharing a cached
                             prefix is the cheapest way to process large volumes. Because batches run asynchronously,
@@ -854,6 +858,10 @@ write: 0 read: 18250 fresh: 38</code></pre>
                                 <tr>
                                     <td>Add or remove images</td>
                                     <td>Cached message blocks</td>
+                                </tr>
+                                <tr>
+                                    <td>Change thinking parameters or effort</td>
+                                    <td>Cached message blocks (<em>verify</em> exact scope per model)</td>
                                 </tr>
                                 <tr>
                                     <td>Add a new user turn at the end</td>
@@ -928,6 +936,55 @@ write: 0 read: 18250 fresh: 38</code></pre>
                             prefix at 0.1 of the batch price, each costs 10,000 × 0.05 + 200 × 0.5 = 600 units, about
                             88% less, plus a one-time write. Cache hits inside a batch are best-effort, so real savings
                             land between the two figures: use the 1-hour TTL to improve the odds.</p>
+                        <h3>Facts from the docs that exam items use</h3>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Fact</th>
+                                    <th>Detail (checked against the prompt caching and batch docs, Dec 2026)</th>
+                                </tr>
+                                <tr>
+                                    <td>Prices</td>
+                                    <td>Writes cost 1.25× (5 minutes) or 2× (1 hour) of the base input price. Reads cost
+                                        0.1×, or 0.05× on Opus 5.5 and Sonnet 5.5. The batch discount stacks</td>
+                                </tr>
+                                <tr>
+                                    <td>Lifetime clock</td>
+                                    <td>Measured from the start of the request that writes or reads the entry, and each
+                                        hit refreshes it</td>
+                                </tr>
+                                <tr>
+                                    <td>Pre-warming</td>
+                                    <td>A request with <code>max_tokens: 0</code> writes the cache without generating
+                                        output. It is not available with streaming, thinking enabled, structured outputs
+                                        or forced tool choice, and it is rejected in batches</td>
+                                </tr>
+                                <tr>
+                                    <td>Mixed TTLs</td>
+                                    <td>Breakpoints with a longer TTL must come before shorter ones</td>
+                                </tr>
+                                <tr>
+                                    <td>Lookback</td>
+                                    <td>About 20 blocks before a breakpoint are checked for a hit. A run of tool_use and
+                                        tool_result blocks counts as one position</td>
+                                </tr>
+                                <tr>
+                                    <td>Usage detail</td>
+                                    <td><code>cache_creation</code> splits writes into
+                                        <code>ephemeral_5m_input_tokens</code> and
+                                        <code>ephemeral_1h_input_tokens</code></td>
+                                </tr>
+                                <tr>
+                                    <td>Rate limits</td>
+                                    <td>Cache hits are not deducted against your input-token rate limit</td>
+                                </tr>
+                                <tr>
+                                    <td>Isolation and compliance</td>
+                                    <td>Caches are isolated between workspaces, and prompt caching is eligible for zero
+                                        data retention</td>
+                                </tr>
+                            </table>
+                        </div>
                         <div class="call pro"><b>Pro level</b>Track cache hit rate as
                             <code>cache_read / (cache_read + cache_creation + input_tokens)</code> per prompt template.
                             A sudden drop usually means someone edited a prefix or injected a changing value early.
@@ -968,8 +1025,9 @@ for res in client.messages.batches.results(batch.id):
         print("retry later:", res.custom_id, res.result.type)</code></pre>
                         </div>
                         <h3>Pattern C: warm then fan out</h3>
-                        <p>Make one request to write the cache, wait for the first token, then launch the parallel
-                            workload.</p>
+                        <p>Make one request to write the cache, wait for the first token (or send a pre-warm request
+                            with <code>max_tokens: 0</code>, which writes the cache without generating output), then
+                            launch the parallel workload.</p>
                         <h3>Pattern D: cost ledger with cache awareness</h3>
                         <p>Bill write, read and fresh tokens at their different rates, never as one input number.</p>
                         <h3>Pattern E: layered and rolling breakpoints</h3>

@@ -1011,7 +1011,8 @@ sys.exit(0)                                       # exit 0 with no output = no d
                 </tr>
                 <tr>
                   <td>Managed policy</td>
-                  <td>Organizations can restrict which HTTP hook URLs may run through an allowlist setting</td>
+                  <td>Managed settings can limit hooks: <code>allowedHttpHookUrls</code> restricts which HTTP hook URLs
+                    may run, and <code>allowManagedHooksOnly</code> blocks user, project, local and plugin hooks</td>
                 </tr>
               </table>
             </div>
@@ -1067,8 +1068,10 @@ sys.exit(0)                                       # exit 0 with no output = no d
             <h3>A. Required-action hook</h3>
             <p>A <code>PostToolUse</code> hook on <code>Edit|Write</code> runs the tests and returns a block decision
               with the failures, so the agent must fix them. If you use a <code>Stop</code> hook to prevent finishing
-              early, make it conditional and guard against loops (the input carries a flag that tells you a stop hook
-              already ran: <em>verify</em>), otherwise the agent never finishes.</p>
+              early, make it conditional and guard against loops (the event input carries <code>stop_hook_active</code>,
+              which is true when Claude is already continuing because of a Stop hook, so exit cleanly when it is true. A
+              few versions have had bugs propagating it, so also bound the loop another way), otherwise the agent never
+              finishes.</p>
             <h3>B. Deny list for destructive commands</h3>
             <p>A <code>PreToolUse</code> hook on <code>Bash</code>, as in the core example, with a permission deny rule
               as a second layer.</p>

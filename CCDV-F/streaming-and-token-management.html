@@ -917,21 +917,31 @@ data: {"type": "message_stop"}</code></pre>
                                     <td>Cheap guard against oversize requests (limits: <em>verify</em>)</td>
                                 </tr>
                                 <tr>
+                                    <td>Token counts differ between model generations</td>
+                                    <td>Migration guides report that Claude 5-generation tokenizers produce roughly 30%
+                                        more tokens for the same text than 4.x models (<em>verify</em>): recount after
+                                        changing models</td>
+                                </tr>
+                                <tr>
                                     <td>Rough sizing: about 4 characters of English per token</td>
                                     <td>A rule of thumb only: code, other languages and images differ</td>
                                 </tr>
                                 <tr>
-                                    <td>Images cost roughly width × height ÷ 750 tokens</td>
-                                    <td>A 1,000 × 1,000 px image is about 1,333 tokens (<em>verify</em>)</td>
+                                    <td>Image cost: one visual token per 28 × 28 pixel patch</td>
+                                    <td>⌈width ÷ 28⌉ × ⌈height ÷ 28⌉, so a 1,000 × 1,000 px image is about 1,296 tokens.
+                                        Older docs used width × height ÷ 750 (about 1,333). Larger images are downscaled
+                                        first, and some models allow up to about 4,784 tokens per image</td>
                                 </tr>
                             </table>
                         </div>
                         <h3>Worked cost example</h3>
-                        <p>Assume, for illustration, that output tokens are priced at 5 times input tokens (check
-                            current prices). A request with 3,000 input tokens and 600 output tokens costs 3,000 + 600 ×
-                            5 = 6,000 units. Output is only 17% of the tokens but 50% of the cost, so shortening answers
-                            often saves more than trimming the prompt. Conversely, if that same 3,000-token prefix
-                            repeats on every request, caching it (Guide 5) attacks the other half.</p>
+                        <p>On the prices listed on the prompt caching page (Dec 2026), Claude Sonnet 5.5 costs $2 per
+                            million input tokens and $10 per million output tokens, and Opus 5.5 costs $4 and $20, so
+                            output costs 5 times input. A request with 3,000 input tokens and 600 output tokens costs
+                            3,000 + 600 × 5 = 6,000 units. Output is only 17% of the tokens but 50% of the cost, so
+                            shortening answers often saves more than trimming the prompt. Conversely, if that same
+                            3,000-token prefix repeats on every request, caching it (Guide 5) attacks the other half.
+                        </p>
                         <div class="call pro"><b>Pro level</b>Latency has two components you tune differently: TTFT is
                             mostly input size and queueing, while total time is mostly output length. Cutting verbose
                             output helps both cost and speed.</div>

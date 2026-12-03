@@ -806,7 +806,7 @@ def triage_order(order_id: str) -> str:
 
 if __name__ == "__main__":
     mcp.run()                                         # stdio by default: local clients
-    # mcp.run(transport="http", host="0.0.0.0", port=8000)   # Streamable HTTP: remote clients</code></pre>
+    # mcp.run(transport="http", host="127.0.0.1", port=8000)   # Streamable HTTP; use 0.0.0.0 only behind TLS and auth for remote clients</code></pre>
                         </div>
                         <p><strong>Sample protocol messages</strong> (illustrative). The client first discovers the
                             tool. This is its entry in the <code>tools/list</code> result, generated from the function
@@ -881,7 +881,11 @@ if __name__ == "__main__":
                         <p><strong>Streamable HTTP.</strong> One endpoint (for example <code>/mcp</code>) accepts
                             requests, and older SSE clients are still supported for compatibility. Prefer a stateless
                             design so you can scale horizontally, serve only over TLS, and validate the
-                            <code>Origin</code> header on servers reachable from a browser (<em>verify</em>).</p>
+                            <code>Origin</code> header (reject a present but invalid Origin with 403, but do not reject
+                            non-browser clients that send none), validate the <code>Host</code> header, and bind local
+                            servers to localhost rather than 0.0.0.0. The older HTTP+SSE transport is deprecated, and
+                            because current Streamable HTTP has no protocol-level sessions you validate authorization on
+                            every request.</p>
                         <h3>5.3 Authorization on HTTP</h3>
                         <p>Authorization is optional in the specification, but any server that exposes data or actions
                             over HTTP needs it. When supported, the MCP client acts as an OAuth 2.1 client and the
@@ -914,8 +918,15 @@ if __name__ == "__main__":
                                 </tr>
                                 <tr>
                                     <td>No token passthrough</td>
-                                    <td>Do not forward the client’s token to upstream APIs: use your own credentials or
-                                        a proper delegation flow (<em>verify</em>)</td>
+                                    <td>Token passthrough is explicitly forbidden by the specification. Validate that
+                                        each token was issued for this server and never forward it to upstream APIs: use
+                                        your own credentials or a proper delegation flow</td>
+                                </tr>
+                                <tr>
+                                    <td>Proxy servers (confused deputy)</td>
+                                    <td>An MCP server that fronts a third-party API with a static OAuth client ID must
+                                        get per-client consent, validate the redirect URI exactly, and check the
+                                        <code>state</code> parameter</td>
                                 </tr>
                                 <tr>
                                     <td>Scopes</td>
@@ -1106,7 +1117,8 @@ def require(scopes, needed):
                                 </tr>
                                 <tr>
                                     <td>Passing the client’s token to upstream APIs</td>
-                                    <td>Confused-deputy risk. Use separate credentials or delegation</td>
+                                    <td>Explicitly forbidden by the spec, and a confused-deputy risk. Use separate
+                                        credentials or delegation</td>
                                 </tr>
                                 <tr>
                                     <td>One tool per REST endpoint</td>

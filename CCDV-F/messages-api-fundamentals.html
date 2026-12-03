@@ -751,13 +751,16 @@
                 <tr>
                   <td><code>temperature</code></td>
                   <td>0.0–1.0</td>
-                  <td>Default 1.0. Use near 0 for extraction and classification. <em>Verify</em>: some newer models
-                    restrict or ignore sampling parameters.</td>
+                  <td>Default 1.0 on models that support it, and lower values reduce variability. <strong>Removed on
+                      Claude 5-generation models</strong> (Sonnet 5, Opus 5.5, Sonnet 5.5): non-default values are
+                    ignored or rejected, so rely on schemas, examples and evals instead (reported by migration guides:
+                    <em>verify</em> on the model page).</td>
                 </tr>
                 <tr>
                   <td><code>top_p</code>, <code>top_k</code></td>
                   <td>number</td>
-                  <td>Alternative sampling controls. Tune temperature or top_p, not both.</td>
+                  <td>Alternative sampling controls. Tune temperature or top_p, not both. Also removed on Claude
+                    5-generation models.</td>
                 </tr>
                 <tr>
                   <td><code>stop_sequences</code></td>
@@ -1092,6 +1095,13 @@ end_turn 28 54</code></pre>
                   <td>Backoff with jitter, bounded attempts.</td>
                 </tr>
                 <tr>
+                  <td>504</td>
+                  <td><code>timeout_error</code></td>
+                  <td>Request timed out. Long non-streaming requests are a common cause</td>
+                  <td>Yes</td>
+                  <td>Stream long requests, then retry with backoff.</td>
+                </tr>
+                <tr>
                   <td>529</td>
                   <td><code>overloaded_error</code></td>
                   <td>API temporarily overloaded</td>
@@ -1112,7 +1122,9 @@ end_turn 28 54</code></pre>
 }</code></pre>
             </div>
             <p>The official SDKs already retry transient failures a couple of times by default, so check the configured
-              <code>max_retries</code> before you add your own loop on top of it.</p>
+              <code>max_retries</code> before you add your own loop on top of it. Every response, successful or not,
+              carries a <code>request-id</code> header that matches the <code>request_id</code> in error bodies: log it.
+            </p>
 
             <h3>5.5 Token accounting</h3>
             <div class="tw">
@@ -1255,9 +1267,10 @@ def ask(user_text):
     return r</code></pre>
             </div>
             <h3>Pattern B: handle truncation</h3>
-            <p>If <code>max_tokens</code> fired, continue by sending the partial answer as a trailing assistant turn.
-              <em>Verify</em> that your target model still supports continuing from a final assistant message; if not,
-              ask it to continue in a new user turn.</p>
+            <p>If <code>max_tokens</code> fired, continue the output. On models that accept a final assistant turn you
+              can send the partial answer as a trailing assistant message. Claude 5-generation models (such as Sonnet
+              5.5 and Opus 5.5) are reported to remove assistant prefill, so instead send the partial answer followed by
+              a new user message asking it to continue from where it stopped.</p>
             <h3>Pattern C: bounded retry</h3>
             <div class="cb">
               <pre><code>import random, time, anthropic
@@ -1405,7 +1418,7 @@ def call_with_retry(**kw):
                 </tr>
                 <tr>
                   <td>Temperature</td>
-                  <td>A variability control, not a correctness control</td>
+                  <td>A variability control, not a correctness control (and removed on Claude 5-generation models)</td>
                 </tr>
               </table>
             </div>
@@ -1515,7 +1528,7 @@ def call_with_retry(**kw):
       ["Your chatbot ‘forgets’ the user’s name after two turns. Most likely cause?", ["The model has a 2-turn memory", "The app did not resend earlier turns", "Temperature is too high", "Wrong model family"], 1, "The API is stateless: history lives in your application."],
       ["Which errors are appropriate to retry with exponential backoff?", ["400 and 401", "429, 500 and 529", "404 and 403", "Only 413"], 1, "Rate-limit and server-side errors are transient. Client errors repeat identically."],
       ["In streaming, which event carries the final stop_reason?", ["message_start", "content_block_stop", "message_delta", "ping"], 2, "message_delta holds the stop_reason and final usage; message_stop just ends the stream."],
-      ["You need the most deterministic classification output. Best first adjustment?", ["Raise max_tokens", "Set temperature near 0", "Add more top_k", "Enable streaming"], 1, "Low temperature reduces variability. It does not guarantee correctness; evals do that."]];
+      ["You need consistent classification output from a model that no longer accepts sampling parameters. Best first step?", ["Constrain the output with a fixed label set or JSON schema, add examples, and validate it", "Set temperature to 0", "Raise max_tokens", "Enable streaming"], 0, "On Claude 5-generation models temperature, top_p and top_k are removed, so consistency comes from constrained outputs, examples and evals."]];
 
     const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
     let sc = 0, ans = 0; const qz = $("#quiz");

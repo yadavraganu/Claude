@@ -646,9 +646,11 @@
                 not the symptom.</p>
             <div class="call warn"><b>Verify before you rely on it</b>Thinking settings were checked against the
                 adaptive-thinking and effort docs (Dec 2026): <code>budget_tokens</code> is deprecated on Opus 4.6 and
-                Sonnet 4.6 in favor of adaptive thinking with <code>effort</code>. Which effort levels each model
-                accepts, the compaction and context-editing beta flags, and all prices change by release: confirm on the
-                models, effort and pricing pages. Price ratios below are illustrative.</div>
+                Sonnet 4.6 in favor of adaptive thinking with <code>effort</code>. Effort levels vary by model: low,
+                medium, high, xhigh and max exist across the Claude 5 generation, and secondary migration guides report
+                that some models reject xhigh or max. Compaction and context editing are beta features whose headers and
+                strategy names are listed in the table below (checked Dec 2026), and all prices change by release:
+                confirm on the models and pricing pages.</div>
 
             <section id="overview">
                 <details open>
@@ -703,15 +705,16 @@
                                 <tr>
                                     <td>Sampling</td>
                                     <td>Variability</td>
-                                    <td>Low temperature reduces but never eliminates non-determinism: never test by
-                                        exact equality.</td>
+                                    <td>Temperature, top_p and top_k are removed on Claude 5-generation models. Where
+                                        available, low temperature reduces but never eliminates non-determinism: never
+                                        test by exact equality.</td>
                                 </tr>
                                 <tr>
                                     <td>Adaptive thinking + effort</td>
                                     <td>Whether and how deeply Claude reasons</td>
                                     <td><code>thinking: {"type":"adaptive"}</code> plus
-                                        <code>output_config.effort</code> (low, medium, high, max; more on some models).
-                                        Effort is soft guidance.</td>
+                                        <code>output_config.effort</code> (low, medium, high, xhigh, max, depending on
+                                        the model). Effort is soft guidance.</td>
                                 </tr>
                                 <tr>
                                     <td>Model tier</td>
@@ -736,7 +739,12 @@
                                 <tr>
                                     <td>Compaction, context editing</td>
                                     <td>Long-session size</td>
-                                    <td>Summarize older turns, or clear old tool results and thinking blocks.</td>
+                                    <td>Summarize older turns (server-side compaction beta: header
+                                        <code>compact-2026-01-12</code>, strategy <code>compact_20260112</code>), or
+                                        clear old tool results and thinking blocks (context editing beta: header
+                                        <code>context-management-2025-06-27</code>, strategies
+                                        <code>clear_tool_uses_20250919</code> and <code>clear_thinking_20251015</code>).
+                                    </td>
                                 </tr>
                             </table>
                         </div>
@@ -812,6 +820,8 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                             pick the cheapest tier that passes your eval at that constraint. “Use the biggest model” is
                             rarely defensible; neither is “use the smallest” without an eval. Within a tier, lower
                             effort first, and raise it only where the eval shows a gap.</p>
+                        <p>Listed prices on the prompt caching page (Dec 2026): Claude Sonnet 5.5 is $2 per million
+                            input tokens and $10 per million output tokens, and Claude Opus 5.5 is $4 and $20.</p>
                         <h3>Release planning</h3>
                         <p>Behavior changes between model releases (verbosity, tone, tool-call habits, formatting). Pin
                             explicit model IDs, keep a golden set, run the regression suite on the new model, compare
@@ -822,9 +832,10 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                             change cadence). If output dominates, cut verbosity, lower effort or
                             <code>max_tokens</code>. If volume is non-urgent, batch. If cost spikes for some users, add
                             budgets. A worked estimate: 5,000 static plus 3,000 policy tokens plus a 200-token question
-                            costs 8,200 input units uncached. With both layers cached and warm it is about 5,000×0.1 +
-                            3,000×0.1 + 200 = 1,000 units, roughly 88% less on input, ignoring the one-time write
-                            premium (1.25×) per TTL.</p>
+                            costs 8,200 input units uncached. With both layers cached and warm at the standard 0.1× read
+                            price it is about 5,000×0.1 + 3,000×0.1 + 200 = 1,000 units, roughly 88% less on input. At
+                            the 0.05× read price of Opus 5.5 and Sonnet 5.5 it is 600 units, about 93% less. Both ignore
+                            the one-time write premium (1.25×) per TTL.</p>
                         <h3>Context management in long sessions</h3>
                         <p>Symptoms: the agent ignores early constraints, repeats work, or quality sags as old tool
                             results pile up. Match the technique to the cause:</p>
@@ -841,8 +852,10 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                                 </tr>
                                 <tr>
                                     <td>Long history of mostly relevant turns</td>
-                                    <td>Compaction: summarize older turns, keep recent turns verbatim (server-side
-                                        compaction is a beta feature: verify)</td>
+                                    <td>Compaction: summarize older turns, keep recent turns verbatim. Server-side
+                                        compaction (beta) does this when a token threshold is reached inside an ordinary
+                                        request, and you append the response, including its compaction block, to
+                                        continue</td>
                                 </tr>
                                 <tr>
                                     <td>One subtask reads huge material</td>
@@ -889,6 +902,60 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                                 <tr>
                                     <td>Cost-sensitive, narrow questions over a big corpus</td>
                                     <td>Retrieval: send only what is needed</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <h3>Thinking and sampling on Claude 5-generation models</h3>
+                        <p>Reported by migration guides and provider docs (secondary sources: <em>verify</em> on the
+                            models page).</p>
+                        <div class="tw">
+                            <table>
+                                <tr>
+                                    <th>Topic</th>
+                                    <th>What is reported</th>
+                                </tr>
+                                <tr>
+                                    <td>Sampling</td>
+                                    <td><code>temperature</code>, <code>top_p</code> and <code>top_k</code> are removed:
+                                        ignored on Sonnet 5, and non-default values are not supported on Opus 5.5 and
+                                        Sonnet 5.5</td>
+                                </tr>
+                                <tr>
+                                    <td>Assistant prefill</td>
+                                    <td>A final assistant turn is removed on these models</td>
+                                </tr>
+                                <tr>
+                                    <td>Thinking on Opus 5.5</td>
+                                    <td>Adaptive only. Omitting <code>thinking</code> or setting adaptive are the valid
+                                        forms, and disabling it or setting <code>budget_tokens</code> returns 400</td>
+                                </tr>
+                                <tr>
+                                    <td>Thinking on Sonnet 5</td>
+                                    <td>Adaptive only when on, and it can be turned off</td>
+                                </tr>
+                                <tr>
+                                    <td>Thinking on Sonnet 5.5</td>
+                                    <td>A <code>between_tools</code> mode exists, reported to work at effort high and
+                                        below (xhigh or max return 400) and not to allow effort changes mid-conversation
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Effort scale</td>
+                                    <td>low, medium, high, xhigh, max. Opus 5.5 is reported to default to medium</td>
+                                </tr>
+                                <tr>
+                                    <td>Forced tool choice</td>
+                                    <td>Reported to be rejected on Sonnet 5.5</td>
+                                </tr>
+                                <tr>
+                                    <td>Tokenizer</td>
+                                    <td>Reported to produce about 30% more tokens than 4.x for the same text: recount
+                                        before budgeting</td>
+                                </tr>
+                                <tr>
+                                    <td>Output handling</td>
+                                    <td>Thinking can consume <code>max_tokens</code>, and on a refusal
+                                        <code>content[0]</code> may not be a text block</td>
                                 </tr>
                             </table>
                         </div>

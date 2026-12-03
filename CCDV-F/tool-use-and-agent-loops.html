@@ -852,6 +852,11 @@ print(agent("Where is order A-1042?"))</code></pre>
                         <h3>Thinking interaction</h3>
                         <p>With extended thinking, only <code>auto</code> and <code>none</code> are supported for
                             <code>tool_choice</code>: <code>any</code> and <code>tool</code> return an error.</p>
+                        <div class="call warn"><b>Model-specific</b>Migration guides report that forced tool choice
+                            (<code>any</code> or a named tool) is rejected on Claude Sonnet 5.5, and that assistant
+                            prefill is removed on Claude 5-generation models. Where forcing is unavailable, use
+                            structured outputs for a guaranteed shape, or use <code>auto</code> with clear instructions
+                            (<em>verify</em> on the model page).</div>
                         <div class="call pro"><b>Pro level</b>Treat tool outputs as untrusted input. A fetched web page
                             or a database row can contain instructions aimed at the model. Validate arguments
                             server-side, run tools with least privilege, and require human approval for destructive
@@ -1072,7 +1077,7 @@ while True:
             ["Claude requests three tools in one response. How should results be returned?", ["Three separate user messages", "One user message with three tool_result blocks", "Only the first result", "One assistant message"], 1, "Return all results together so parallel calling keeps working."],
             ["Your function throws an exception. Best handling?", ["Crash the loop", "Return a tool_result with is_error true and a useful message", "Drop the tool_use block", "Retry silently forever"], 1, "Errors are data Claude can reason about and often recover from."],
             ["A web-search turn ends with pause_turn. How do you continue?", ["Send a new user question", "Resend the assistant content as-is with the same tools", "Send a tool_result", "Lower max_tokens"], 1, "The server-side loop resumes from the paused content, and the tools must be present."],
-            ["You need a guaranteed structured extraction via a tool. Which setting?", ["tool_choice auto", "tool_choice tool with the tool name", "tool_choice none", "disable_parallel_tool_use only"], 1, "Forcing the named tool makes Claude return its input in your schema."],
+            ["You need a guaranteed structured extraction via a tool. Which setting?", ["tool_choice auto", "tool_choice tool with the tool name", "tool_choice none", "disable_parallel_tool_use only"], 1, "Forcing the named tool makes Claude return its input in your schema. On models that reject forced tool choice, use structured outputs instead."],
             ["Who executes a client tool?", ["Claude", "Anthropic’s servers", "Your application", "The SDK automatically"], 2, "Claude only requests the call: your code runs it and reports back."]];
 
         const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };

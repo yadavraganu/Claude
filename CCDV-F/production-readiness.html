@@ -737,9 +737,9 @@
                         <p>Every error body has the same shape: top-level <code>type: "error"</code>, an
                             <code>error</code> object with <code>type</code> and <code>message</code>, and a
                             <code>request_id</code>. Log that id: it is what support needs. Successful responses carry
-                            the same id in the <code>request-id</code> header (<em>verify</em>), and responses include
-                            rate-limit headers (names starting <code>anthropic-ratelimit-</code>) that show remaining
-                            requests and tokens.</p>
+                            the same id in the <code>request-id</code> header, and responses include rate-limit headers
+                            (names starting <code>anthropic-ratelimit-</code>) that show remaining requests and tokens.
+                        </p>
                     </div>
                 </details>
             </section>
@@ -798,8 +798,8 @@ client error 400 id=req_011CSHoEeqs5C35K2UUqR7Fy</code></pre>
                             a reset at the top of the minute. Bursting can therefore trip the limit even when the
                             average is fine, and an “acceleration limit” can fire if usage ramps too quickly. Smooth
                             traffic with a queue and a concurrency cap, and pace yourself from the remaining-capacity
-                            headers. Cached-read tokens are treated favorably against input limits on many models
-                            (<em>verify</em>), another reason to cache.</p>
+                            headers. Cache hits are not deducted against your input-token rate limit, another reason to
+                            cache.</p>
                         <h3>SDK retries</h3>
                         <p>The official SDKs already retry connection errors, 429s and 5xx twice, with backoff, honoring
                             <code>retry-after</code>. Stacking your own loop on top multiplies attempts, so either set
@@ -820,7 +820,8 @@ client error 400 id=req_011CSHoEeqs5C35K2UUqR7Fy</code></pre>
                         <h3>Privacy and keys</h3>
                         <p>Keep keys in a secrets manager, per environment, rotated, and server-side only. Redact
                             secrets and personal data before logging prompts. Check retention and zero-data-retention
-                            options for regulated workloads (<em>verify</em> eligibility per feature).</p>
+                            options for regulated workloads (prompt caching is eligible for zero data retention, while
+                            the Files API is neither ZDR nor HIPAA eligible).</p>
                         <div class="call pro"><b>Pro level</b>Add a graceful degradation path: on repeated 529s, fall
                             back to a smaller model or queue the job for a batch run, and tell the user plainly what
                             happened.</div>
