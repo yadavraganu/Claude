@@ -852,11 +852,14 @@ print(agent("Where is order A-1042?"))</code></pre>
                         <h3>Thinking interaction</h3>
                         <p>With extended thinking, only <code>auto</code> and <code>none</code> are supported for
                             <code>tool_choice</code>: <code>any</code> and <code>tool</code> return an error.</p>
-                        <div class="call warn"><b>Model-specific</b>Migration guides report that forced tool choice
-                            (<code>any</code> or a named tool) is rejected on Claude Sonnet 5.5, and that assistant
-                            prefill is removed on Claude 5-generation models. Where forcing is unavailable, use
-                            structured outputs for a guaranteed shape, or use <code>auto</code> with clear instructions
-                            (<em>verify</em> on the model page).</div>
+                        <div class="call warn"><b>Model-specific compatibility</b>Forced tool use
+                            (<code>tool_choice: any</code> or a named tool) is not supported on Claude Sonnet 5.5,
+                            Claude Opus 5.5, Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1 and Claude Mythos 5.1;
+                            these requests return HTTP 400. This is separate from <code>strict: true</code>, which validates
+                            arguments when a tool is called but does not force a call. On unsupported models, use
+                            <code>tool_choice: auto</code> with explicit selection guidance. For structured extraction
+                            that does not need an action, prefer JSON-schema output (Guide 3). Check the current model
+                            page before relying on a forced-tool pattern.</div>
                         <div class="call pro"><b>Pro level</b>Treat tool outputs as untrusted input. A fetched web page
                             or a database row can contain instructions aimed at the model. Validate arguments
                             server-side, run tools with least privilege, and require human approval for destructive
@@ -869,12 +872,14 @@ print(agent("Where is order A-1042?"))</code></pre>
                 <details open>
                     <summary>6. Patterns</summary>
                     <div class="body wide">
-                        <h3>Pattern A: forced extraction via a tool</h3>
-                        <p>Define a tool whose schema is the shape you want and set
-                            <code>tool_choice: {"type":"tool","name":"record_invoice"}</code>. You never run it: you
-                            just read <code>input</code>.</p>
+                        <h3>Pattern A: schema-constrained tool proposal (only on supported models)</h3>
+                        <p>This pattern is not valid on Claude Sonnet 5.5, Claude Opus 5.5 or Claude Fable 5.2 because
+                            those models reject forced tool choice. Use it only when the selected model's current
+                            compatibility table explicitly supports forced tool choice. The pattern asks Claude for
+                            schema-valid arguments; it does not execute the tool. For unsupported models, use the
+                            JSON-schema output approach in Guide 3 for extraction.</p>
                         <div class="cb">
-                            <pre><code>r = client.messages.create(model="claude-sonnet-5-5", max_tokens=512,
+                            <pre><code>r = client.messages.create(model=MODEL_WITH_FORCED_TOOL_CHOICE_SUPPORT, max_tokens=512,
     tools=[record_invoice_tool],
     tool_choice={"type": "tool", "name": "record_invoice"},
     messages=[{"role": "user", "content": text}])
