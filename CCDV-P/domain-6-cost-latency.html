@@ -10,6 +10,7 @@
 </div></details></section>
 <section><details open><summary>6.3 Prompt caching and cache diagnostics</summary><div class="body">
 <p>Cache stable, reusable prompt prefixes and tool definitions. Keep frequently changing user content later in the prompt. Small edits near a cache boundary can invalidate reuse for a large prefix; inspect cache-read/write telemetry after prompt releases.</p><ul><li>Separate static policy/instructions from dynamic request state.</li><li>Keep tool definitions stable and avoid per-request schema churn.</li><li>Measure cached tokens, cache hit ratio, cache write cost, and savings by prompt version.</li><li>Do not put tenant-specific secrets or sensitive data into shared cacheable prefixes.</li><li>Cache behavior and minimum prefix/TTL requirements are API/model-specific; verify current documentation.</li></ul>
+<p><b>Rate-limit connection:</b> cache hit rate affects more than cost and latency. Under the default cache-aware ITPM limiter, cache-read input tokens do not consume ITPM, while uncached and cache-creation input tokens do. Do not confuse the limiter-accounted amount with total input processed or billed, and check whether a workspace has a non-cache-aware input-token override. See Domain 2, Section 2.3 for the capacity-planning implications.</p>
 </div></details></section>
 <section><details open><summary>6.4 Latency engineering</summary><div class="body">
 <p>End-to-end latency is a sum of queue wait, retrieval, model time, tool execution, orchestration, retries, and approval. Decompose before optimizing.</p>
