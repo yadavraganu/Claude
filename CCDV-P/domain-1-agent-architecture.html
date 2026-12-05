@@ -66,11 +66,24 @@
     if response.stop_reason == "max_tokens":
         return handle_truncation_or_safe_continuation(response)
 
+    if response.stop_reason == "pause_turn":
+        # Server-tool loop only: append the assistant content unchanged,
+        # then resubmit with the same tools and required continuation fields.
+        conversation.append({"role": "assistant", "content": response.content})
+        continue
+
+    if response.stop_reason == "model_context_window_exceeded":
+        return compact_or_split_context_then_resubmit(response)
+
+    if response.stop_reason == "stop_sequence":
+        return handle_configured_stop_sequence(response.stop_sequence, response)
+
     if response.stop_reason == "refusal":
         return refusal_handling(response)
 
     return handle_other_stop_reason(response)</pre>
 <p>The model emits a structured tool request; it does not execute your business tool. Your code validates authorization and arguments, performs the operation, and returns a tool result. A stop reason is part of the control-flow contract, not merely a label for display.</p>
+<p><b>Additional stop reasons:</b> <code>pause_turn</code> is used when a server-tool loop pauses at its iteration limit; append the assistant content unchanged and continue with the same tools, preserving any required container or MCP continuation fields. <code>model_context_window_exceeded</code> means the response is truncated, so recover by compacting, retrieving selectively or splitting the task before resubmitting. For <code>stop_sequence</code>, inspect the returned <code>stop_sequence</code> value and apply the configured application behavior. These are distinct from a client-tool <code>tool_use</code> turn. See the <a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons">current Messages API stop-reasons reference</a>.</p>
 <div class="call warn"><b>Managed Agents caution</b>Managed Agents APIs and some capabilities may be beta or have distinct data-retention eligibility. Check the current feature and data-handling matrix for your exact platform before choosing it for regulated workloads.</div>
 <h3>Architecture selection checklist</h3><ul><li>Who owns the loop and can enforce deterministic action policy?</li><li>Where does code run, and which filesystem/network/credentials can it reach?</li><li>How are sessions resumed, interrupted, versioned and deleted?</li><li>Can every model/tool turn be traced and evaluated?</li><li>Can the system survive partial failure and migrate persisted state?</li><li>What portability, pricing, beta-feature and operational dependencies are introduced?</li></ul>
 </div></details></section>
