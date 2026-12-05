@@ -1043,6 +1043,14 @@ that depend on earlier results or mutate shared state.</code></pre></div>
                             <code>tool_result</code> blocks</strong>. Do not add ordinary text to that message. The API
                             can then complete the pending server tool. A server tool that already has a result block
                             in the assistant response is already complete, so do not send it a second result.</p>
+                        <div class="call tip"><b>Think of a mixed turn as a hand-off</b>
+                            <ol>
+                                <li><strong>Assistant response:</strong> Claude asks for your client tool and also starts a server tool. The server-tool result is still pending.</li>
+                                <li><strong>Your next message:</strong> run the client tool and return only its matching <code>tool_result</code> block or blocks.</li>
+                                <li><strong>Next assistant response:</strong> Anthropic runs the pending server tool and returns its result; Claude can then continue its answer.</li>
+                            </ol>
+                            The key is not to send a second result for the server tool yourself. Anthropic runs it when you continue the request with the client results.
+                        </div>
 
                         <h3>Preserving thinking blocks</h3>
                         <p>When a response contains <code>thinking</code> or <code>redacted_thinking</code> blocks alongside a tool call, preserve and resend those blocks unchanged with the complete assistant content. Do not extract only the <code>tool_use</code> block, edit a thinking block, or inspect opaque signature/data fields. The safest rule is simple: append the assistant response exactly as returned, then add the required tool results in the next message.</p>
@@ -1069,6 +1077,35 @@ that depend on earlier results or mutate shared state.</code></pre></div>
                         <p>The ordinary client-tool loop repeats while <code>stop_reason == "tool_use"</code>. Other stop reasons leave that loop, but they do not all mean a successful final answer. Handle each reason explicitly.</p>
                         <h3>SDK Tool Runner versus a manual loop</h3>
                         <p>The Anthropic SDK Tool Runner can manage the repeated API calls, tool dispatch, conversation state, and tool-result formatting for supported custom tools. It is a convenient starting point when you want the SDK to handle the ordinary loop for you. You can still inspect each assistant message before the runner continues, and you can take control of message history or tool results when your workflow requires it. Choose a manual loop when you need custom approval gates, scheduling, logging, or execution rules. The Tool Runner is currently <strong>beta</strong>; check the support and behavior of the SDK language and version you use. Do not assume that a basic client-tool runner example automatically covers server-tool pauses.</p>
+                        <p>Here is the same order-status task using the SDK instead of writing the manual loop. You still define the function that does the work, but the runner handles the repeated model request, tool dispatch, and result messages.</p>
+                        <div class="cb"><pre><code>import json
+from anthropic import Anthropic, beta_tool
+
+client = Anthropic()
+
+@beta_tool
+def get_order_status(order_id: str) -> str:
+    """Look up the shipping status for an order."""
+    return json.dumps({
+        "order_id": order_id,
+        "status": "shipped"
+    })
+
+runner = client.beta.messages.tool_runner(
+    model="claude-sonnet-5-5",
+    max_tokens=1024,
+    tools=[get_order_status],
+    messages=[
+        {"role": "user", "content": "Where is order A-1042?"}
+    ],
+)
+
+final_message = runner.until_done()
+
+for block in final_message.content:
+    if block.type == "text":
+        print(block.text)</code></pre></div>
+                        <p>Use Tool Runner when its built-in loop matches your needs. Use the manual loop when you need to control approvals, conditional execution, custom scheduling, or exactly how each tool result is recorded.</p>
                         <h3>Programmatic tool calling</h3>
                         <p>Programmatic tool calling is more than asking for several tools in one response. Claude writes code that runs in Anthropic's code-execution environment; that code can call your tools, repeat calls in a loop, make decisions from intermediate results, and filter the results before returning the final output. This can reduce separate model round trips and keep large intermediate results out of the model's context. To enable it, the tool definition uses <code>allowed_callers</code> with a supported code-execution tool version. The response identifies the caller, so your application knows the request came from the code-execution environment.</p>
                         <p>There are important limits: tools using <code>strict: true</code> cannot be called programmatically; you cannot force a programmatic call with <code>tool_choice</code>; and <code>disable_parallel_tool_use: true</code> is not supported with this feature. MCP tools and the computer/browser toolsets also cannot be called programmatically. Read the dedicated documentation before designing a workflow around it.</p>
