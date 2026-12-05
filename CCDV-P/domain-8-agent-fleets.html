@@ -83,6 +83,7 @@ claude -r "release-investigation" "Continue the verification"</pre>
 </div></details></section>
 <section><details open><summary>8.16 Primary documentation for deeper study</summary><div class="body"><ul>
 <li><a href="https://code.claude.com/docs/en/cli-reference">Claude Code CLI reference</a></li>
+<li><a href="https://code.claude.com/docs/en/headless">Run Claude Code programmatically: JSON output and schema-constrained results</a></li>
 <li><a href="https://code.claude.com/docs/en/hooks">Claude Code hooks reference</a></li>
 <li><a href="https://code.claude.com/docs/en/skills">Claude Code Skills</a></li>
 <li><a href="https://code.claude.com/docs/en/settings">Claude Code settings and precedence</a></li>
@@ -134,5 +135,55 @@ git worktree remove ../billing-contract-tests</pre>
 <h3>Headless execution boundary</h3><p>Non-interactive invocation (for example, <code>claude -p</code> with a version-appropriate structured output mode) is an execution mode, not a security boundary. Enforce repository scope, allowed commands, network access, credentials, budget and deadline outside model-generated text. Parse machine-readable output against a schema and treat it as untrusted until verification passes.</p>
 <h3>Fleet dashboard</h3><table><tr><th>Metric</th><th>Why it matters</th><th>Break down by</th></tr><tr><td>Tasks completed / accepted</td><td>Throughput without hiding low-quality output.</td><td>Task class, repository, agent configuration.</td></tr><tr><td>Rework rate</td><td>Generated work that required correction.</td><td>Agent, task type, reviewer finding.</td></tr><tr><td>CI pass rate</td><td>Whether parallel generation produces integrable changes.</td><td>Test suite, task cohort, base commit.</td></tr><tr><td>Merge conflict / overlap rate</td><td>Poor decomposition and shared-file contention.</td><td>Owned path, task pair, interface area.</td></tr><tr><td>Review precision/recall</td><td>Prevents AI review becoming noisy or missing defects.</td><td>Severity, category, repository.</td></tr><tr><td>Cost per accepted change</td><td>Captures retries, failed runs, review and CI cost.</td><td>Task type, model route, repository.</td></tr><tr><td>Unattended stop/escalation rate</td><td>Shows automation is bounded and recoverable.</td><td>Stop reason, policy block, timeout, budget.</td></tr></table>
 <p><b>Acceptance criteria:</b> no agent can merge/deploy by default; each task has isolated ownership and deadline; independent CI passes on integrated diff; AI review is calibrated before blocking merges; every run is cancellable, attributable and budgeted.</p>
+</div></details></section>
+<section><details open><summary>8.18 Headless execution: JSON Schema output and CI validation</summary><div class="body">
+<p>For scripted runs, use non-interactive mode and a machine-readable contract rather than parsing a free-form sentence such as “approved”. Current Claude Code CLI documentation describes <code>-p</code>/<code>--print</code>, <code>--output-format json</code>, and <code>--json-schema</code>. JSON output carries the result/session metadata; the schema-conforming value is in <code>structured_output</code>.</p>
+<h3>Read-only review command</h3>
+<pre class="code">claude --bare -p "Review the changed files for correctness and security risks. Do not edit files, create commits, merge or deploy." \
+  --permission-mode dontAsk \
+  --allowedTools "Read" \
+  --output-format json \
+  --json-schema '{
+    "type": "object",
+    "properties": {
+      "status": { "type": "string", "enum": ["pass", "block", "needs_human_review"] },
+      "findings": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string" },
+            "severity": { "type": "string", "enum": ["info", "low", "medium", "high", "critical"] },
+            "summary": { "type": "string" }
+          },
+          "required": ["path", "severity", "summary"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["status", "findings"],
+    "additionalProperties": false
+  }' > review-result.json</pre>
+<h3>CI-side validation pattern</h3>
+<pre class="code">set -euo pipefail
+
+# First require a successful process exit and valid JSON.
+jq -e '.structured_output.status
+       and (.structured_output.findings | type == "array")' \
+  review-result.json >/dev/null
+
+# Extract findings as a report artifact; do not treat a model verdict
+# as merge/deploy authorization.
+jq '.structured_output.findings' review-result.json > review-findings.json
+
+# Run independent checks and required human review separately:
+./scripts/run-tests.sh
+./scripts/check-policy.sh
+./scripts/require-authorized-review.sh</pre>
+<p>For a release gate, validate the JSON against the schema, check the process exit status, retain the session/run ID and configuration version, and treat findings as untrusted review data until corroborated by CI and human controls. Never use the model's <code>status</code> field as the sole authority to merge, deploy or mutate production.</p>
+<h3>Important: what bare mode changes</h3>
+<p><code>--bare</code> reduces startup variability by skipping automatic discovery of hooks, Skills, plugins, MCP servers, auto memory and <code>CLAUDE.md</code>. This is useful for a tightly controlled one-shot CI task, but it also means repository or host hooks will not enforce policy in that invocation. Supply any required configuration/context explicitly, or use a separately controlled non-bare profile with pinned settings and an audited environment. Do not assume an absent hook ran.</p>
+<p>When an invocation uses MCP or plugins and startup integrity matters, inspect the startup/system initialization information and fail the pipeline if required servers/plugins are missing or report errors. Structured stream output can expose initialization events; the exact event fields and behaviour are CLI-version-sensitive, so pin the CLI version and validate against its current reference.</p>
+<p><b>Acceptance criteria:</b> malformed schema or invalid output fails the job; missing required tool/plugin configuration is detected; model output cannot authorize merge/deploy; and independent tests, policy checks and human approval remain the trusted release controls.</p>
 </div></details></section>
 <p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version 1.0 (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform, pricing, and protocol details in primary documentation before implementation.</p></main></div><script>const s=document.getElementById('search');s.addEventListener('input',()=>{const v=s.value.toLowerCase();document.querySelectorAll('main section,main .panel,main .q').forEach(x=>x.style.display=!v||x.textContent.toLowerCase().includes(v)?'':'none')});const here=location.pathname.split('/').pop();document.querySelectorAll('aside a').forEach(a=>{if(a.getAttribute('href')===here)a.classList.add('active')});</script></body></html>
