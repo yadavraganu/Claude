@@ -789,6 +789,7 @@
                 <details open>
                     <summary>4. Walk through an example: one conversation per user</summary>
                     <div class="body wide">
+                        <div class="call tip"><b>What this example is doing</b>This example gives each user a separate Agent SDK session. The application saves the session ID and reuses it on the next request; the user-to-session mapping belongs in durable server-side storage, not in a temporary in-memory dictionary.</div>
                         <p>With the Agent SDK, the session id from each result is the handle for resuming that user’s
                             conversation.</p>
                         <div class="cb">
