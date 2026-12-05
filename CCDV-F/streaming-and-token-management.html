@@ -641,8 +641,8 @@
             <div class="eyebrow">Guide 2 · Claude Certified Developer – Foundations</div>
             <h1>Streaming and Token Management</h1>
             <div class="chips"><span>D2 · D5</span></div>
-            <p>How responses arrive in real time, and how every token turns into latency and money. Master this before
-                tool use and caching, because both are built on the same event stream and the same usage counters.</p>
+            <p>Without streaming, an application waits for the full response before showing anything to the user. With streaming, it receives the response as a sequence of events. This guide explains how to read those events, assemble the final message, measure token use, and manage latency and cost.</p>
+            <div class="call tip"><b>How to work through this guide</b>Read the sections in order. First understand the idea and the mental model; then learn the building blocks and walk through the example. The deeper section explains advanced behavior after the basic flow is clear. Finish with the patterns, common mistakes, production checklist, and practice questions. You do not need to memorize every field on your first read.</div>
             <div class="call warn"><b>Verify before you rely on it</b>Event names and delta types below were checked
                 against Anthropic’s streaming reference. Prices, the count-tokens endpoint limits and cache multipliers
                 change: confirm them on the pricing and rate-limit pages. Items marked <em>verify</em> were not
@@ -650,7 +650,7 @@
 
             <section id="overview">
                 <details open>
-                    <summary>1. Overview</summary>
+                    <summary>1. Start with the idea</summary>
                     <div class="body">
                         <p>Set <code>stream: true</code> and the same <code>/v1/messages</code> call returns server-sent
                             events (SSE) instead of one JSON body. The model generates identically, and total generation
@@ -666,7 +666,7 @@
 
             <section id="model">
                 <details open>
-                    <summary>2. Mental model</summary>
+                    <summary>2. Build the mental model</summary>
                     <div class="body wide">
                         <p>A stream is a message being assembled piece by piece. Each content block has its own start,
                             deltas and stop, and the numeric <code>index</code> on every event tells you which block of
@@ -685,13 +685,14 @@
                             <text x="590" y="85">stop_reason + output usage</text><text x="590" y="130">then
                                 message_stop</text>
                         </svg>
+                    <div class="call tip"><b>Plain-language takeaway</b>A streamed response arrives in pieces, but those pieces belong to one message. Your application must assemble them in order, wait for the correct completion event, and use the final usage information rather than adding partial counts together.</div>
                     </div>
                 </details>
             </section>
 
             <section id="anatomy">
                 <details open>
-                    <summary>3. Anatomy: events, deltas and usage</summary>
+                    <summary>3. Understand the building blocks: events, deltas and usage</summary>
                     <div class="body wide">
                         <div class="tw">
                             <table>
@@ -755,7 +756,7 @@
 
             <section id="usage">
                 <details open>
-                    <summary>4. Core usage</summary>
+                    <summary>4. Walk through an example</summary>
                     <div class="body wide">
                         <p>Use the SDK stream helper, which accumulates events for you and gives the final Message.</p>
                         <div class="cb">
@@ -813,7 +814,7 @@ data: {"type": "message_stop"}</code></pre>
 
             <section id="deep">
                 <details open>
-                    <summary>5. Deep dive</summary>
+                    <summary>5. Deeper concepts and edge cases</summary>
                     <div class="body">
                         <h3>Errors mid-stream</h3>
                         <p>Once the first byte is sent, the status is already 200, so a later failure arrives as an
@@ -959,7 +960,7 @@ data: {"type": "message_stop"}</code></pre>
 
             <section id="patterns">
                 <details open>
-                    <summary>6. Patterns</summary>
+                    <summary>6. Common patterns</summary>
                     <div class="body wide">
                         <h3>Pattern A: raw event loop with usage capture</h3>
                         <p>Use this when you need the events themselves, for example to forward them to a browser.</p>
@@ -997,7 +998,7 @@ while not fits(history) and len(history) &gt; 2:
 
             <section id="anti">
                 <details open>
-                    <summary>7. Anti-patterns</summary>
+                    <summary>7. Common mistakes</summary>
                     <div class="body">
                         <div class="tw">
                             <table>
@@ -1056,7 +1057,7 @@ while not fits(history) and len(history) &gt; 2:
 
             <section id="exam">
                 <details open>
-                    <summary>9. Exam focus</summary>
+                    <summary>9. What to remember for the exam</summary>
                     <div class="body">
                         <p>Know the event order and what each event carries, especially that <code>message_start</code>
                             holds the input usage and <code>message_delta</code> holds the stop reason and cumulative
@@ -1093,7 +1094,7 @@ while not fits(history) and len(history) &gt; 2:
 
             <section id="cheat">
                 <details open>
-                    <summary>11. Cheat sheet</summary>
+                    <summary>11. Quick reference</summary>
                     <div class="body wide">
                         <div class="tw">
                             <table>
