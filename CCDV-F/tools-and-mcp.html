@@ -851,8 +851,39 @@ handle({"invoice_id": "Acme Ltd"}, db)
     }
   ]
 }</code></pre></div>
-                        <p>For the connector version used by the example, send the beta header separately:</p>
-                        <div class="cb"><pre><code>anthropic-beta: mcp-client-2025-11-20</code></pre></div>
+                        <p>For the connector version used by the example, the beta header is part of the HTTP
+                            request headers—not the JSON body. Here is the complete request envelope:</p>
+                        <div class="cb"><pre><code>POST /v1/messages HTTP/1.1
+Host: api.anthropic.com
+x-api-key: YOUR_ANTHROPIC_API_KEY
+anthropic-version: 2023-06-01
+anthropic-beta: mcp-client-2025-11-20
+content-type: application/json
+
+{
+  "model": "claude-opus-5-5",
+  "max_tokens": 1000,
+  "mcp_servers": [
+    {
+      "type": "url",
+      "url": "https://orders.example.com/mcp",
+      "name": "orders",
+      "authorization_token": "YOUR_OAUTH_ACCESS_TOKEN"
+    }
+  ],
+  "tools": [
+    {
+      "type": "mcp_toolset",
+      "mcp_server_name": "orders"
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": "Where is order A-1042?"
+    }
+  ]
+}</code></pre></div>
                         <p><strong>Example response structure.</strong> The model's MCP tool request and the server's result
                             appear as typed blocks in the assistant message's <code>content</code> array. The
                             <code>mcp_tool_use</code> ID is matched by <code>tool_use_id</code> in the result block.</p>
