@@ -1046,11 +1046,13 @@ that depend on earlier results or mutate shared state.</code></pre></div>
 
                         <h3>Preserving thinking blocks</h3>
                         <p>When a response contains <code>thinking</code> or <code>redacted_thinking</code> blocks alongside a tool call, preserve and resend those blocks unchanged with the complete assistant content. Do not extract only the <code>tool_use</code> block, edit a thinking block, or inspect opaque signature/data fields. The safest rule is simple: append the assistant response exactly as returned, then add the required tool results in the next message.</p>
-                        <div class="call warn"><b>Thinking and tool choice are separate compatibility checks</b>Manual extended thinking can restrict which
-                            <code>tool_choice</code> modes are accepted. Adaptive thinking has different rules. In addition,
-                            some models reject forced tool use even without thinking enabled. Do not memorize one rule
-                            for every model: check both the thinking documentation and the model's tool-choice
-                            compatibility before combining these features.</div>
+                        <div class="call warn"><b>Thinking and forced tool use</b>When you explicitly enable manual extended thinking with
+                            <code>thinking: {"type": "enabled"}</code>, use <code>tool_choice: "auto"</code> or
+                            <code>"none"</code>; the forced modes <code>"any"</code> and <code>"tool"</code> are not
+                            compatible with that manual thinking mode. Adaptive thinking follows different rules and
+                            can support forced calls on compatible models. However, the models listed in the next note
+                            reject forced tool use regardless of thinking configuration. Check both settings before
+                            combining them.</div>
                         <h3>Stop reasons: do not treat every non-tool response as success</h3>
                         <div class="tw"><table>
                             <tr><th>stop_reason</th><th>Meaning</th><th>Application handling</th></tr>
@@ -1096,11 +1098,12 @@ that depend on earlier results or mutate shared state.</code></pre></div>
                     <summary>6. Patterns</summary>
                     <div class="body wide">
                         <h3>Pattern A: schema-constrained tool proposal (only on supported models)</h3>
-                        <p>This pattern is not valid on Claude Sonnet 5.5, Claude Opus 5.5 or Claude Fable 5.2 because
-                            those models reject forced tool choice. Use it only when the selected model's current
-                            compatibility table explicitly supports forced tool choice. The pattern asks Claude for
-                            schema-valid arguments; it does not execute the tool. For unsupported models, use the
-                            JSON-schema output approach in Guide 3 for extraction.</p>
+                        <p>This pattern is not valid on Claude Fable 5.2, Claude Mythos 5.2, Claude Opus 5.5,
+                            Claude Sonnet 5.5, Claude Fable 5.1, or Claude Mythos 5.1 because these models reject
+                            forced tool choice. Use it only when the selected model's current compatibility table
+                            explicitly supports forced tool choice. The pattern asks Claude for schema-valid
+                            arguments; it does not execute the tool. For unsupported models, use the JSON-schema
+                            output approach in Guide 3 for extraction.</p>
                         <div class="cb">
                             <pre><code>r = client.messages.create(model="claude-sonnet-5", max_tokens=512,
     tools=[record_invoice_tool],
@@ -1110,7 +1113,7 @@ data = next(b.input for b in r.content if b.type == "tool_use")</code></pre>
                         </div>
                         <h3>Pattern B: server tool with pause handling</h3>
                         <div class="cb">
-                            <pre><code>tools = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 5}]
+                            <pre><code>tools = [{"type": "web_search_20260318", "name": "web_search", "max_uses": 5}]
 messages = [{"role": "user", "content": "Latest Kafka release notes?"}]
 while True:
     r = client.messages.create(model="claude-sonnet-5-5", max_tokens=2048,
@@ -1226,7 +1229,7 @@ while True:
                 <details open>
                     <summary>10. Practice</summary>
                     <div class="body wide"><span id="score">0 correct / 0 answered</span>
-                        <p>Answer the twelve questions below. After each choice, read the explanation before moving on. The larger question
+                        <p>Answer the thirteen questions below. After each choice, read the explanation before moving on. The larger question
                             set is in the mock exam.</p>
                         <div id="quiz"></div>
                         <p><strong>Build exercises:</strong> (1) Extend the loop with a second client tool. (2) Return an
