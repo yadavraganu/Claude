@@ -641,16 +641,15 @@
             <div class="eyebrow">Guide 12 · Claude Certified Developer – Foundations</div>
             <h1>Evals, Testing and Debugging</h1>
             <div class="chips"><span>Domain 4 · 10%</span><span>Supports D5 · D6</span></div>
-            <p>How to prove a Claude application works and keeps working, and how to diagnose it when it does not. Exam
-                items ask you to design an eval that measures a stated goal, to calibrate an LLM judge, and to read a
-                trace and name the failure mode and the layer it comes from.</p>
+            <p>One good answer does not prove that an AI application works reliably. You need repeatable tests, clear grading criteria, and a way to investigate failures. This guide shows how to build evaluations, check an LLM judge, and trace a bad result back to the layer that caused it.</p>
+            <div class="call tip"><b>How to work through this guide</b>Read the sections in order. First understand the idea and the mental model; then learn the building blocks and walk through the example. The deeper section explains advanced behavior after the basic flow is clear. Finish with the patterns, common mistakes, production checklist, and practice questions. You do not need to memorize every field on your first read.</div>
             <div class="call warn"><b>Scope note</b>This guide is methodology (eval design, judge calibration, trace
                 diagnosis) rather than an API reference, so it has few product details to go stale. Metric thresholds
                 and sample sizes are rules of thumb: justify them for your own risk level.</div>
 
             <section id="overview">
                 <details open>
-                    <summary>1. Overview</summary>
+                    <summary>1. Start with the idea</summary>
                     <div class="body">
                         <p>Model output is non-deterministic and prompts change, so “it looked fine when I tried it” is
                             not evidence. An <strong>eval</strong> is a repeatable measurement of a quality goal on a
@@ -667,7 +666,7 @@
 
             <section id="model">
                 <details open>
-                    <summary>2. Mental model</summary>
+                    <summary>2. Build the mental model</summary>
                     <div class="body wide">
                         <svg viewBox="0 0 760 120" role="img" aria-label="Eval pipeline" width="100%">
                             <rect x="10" y="20" width="130" height="50" rx="8" /><text x="22" y="50">golden set</text>
@@ -679,13 +678,14 @@
                             <text x="10" y="100">graders: code checks, LLM judge (calibrated), human review of
                                 samples</text>
                         </svg>
+                    <div class="call tip"><b>Plain-language takeaway</b>An eval runs the same kinds of tasks repeatedly and measures them against a clear goal. When a result is wrong, inspect the trace to find whether the problem came from your integration, the prompt or context, or the model's response. Fix the cause and rerun the same tests.</div>
                     </div>
                 </details>
             </section>
 
             <section id="anatomy">
                 <details open>
-                    <summary>3. Anatomy: graders and metrics</summary>
+                    <summary>3. Understand the building blocks: graders and metrics</summary>
                     <div class="body wide">
                         <div class="tw">
                             <table>
@@ -754,7 +754,7 @@
 
             <section id="usage">
                 <details open>
-                    <summary>4. Core usage: a small harness</summary>
+                    <summary>4. Walk through an example: a small harness</summary>
                     <div class="body wide">
                         <div class="cb">
 
@@ -800,7 +800,7 @@ calibrate(pairs)
 
             <section id="deep">
                 <details open>
-                    <summary>5. Deep dive</summary>
+                    <summary>5. Deeper concepts and edge cases</summary>
                     <div class="body">
                         <h3>Design from the goal</h3>
                         <p>Write the quality goal as a measurable sentence first (“at least 95% of refund answers cite
@@ -886,7 +886,7 @@ calibrate(pairs)
 
             <section id="patterns">
                 <details open>
-                    <summary>6. Patterns</summary>
+                    <summary>6. Common patterns</summary>
                     <div class="body wide">
                         <h3>A. Rubric judge</h3>
                         <div class="cb">
@@ -926,7 +926,7 @@ def judge(question, answer, rubric):
 
             <section id="anti">
                 <details open>
-                    <summary>7. Anti-patterns</summary>
+                    <summary>7. Common mistakes</summary>
                     <div class="body">
                         <div class="tw">
                             <table>
@@ -994,7 +994,7 @@ def judge(question, answer, rubric):
 
             <section id="exam">
                 <details open>
-                    <summary>9. Exam focus</summary>
+                    <summary>9. What to remember for the exam</summary>
                     <div class="body">
                         <p>Expect: build an eval for a stated goal and pick defensible metrics; calibrate an LLM judge
                             against human-labeled data; read a trace, name the failure mode and layer, and choose the
@@ -1047,7 +1047,7 @@ def judge(question, answer, rubric):
 
             <section id="cheat">
                 <details open>
-                    <summary>11. Cheat sheet</summary>
+                    <summary>11. Quick reference</summary>
                     <div class="body wide">
                         <div class="tw">
                             <table>
