@@ -923,6 +923,35 @@ if __name__ == "__main__":
     }
   }
 }</code></pre></div>
+                        <p><strong>How this JSON travels over Streamable HTTP.</strong> The same JSON-RPC body is sent
+                            to the server endpoint. The HTTP headers repeat the protocol version and identify the
+                            method and tool name, so the headers and JSON-RPC body must agree.</p>
+                        <div class="cb"><pre><code>POST /mcp HTTP/1.1
+Host: orders.example.com
+Content-Type: application/json
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_order_status
+
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "method": "tools/call",
+  "params": {
+    "name": "get_order_status",
+    "arguments": {
+      "order_id": "A-1042"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "orders-client",
+        "version": "1.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}</code></pre></div>
                         <p>A successful tool result. The <code>resultType</code> distinguishes a complete result from an
                             input-required continuation; <code>isError: false</code> means the operation succeeded:</p>
                         <div class="cb"><pre><code>{
