@@ -799,6 +799,7 @@ def agent(user_text, max_tool_rounds=8):
             model="claude-sonnet-5-5",
             max_tokens=1024,
             tools=tools,
+            tool_choice={"type": "auto"},
             messages=messages
         )
         messages.append({"role": "assistant", "content": r.content})
@@ -846,44 +847,150 @@ print(agent("Where is order A-1042?"))</code></pre>
                             user-defined client tools. It demonstrates the message protocol, not every production
                             feature. Streaming, human approval, server tools, retries, and conversation compaction
                             are discussed later or in the linked guides.</div>
-                        <p><strong>Sample exchange.</strong> Now trace the same flow in the messages themselves. The IDs
-                            below are illustrative. Claude's assistant response can contain both ordinary text and a
-                            <code>tool_use</code> block. Keep the complete assistant response in the conversation
-                            history; do not keep only the tool block.</p>
-                        <div class="cb">
-                            <pre><code>{
+                        <h3>The complete request: where each field belongs</h3>
+                        <p>This JSON is the body of the first <code>POST /v1/messages</code> request. Read the nesting from
+                            the outside in: <code>tools</code> and <code>tool_choice</code> are top-level siblings of
+                            <code>model</code>, <code>max_tokens</code>, and <code>messages</code>. The tool's
+                            <code>input_schema</code> is nested inside one entry in the <code>tools</code> array.
+                            <code>tool_choice</code> is <strong>not</strong> inside the tool definition or the message.</p>
+                        <div class="cb"><pre><code>{
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 1024,
+  "tools": [
+    {
+      "name": "get_order_status",
+      "description": "Look up an order's shipping status by order id. Use when the user asks where an order is.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "Order identifier, for example A-1042"
+          }
+        },
+        "required": ["order_id"]
+      }
+    }
+  ],
+  "tool_choice": {
+    "type": "auto"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": "Where is order A-1042?"
+    }
+  ]
+}</code></pre></div>
+                        <p><strong>Sample exchange.</strong> Now trace the response and follow-up request. The IDs below are illustrative.</p>
+                        <p>Claude returns a complete <code>Message</code> object. The tool request is one item inside
+                            the response's <code>content</code> array. The <code>stop_reason</code> tells your
+                            application to execute the client tool.</p>
+                        <div class="cb"><pre><code>{
   "id": "msg_01Wf3k9",
+  "type": "message",
   "role": "assistant",
+  "model": "claude-sonnet-5-5",
   "content": [
-    {"type": "text", "text": "I'll check the status of order A-1042."},
-    {"type": "tool_use", "id": "toolu_01D7FLrfh4GYq7yT1ULFeyMV", "name": "get_order_status", "input": {"order_id": "A-1042"}}
+    {
+      "type": "text",
+      "text": "I'll check the status of order A-1042."
+    },
+    {
+      "type": "tool_use",
+      "id": "toolu_01D7FLrfh4GYq7yT1ULFeyMV",
+      "name": "get_order_status",
+      "input": {
+        "order_id": "A-1042"
+      }
+    }
   ],
   "stop_reason": "tool_use",
-  "usage": {"input_tokens": 412, "output_tokens": 67}
-}</code></pre>
-                        </div>
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 412,
+    "output_tokens": 67
+  }
+}</code></pre></div>
                         <p>Your code runs the tool and sends the result back in a user message, matching the id:</p>
-                        <div class="cb">
-                            <pre><code>{
-  "role": "user",
-  "content": [
-    {"type": "tool_result", "tool_use_id": "toolu_01D7FLrfh4GYq7yT1ULFeyMV",
-     "content": "{\"order_id\": \"A-1042\", \"status\": \"shipped\"}"}
+                        <p>Your application now sends another Messages API request. Notice that the previous user
+                            message and the complete assistant content are still in <code>messages</code>. The new
+                            user message contains a <code>tool_result</code> content block, and its
+                            <code>tool_use_id</code> must match the ID Claude generated. Keep the same
+                            <code>tools</code> array available on the continuation request.</p>
+                        <div class="cb"><pre><code>{
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 1024,
+  "tools": [
+    {
+      "name": "get_order_status",
+      "description": "Look up an order's shipping status by order id. Use when the user asks where an order is.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order_id": {"type": "string"}
+        },
+        "required": ["order_id"]
+      }
+    }
+  ],
+  "tool_choice": {
+    "type": "auto"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": "Where is order A-1042?"
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "I'll check the status of order A-1042."
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_01D7FLrfh4GYq7yT1ULFeyMV",
+          "name": "get_order_status",
+          "input": {"order_id": "A-1042"}
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_01D7FLrfh4GYq7yT1ULFeyMV",
+          "content": "{\"order_id\": \"A-1042\", \"status\": \"shipped\"}"
+        }
+      ]
+    }
   ]
-}</code></pre>
-                        </div>
+}</code></pre></div>
                         <p>Claude then answers. In this example, the loop ends with <code>stop_reason: "end_turn"</code>.
                             Do not treat every other stop reason as a successful final answer; handle it according
                             to the stop-reason table in the deep dive.
                         </p>
-                        <div class="cb">
-                            <pre><code>{
+                        <div class="cb"><pre><code>{
+  "id": "msg_01Wf3kA",
+  "type": "message",
   "role": "assistant",
-  "content": [{"type": "text", "text": "Order A-1042 has shipped."}],
+  "model": "claude-sonnet-5-5",
+  "content": [
+    {
+      "type": "text",
+      "text": "Order A-1042 has shipped."
+    }
+  ],
   "stop_reason": "end_turn",
-  "usage": {"input_tokens": 498, "output_tokens": 12}
-}</code></pre>
-                        </div>
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 498,
+    "output_tokens": 12
+  }
+}</code></pre></div>
                     </div>
                 </details>
             </section>
