@@ -991,6 +991,18 @@ Mcp-Name: get_order_status
     "isError": true
   }
 }</code></pre></div>
+                        <p><strong>Different case: a JSON-RPC protocol error.</strong> If the request itself cannot be
+                            processed—for example, the method name does not exist—the response uses a top-level
+                            <code>error</code> object instead of <code>result</code>. Do not confuse this with
+                            <code>isError: true</code>, which means the tool was called but its execution failed:</p>
+                        <div class="cb"><pre><code>{
+  "jsonrpc": "2.0",
+  "id": 9,
+  "error": {
+    "code": -32601,
+    "message": "Method not found"
+  }
+}</code></pre></div>
                         </div>
                     </div>
                 </details>
