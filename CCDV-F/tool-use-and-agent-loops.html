@@ -1006,7 +1006,7 @@ that depend on earlier results or mutate shared state.</code></pre></div>
                         </table></div>
                         <p>The ordinary client-tool loop repeats while <code>stop_reason == "tool_use"</code>. Other stop reasons leave that loop, but they do not all mean a successful final answer. Handle each reason explicitly.</p>
                         <h3>SDK Tool Runner versus a manual loop</h3>
-                        <p>The Anthropic SDK Tool Runner can manage repeated API calls, tool dispatch, and tool-result formatting for supported custom tools. Prefer it for common tool-agent workflows. Use a manual loop when you need custom scheduling, concurrency policies, audit controls, approval gates, or special stop-reason handling. Tool Runner is beta; check language- and version-specific behavior, including whether it resumes <code>pause_turn</code>.</p>
+                        <p>The Anthropic SDK Tool Runner manages repeated API calls, tool dispatch, and tool-result formatting for supported custom tools. It is the recommended starting point for most custom-tool agents. It yields each assistant message before executing tools, so you can inspect calls, gate side effects, modify results, or take over message history when needed. Use a manual loop when you need a fundamentally different scheduler or execution architecture. Tool Runner is beta; check language- and version-specific behavior and its documented handling of server-tool pauses.</p>
                         <h3>Programmatic tool calling</h3>
                         <p>Programmatic tool calling is different from ordinary parallel direct calls. It lets Claude call tools from code running in Anthropic's code-execution environment, so it can orchestrate multiple calls, loops, and conditional logic without a separate model turn for every intermediate operation. Tool definitions use <code>allowed_callers</code>; the response identifies the caller. This feature has compatibility constraints: for example, programmatic calling cannot be combined with <code>strict: true</code>, forced <code>tool_choice</code>, or <code>disable_parallel_tool_use: true</code>. Consult its dedicated documentation before using it.</p>
                         <h3>Tool-result content types</h3>
@@ -1239,6 +1239,7 @@ while True:
                             <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls" target="_blank" rel="noopener">Handle tool calls and results</a></li>
                             <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner" target="_blank" rel="noopener">SDK Tool Runner</a></li>
                             <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling" target="_blank" rel="noopener">Programmatic tool calling</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons" target="_blank" rel="noopener">Handling stop reasons</a></li>
                             <li><a href="https://platform.claude.com/docs/en/build-with-claude/thinking" target="_blank" rel="noopener">Thinking with tool use</a></li>
                         </ul>
                     </div>
