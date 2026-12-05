@@ -55,3 +55,12 @@ Open `CCDV-F/index.html` in a browser. The pages are self-contained HTML documen
 - [Claude API errors and retries](https://platform.claude.com/docs/en/api/errors)
 - [Claude Code documentation](https://code.claude.com/docs/en/overview)
 - [Model Context Protocol specification](https://modelcontextprotocol.io/specification/)
+
+
+## Claude Certified Developer – Professional (CCDV-P)
+
+A separate Professional-level study path is available under [`CCDV-P/`](./CCDV-P/). Start with the [CCDV-P overview](./CCDV-P/index.html), study the eight blueprint-aligned domain guides, and complete the [70-question, 120-minute practice exam](./CCDV-P/mock-exam.html).
+
+The CCDV-P material is original preparation content aligned to the **Claude Certified Developer – Professional Exam Guide, Version 1.0 (November 2026)**. It covers all eight domains: agent architecture (17%), production integration and grounding (20%), observability (12%), debugging and incidents (10%), evaluation engineering (12%), cost and latency (8%), runtime security (11%), and agent fleet operations (10%).
+
+The practice exam is a learning aid, not official exam content or an official scaled-score predictor. Confirm current API, SDK, platform, model, pricing, retention, and MCP details in primary documentation before production use.
