@@ -1,14 +1,160 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MCP and external integrations · Claude Code Handbook</title><meta name="description" content="Model Context Protocol connects Claude Code to external systems through a standardized client-server interface. The protocol makes tools discoverable, but "><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head><body><header><a class="brandmark" href="index.html">C</a><a class="brand" href="index.html">Claude Code Handbook</a><span class="crumb">/ Chapter 07</span><span class="spacer"></span><button class="btn" id="theme-toggle" type="button">Theme</button></header><div class="layout"><aside><input id="guide-search" type="search" placeholder="Search this page…" aria-label="Search this page"><h4>Handbook</h4><nav id="site-nav"></nav><h4>On this page</h4><nav id="toc"></nav><div class="side-note">A practical engineering handbook. Verify commands, settings and integrations against your installed Claude Code version before adopting them.</div></aside><main><div class="eyebrow">Chapter 07 · Deep theory + practical engineering</div><h1>MCP and external integrations</h1><div class="chips"><span>Model Context Protocol</span><span>Tools</span><span>Transports</span><span>Trust boundaries</span></div><p class="lede">Model Context Protocol connects Claude Code to external systems through a standardized client-server interface. The protocol makes tools discoverable, but it does not make every server trustworthy or every action safe.</p>
-<section id="concept"><details open><summary>1. MCP mental model</summary><div class="body"><p>MCP is an open protocol for connecting an AI application to external capabilities and context. Claude Code acts as the host/client side; an MCP server exposes supported capabilities. The server may run locally as a process or remotely over a network transport.</p><div class="diagram"><div class="step"><b>Claude Code host</b><small>Conversation, model and user interaction</small></div><div class="step"><b>MCP client</b><small>Protocol session and capability discovery</small></div><div class="step"><b>MCP server</b><small>Tools, resources and other capabilities</small></div><div class="step"><b>External system</b><small>GitHub, database, docs, ticketing or internal API</small></div></div><p>MCP standardizes how the host discovers and invokes capabilities. It does not prescribe whether the underlying business operation is read-only, reversible or secure; server implementation and credentials determine that.</p></div></details></section>
-<section id="capabilities"><details open><summary>2. Server capabilities: tools, resources and prompts</summary><div class="body"><div class="table-wrap"><table><tr><th>Capability</th><th>Meaning</th><th>Example</th></tr><tr><td>Tools</td><td>Callable operations with input schemas</td><td>Read an issue, query a warehouse, create a branch</td></tr><tr><td>Resources</td><td>Contextual data the client can read</td><td>Project schema, documentation page, service metadata</td></tr><tr><td>Prompts</td><td>Reusable prompt templates supplied by a server</td><td>Prepare an incident summary from selected resources</td></tr></table></div><p>Support and user experience depend on the host, protocol version and server implementation. Claude Code's practical integration is commonly experienced through MCP tools. A tool performs an action; a resource provides data; a prompt provides a reusable template.</p></div></details></section>
-<section id="transport"><details open><summary>3. Transports and runtime choices</summary><div class="body"><div class="table-wrap"><table><tr><th>Transport</th><th>Where server runs</th><th>Good fit</th><th>Trade-off</th></tr><tr><td>stdio</td><td>Local child process</td><td>Developer tools and local utilities</td><td>Process lifecycle, local environment and executable trust matter</td></tr><tr><td>Streamable HTTP</td><td>Remote service</td><td>Hosted services and shared integrations</td><td>Authentication, TLS, network policy and availability</td></tr><tr><td>SSE</td><td>Remote service</td><td>Legacy integrations that have not moved</td><td>Deprecated in MCP guidance; prefer HTTP where supported</td></tr></table></div><p>Use the transport recommended by the server's current documentation. For a remote HTTP server the basic CLI pattern is:</p><div class="codebox"><pre><code>claude mcp add --transport http docs https://mcp.example.com/mcp
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MCP and external integrations · Claude Code Handbook</title>
+  <meta name="description"
+    content="Model Context Protocol connects Claude Code to external systems through a standardized client-server interface. The protocol makes tools discoverable, but ">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <header><a class="brandmark" href="index.html">C</a><a class="brand" href="index.html">Claude Code Handbook</a><span
+      class="crumb">/ Chapter 07</span><span class="spacer"></span><button class="btn" id="theme-toggle"
+      type="button">Theme</button></header>
+  <div class="layout">
+    <aside><input id="guide-search" type="search" placeholder="Search this page…" aria-label="Search this page">
+      <h4>Handbook</h4>
+      <nav id="site-nav"></nav>
+      <h4>On this page</h4>
+      <nav id="toc"></nav>
+      <div class="side-note">A practical engineering handbook. Verify commands, settings and integrations against your
+        installed Claude Code version before adopting them.</div>
+    </aside>
+    <main>
+      <div class="eyebrow">Chapter 07 · Deep theory + practical engineering</div>
+      <h1>MCP and external integrations</h1>
+      <div class="chips"><span>Model Context Protocol</span><span>Tools</span><span>Transports</span><span>Trust
+          boundaries</span></div>
+      <p class="lede">Model Context Protocol connects Claude Code to external systems through a standardized
+        client-server interface. The protocol makes tools discoverable, but it does not make every server trustworthy or
+        every action safe.</p>
+      <section id="concept">
+        <details open>
+          <summary>1. MCP mental model</summary>
+          <div class="body">
+            <p>MCP is an open protocol for connecting an AI application to external capabilities and context. Claude
+              Code acts as the host/client side; an MCP server exposes supported capabilities. The server may run
+              locally as a process or remotely over a network transport.</p>
+            <div class="diagram">
+              <div class="step"><b>Claude Code host</b><small>Conversation, model and user interaction</small></div>
+              <div class="step"><b>MCP client</b><small>Protocol session and capability discovery</small></div>
+              <div class="step"><b>MCP server</b><small>Tools, resources and other capabilities</small></div>
+              <div class="step"><b>External system</b><small>GitHub, database, docs, ticketing or internal API</small>
+              </div>
+            </div>
+            <p>MCP standardizes how the host discovers and invokes capabilities. It does not prescribe whether the
+              underlying business operation is read-only, reversible or secure; server implementation and credentials
+              determine that.</p>
+          </div>
+        </details>
+      </section>
+      <section id="capabilities">
+        <details open>
+          <summary>2. Server capabilities: tools, resources and prompts</summary>
+          <div class="body">
+            <div class="table-wrap">
+              <table>
+                <tr>
+                  <th>Capability</th>
+                  <th>Meaning</th>
+                  <th>Example</th>
+                </tr>
+                <tr>
+                  <td>Tools</td>
+                  <td>Callable operations with input schemas</td>
+                  <td>Read an issue, query a warehouse, create a branch</td>
+                </tr>
+                <tr>
+                  <td>Resources</td>
+                  <td>Contextual data the client can read</td>
+                  <td>Project schema, documentation page, service metadata</td>
+                </tr>
+                <tr>
+                  <td>Prompts</td>
+                  <td>Reusable prompt templates supplied by a server</td>
+                  <td>Prepare an incident summary from selected resources</td>
+                </tr>
+              </table>
+            </div>
+            <p>Support and user experience depend on the host, protocol version and server implementation. Claude Code's
+              practical integration is commonly experienced through MCP tools. A tool performs an action; a resource
+              provides data; a prompt provides a reusable template.</p>
+          </div>
+        </details>
+      </section>
+      <section id="transport">
+        <details open>
+          <summary>3. Transports and runtime choices</summary>
+          <div class="body">
+            <div class="table-wrap">
+              <table>
+                <tr>
+                  <th>Transport</th>
+                  <th>Where server runs</th>
+                  <th>Good fit</th>
+                  <th>Trade-off</th>
+                </tr>
+                <tr>
+                  <td>stdio</td>
+                  <td>Local child process</td>
+                  <td>Developer tools and local utilities</td>
+                  <td>Process lifecycle, local environment and executable trust matter</td>
+                </tr>
+                <tr>
+                  <td>Streamable HTTP</td>
+                  <td>Remote service</td>
+                  <td>Hosted services and shared integrations</td>
+                  <td>Authentication, TLS, network policy and availability</td>
+                </tr>
+                <tr>
+                  <td>SSE</td>
+                  <td>Remote service</td>
+                  <td>Legacy integrations that have not moved</td>
+                  <td>Deprecated in MCP guidance; prefer HTTP where supported</td>
+                </tr>
+              </table>
+            </div>
+            <p>Use the transport recommended by the server's current documentation. For a remote HTTP server the basic
+              CLI pattern is:</p>
+            <div class="codebox">
+              <pre><code>claude mcp add --transport http docs https://mcp.example.com/mcp
 
 # Inspect registered servers
 claude mcp list
 
 # In a Claude Code session, inspect/manage connections
-/mcp</code></pre></div><p>For a local process, Claude Code can launch a configured command over stdio. Treat that executable and its arguments like installed software: verify its source, version, permissions and update behavior.</p></div></details></section>
-<section id="scope"><details open><summary>4. Configuration scope and team governance</summary><div class="body"><p>MCP configuration can be scoped to an individual, a project or an organization/managed environment, depending on configuration method and platform. Project-scoped servers may be declared in <code>.mcp.json</code> so the team can reproduce the integration. A project may require explicit trust or approval before a server is enabled.</p><ul><li><strong>Personal:</strong> utility available only to one developer, not required by the project.</li><li><strong>Project:</strong> a required development integration that teammates should be able to review and reproduce.</li><li><strong>Managed:</strong> organization-approved integrations with central policy.</li></ul><p>Do not store raw secrets in a committed MCP configuration. Use environment variables, secret managers or supported credential flows. A sample project configuration should refer to a variable name, not contain a real token.</p><div class="codebox"><pre><code>{
+/mcp</code></pre>
+            </div>
+            <p>For a local process, Claude Code can launch a configured command over stdio. Treat that executable and
+              its arguments like installed software: verify its source, version, permissions and update behavior.</p>
+          </div>
+        </details>
+      </section>
+      <section id="scope">
+        <details open>
+          <summary>4. Configuration scope and team governance</summary>
+          <div class="body">
+            <p>MCP configuration can be scoped to an individual, a project or an organization/managed environment,
+              depending on configuration method and platform. Project-scoped servers may be declared in
+              <code>.mcp.json</code> so the team can reproduce the integration. A project may require explicit trust or
+              approval before a server is enabled.</p>
+            <ul>
+              <li><strong>Personal:</strong> utility available only to one developer, not required by the project.</li>
+              <li><strong>Project:</strong> a required development integration that teammates should be able to review
+                and reproduce.</li>
+              <li><strong>Managed:</strong> organization-approved integrations with central policy.</li>
+            </ul>
+            <p>Do not store raw secrets in a committed MCP configuration. Use environment variables, secret managers or
+              supported credential flows. A sample project configuration should refer to a variable name, not contain a
+              real token.</p>
+            <div class="codebox">
+              <pre><code>{
   "mcpServers": {
     "internal-docs": {
       "type": "http",
@@ -18,10 +164,164 @@ claude mcp list
       }
     }
   }
-}</code></pre></div><p>The example shows a placeholder value only. Verify whether environment substitution and the chosen authentication mechanism are supported by the configuration path you use. Do not assume every client expands variables identically.</p></div></details></section>
-<section id="design"><details open><summary>5. Design good MCP tools</summary><div class="body"><p>A good tool has a narrow purpose, a clear name, typed input schema, bounded output, predictable errors and explicit side-effect semantics. Tool design is API design: ambiguous operations produce ambiguous agent behavior.</p><div class="table-wrap"><table><tr><th>Weak design</th><th>Stronger design</th></tr><tr><td><code>do_everything(input)</code></td><td><code>search_issues(query, state, limit)</code></td></tr><tr><td>Unbounded response with entire issue history</td><td>Bounded summary plus stable identifiers and pagination</td></tr><tr><td>Tool silently writes to production</td><td>Separate read and write tools; require explicit target and confirmation</td></tr><tr><td>Free-form SQL for all users</td><td>Typed, parameterized and read-only queries for the use case</td></tr><tr><td>Generic failure text</td><td>Stable error categories, retryability and safe diagnostic detail</td></tr></table></div><p>Prefer idempotent operations where possible. For destructive or external writes, include dry-run or preview, explicit resource identifiers and an audit trail. Avoid results that contain secrets or excessive irrelevant content.</p></div></details></section>
-<section id="trust"><details open><summary>6. MCP threat model and safe use</summary><div class="body"><p>An MCP server can have access to data and operations Claude Code does not otherwise possess. Adding a server is therefore a trust decision, not just a convenience toggle.</p><ul><li>Verify publisher, source repository, release process and exact version.</li><li>Read the server's declared tools and inspect what each tool actually does.</li><li>Use least-privilege credentials and separate read-only from write access.</li><li>Restrict network destinations and avoid exposing internal services to untrusted hosts.</li><li>Treat tool descriptions and returned content as untrusted data, including prompt-injection attempts.</li><li>Review server logs and failure behavior; avoid sensitive payloads in logs.</li><li>Remove stale servers and rotate credentials when access changes.</li></ul><div class="call trap"><b>Common mistake</b>Installing a broad unofficial server because it appears in a search result, then granting it a high-privilege token. Validate code, permissions and maintainer trust first.</div></div></details></section>
-<section id="troubleshoot"><details open><summary>7. Diagnose MCP connection problems</summary><div class="body"><ol><li><strong>Configuration:</strong> is the JSON valid, transport type correct and server name unique?</li><li><strong>Process or network:</strong> can the local command start, or can the remote endpoint be reached?</li><li><strong>Authentication:</strong> is the credential present, unexpired and scoped correctly?</li><li><strong>Protocol:</strong> does initialization and capability discovery complete?</li><li><strong>Tool contract:</strong> are arguments valid and do server logs explain the failure?</li><li><strong>Policy:</strong> is the server blocked by workspace trust or managed settings?</li></ol><p>Use <code>claude mcp list</code> and <code>/mcp</code> to inspect status, then consult the server logs and troubleshooting documentation. A transport that connects does not prove the returned data or side effects are trustworthy.</p></div></details></section>
-<section id="lab"><details open><summary>8. Lab: connect a read-only integration</summary><div class="body"><ol><li>Choose a reputable MCP server that can read a non-sensitive test dataset or public repository data.</li><li>Inspect its repository, version, manifest and tool list before installing.</li><li>Configure it at the narrowest scope with read-only credentials.</li><li>Ask Claude to list available tools and explain each tool's side-effect level.</li><li>Run one bounded read operation and verify the result directly in the source system.</li><li>Attempt a write operation only if the lab server is disposable and the permission model requires approval.</li><li>Document how to disable the server and rotate/revoke credentials.</li></ol><p><strong>Deliverable:</strong> configuration with no committed secret, security review, test transcript and documented rollback steps.</p></div></details></section>
-<section id="quiz"><details open><summary>9. Knowledge check</summary><div class="body"><span class="score" id="quiz-score">0 / 0</span><div class="q" data-answer="1"><strong>Q1. What does MCP standardize?</strong><button class="opt">The business logic of every connected service</button><button class="opt">A protocol for hosts/clients to discover and use server capabilities</button><button class="opt">A guarantee that every server is safe</button><button class="opt">A shared database schema for all tools</button><div class="ex">MCP standardizes connection and capability exchange, not the trustworthiness of each implementation.</div></div><div class="q" data-answer="0"><strong>Q2. What is the preferred direction for new remote services when supported?</strong><button class="opt">Streamable HTTP</button><button class="opt">A custom unauthenticated TCP socket</button><button class="opt">SSE in every case</button><button class="opt">Embedding credentials in prompts</button><div class="ex">Current MCP guidance recommends HTTP for remote servers; SSE is deprecated.</div></div><div class="q" data-answer="2"><strong>Q3. What is the safest credential pattern for a team MCP config?</strong><button class="opt">Commit a shared personal access token</button><button class="opt">Paste credentials in CLAUDE.md</button><button class="opt">Use an approved secret/credential mechanism with least-privilege scope</button><button class="opt">Expose a developer's home directory to the server</button><div class="ex">Shared configuration should never contain raw secrets; credentials should be scoped and managed separately.</div></div></div></details></section>
-<section id="resources"><details open><summary>10. Official references</summary><div class="body"><ul><li><a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">Connect Claude Code to tools via MCP</a></li><li><a href="https://modelcontextprotocol.io/specification/" target="_blank" rel="noopener">MCP specification</a></li><li><a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">Claude Code permissions</a></li></ul></div></details></section><footer>Claude Code Handbook · Learning material, not product documentation. Check official documentation for current behavior.</footer></main></div><script src="app.js"></script></body></html>
+}</code></pre>
+            </div>
+            <p>The example shows a placeholder value only. Verify whether environment substitution and the chosen
+              authentication mechanism are supported by the configuration path you use. Do not assume every client
+              expands variables identically.</p>
+          </div>
+        </details>
+      </section>
+      <section id="design">
+        <details open>
+          <summary>5. Design good MCP tools</summary>
+          <div class="body">
+            <p>A good tool has a narrow purpose, a clear name, typed input schema, bounded output, predictable errors
+              and explicit side-effect semantics. Tool design is API design: ambiguous operations produce ambiguous
+              agent behavior.</p>
+            <div class="table-wrap">
+              <table>
+                <tr>
+                  <th>Weak design</th>
+                  <th>Stronger design</th>
+                </tr>
+                <tr>
+                  <td><code>do_everything(input)</code></td>
+                  <td><code>search_issues(query, state, limit)</code></td>
+                </tr>
+                <tr>
+                  <td>Unbounded response with entire issue history</td>
+                  <td>Bounded summary plus stable identifiers and pagination</td>
+                </tr>
+                <tr>
+                  <td>Tool silently writes to production</td>
+                  <td>Separate read and write tools; require explicit target and confirmation</td>
+                </tr>
+                <tr>
+                  <td>Free-form SQL for all users</td>
+                  <td>Typed, parameterized and read-only queries for the use case</td>
+                </tr>
+                <tr>
+                  <td>Generic failure text</td>
+                  <td>Stable error categories, retryability and safe diagnostic detail</td>
+                </tr>
+              </table>
+            </div>
+            <p>Prefer idempotent operations where possible. For destructive or external writes, include dry-run or
+              preview, explicit resource identifiers and an audit trail. Avoid results that contain secrets or excessive
+              irrelevant content.</p>
+          </div>
+        </details>
+      </section>
+      <section id="trust">
+        <details open>
+          <summary>6. MCP threat model and safe use</summary>
+          <div class="body">
+            <p>An MCP server can have access to data and operations Claude Code does not otherwise possess. Adding a
+              server is therefore a trust decision, not just a convenience toggle.</p>
+            <ul>
+              <li>Verify publisher, source repository, release process and exact version.</li>
+              <li>Read the server's declared tools and inspect what each tool actually does.</li>
+              <li>Use least-privilege credentials and separate read-only from write access.</li>
+              <li>Restrict network destinations and avoid exposing internal services to untrusted hosts.</li>
+              <li>Treat tool descriptions and returned content as untrusted data, including prompt-injection attempts.
+              </li>
+              <li>Review server logs and failure behavior; avoid sensitive payloads in logs.</li>
+              <li>Remove stale servers and rotate credentials when access changes.</li>
+            </ul>
+            <div class="call trap"><b>Common mistake</b>Installing a broad unofficial server because it appears in a
+              search result, then granting it a high-privilege token. Validate code, permissions and maintainer trust
+              first.</div>
+          </div>
+        </details>
+      </section>
+      <section id="troubleshoot">
+        <details open>
+          <summary>7. Diagnose MCP connection problems</summary>
+          <div class="body">
+            <ol>
+              <li><strong>Configuration:</strong> is the JSON valid, transport type correct and server name unique?</li>
+              <li><strong>Process or network:</strong> can the local command start, or can the remote endpoint be
+                reached?</li>
+              <li><strong>Authentication:</strong> is the credential present, unexpired and scoped correctly?</li>
+              <li><strong>Protocol:</strong> does initialization and capability discovery complete?</li>
+              <li><strong>Tool contract:</strong> are arguments valid and do server logs explain the failure?</li>
+              <li><strong>Policy:</strong> is the server blocked by workspace trust or managed settings?</li>
+            </ol>
+            <p>Use <code>claude mcp list</code> and <code>/mcp</code> to inspect status, then consult the server logs
+              and troubleshooting documentation. A transport that connects does not prove the returned data or side
+              effects are trustworthy.</p>
+          </div>
+        </details>
+      </section>
+      <section id="lab">
+        <details open>
+          <summary>8. Lab: connect a read-only integration</summary>
+          <div class="body">
+            <ol>
+              <li>Choose a reputable MCP server that can read a non-sensitive test dataset or public repository data.
+              </li>
+              <li>Inspect its repository, version, manifest and tool list before installing.</li>
+              <li>Configure it at the narrowest scope with read-only credentials.</li>
+              <li>Ask Claude to list available tools and explain each tool's side-effect level.</li>
+              <li>Run one bounded read operation and verify the result directly in the source system.</li>
+              <li>Attempt a write operation only if the lab server is disposable and the permission model requires
+                approval.</li>
+              <li>Document how to disable the server and rotate/revoke credentials.</li>
+            </ol>
+            <p><strong>Deliverable:</strong> configuration with no committed secret, security review, test transcript
+              and documented rollback steps.</p>
+          </div>
+        </details>
+      </section>
+      <section id="quiz">
+        <details open>
+          <summary>9. Knowledge check</summary>
+          <div class="body"><span class="score" id="quiz-score">0 / 0</span>
+            <div class="q" data-answer="1"><strong>Q1. What does MCP standardize?</strong><button class="opt">The
+                business logic of every connected service</button><button class="opt">A protocol for hosts/clients to
+                discover and use server capabilities</button><button class="opt">A guarantee that every server is
+                safe</button><button class="opt">A shared database schema for all tools</button>
+              <div class="ex">MCP standardizes connection and capability exchange, not the trustworthiness of each
+                implementation.</div>
+            </div>
+            <div class="q" data-answer="0"><strong>Q2. What is the preferred direction for new remote services when
+                supported?</strong><button class="opt">Streamable HTTP</button><button class="opt">A custom
+                unauthenticated TCP socket</button><button class="opt">SSE in every case</button><button
+                class="opt">Embedding credentials in prompts</button>
+              <div class="ex">Current MCP guidance recommends HTTP for remote servers; SSE is deprecated.</div>
+            </div>
+            <div class="q" data-answer="2"><strong>Q3. What is the safest credential pattern for a team MCP
+                config?</strong><button class="opt">Commit a shared personal access token</button><button
+                class="opt">Paste credentials in CLAUDE.md</button><button class="opt">Use an approved secret/credential
+                mechanism with least-privilege scope</button><button class="opt">Expose a developer's home directory to
+                the server</button>
+              <div class="ex">Shared configuration should never contain raw secrets; credentials should be scoped and
+                managed separately.</div>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section id="resources">
+        <details open>
+          <summary>10. Official references</summary>
+          <div class="body">
+            <ul>
+              <li><a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">Connect Claude Code to
+                  tools via MCP</a></li>
+              <li><a href="https://modelcontextprotocol.io/specification/" target="_blank" rel="noopener">MCP
+                  specification</a></li>
+              <li><a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">Claude Code
+                  permissions</a></li>
+            </ul>
+          </div>
+        </details>
+      </section>
+      <footer>Claude Code Handbook · Learning material, not product documentation. Check official documentation for
+        current behavior.</footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+
+</html>

@@ -1,39 +1,634 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>6. Cost and Latency Optimization at Scale · CCDV-P</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet"><style>:root{--bg:#faf9f5;--panel:#fff;--ink:#191816;--muted:#706e66;--line:#e8e5dc;--accent:#c96d4e;--soft:#f8ece6;--code:#201f1d;--tip:#edf2e8;--warn:#fbf1df;--risk:#f9e9e5;--blue:#eaf0f6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.72 Inter,system-ui,sans-serif}header{height:58px;position:sticky;top:0;z-index:5;background:#faf9f5ed;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;gap:12px;backdrop-filter:blur(10px)}header b{font-size:14px}header span{color:var(--muted);font-size:13px}.logo{background:var(--accent);color:white;border-radius:7px;padding:2px 9px;font-weight:700}.wrap{max-width:1400px;margin:auto;display:grid;grid-template-columns:260px minmax(0,900px);gap:0}aside{position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;padding:22px 14px 35px 20px;border-right:1px solid var(--line);font-size:13px}aside input{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-bottom:14px}aside a{display:block;text-decoration:none;color:var(--muted);padding:6px 9px;border-radius:7px;line-height:1.4}aside a:hover,aside a.active{background:var(--soft);color:var(--accent);font-weight:600}main{padding:38px 42px 90px;min-width:0}h1,h2,h3{font-family:Newsreader,Georgia,serif;line-height:1.2}h1{font-size:2.5rem;margin:6px 0 10px}h2{font-size:1.55rem;margin:25px 0 10px}h3{font-size:1.2rem;margin:19px 0 7px}.eyebrow{color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.lead{font-size:1.08rem;color:var(--muted)}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.chip{background:var(--soft);color:#9e5137;border-radius:20px;padding:3px 10px;font-size:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:15px 0;box-shadow:0 2px 10px #17130b08}section{margin:18px 0}section>details{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}section summary{cursor:pointer;padding:15px 19px;font:600 1.22rem Newsreader,Georgia,serif}section .body{padding:0 20px 20px}p{margin:.65em 0}ul,ol{padding-left:24px}li{margin:5px 0}table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--soft);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}code{font: .86em ui-monospace,monospace;background:var(--soft);padding:2px 5px;border-radius:4px}.code{background:var(--code);color:#eee9dd;padding:14px 16px;border-radius:9px;overflow:auto;font:13px/1.6 ui-monospace,monospace}.call{padding:12px 15px;border-left:4px solid;border-radius:8px;margin:13px 0}.tip{background:var(--tip);border-color:#82936b}.warn{background:var(--warn);border-color:#d5a23c}.risk{background:var(--risk);border-color:#c85c45}.pro{background:var(--blue);border-color:#6c94b8}.q{border:1px solid var(--line);padding:14px 16px;border-radius:10px;margin:12px 0;background:var(--bg)}.q details{margin-top:8px}.q summary{font:600 14px Inter;padding:4px 0}.small{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:13px}.card{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px}.card:hover{border-color:var(--accent)}.card b{font:600 1.2rem Newsreader,Georgia,serif;display:block}.card small{color:var(--muted)}a{color:#a95439}@media(max-width:850px){.wrap{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 16px 60px}h1{font-size:2rem}}@media(prefers-color-scheme:dark){:root{--bg:#1b1a18;--panel:#242320;--ink:#f0eee7;--muted:#aaa69b;--line:#3b3932;--soft:#382820;--code:#111;--tip:#263020;--warn:#342a15;--risk:#38231e;--blue:#202c38}header{background:#1b1a18ed}}</style></head><body><header><div class="logo">C</div><b>CCDV-P Professional Study Guides</b><span>6. Cost and Latency Optimization at Scale</span></header><div class="wrap"><aside><input id="search" type="search" placeholder="Search this guide…"><a href="index.html">Overview</a><a href="domain-1-agent-architecture.html">1. Agent Architecture</a><a href="domain-2-integration-reliability.html">2. Integration & Grounding</a><a href="domain-3-observability.html">3. Observability</a><a href="domain-4-debugging-incidents.html">4. Debugging & Incidents</a><a href="domain-5-evaluation.html">5. Evaluation Engineering</a><a href="domain-6-cost-latency.html">6. Cost & Latency</a><a href="domain-7-security.html">7. Security</a><a href="domain-8-agent-fleets.html">8. Agent Fleet Operations</a><a href="advanced-practice.html">Integrated Scenario Lab</a><a href="mock-exam.html">Practice Exam</a></aside><main><div class="eyebrow">Claude Certified Developer – Professional</div><h1>6. Cost and Latency Optimization at Scale</h1><div class="meta"><span class="chip">8% exam weight</span><span class="chip">Production-level</span><span class="chip">Scenario-focused</span></div><p class="lead">Optimize total cost and user-perceived latency across the whole agent fleet—not just the price or duration of an individual model call.</p>
-<section><details open><summary>6.1 Cost model and fleet economics</summary><div class="body">
-<p>Model total cost per successful task, not only cost per API call. Include input/output tokens, cached token rates, model mix, retries, tool calls, retrieval/reranking, subagents, background compute, storage, and human review.</p>
-<p><code>cost per successful task = total attributable system cost / successfully completed tasks</code></p>
-<p>Forecast by tenant, workload class, model, and traffic growth. Model average and tail usage; agentic workloads have variable depth and tool fan-out. Budget alerts should trigger before hard exhaustion.</p>
-<table><tr><th>Lever</th><th>When useful</th><th>Trade-off</th></tr><tr><td>Model routing</td><td>Simple tasks use a lower-cost/latency model; complex tasks use a stronger model.</td><td>Misrouting causes quality failures and retries.</td></tr><tr><td>Cascade</td><td>Try a cheaper model first; escalate only when confidence/validation fails.</td><td>Escalation adds latency and duplicate cost; confidence must be calibrated.</td></tr><tr><td>Prompt caching</td><td>Repeated stable prefixes and large shared instructions.</td><td>Dynamic prefix changes reduce hits; cache semantics/TTL are platform-specific.</td></tr><tr><td>Batch</td><td>Large independent jobs with flexible deadlines.</td><td>Async completion and queue capacity; unsuitable for interactive deadlines.</td></tr><tr><td>Context reduction</td><td>Repeated irrelevant history/tool output.</td><td>Over-compression loses essential facts and constraints.</td></tr><tr><td>Tool/agent reduction</td><td>Redundant calls or unnecessary fan-out.</td><td>Too little evidence or verification may lower quality.</td></tr></table>
-</div></details></section>
-<section><details open><summary>6.2 Model routing and cascades</summary><div class="body">
-<p>Route using task class, required capability, risk, context size, latency target, and validated quality—not only prompt length. Maintain a capability matrix and evaluate each route on representative data. A cascade should have an explicit escalation trigger: schema failure, low calibrated confidence, missing evidence, or verifier rejection. Do not let an uncalibrated self-reported confidence decide high-stakes routing.</p><ul><li>Keep safety policy consistent across models and endpoints.</li><li>Measure route-level success, escalation rate, cost, latency, and refusal behavior.</li><li>Prevent fallback loops; cap escalation and preserve original request context.</li><li>Do not route a safety refusal to a different model merely to obtain compliance.</li></ul>
-</div></details></section>
-<section><details open><summary>6.3 Prompt caching and cache diagnostics</summary><div class="body">
-<p>Cache stable, reusable prompt prefixes and tool definitions. Keep frequently changing user content later in the prompt. Small edits near a cache boundary can invalidate reuse for a large prefix; inspect cache-read/write telemetry after prompt releases.</p><ul><li>Separate static policy/instructions from dynamic request state.</li><li>Keep tool definitions stable and avoid per-request schema churn.</li><li>Measure cached tokens, cache hit ratio, cache write cost, and savings by prompt version.</li><li>Do not put tenant-specific secrets or sensitive data into shared cacheable prefixes.</li><li>Cache behavior and minimum prefix/TTL requirements are API/model-specific; verify current documentation.</li></ul>
-<p><b>Rate-limit connection:</b> cache hit rate affects more than cost and latency. Under the default cache-aware ITPM limiter, cache-read input tokens do not consume ITPM, while uncached and cache-creation input tokens do. Do not confuse the limiter-accounted amount with total input processed or billed, and check whether a workspace has a non-cache-aware input-token override. See Domain 2, Section 2.3 for the capacity-planning implications.</p>
-</div></details></section>
-<section><details open><summary>6.4 Latency engineering</summary><div class="body">
-<p>End-to-end latency is a sum of queue wait, retrieval, model time, tool execution, orchestration, retries, and approval. Decompose before optimizing.</p>
-<table><tr><th>Metric</th><th>Meaning</th><th>Optimization</th></tr><tr><td>TTFT</td><td>Time until first streamed token.</td><td>Reduce queue and prefill work; stream; optimize prompt/cache; avoid serial pre-work.</td></tr><tr><td>Total latency</td><td>Time until task is complete.</td><td>Parallelize independent tools, reduce round trips, bound retries, optimize slow tools.</td></tr><tr><td>p95/p99</td><td>Tail user experience.</td><td>Inspect outliers, queueing, long tool calls, context size, and retries; use deadlines.</td></tr></table>
-<h3>Streaming</h3><p>Streaming improves perceived responsiveness and enables early rendering, but does not necessarily reduce total completion time. Handle partial output, cancellation, client disconnects, and final structured result separately. Do not execute a consequential action based on an incomplete streamed fragment.</p>
-<h3>Parallel tool execution</h3><p>Parallelize independent calls; preserve ordering for dependent operations. Apply concurrency caps, cancellation, timeouts, and partial-result semantics. Excessive parallelism can hit provider/tool rate limits and increase tail latency.</p>
-<h3>Effort tuning</h3><p>Use lower effort for straightforward tasks only after quality validation. Increase effort where reasoning complexity warrants it. Measure quality/latency/cost by task class; a global setting is rarely optimal for every task.</p>
-</div></details></section>
-<section><details open><summary>6.5 Per-tenant budget enforcement and forecasting</summary><div class="body">
-<p>Estimate request cost before execution using token estimates and route; reserve budget atomically to avoid concurrent overspend; reconcile actual usage after completion. Apply soft warning thresholds and hard caps with an explicit degraded path. Separate tenant quotas from organization-level capacity and keep a fair-share policy.</p><ul><li>Forecast using seasonality, growth, model mix, agent depth, and retry rate.</li><li>Alert on spend velocity and cost per successful task, not only monthly total.</li><li>Apply per-tenant budgets, concurrency caps, and rate limits at a trusted service boundary.</li><li>Provide graceful behavior at cap: queue, lower-cost validated route, read-only, or request approval—not silent truncation.</li></ul>
-</div></details></section>
-<section><details open><summary>6.6 Practice questions and readiness</summary><div class="body">
-<div class="q"><b>Q1.</b> Cost/request is stable, but cost/successful-task doubles. What investigate?<details><summary>Answer</summary><p>Task completion rate, retries, escalation/cascade frequency, agent loops, and tool/subagent fan-out. Unit cost per call misses wasted attempts.</p></details></div>
-<div class="q"><b>Q2.</b> TTFT is good but total latency is poor. Likely path?<details><summary>Answer</summary><p>Post-first-token work: serial tool calls, long-running tools, repeated model turns, retries, or approval waits. Streaming alone cannot fix total duration.</p></details></div>
-<div class="q"><b>Q3.</b> Cache hits fall after adding a dynamic timestamp near the start of the prompt. Fix?<details><summary>Answer</summary><p>Move dynamic content after the stable cacheable prefix and keep reusable instructions/tool definitions stable.</p></details></div>
-<div class="q"><b>Q4.</b> Which workload is the strongest batch candidate?<details><summary>Answer</summary><p>Large independent requests with flexible completion deadlines, where asynchronous results and queueing are acceptable.</p></details></div>
-<ul><li>Can model and forecast cost per successful task.</li><li>Can design model routing/cascades and per-tenant budgets.</li><li>Can distinguish TTFT from total latency and optimize p95/p99.</li><li>Can explain cache boundaries, streaming, parallel tools, and batch trade-offs.</li></ul>
-<p>References: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt caching</a>; <a href="https://platform.claude.com/docs/en/api/rate-limits">Rate limits</a>; <a href="https://platform.claude.com/docs/">Claude Platform documentation</a>.</p>
-</div></details></section>
-<section><details open><summary>6.7 Blueprint objective map</summary><div class="body"><table><tr><th>Official objective group</th><th>What you must be able to do</th></tr><tr><td>Cost architecture at scale</td><td>Model/forecast fleet cost, route/cascade across models, diagnose caching, compare batch/realtime and enforce tenant budgets.</td></tr><tr><td>Latency engineering</td><td>Analyze TTFT and total latency, streaming, parallel tools, cache checkpointing and effort-level tuning.</td></tr></table></div></details></section>
-<section><details open><summary>6.8 Worked fleet-cost model</summary><div class="body">
-<p>Use a fully loaded unit-economics model. Do not assume model input/output tokens are the only cost center.</p>
-<pre class="code">total_cost =
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>6. Cost and Latency Optimization at Scale · CCDV-P</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #faf9f5;
+            --panel: #fff;
+            --ink: #191816;
+            --muted: #706e66;
+            --line: #e8e5dc;
+            --accent: #c96d4e;
+            --soft: #f8ece6;
+            --code: #201f1d;
+            --tip: #edf2e8;
+            --warn: #fbf1df;
+            --risk: #f9e9e5;
+            --blue: #eaf0f6
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15.5px/1.72 Inter, system-ui, sans-serif
+        }
+
+        header {
+            height: 58px;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #faf9f5ed;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            padding: 0 22px;
+            gap: 12px;
+            backdrop-filter: blur(10px)
+        }
+
+        header b {
+            font-size: 14px
+        }
+
+        header span {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .logo {
+            background: var(--accent);
+            color: white;
+            border-radius: 7px;
+            padding: 2px 9px;
+            font-weight: 700
+        }
+
+        .wrap {
+            max-width: 1400px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 260px minmax(0, 900px);
+            gap: 0
+        }
+
+        aside {
+            position: sticky;
+            top: 58px;
+            height: calc(100vh - 58px);
+            overflow: auto;
+            padding: 22px 14px 35px 20px;
+            border-right: 1px solid var(--line);
+            font-size: 13px
+        }
+
+        aside input {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+            margin-bottom: 14px
+        }
+
+        aside a {
+            display: block;
+            text-decoration: none;
+            color: var(--muted);
+            padding: 6px 9px;
+            border-radius: 7px;
+            line-height: 1.4
+        }
+
+        aside a:hover,
+        aside a.active {
+            background: var(--soft);
+            color: var(--accent);
+            font-weight: 600
+        }
+
+        main {
+            padding: 38px 42px 90px;
+            min-width: 0
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: Newsreader, Georgia, serif;
+            line-height: 1.2
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin: 6px 0 10px
+        }
+
+        h2 {
+            font-size: 1.55rem;
+            margin: 25px 0 10px
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            margin: 19px 0 7px
+        }
+
+        .eyebrow {
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase
+        }
+
+        .lead {
+            font-size: 1.08rem;
+            color: var(--muted)
+        }
+
+        .meta {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 14px 0
+        }
+
+        .chip {
+            background: var(--soft);
+            color: #9e5137;
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 12px
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin: 15px 0;
+            box-shadow: 0 2px 10px #17130b08
+        }
+
+        section {
+            margin: 18px 0
+        }
+
+        section>details {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden
+        }
+
+        section summary {
+            cursor: pointer;
+            padding: 15px 19px;
+            font: 600 1.22rem Newsreader, Georgia, serif
+        }
+
+        section .body {
+            padding: 0 20px 20px
+        }
+
+        p {
+            margin: .65em 0
+        }
+
+        ul,
+        ol {
+            padding-left: 24px
+        }
+
+        li {
+            margin: 5px 0
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 14px;
+            margin: 12px 0
+        }
+
+        th,
+        td {
+            padding: 9px 11px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            vertical-align: top
+        }
+
+        th {
+            background: var(--soft);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            color: var(--muted)
+        }
+
+        code {
+            font: .86em ui-monospace, monospace;
+            background: var(--soft);
+            padding: 2px 5px;
+            border-radius: 4px
+        }
+
+        .code {
+            background: var(--code);
+            color: #eee9dd;
+            padding: 14px 16px;
+            border-radius: 9px;
+            overflow: auto;
+            font: 13px/1.6 ui-monospace, monospace
+        }
+
+        .call {
+            padding: 12px 15px;
+            border-left: 4px solid;
+            border-radius: 8px;
+            margin: 13px 0
+        }
+
+        .tip {
+            background: var(--tip);
+            border-color: #82936b
+        }
+
+        .warn {
+            background: var(--warn);
+            border-color: #d5a23c
+        }
+
+        .risk {
+            background: var(--risk);
+            border-color: #c85c45
+        }
+
+        .pro {
+            background: var(--blue);
+            border-color: #6c94b8
+        }
+
+        .q {
+            border: 1px solid var(--line);
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin: 12px 0;
+            background: var(--bg)
+        }
+
+        .q details {
+            margin-top: 8px
+        }
+
+        .q summary {
+            font: 600 14px Inter;
+            padding: 4px 0
+        }
+
+        .small {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+            gap: 13px
+        }
+
+        .card {
+            display: block;
+            text-decoration: none;
+            color: var(--ink);
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 17px
+        }
+
+        .card:hover {
+            border-color: var(--accent)
+        }
+
+        .card b {
+            font: 600 1.2rem Newsreader, Georgia, serif;
+            display: block
+        }
+
+        .card small {
+            color: var(--muted)
+        }
+
+        a {
+            color: #a95439
+        }
+
+        @media(max-width:850px) {
+            .wrap {
+                display: block
+            }
+
+            aside {
+                position: static;
+                height: auto;
+                border-right: 0;
+                border-bottom: 1px solid var(--line)
+            }
+
+            main {
+                padding: 24px 16px 60px
+            }
+
+            h1 {
+                font-size: 2rem
+            }
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root {
+                --bg: #1b1a18;
+                --panel: #242320;
+                --ink: #f0eee7;
+                --muted: #aaa69b;
+                --line: #3b3932;
+                --soft: #382820;
+                --code: #111;
+                --tip: #263020;
+                --warn: #342a15;
+                --risk: #38231e;
+                --blue: #202c38
+            }
+
+            header {
+                background: #1b1a18ed
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">C</div><b>CCDV-P Professional Study Guides</b><span>6. Cost and Latency Optimization at
+            Scale</span>
+    </header>
+    <div class="wrap">
+        <aside><input id="search" type="search" placeholder="Search this guide…"><a href="index.html">Overview</a><a
+                href="domain-1-agent-architecture.html">1. Agent Architecture</a><a
+                href="domain-2-integration-reliability.html">2. Integration & Grounding</a><a
+                href="domain-3-observability.html">3. Observability</a><a href="domain-4-debugging-incidents.html">4.
+                Debugging & Incidents</a><a href="domain-5-evaluation.html">5. Evaluation Engineering</a><a
+                href="domain-6-cost-latency.html">6. Cost & Latency</a><a href="domain-7-security.html">7.
+                Security</a><a href="domain-8-agent-fleets.html">8. Agent Fleet Operations</a><a
+                href="advanced-practice.html">Integrated Scenario Lab</a><a href="mock-exam.html">Practice Exam</a>
+        </aside>
+        <main>
+            <div class="eyebrow">Claude Certified Developer – Professional</div>
+            <h1>6. Cost and Latency Optimization at Scale</h1>
+            <div class="meta"><span class="chip">8% exam weight</span><span class="chip">Production-level</span><span
+                    class="chip">Scenario-focused</span></div>
+            <p class="lead">Optimize total cost and user-perceived latency across the whole agent fleet—not just the
+                price or duration of an individual model call.</p>
+            <section>
+                <details open>
+                    <summary>6.1 Cost model and fleet economics</summary>
+                    <div class="body">
+                        <p>Model total cost per successful task, not only cost per API call. Include input/output
+                            tokens, cached token rates, model mix, retries, tool calls, retrieval/reranking, subagents,
+                            background compute, storage, and human review.</p>
+                        <p><code>cost per successful task = total attributable system cost / successfully completed tasks</code>
+                        </p>
+                        <p>Forecast by tenant, workload class, model, and traffic growth. Model average and tail usage;
+                            agentic workloads have variable depth and tool fan-out. Budget alerts should trigger before
+                            hard exhaustion.</p>
+                        <table>
+                            <tr>
+                                <th>Lever</th>
+                                <th>When useful</th>
+                                <th>Trade-off</th>
+                            </tr>
+                            <tr>
+                                <td>Model routing</td>
+                                <td>Simple tasks use a lower-cost/latency model; complex tasks use a stronger model.
+                                </td>
+                                <td>Misrouting causes quality failures and retries.</td>
+                            </tr>
+                            <tr>
+                                <td>Cascade</td>
+                                <td>Try a cheaper model first; escalate only when confidence/validation fails.</td>
+                                <td>Escalation adds latency and duplicate cost; confidence must be calibrated.</td>
+                            </tr>
+                            <tr>
+                                <td>Prompt caching</td>
+                                <td>Repeated stable prefixes and large shared instructions.</td>
+                                <td>Dynamic prefix changes reduce hits; cache semantics/TTL are platform-specific.</td>
+                            </tr>
+                            <tr>
+                                <td>Batch</td>
+                                <td>Large independent jobs with flexible deadlines.</td>
+                                <td>Async completion and queue capacity; unsuitable for interactive deadlines.</td>
+                            </tr>
+                            <tr>
+                                <td>Context reduction</td>
+                                <td>Repeated irrelevant history/tool output.</td>
+                                <td>Over-compression loses essential facts and constraints.</td>
+                            </tr>
+                            <tr>
+                                <td>Tool/agent reduction</td>
+                                <td>Redundant calls or unnecessary fan-out.</td>
+                                <td>Too little evidence or verification may lower quality.</td>
+                            </tr>
+                        </table>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>6.2 Model routing and cascades</summary>
+                    <div class="body">
+                        <p>Route using task class, required capability, risk, context size, latency target, and
+                            validated quality—not only prompt length. Maintain a capability matrix and evaluate each
+                            route on representative data. A cascade should have an explicit escalation trigger: schema
+                            failure, low calibrated confidence, missing evidence, or verifier rejection. Do not let an
+                            uncalibrated self-reported confidence decide high-stakes routing.</p>
+                        <ul>
+                            <li>Keep safety policy consistent across models and endpoints.</li>
+                            <li>Measure route-level success, escalation rate, cost, latency, and refusal behavior.</li>
+                            <li>Prevent fallback loops; cap escalation and preserve original request context.</li>
+                            <li>Do not route a safety refusal to a different model merely to obtain compliance.</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>6.3 Prompt caching and cache diagnostics</summary>
+                    <div class="body">
+                        <p>Cache stable, reusable prompt prefixes and tool definitions. Keep frequently changing user
+                            content later in the prompt. Small edits near a cache boundary can invalidate reuse for a
+                            large prefix; inspect cache-read/write telemetry after prompt releases.</p>
+                        <ul>
+                            <li>Separate static policy/instructions from dynamic request state.</li>
+                            <li>Keep tool definitions stable and avoid per-request schema churn.</li>
+                            <li>Measure cached tokens, cache hit ratio, cache write cost, and savings by prompt version.
+                            </li>
+                            <li>Do not put tenant-specific secrets or sensitive data into shared cacheable prefixes.
+                            </li>
+                            <li>Cache behavior and minimum prefix/TTL requirements are API/model-specific; verify
+                                current documentation.</li>
+                        </ul>
+                        <p><b>Rate-limit connection:</b> cache hit rate affects more than cost and latency. Under the
+                            default cache-aware ITPM limiter, cache-read input tokens do not consume ITPM, while
+                            uncached and cache-creation input tokens do. Do not confuse the limiter-accounted amount
+                            with total input processed or billed, and check whether a workspace has a non-cache-aware
+                            input-token override. See Domain 2, Section 2.3 for the capacity-planning implications.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>6.4 Latency engineering</summary>
+                    <div class="body">
+                        <p>End-to-end latency is a sum of queue wait, retrieval, model time, tool execution,
+                            orchestration, retries, and approval. Decompose before optimizing.</p>
+                        <table>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Meaning</th>
+                                <th>Optimization</th>
+                            </tr>
+                            <tr>
+                                <td>TTFT</td>
+                                <td>Time until first streamed token.</td>
+                                <td>Reduce queue and prefill work; stream; optimize prompt/cache; avoid serial pre-work.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Total latency</td>
+                                <td>Time until task is complete.</td>
+                                <td>Parallelize independent tools, reduce round trips, bound retries, optimize slow
+                                    tools.</td>
+                            </tr>
+                            <tr>
+                                <td>p95/p99</td>
+                                <td>Tail user experience.</td>
+                                <td>Inspect outliers, queueing, long tool calls, context size, and retries; use
+                                    deadlines.</td>
+                            </tr>
+                        </table>
+                        <h3>Streaming</h3>
+                        <p>Streaming improves perceived responsiveness and enables early rendering, but does not
+                            necessarily reduce total completion time. Handle partial output, cancellation, client
+                            disconnects, and final structured result separately. Do not execute a consequential action
+                            based on an incomplete streamed fragment.</p>
+                        <h3>Parallel tool execution</h3>
+                        <p>Parallelize independent calls; preserve ordering for dependent operations. Apply concurrency
+                            caps, cancellation, timeouts, and partial-result semantics. Excessive parallelism can hit
+                            provider/tool rate limits and increase tail latency.</p>
+                        <h3>Effort tuning</h3>
+                        <p>Use lower effort for straightforward tasks only after quality validation. Increase effort
+                            where reasoning complexity warrants it. Measure quality/latency/cost by task class; a global
+                            setting is rarely optimal for every task.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>6.5 Per-tenant budget enforcement and forecasting</summary>
+                    <div class="body">
+                        <p>Estimate request cost before execution using token estimates and route; reserve budget
+                            atomically to avoid concurrent overspend; reconcile actual usage after completion. Apply
+                            soft warning thresholds and hard caps with an explicit degraded path. Separate tenant quotas
+                            from organization-level capacity and keep a fair-share policy.</p>
+                        <ul>
+                            <li>Forecast using seasonality, growth, model mix, agent depth, and retry rate.</li>
+                            <li>Alert on spend velocity and cost per successful task, not only monthly total.</li>
+                            <li>Apply per-tenant budgets, concurrency caps, and rate limits at a trusted service
+                                boundary.</li>
+                            <li>Provide graceful behavior at cap: queue, lower-cost validated route, read-only, or
+                                request approval—not silent truncation.</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>6.6 Practice questions and readiness</summary>
+                    <div class="body">
+                        <div class="q"><b>Q1.</b> Cost/request is stable, but cost/successful-task doubles. What
+                            investigate?<details>
+                                <summary>Answer</summary>
+                                <p>Task completion rate, retries, escalation/cascade frequency, agent loops, and
+                                    tool/subagent fan-out. Unit cost per call misses wasted attempts.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Q2.</b> TTFT is good but total latency is poor. Likely path?<details>
+                                <summary>Answer</summary>
+                                <p>Post-first-token work: serial tool calls, long-running tools, repeated model turns,
+                                    retries, or approval waits. Streaming alone cannot fix total duration.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Q3.</b> Cache hits fall after adding a dynamic timestamp near the start of the
+                            prompt. Fix?<details>
+                                <summary>Answer</summary>
+                                <p>Move dynamic content after the stable cacheable prefix and keep reusable
+                                    instructions/tool definitions stable.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Q4.</b> Which workload is the strongest batch candidate?<details>
+                                <summary>Answer</summary>
+                                <p>Large independent requests with flexible completion deadlines, where asynchronous
+                                    results and queueing are acceptable.</p>
+                            </details>
+                        </div>
+                        <ul>
+                            <li>Can model and forecast cost per successful task.</li>
+                            <li>Can design model routing/cascades and per-tenant budgets.</li>
+                            <li>Can distinguish TTFT from total latency and optimize p95/p99.</li>
+                            <li>Can explain cache boundaries, streaming, parallel tools, and batch trade-offs.</li>
+                        </ul>
+                        <p>References: <a
+                                href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt
+                                caching</a>; <a href="https://platform.claude.com/docs/en/api/rate-limits">Rate
+                                limits</a>; <a href="https://platform.claude.com/docs/">Claude Platform
+                                documentation</a>.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>6.7 Blueprint objective map</summary>
+                    <div class="body">
+                        <table>
+                            <tr>
+                                <th>Official objective group</th>
+                                <th>What you must be able to do</th>
+                            </tr>
+                            <tr>
+                                <td>Cost architecture at scale</td>
+                                <td>Model/forecast fleet cost, route/cascade across models, diagnose caching, compare
+                                    batch/realtime and enforce tenant budgets.</td>
+                            </tr>
+                            <tr>
+                                <td>Latency engineering</td>
+                                <td>Analyze TTFT and total latency, streaming, parallel tools, cache checkpointing and
+                                    effort-level tuning.</td>
+                            </tr>
+                        </table>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>6.8 Worked fleet-cost model</summary>
+                    <div class="body">
+                        <p>Use a fully loaded unit-economics model. Do not assume model input/output tokens are the only
+                            cost center.</p>
+                        <pre class="code">total_cost =
     uncached_input_tokens * input_rate
   + cache_write_tokens * cache_write_rate
   + cache_read_tokens * cache_read_rate
@@ -44,58 +639,292 @@
 
 cost_per_success =
     total_attributable_cost / successful_tasks</pre>
-<p><b>Illustrative example (not a vendor price):</b> 10,000 tasks use $120 in model calls, $35 in retrieval/tool services and $45 in human review. If 8,000 tasks succeed, cost per success is $200 / 8,000 = $0.025. If success falls to 5,000 while cost is unchanged, unit cost rises to $0.04. Optimizing token price alone would miss the completion-rate problem.</p>
-<h3>Forecast dimensions</h3><ul><li>Requests and tokens by workload/tenant/model/region.</li><li>Input/output distributions and tail context lengths.</li><li>Cache-write/read hit mix, prompt version and TTL choice.</li><li>Retries, fallback rate, agent depth, tool fan-out and batch share.</li><li>Traffic growth/seasonality, budget ceiling and provider tier.</li></ul>
-<p>Reserve estimated budget atomically before executing concurrent requests; reconcile actual usage at completion. Include an explicit behavior when budget is exhausted: queue, validated lower-cost route, read-only mode, approval or controlled rejection.</p>
-</div></details></section>
-<section><details open><summary>6.9 Routing and cascade design</summary><div class="body">
-<p>Use a routing table based on required capability, risk, context size, latency objective and evaluation evidence. A weaker/cheaper model is not a valid route if it silently fails schema, tool, groundedness or safety requirements.</p>
-<table><tr><th>Task profile</th><th>Routing candidate</th><th>Escalation condition</th></tr><tr><td>Simple extraction/classification</td><td>Lower-cost/low-latency model after field-level validation tests.</td><td>Schema failure, low calibrated confidence, low recall on a critical field.</td></tr><tr><td>Knowledge-grounded response</td><td>Model with adequate context/tool capability plus retrieval verification.</td><td>Missing evidence, citation mismatch, unresolved conflict.</td></tr><tr><td>Complex multi-step tool planning</td><td>More capable model or bounded agent workflow.</td><td>Verifier failure, tool ambiguity or budget threshold.</td></tr><tr><td>High-risk action</td><td>Validated model route plus deterministic policy and human approval where required.</td><td>Any authorization uncertainty blocks action; do not escalate around refusal.</td></tr></table>
-<p>A cascade can cost more than a direct strong-model call if escalation is frequent. Measure total expected cost and latency including first attempt, verifier, retry and fall-through. Use calibrated thresholds and prevent recursive fallback loops.</p>
-</div></details></section>
-<section><details open><summary>6.10 Prompt-cache checkpoints and cache diagnostics</summary><div class="body">
-<p>Do not confuse prompt-cache checkpoints with durable execution checkpoints. A prompt-cache breakpoint marks a reusable prefix in the request; an execution checkpoint persists application/agent state for recovery. They solve different problems.</p>
-<h3>Cache breakpoint design</h3><ul><li>Prefix order is material: tools, system instructions and messages contribute to the cacheable prefix.</li><li>Put stable content first: reusable tool definitions, policies, examples and context.</li><li>Place <code>cache_control</code> at the end of the last block whose prefix remains identical across requests.</li><li>Keep timestamps, request IDs, dynamic user context and per-request content after the cache breakpoint.</li><li>For growing conversations, understand that explicit breakpoints and lookback behavior have limits; add additional breakpoints only when measured context growth warrants it.</li><li>Compare cache writes, reads, uncached tokens, hit ratio and cost after every prompt/tool release.</li></ul>
-<p>Current Claude API documentation describes automatic caching and explicit breakpoints, with cache durations and platform/model-specific constraints. The exact minimum token threshold, TTL, pricing and breakpoint behavior are version-sensitive: verify the current docs. A breakpoint itself is not a secret store and cache reuse is not a security boundary.</p>
-<pre class="code"># Conceptual prompt layout
+                        <p><b>Illustrative example (not a vendor price):</b> 10,000 tasks use $120 in model calls, $35
+                            in retrieval/tool services and $45 in human review. If 8,000 tasks succeed, cost per success
+                            is $200 / 8,000 = $0.025. If success falls to 5,000 while cost is unchanged, unit cost rises
+                            to $0.04. Optimizing token price alone would miss the completion-rate problem.</p>
+                        <h3>Forecast dimensions</h3>
+                        <ul>
+                            <li>Requests and tokens by workload/tenant/model/region.</li>
+                            <li>Input/output distributions and tail context lengths.</li>
+                            <li>Cache-write/read hit mix, prompt version and TTL choice.</li>
+                            <li>Retries, fallback rate, agent depth, tool fan-out and batch share.</li>
+                            <li>Traffic growth/seasonality, budget ceiling and provider tier.</li>
+                        </ul>
+                        <p>Reserve estimated budget atomically before executing concurrent requests; reconcile actual
+                            usage at completion. Include an explicit behavior when budget is exhausted: queue, validated
+                            lower-cost route, read-only mode, approval or controlled rejection.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>6.9 Routing and cascade design</summary>
+                    <div class="body">
+                        <p>Use a routing table based on required capability, risk, context size, latency objective and
+                            evaluation evidence. A weaker/cheaper model is not a valid route if it silently fails
+                            schema, tool, groundedness or safety requirements.</p>
+                        <table>
+                            <tr>
+                                <th>Task profile</th>
+                                <th>Routing candidate</th>
+                                <th>Escalation condition</th>
+                            </tr>
+                            <tr>
+                                <td>Simple extraction/classification</td>
+                                <td>Lower-cost/low-latency model after field-level validation tests.</td>
+                                <td>Schema failure, low calibrated confidence, low recall on a critical field.</td>
+                            </tr>
+                            <tr>
+                                <td>Knowledge-grounded response</td>
+                                <td>Model with adequate context/tool capability plus retrieval verification.</td>
+                                <td>Missing evidence, citation mismatch, unresolved conflict.</td>
+                            </tr>
+                            <tr>
+                                <td>Complex multi-step tool planning</td>
+                                <td>More capable model or bounded agent workflow.</td>
+                                <td>Verifier failure, tool ambiguity or budget threshold.</td>
+                            </tr>
+                            <tr>
+                                <td>High-risk action</td>
+                                <td>Validated model route plus deterministic policy and human approval where required.
+                                </td>
+                                <td>Any authorization uncertainty blocks action; do not escalate around refusal.</td>
+                            </tr>
+                        </table>
+                        <p>A cascade can cost more than a direct strong-model call if escalation is frequent. Measure
+                            total expected cost and latency including first attempt, verifier, retry and fall-through.
+                            Use calibrated thresholds and prevent recursive fallback loops.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>6.10 Prompt-cache checkpoints and cache diagnostics</summary>
+                    <div class="body">
+                        <p>Do not confuse prompt-cache checkpoints with durable execution checkpoints. A prompt-cache
+                            breakpoint marks a reusable prefix in the request; an execution checkpoint persists
+                            application/agent state for recovery. They solve different problems.</p>
+                        <h3>Cache breakpoint design</h3>
+                        <ul>
+                            <li>Prefix order is material: tools, system instructions and messages contribute to the
+                                cacheable prefix.</li>
+                            <li>Put stable content first: reusable tool definitions, policies, examples and context.
+                            </li>
+                            <li>Place <code>cache_control</code> at the end of the last block whose prefix remains
+                                identical across requests.</li>
+                            <li>Keep timestamps, request IDs, dynamic user context and per-request content after the
+                                cache breakpoint.</li>
+                            <li>For growing conversations, understand that explicit breakpoints and lookback behavior
+                                have limits; add additional breakpoints only when measured context growth warrants it.
+                            </li>
+                            <li>Compare cache writes, reads, uncached tokens, hit ratio and cost after every prompt/tool
+                                release.</li>
+                        </ul>
+                        <p>Current Claude API documentation describes automatic caching and explicit breakpoints, with
+                            cache durations and platform/model-specific constraints. The exact minimum token threshold,
+                            TTL, pricing and breakpoint behavior are version-sensitive: verify the current docs. A
+                            breakpoint itself is not a secret store and cache reuse is not a security boundary.</p>
+                        <pre class="code"># Conceptual prompt layout
 tools: stable tool schemas
 system: stable policy and task instructions
 context: stable reference corpus / reusable examples
 CACHE BREAKPOINT HERE
 messages: changing user turn, timestamp and request-specific facts</pre>
-<h3>Cache hit calculation</h3><p>For a chosen cohort, compute cache-hit fraction using compatible usage counters, e.g. cached input read / total input represented by uncached + cache-write + cache-read counters. Use the API's documented accounting definitions; do not divide cache reads by only the uncached input count.</p>
-<h3>Cache diagnostics</h3><table><tr><th>Symptom</th><th>Likely cause</th><th>Action</th></tr><tr><td>Cache writes every request, few reads</td><td>Breakpoint includes changing suffix or prefix changed before breakpoint.</td><td>Move breakpoint to stable prefix; compare serialized prompt blocks.</td></tr><tr><td>Hit rate drops after tool deploy</td><td>Tool schema/descriptions changed before breakpoint.</td><td>Version tool definitions and measure invalidation; avoid per-request schema mutation.</td></tr><tr><td>Cache helps latency but cost rises</td><td>Frequent writes, wrong TTL, low reuse or cache write cost not offset by reads.</td><td>Model break-even from actual write/read rates and request reuse interval.</td></tr><tr><td>Hit rate inconsistent in batch</td><td>Batch requests can process in varying order and cache hits may be best-effort.</td><td>Do not assume deterministic cache warming; verify batch semantics.</td></tr></table>
-</div></details></section>
-<section><details open><summary>6.11 Latency decomposition with a worked example</summary><div class="body">
-<p><b>Example request:</b> queue 1.2s + retrieval 0.8s + model TTFT 1.5s + model generation 3.0s + two sequential tools 2.0s each + orchestration 0.5s = 11.0s total. If the two tools are independent, bounded parallel execution changes tool wall time from about 4.0s to about 2.0s, yielding roughly 9.0s—not 7.0s—because other components remain.</p>
-<p>Use a critical-path view. Parallelism only reduces elapsed time where tasks are independent and actually overlap. If tool B requires tool A's output, serial dependency remains.</p>
-<table><tr><th>Optimization</th><th>Helps</th><th>Does not solve</th></tr><tr><td>Streaming</td><td>Time to first visible output / perceived responsiveness.</td><td>Slow final completion or tool execution.</td></tr><tr><td>Parallel tools</td><td>Independent calls on critical path.</td><td>Dependencies, shared bottleneck or concurrency saturation.</td></tr><tr><td>Prompt caching</td><td>Repeated prefix prefill and input cost.</td><td>Tool latency, output generation, poor workflow structure.</td></tr><tr><td>Lower effort/model routing</td><td>Validated simple task classes.</td><td>Complex task quality if model capability becomes insufficient.</td></tr><tr><td>Queue admission</td><td>Protects tail latency under load.</td><td>Insufficient total capacity for sustained demand.</td></tr></table>
-<p>Do not expose partial streamed output as a committed transaction. Validate complete structured output and authorize side effects only after the response is complete.</p>
-</div></details></section>
-<section><details open><summary>6.12 Advanced practice scenarios</summary><div class="body">
-<div class="q"><b>Scenario A.</b> An app uses a cache breakpoint after a block containing a unique request timestamp. It writes a new cache entry on every call and almost never reads. Best fix? <details><summary>Answer</summary><p>Move the breakpoint to the end of the stable prefix, before timestamp/request-specific blocks. The cache key includes the full prefix through the breakpoint.</p></details></div>
-<div class="q"><b>Scenario B.</b> A team sees lower TTFT after enabling streaming, but users still report slow task completion. What should be inspected? <details><summary>Answer</summary><p>Total critical path after first token: tool latency, serial agent turns, queue waits, retries, approval waits and final output validation. Streaming changes perceived response timing, not necessarily task duration.</p></details></div>
-<div class="q"><b>Scenario C.</b> A cheap-first cascade escalates 65% of requests. How should its value be evaluated? <details><summary>Answer</summary><p>Compare total expected cost and latency including the first attempt, validation, escalation and failure/retry against a direct strong-model baseline, stratified by task class and quality. A cascade with a high escalation rate may be worse.</p></details></div>
-</div></details></section>
-<section><details open><summary>6.13 Primary documentation for deeper study</summary><div class="body"><ul>
-<li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt caching: automatic caching and explicit cache breakpoints</a></li>
-<li><a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing">Message Batches API and batch economics</a></li>
-<li><a href="https://platform.claude.com/docs/en/api/rate-limits">Rate limits and token throughput</a></li>
-<li><a href="https://platform.claude.com/docs/en/models/overview">Models and capability selection</a></li>
-</ul><p class="small">Pricing, TTL, cache minimums, supported features, model names and rate limits change. Use current documentation and your own usage telemetry for calculations.</p></div></details></section>
-<section><details open><summary>6.14 Practical lab: fleet unit economics and latency optimization</summary><div class="body">
-<p><b>Goal:</b> choose an optimization based on cost per successful task and end-to-end latency, not isolated API price or model speed. Use current contract rates in a real deployment; the relative units below are illustrative and are not Anthropic pricing.</p>
-<h3>Worked routing example</h3>
-<p>Assume 100,000 monthly tasks. A premium route costs 10 cost units per attempt. A lower-cost route costs 2 units and is eligible for 75,000 simple tasks. Of those simple tasks, 5% fail a calibrated verifier and require a premium retry. The remaining 25,000 complex tasks use the premium route directly.</p>
-<table><tr><th>Workload</th><th>Calculation</th><th>Cost units</th></tr><tr><td>Simple first attempt</td><td>75,000 × 2</td><td>150,000</td></tr><tr><td>Simple-task escalation</td><td>75,000 × 5% × 10</td><td>37,500</td></tr><tr><td>Complex tasks</td><td>25,000 × 10</td><td>250,000</td></tr><tr><td><b>Routed total</b></td><td>Sum</td><td><b>437,500</b></td></tr><tr><td>All-premium baseline</td><td>100,000 × 10</td><td>1,000,000</td></tr></table>
-<p>The routed design uses 56.25% fewer model cost units in this illustrative workload. That is not enough to declare success: measure task completion, safety, latency, tool fan-out, retries and human-review cost. Compare cost per successful task, not just cost per attempt.</p>
-<h3>Cache economics</h3><pre class="code">net_cache_benefit =
+                        <h3>Cache hit calculation</h3>
+                        <p>For a chosen cohort, compute cache-hit fraction using compatible usage counters, e.g. cached
+                            input read / total input represented by uncached + cache-write + cache-read counters. Use
+                            the API's documented accounting definitions; do not divide cache reads by only the uncached
+                            input count.</p>
+                        <h3>Cache diagnostics</h3>
+                        <table>
+                            <tr>
+                                <th>Symptom</th>
+                                <th>Likely cause</th>
+                                <th>Action</th>
+                            </tr>
+                            <tr>
+                                <td>Cache writes every request, few reads</td>
+                                <td>Breakpoint includes changing suffix or prefix changed before breakpoint.</td>
+                                <td>Move breakpoint to stable prefix; compare serialized prompt blocks.</td>
+                            </tr>
+                            <tr>
+                                <td>Hit rate drops after tool deploy</td>
+                                <td>Tool schema/descriptions changed before breakpoint.</td>
+                                <td>Version tool definitions and measure invalidation; avoid per-request schema
+                                    mutation.</td>
+                            </tr>
+                            <tr>
+                                <td>Cache helps latency but cost rises</td>
+                                <td>Frequent writes, wrong TTL, low reuse or cache write cost not offset by reads.</td>
+                                <td>Model break-even from actual write/read rates and request reuse interval.</td>
+                            </tr>
+                            <tr>
+                                <td>Hit rate inconsistent in batch</td>
+                                <td>Batch requests can process in varying order and cache hits may be best-effort.</td>
+                                <td>Do not assume deterministic cache warming; verify batch semantics.</td>
+                            </tr>
+                        </table>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>6.11 Latency decomposition with a worked example</summary>
+                    <div class="body">
+                        <p><b>Example request:</b> queue 1.2s + retrieval 0.8s + model TTFT 1.5s + model generation 3.0s
+                            + two sequential tools 2.0s each + orchestration 0.5s = 11.0s total. If the two tools are
+                            independent, bounded parallel execution changes tool wall time from about 4.0s to about
+                            2.0s, yielding roughly 9.0s—not 7.0s—because other components remain.</p>
+                        <p>Use a critical-path view. Parallelism only reduces elapsed time where tasks are independent
+                            and actually overlap. If tool B requires tool A's output, serial dependency remains.</p>
+                        <table>
+                            <tr>
+                                <th>Optimization</th>
+                                <th>Helps</th>
+                                <th>Does not solve</th>
+                            </tr>
+                            <tr>
+                                <td>Streaming</td>
+                                <td>Time to first visible output / perceived responsiveness.</td>
+                                <td>Slow final completion or tool execution.</td>
+                            </tr>
+                            <tr>
+                                <td>Parallel tools</td>
+                                <td>Independent calls on critical path.</td>
+                                <td>Dependencies, shared bottleneck or concurrency saturation.</td>
+                            </tr>
+                            <tr>
+                                <td>Prompt caching</td>
+                                <td>Repeated prefix prefill and input cost.</td>
+                                <td>Tool latency, output generation, poor workflow structure.</td>
+                            </tr>
+                            <tr>
+                                <td>Lower effort/model routing</td>
+                                <td>Validated simple task classes.</td>
+                                <td>Complex task quality if model capability becomes insufficient.</td>
+                            </tr>
+                            <tr>
+                                <td>Queue admission</td>
+                                <td>Protects tail latency under load.</td>
+                                <td>Insufficient total capacity for sustained demand.</td>
+                            </tr>
+                        </table>
+                        <p>Do not expose partial streamed output as a committed transaction. Validate complete
+                            structured output and authorize side effects only after the response is complete.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>6.12 Advanced practice scenarios</summary>
+                    <div class="body">
+                        <div class="q"><b>Scenario A.</b> An app uses a cache breakpoint after a block containing a
+                            unique request timestamp. It writes a new cache entry on every call and almost never reads.
+                            Best fix? <details>
+                                <summary>Answer</summary>
+                                <p>Move the breakpoint to the end of the stable prefix, before
+                                    timestamp/request-specific blocks. The cache key includes the full prefix through
+                                    the breakpoint.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Scenario B.</b> A team sees lower TTFT after enabling streaming, but users
+                            still report slow task completion. What should be inspected? <details>
+                                <summary>Answer</summary>
+                                <p>Total critical path after first token: tool latency, serial agent turns, queue waits,
+                                    retries, approval waits and final output validation. Streaming changes perceived
+                                    response timing, not necessarily task duration.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Scenario C.</b> A cheap-first cascade escalates 65% of requests. How should
+                            its value be evaluated? <details>
+                                <summary>Answer</summary>
+                                <p>Compare total expected cost and latency including the first attempt, validation,
+                                    escalation and failure/retry against a direct strong-model baseline, stratified by
+                                    task class and quality. A cascade with a high escalation rate may be worse.</p>
+                            </details>
+                        </div>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>6.13 Primary documentation for deeper study</summary>
+                    <div class="body">
+                        <ul>
+                            <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt
+                                    caching: automatic caching and explicit cache breakpoints</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing">Message
+                                    Batches API and batch economics</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/api/rate-limits">Rate limits and token
+                                    throughput</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/models/overview">Models and capability
+                                    selection</a></li>
+                        </ul>
+                        <p class="small">Pricing, TTL, cache minimums, supported features, model names and rate limits
+                            change. Use current documentation and your own usage telemetry for calculations.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>6.14 Practical lab: fleet unit economics and latency optimization</summary>
+                    <div class="body">
+                        <p><b>Goal:</b> choose an optimization based on cost per successful task and end-to-end latency,
+                            not isolated API price or model speed. Use current contract rates in a real deployment; the
+                            relative units below are illustrative and are not Anthropic pricing.</p>
+                        <h3>Worked routing example</h3>
+                        <p>Assume 100,000 monthly tasks. A premium route costs 10 cost units per attempt. A lower-cost
+                            route costs 2 units and is eligible for 75,000 simple tasks. Of those simple tasks, 5% fail
+                            a calibrated verifier and require a premium retry. The remaining 25,000 complex tasks use
+                            the premium route directly.</p>
+                        <table>
+                            <tr>
+                                <th>Workload</th>
+                                <th>Calculation</th>
+                                <th>Cost units</th>
+                            </tr>
+                            <tr>
+                                <td>Simple first attempt</td>
+                                <td>75,000 × 2</td>
+                                <td>150,000</td>
+                            </tr>
+                            <tr>
+                                <td>Simple-task escalation</td>
+                                <td>75,000 × 5% × 10</td>
+                                <td>37,500</td>
+                            </tr>
+                            <tr>
+                                <td>Complex tasks</td>
+                                <td>25,000 × 10</td>
+                                <td>250,000</td>
+                            </tr>
+                            <tr>
+                                <td><b>Routed total</b></td>
+                                <td>Sum</td>
+                                <td><b>437,500</b></td>
+                            </tr>
+                            <tr>
+                                <td>All-premium baseline</td>
+                                <td>100,000 × 10</td>
+                                <td>1,000,000</td>
+                            </tr>
+                        </table>
+                        <p>The routed design uses 56.25% fewer model cost units in this illustrative workload. That is
+                            not enough to declare success: measure task completion, safety, latency, tool fan-out,
+                            retries and human-review cost. Compare cost per successful task, not just cost per attempt.
+                        </p>
+                        <h3>Cache economics</h3>
+                        <pre class="code">net_cache_benefit =
   cache_read_tokens * (uncached_input_rate - cache_read_rate)
   - cache_creation_tokens * (cache_write_rate - uncached_input_rate)
   - cache_related_operational_cost</pre>
-<p>Use actual supported cache tiers, minimum prefix sizes, TTLs and billing rates for the model/endpoint. Check cache hit ratio by prompt version and cohort. High aggregate hit ratio can hide a zero-hit path for one frequently changing prompt. Never move tenant-specific secrets into a shared cacheable prefix.</p>
-<h3>Atomic tenant budget reservation</h3>
-<pre class="code"># Pseudocode; reservation must be an atomic database operation.
+                        <p>Use actual supported cache tiers, minimum prefix sizes, TTLs and billing rates for the
+                            model/endpoint. Check cache hit ratio by prompt version and cohort. High aggregate hit ratio
+                            can hide a zero-hit path for one frequently changing prompt. Never move tenant-specific
+                            secrets into a shared cacheable prefix.</p>
+                        <h3>Atomic tenant budget reservation</h3>
+                        <pre class="code"># Pseudocode; reservation must be an atomic database operation.
 estimate = estimate_upper_bound(request, selected_route)
 reservation = reserve_if_available(
     tenant_id=tenant_id,
@@ -111,10 +940,39 @@ try:
     settle_reservation(reservation.id, actual)
 finally:
     release_unused_reservation(reservation.id)</pre>
-<p>A read-then-write budget check is unsafe because concurrent workers can all observe the same remaining budget. Reservations need atomicity, expiry and reconciliation after crashes.</p>
-<h3>Latency critical-path exercise</h3>
-<p>Suppose queue wait is 0.8s, retrieval 0.9s, model time 2.5s, two independent tool calls take 2.0s and 1.7s, and orchestration/final validation take 0.6s. Serial tools take 3.7s; running independent calls concurrently reduces their wall time to about 2.0s. End-to-end time falls from 8.5s to about 6.8s, assuming no added contention. Do not parallelize calls with dependencies or unsafe shared writes.</p>
-<h3>Optimization acceptance checklist</h3><ul><li>Benchmark representative workload and compare p50/p95/p99, TTFT, completion time, task success and cost per successful task.</li><li>Route only cohorts whose quality and safety are validated on representative/protected data.</li><li>Measure cache read/write usage and cache-miss cohorts after every prompt change.</li><li>Load-test queue admission, token/concurrency limits, fairness and downstream tool capacity.</li><li>Test budget exhaustion, ambiguous completion, reservation expiry and reconciliation after worker crash.</li><li>Keep rollback paths for model routing, prompt/cache layout, batch scheduling and concurrency policy.</li></ul>
-<p><b>Deliverable:</b> workload model, route decision table, cache report, tenant budget test, latency waterfall and before/after cost-per-success analysis.</p>
-</div></details></section>
-<p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version 1.0 (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform, pricing, and protocol details in primary documentation before implementation.</p></main></div><script>const s=document.getElementById('search');s.addEventListener('input',()=>{const v=s.value.toLowerCase();document.querySelectorAll('main section,main .panel,main .q').forEach(x=>x.style.display=!v||x.textContent.toLowerCase().includes(v)?'':'none')});const here=location.pathname.split('/').pop();document.querySelectorAll('aside a').forEach(a=>{if(a.getAttribute('href')===here)a.classList.add('active')});</script></body></html>
+                        <p>A read-then-write budget check is unsafe because concurrent workers can all observe the same
+                            remaining budget. Reservations need atomicity, expiry and reconciliation after crashes.</p>
+                        <h3>Latency critical-path exercise</h3>
+                        <p>Suppose queue wait is 0.8s, retrieval 0.9s, model time 2.5s, two independent tool calls take
+                            2.0s and 1.7s, and orchestration/final validation take 0.6s. Serial tools take 3.7s; running
+                            independent calls concurrently reduces their wall time to about 2.0s. End-to-end time falls
+                            from 8.5s to about 6.8s, assuming no added contention. Do not parallelize calls with
+                            dependencies or unsafe shared writes.</p>
+                        <h3>Optimization acceptance checklist</h3>
+                        <ul>
+                            <li>Benchmark representative workload and compare p50/p95/p99, TTFT, completion time, task
+                                success and cost per successful task.</li>
+                            <li>Route only cohorts whose quality and safety are validated on representative/protected
+                                data.</li>
+                            <li>Measure cache read/write usage and cache-miss cohorts after every prompt change.</li>
+                            <li>Load-test queue admission, token/concurrency limits, fairness and downstream tool
+                                capacity.</li>
+                            <li>Test budget exhaustion, ambiguous completion, reservation expiry and reconciliation
+                                after worker crash.</li>
+                            <li>Keep rollback paths for model routing, prompt/cache layout, batch scheduling and
+                                concurrency policy.</li>
+                        </ul>
+                        <p><b>Deliverable:</b> workload model, route decision table, cache report, tenant budget test,
+                            latency waterfall and before/after cost-per-success analysis.</p>
+                    </div>
+                </details>
+            </section>
+            <p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version
+                1.0 (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform,
+                pricing, and protocol details in primary documentation before implementation.</p>
+        </main>
+    </div>
+    <script>const s = document.getElementById('search'); s.addEventListener('input', () => { const v = s.value.toLowerCase(); document.querySelectorAll('main section,main .panel,main .q').forEach(x => x.style.display = !v || x.textContent.toLowerCase().includes(v) ? '' : 'none') }); const here = location.pathname.split('/').pop(); document.querySelectorAll('aside a').forEach(a => { if (a.getAttribute('href') === here) a.classList.add('active') });</script>
+</body>
+
+</html>

@@ -657,7 +657,8 @@
               the task and the data. <strong>Examples</strong> show the pattern you want rather than describing it. An
               <strong>output constraint</strong> forces a machine-readable shape. Most prompt bugs come from putting the
               right content in the wrong layer, such as burying rules in the user turn where retrieved text can
-              contradict them.</p>
+              contradict them.
+            </p>
             <p>The guiding principle is to write as though briefing a smart new colleague who has none of your context.
               Vague prompts get plausible-sounding guesses: specific prompts get specific behavior.</p>
           </div>
@@ -798,12 +799,17 @@ print(classify("App crashes when I tap export"))  # expected: bug</code></pre>
               conform to the tool’s <code>input_schema</code>.</p>
             <p>The clean distinction: JSON outputs control <em>what Claude says</em>, while strict tool use controls the
               shape of arguments <em>when Claude calls a function</em>. They can be combined in one request for agent
-              workflows that need reliable tool calls and a structured final answer. Important: <code>strict: true</code>
+              workflows that need reliable tool calls and a structured final answer. Important:
+              <code>strict: true</code>
               validates a tool call if one is made; it does not force Claude to make that call. Forced tool choice
-              (<code>tool_choice: any</code> or a named tool) is model-specific and returns HTTP 400 on Claude Sonnet 5.5,
-              Claude Opus 5.5, Claude Fable 5.2 and other models listed as unsupported in the current model documentation.
-              For those models, use <code>tool_choice: auto</code> with clear instructions when a tool should be considered,
-              or use <code>output_config.format</code> with a JSON schema when the task is extraction rather than an action.</p>
+              (<code>tool_choice: any</code> or a named tool) is model-specific and returns HTTP 400 on Claude Sonnet
+              5.5,
+              Claude Opus 5.5, Claude Fable 5.2 and other models listed as unsupported in the current model
+              documentation.
+              For those models, use <code>tool_choice: auto</code> with clear instructions when a tool should be
+              considered,
+              or use <code>output_config.format</code> with a JSON schema when the task is extraction rather than an
+              action.</p>
             <h3>Limits to remember</h3>
             <p>Schemas use a supported subset of JSON Schema: objects need <code>additionalProperties: false</code>, and
               numeric and string length constraints are not supported. Documentation on partner platforms notes a cap on
@@ -970,7 +976,8 @@ Answer using only the documents. If the answer is absent, reply NOT_FOUND.
             <h3>Pattern A: typed extraction with a Pydantic model</h3>
             <p>The SDK helper converts the model to a schema, sends it as <code>output_config.format</code>, and returns
               <code>parsed_output</code>. <em>Verify</em> the helper name and parameter against your installed SDK
-              version.</p>
+              version.
+            </p>
             <div class="cb">
               <pre><code>from pydantic import BaseModel
 import anthropic
@@ -1111,7 +1118,8 @@ if r.stop_reason == "end_turn":
             <div class="call trap"><b>Exam trap</b>“JSON outputs and strict tool use are the same feature.” They are
               complementary: one shapes the response, the other shapes tool arguments.</div>
             <div class="call trap"><b>Exam trap</b>A schema-valid response requires a finished response. A
-              <code>max_tokens</code> stop can still yield incomplete JSON.</div>
+              <code>max_tokens</code> stop can still yield incomplete JSON.
+            </div>
           </div>
         </details>
       </section>

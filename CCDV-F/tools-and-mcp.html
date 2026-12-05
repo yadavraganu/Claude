@@ -647,7 +647,8 @@
             <div class="call warn"><b>Verify before you rely on it</b>The MCP connector is a beta feature: the beta flag
                 (<code>mcp-client-2025-11-20</code>, replacing the deprecated <code>mcp-client-2025-04-04</code>), the
                 <code>mcp_toolset</code> shape and per-tool config options were checked against the connector docs (Dec
-                2026) but not run. FastMCP and SDK APIs also evolve: check their current docs.</div>
+                2026) but not run. FastMCP and SDK APIs also evolve: check their current docs.
+            </div>
 
             <section id="overview">
                 <details open>
@@ -811,7 +812,8 @@ handle({"invoice_id": "Acme Ltd"}, db)
                             templates). Two common transports: <strong>stdio</strong> (a local subprocess, ideal for
                             desktop and CLI clients) and <strong>HTTP</strong> (Streamable HTTP, with SSE still
                             supported, for remote and shared servers). Remote servers should authenticate, typically
-                            with OAuth bearer tokens, and should apply least privilege per token.</p>
+                            with OAuth bearer tokens, and should apply least privilege per token.
+                        </p>
                         <h3>The Messages API MCP connector</h3>
                         <p>You pass <code>mcp_servers</code> (URL, name, optional <code>authorization_token</code>) and
                             a matching <code>mcp_toolset</code> entry in <code>tools</code>, which can allowlist,

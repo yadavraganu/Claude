@@ -647,7 +647,8 @@
             <div class="call warn"><b>Verify before you rely on it</b>Behavior below was checked against Anthropic’s
                 tool-use and server-tools documentation. Versioned tool type strings (for example
                 <code>web_search_20250305</code>, <code>web_fetch_20250910</code>) change over time: copy the current
-                ones from the Tool reference.</div>
+                ones from the Tool reference.
+            </div>
 
             <section id="overview">
                 <details open>
@@ -658,11 +659,13 @@
                             <code>stop_reason: "tool_use"</code>. Your application runs the function and sends back a
                             <code>tool_result</code> block in the next user message. Claude then continues, possibly
                             asking for more tools. Repeating this until Claude stops with <code>end_turn</code> is the
-                            agent loop.</p>
+                            agent loop.
+                        </p>
                         <p>There are two kinds of tools. <strong>Client tools</strong> are yours: you define the schema
                             and run the code. <strong>Server tools</strong> such as web search and web fetch run on
                             Anthropic’s infrastructure, so you receive the result without sending a
-                            <code>tool_result</code>.</p>
+                            <code>tool_result</code>.
+                        </p>
                     </div>
                 </details>
             </section>
@@ -714,29 +717,34 @@
                                     <td><code>tool_result</code> block</td>
                                     <td>Goes in a <strong>user</strong> message. Fields: <code>tool_use_id</code>,
                                         <code>content</code> (string or blocks), optional <code>is_error: true</code>.
-                                        Tool results must come first in the content array, before any text.</td>
+                                        Tool results must come first in the content array, before any text.
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td><code>tool_choice</code></td>
                                     <td><code>auto</code> (default when tools are given), <code>any</code> (must use
                                         some tool), <code>tool</code> with a name (must use that one),
-                                        <code>none</code>.</td>
+                                        <code>none</code>.
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td><code>disable_parallel_tool_use</code></td>
                                     <td>With <code>auto</code>: at most one tool. With <code>any</code> or
-                                        <code>tool</code>: exactly one.</td>
+                                        <code>tool</code>: exactly one.
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td>Server tool blocks</td>
                                     <td><code>server_tool_use</code> followed by a result block (for example
-                                        <code>web_search_tool_result</code>), paired by <code>tool_use_id</code>.</td>
+                                        <code>web_search_tool_result</code>), paired by <code>tool_use_id</code>.
+                                    </td>
                                 </tr>
                             </table>
                         </div>
                         <div class="call tip"><b>Tip</b>Forcing a tool with <code>any</code> or <code>tool</code>
                             pre-fills the response, so Claude will not write reasoning text before the call. Use
-                            <code>auto</code> when you want it to explain first.</div>
+                            <code>auto</code> when you want it to explain first.
+                        </div>
                     </div>
                 </details>
             </section>
@@ -811,7 +819,8 @@ print(agent("Where is order A-1042?"))</code></pre>
 }</code></pre>
                         </div>
                         <p>Claude then answers, and the loop ends because <code>stop_reason</code> is not
-                            <code>tool_use</code>:</p>
+                            <code>tool_use</code>:
+                        </p>
                         <div class="cb">
                             <pre><code>{
   "role": "assistant",
@@ -838,7 +847,8 @@ print(agent("Where is order A-1042?"))</code></pre>
                             a failed tool is a normal event.</p>
                         <h3>Truncated tool calls</h3>
                         <p>If <code>stop_reason</code> is <code>max_tokens</code> and the last block is an incomplete
-                            <code>tool_use</code>, discard it and retry with a larger <code>max_tokens</code>.</p>
+                            <code>tool_use</code>, discard it and retry with a larger <code>max_tokens</code>.
+                        </p>
                         <h3>Server tools and <code>pause_turn</code></h3>
                         <p>Server tools run in a server-side loop. A long turn can end with <code>pause_turn</code>:
                             continue by sending the assistant content back as-is, with the <em>same tools</em> included,
@@ -851,15 +861,19 @@ print(agent("Where is order A-1042?"))</code></pre>
                             where you can.</p>
                         <h3>Thinking interaction</h3>
                         <p>With extended thinking, only <code>auto</code> and <code>none</code> are supported for
-                            <code>tool_choice</code>: <code>any</code> and <code>tool</code> return an error.</p>
+                            <code>tool_choice</code>: <code>any</code> and <code>tool</code> return an error.
+                        </p>
                         <div class="call warn"><b>Model-specific compatibility</b>Forced tool use
                             (<code>tool_choice: any</code> or a named tool) is not supported on Claude Sonnet 5.5,
-                            Claude Opus 5.5, Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1 and Claude Mythos 5.1;
-                            these requests return HTTP 400. This is separate from <code>strict: true</code>, which validates
+                            Claude Opus 5.5, Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1 and Claude Mythos
+                            5.1;
+                            these requests return HTTP 400. This is separate from <code>strict: true</code>, which
+                            validates
                             arguments when a tool is called but does not force a call. On unsupported models, use
                             <code>tool_choice: auto</code> with explicit selection guidance. For structured extraction
                             that does not need an action, prefer JSON-schema output (Guide 3). Check the current model
-                            page before relying on a forced-tool pattern.</div>
+                            page before relying on a forced-tool pattern.
+                        </div>
                         <div class="call pro"><b>Pro level</b>Treat tool outputs as untrusted input. A fetched web page
                             or a database row can contain instructions aimed at the model. Validate arguments
                             server-side, run tools with least privilege, and require human approval for destructive
@@ -978,7 +992,8 @@ while True:
                         <p>Know the protocol cold: who executes what, which stop reason means “run my tools”, where
                             results go (a user message), and how ids pair. Know the four <code>tool_choice</code> modes
                             and what each forces. Know that server tools need no <code>tool_result</code> and that
-                            <code>pause_turn</code> is continued by resending content with the same tools.</p>
+                            <code>pause_turn</code> is continued by resending content with the same tools.
+                        </p>
                         <div class="call trap"><b>Exam trap</b>“Claude executes the tool.” It never does for client
                             tools: your code does. Claude only requests the call.</div>
                         <div class="call trap"><b>Exam trap</b>“<code>tool_choice: any</code> with extended thinking.”
@@ -996,7 +1011,8 @@ while True:
                         <p><strong>Build exercises:</strong> (1) The loop above with two tools. (2) Add
                             <code>is_error</code> handling and watch Claude self-correct. (3) Forced-tool extraction.
                             (4) A web-search agent that handles <code>pause_turn</code>. (5) An approval gate for a
-                            destructive tool with a full audit log.</p>
+                            destructive tool with a full audit log.
+                        </p>
                     </div>
                 </details>
             </section>

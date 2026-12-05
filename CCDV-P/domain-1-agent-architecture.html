@@ -1,58 +1,761 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1. Advanced Agent Architecture and Orchestration · CCDV-P</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet"><style>:root{--bg:#faf9f5;--panel:#fff;--ink:#191816;--muted:#706e66;--line:#e8e5dc;--accent:#c96d4e;--soft:#f8ece6;--code:#201f1d;--tip:#edf2e8;--warn:#fbf1df;--risk:#f9e9e5;--blue:#eaf0f6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.72 Inter,system-ui,sans-serif}header{height:58px;position:sticky;top:0;z-index:5;background:#faf9f5ed;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;gap:12px;backdrop-filter:blur(10px)}header b{font-size:14px}header span{color:var(--muted);font-size:13px}.logo{background:var(--accent);color:white;border-radius:7px;padding:2px 9px;font-weight:700}.wrap{max-width:1400px;margin:auto;display:grid;grid-template-columns:260px minmax(0,900px);gap:0}aside{position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;padding:22px 14px 35px 20px;border-right:1px solid var(--line);font-size:13px}aside input{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-bottom:14px}aside a{display:block;text-decoration:none;color:var(--muted);padding:6px 9px;border-radius:7px;line-height:1.4}aside a:hover,aside a.active{background:var(--soft);color:var(--accent);font-weight:600}main{padding:38px 42px 90px;min-width:0}h1,h2,h3{font-family:Newsreader,Georgia,serif;line-height:1.2}h1{font-size:2.5rem;margin:6px 0 10px}h2{font-size:1.55rem;margin:25px 0 10px}h3{font-size:1.2rem;margin:19px 0 7px}.eyebrow{color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.lead{font-size:1.08rem;color:var(--muted)}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.chip{background:var(--soft);color:#9e5137;border-radius:20px;padding:3px 10px;font-size:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:15px 0;box-shadow:0 2px 10px #17130b08}section{margin:18px 0}section>details{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}section summary{cursor:pointer;padding:15px 19px;font:600 1.22rem Newsreader,Georgia,serif}section .body{padding:0 20px 20px}p{margin:.65em 0}ul,ol{padding-left:24px}li{margin:5px 0}table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--soft);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}code{font: .86em ui-monospace,monospace;background:var(--soft);padding:2px 5px;border-radius:4px}.code{background:var(--code);color:#eee9dd;padding:14px 16px;border-radius:9px;overflow:auto;font:13px/1.6 ui-monospace,monospace}.call{padding:12px 15px;border-left:4px solid;border-radius:8px;margin:13px 0}.tip{background:var(--tip);border-color:#82936b}.warn{background:var(--warn);border-color:#d5a23c}.risk{background:var(--risk);border-color:#c85c45}.pro{background:var(--blue);border-color:#6c94b8}.q{border:1px solid var(--line);padding:14px 16px;border-radius:10px;margin:12px 0;background:var(--bg)}.q details{margin-top:8px}.q summary{font:600 14px Inter;padding:4px 0}.small{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:13px}.card{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px}.card:hover{border-color:var(--accent)}.card b{font:600 1.2rem Newsreader,Georgia,serif;display:block}.card small{color:var(--muted)}a{color:#a95439}@media(max-width:850px){.wrap{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 16px 60px}h1{font-size:2rem}}@media(prefers-color-scheme:dark){:root{--bg:#1b1a18;--panel:#242320;--ink:#f0eee7;--muted:#aaa69b;--line:#3b3932;--soft:#382820;--code:#111;--tip:#263020;--warn:#342a15;--risk:#38231e;--blue:#202c38}header{background:#1b1a18ed}}</style></head><body><header><div class="logo">C</div><b>CCDV-P Professional Study Guides</b><span>1. Advanced Agent Architecture and Orchestration</span></header><div class="wrap"><aside><input id="search" type="search" placeholder="Search this guide…"><a href="index.html">Overview</a><a href="domain-1-agent-architecture.html">1. Agent Architecture</a><a href="domain-2-integration-reliability.html">2. Integration & Grounding</a><a href="domain-3-observability.html">3. Observability</a><a href="domain-4-debugging-incidents.html">4. Debugging & Incidents</a><a href="domain-5-evaluation.html">5. Evaluation Engineering</a><a href="domain-6-cost-latency.html">6. Cost & Latency</a><a href="domain-7-security.html">7. Security</a><a href="domain-8-agent-fleets.html">8. Agent Fleet Operations</a><a href="advanced-practice.html">Integrated Scenario Lab</a><a href="mock-exam.html">Practice Exam</a></aside><main><div class="eyebrow">Claude Certified Developer – Professional</div><h1>1. Advanced Agent Architecture and Orchestration</h1><div class="meta"><span class="chip">17% exam weight</span><span class="chip">Production-level</span><span class="chip">Scenario-focused</span></div><p class="lead">Design multi-agent systems that remain understandable, recoverable, cost-aware, and safe when work spans many steps, agents, tools, and hours.</p>
-<section><details open><summary>1.1 Start with the workflow-versus-agent decision</summary><div class="body">
-<p>A workflow is a predetermined sequence or graph of steps. An agent chooses some actions dynamically based on observations, tool results, and intermediate decisions. The right design is the least autonomous design that reliably handles the task.</p>
-<table><tr><th>Choose a workflow when</th><th>Choose an agent when</th></tr><tr><td>Steps and branches are known; outputs are structured; correctness and repeatability dominate; a small number of deterministic tool calls suffice.</td><td>The path depends on information discovered at runtime; the system must plan, inspect, revise, and choose among tools; the environment is meaningfully variable.</td></tr><tr><td>Prefer lower variance, easier testing, lower cost, simpler audit.</td><td>Accept higher variance and orchestration complexity only when adaptability creates measurable value.</td></tr></table>
-<p>Before converting a workflow into an agent, compare task success, failure rate, human intervention, p95 latency, token/tool cost, recovery rate, and operational burden on representative traffic. Run a controlled pilot; do not infer value from an impressive demo.</p>
-<div class="call tip"><b>Professional decision rule</b>Do not choose an agent because the task sounds complex. Choose it when dynamic decision-making is necessary and the gain exceeds the added failure surface.</div>
-</div></details></section>
-<section><details open><summary>1.2 Multi-agent orchestration patterns</summary><div class="body">
-<h3>Supervisor / worker</h3><p>A supervisor decomposes work, delegates bounded subtasks, collects results, resolves conflicts, and decides whether evidence is sufficient. Workers should receive narrow goals, scoped context, and only the tools they need. The supervisor owns final synthesis and completion criteria.</p>
-<h3>Parallel fan-out / fan-in</h3><p>Use parallel workers for independent tasks (e.g., analyze separate services or documents). Fan-in validates that every required result arrived, checks schema and provenance, handles partial failure, and merges without double-counting. Parallelism reduces wall-clock time but increases total token/tool spend, concurrency pressure, and coordination risk.</p>
-<h3>Sequential delegation</h3><p>Use when later work depends on earlier findings, or when one agent must validate another's output. It is easier to reason about but increases end-to-end latency.</p>
-<h3>Context isolation and communication</h3><ul><li>Pass a task brief, constraints, relevant evidence, output schema, and deadline—not the entire parent transcript.</li><li>Keep untrusted worker output as data; validate it before it influences privileged actions.</li><li>Use explicit message contracts, task IDs, correlation IDs, provenance, and bounded payload sizes.</li><li>Do not let agents silently share mutable state or credentials.</li></ul>
-<table><tr><th>Failure</th><th>Containment</th></tr><tr><td>Worker timeout</td><td>Deadline, cancellation, bounded retry, partial-result policy.</td></tr><tr><td>Conflicting results</td><td>Evidence-based reconciliation or independent verifier; do not average incompatible facts.</td></tr><tr><td>Duplicate execution</td><td>Idempotency key and deduplicated side-effect boundary.</td></tr><tr><td>Supervisor loop</td><td>Step/tool/time/token budgets and explicit stop conditions.</td></tr><tr><td>Worker prompt injection</td><td>Isolated context, least-privilege tools, schema validation, deterministic action policy.</td></tr></table>
-<h3>Human-in-the-loop</h3><p>Insert approval before irreversible, externally visible, high-impact, or legally consequential actions. Present the proposed action, target, data to be sent, rationale/evidence, and a clear approve/reject/edit path. Approval must be bound to the exact action payload; material changes require re-approval. Record approver, timestamp, decision, and outcome.</p>
-</div></details></section>
-<section><details open><summary>1.3 Durable execution, checkpointing, and resumability</summary><div class="body">
-<p>Long-running agents must survive process loss, deploys, network faults, and model changes. Treat an agent run as a durable state machine, not a process kept alive in memory.</p>
-<ul><li>Persist a versioned run record: run/session ID, tenant, goal, state, step index, relevant inputs, tool-call intent/results, checkpoints, timestamps, and policy version.</li><li>Checkpoint after meaningful completed work and before/after side effects. Persist enough information to resume without repeating completed external actions.</li><li>Use idempotency keys for writes; record a side-effect ledger and reconcile ambiguous outcomes before retrying.</li><li>Represent states explicitly: queued, running, waiting-for-approval, retryable-failure, completed, cancelled, permanently-failed.</li><li>Use leases/heartbeats to recover abandoned workers; prevent two workers from owning the same run concurrently.</li><li>Bound retries, apply backoff, and move exhausted work to a dead-letter/manual-review path.</li></ul>
-<h3>Exactly-once is not a safe assumption</h3><p>Distributed execution commonly provides at-least-once delivery. A crash can occur after an external tool completed but before the result was persisted. On resume, the system may repeat the call. Design effectively-once behavior with idempotency, deduplication, and reconciliation—not by assuming the model or queue guarantees exactly once.</p>
-<h3>Model/prompt version change during a run</h3><p>Persist the model, prompt, tool schema, policy, and orchestration versions used at each checkpoint. Resume with a pinned compatible configuration or perform an explicit migration: validate state compatibility, run migration tests, preserve audit history, and avoid silently changing semantics mid-task.</p>
-</div></details></section>
-<section><details open><summary>1.4 Context, memory, and context-window policy</summary><div class="body">
-<table><tr><th>Mechanism</th><th>Purpose</th><th>Risk / control</th></tr><tr><td>Conversation context</td><td>Immediate reasoning state and recent turns.</td><td>Grows; prune irrelevant history and retain key facts.</td></tr><tr><td>Compaction / summarization</td><td>Compress old turns into a durable working summary.</td><td>Can omit constraints or distort facts; preserve decisions, unresolved questions, IDs, evidence, and provenance; test summary quality.</td></tr><tr><td>Persistent memory</td><td>Carry stable, reusable facts across sessions.</td><td>Stale, poisoned, or cross-tenant memory; scope by identity/tenant, timestamp, source, confidence, expiry, and deletion policy.</td></tr><tr><td>External retrieval</td><td>Fetch relevant knowledge only when needed.</td><td>Retrieval misses, stale content, access-control leakage; filter before retrieval and cite sources.</td></tr><tr><td>Prompt caching</td><td>Reuse stable prefixes to reduce repeated processing cost/latency.</td><td>Cache boundary/order changes reduce hits; keep stable instructions and tool definitions before dynamic content.</td></tr></table>
-<p>When approaching context or cost limits: remove redundant tool output; summarize completed work; retain task goal, user constraints, decisions, evidence references, pending actions, and safety state; retrieve details on demand. Do not blindly truncate the oldest content if it may contain requirements.</p>
-<h3>Cache-safe instruction changes</h3><p>Keep stable system policy and reusable instructions in a stable prefix. Put per-request or changing instructions later. When a policy change must take effect immediately, ensure the new policy is actually part of the active request/context and do not rely on stale cached content. Cache reuse is a performance optimization, never a security boundary.</p>
-<h3>Large tool catalogs</h3><p>Do not expose hundreds of tool schemas in every context. Use tool search/discovery, staged tool loading, domain-specific tool groups, or a routing layer. Keep descriptions precise and schemas narrow; validate the selected tool and arguments in code. Measure discovery misses and tool-selection errors.</p>
-</div></details></section>
-<section><details open><summary>1.5 Architecture selection and exam decision patterns</summary><div class="body">
-<ul><li>Need repeatable known steps? Workflow.</li><li>Need dynamic planning and tool choice? Agent with a bounded loop.</li><li>Independent investigations? Parallel subagents with isolated workspaces/context and a validating aggregator.</li><li>Long-running or interruptible? Durable state, checkpoints, leases, idempotent tools, resumable state machine.</li><li>Near context ceiling? Compact with a tested summary, retrieve details, and reduce tool payloads.</li><li>High-risk external action? Human approval plus deterministic enforcement outside the model.</li></ul>
-<p>Adopt a team harness standard only after evaluating developer ergonomics, observability, permission model, durable execution, testing, portability, operational ownership, and exit strategy. Standardize reusable patterns and interfaces; do not force every task into the same agent topology.</p>
-</div></details></section>
-<section><details open><summary>1.6 Practice questions</summary><div class="body">
-<div class="q"><b>Q1.</b> A research task has five independent source areas and a final evidence synthesis. Best design?<details><summary>Reveal answer and rationale</summary><p><b>Parallel bounded workers plus a supervisor/fan-in validator.</b> Give each worker an isolated scope and output contract; validate provenance and reconcile conflicts centrally.</p></details></div>
-<div class="q"><b>Q2.</b> A workflow is deterministic, but the team proposes agents to make it “more intelligent.” What evidence should decide?<details><summary>Reveal answer and rationale</summary><p>Compare workflow and agent on representative tasks for quality, failure, intervention, cost, latency, and operational burden. Retain workflow unless dynamic autonomy yields measurable benefit.</p></details></div>
-<div class="q"><b>Q3.</b> An agent sends a payment, crashes before persisting success, and retries after restart. Primary design fix?<details><summary>Reveal answer and rationale</summary><p>Idempotency key and durable side-effect ledger/reconciliation around the payment tool. A retry count alone cannot prevent duplicate payment.</p></details></div>
-<div class="q"><b>Q4.</b> A long-running agent resumes after a deployment that changes its tool schema. What is safest?<details><summary>Reveal answer and rationale</summary><p>Pin the prior compatible tool/prompt version or run an explicit, tested state migration. Do not silently resume with changed semantics.</p></details></div>
-</div></details></section>
-<section><details open><summary>1.7 Readiness checklist and further reading</summary><div class="body"><ul><li>Can explain workflow vs agent using measured trade-offs.</li><li>Can design supervisor/worker, parallel fan-out, context isolation, and approval.</li><li>Can explain checkpoint/retry/idempotency and the exactly-once trap.</li><li>Can choose compaction, memory, retrieval, cache layout, and staged tool discovery.</li><li>Can explain failure containment and migration of long-running state.</li></ul><p>References: <a href="https://platform.claude.com/docs/">Claude Platform documentation</a>; <a href="https://platform.claude.com/docs/en/agents-and-tools/agent-sdk/overview">Agent SDK documentation</a>; <a href="https://platform.claude.com/docs/en/agents-and-tools/managed-agents/overview">Managed Agents documentation</a>.</p></div></details></section>
-<section><details open><summary>1.8 Blueprint objective map</summary><div class="body">
-<table><tr><th>Official objective group</th><th>Where it is taught</th><th>What you must be able to do</th></tr>
-<tr><td>Multi-agent orchestration</td><td>1.2, 1.10, 1.13, 1.16</td><td>Compare supervisor/worker, fan-out/fan-in, sequential delegation, isolated contexts, inter-agent contracts, failure containment, approval and Managed Agents agent/tool boundaries.</td></tr>
-<tr><td>Durable execution and state management</td><td>1.3, 1.10, 1.15</td><td>Design persistence, checkpoints, resumability, sessions, idempotency and compatibility through model/tool changes.</td></tr>
-<tr><td>Architecture selection at scale</td><td>1.1, 1.5, 1.10</td><td>Choose workflow versus agent, harness/framework and reusable standards from production cost, reliability and quality evidence.</td></tr>
-<tr><td>Context and memory architecture</td><td>1.4, 1.11</td><td>Select compaction, memory, cache-safe instruction placement and staged tool loading under context/cost limits.</td></tr></table>
-<p class="call tip">Readiness test: explain not only what each pattern is, but which observed workload or failure would make you choose it over the alternatives.</p>
-</div></details></section>
-<section><details open><summary>1.9 Choosing the Claude execution model</summary><div class="body">
-<p>These approaches are related but are not interchangeable. Decide who owns the agent loop, execution environment, state, tool dispatch and operational burden.</p>
-<table><tr><th>Approach</th><th>Who owns the loop / execution</th><th>Best fit</th><th>Important trade-off</th></tr>
-<tr><td>Messages API with custom loop</td><td>Your application sends Messages requests, executes client tools, returns tool results and decides when the loop ends.</td><td>Maximum control over orchestration, business transactions, custom state machines and integration with existing services.</td><td>You own retries, state persistence, tool dispatch, loop limits, telemetry, approvals and recovery.</td></tr>
-<tr><td>Claude Agent SDK</td><td>The SDK provides an agent runtime you operate in your process/environment; your application configures tools, permissions, hooks and sessions.</td><td>Coding and computer-use workflows where built-in agent capabilities and local execution are useful.</td><td>You still own infrastructure, process lifecycle, secrets, sandbox boundary, durable operations and deployment.</td></tr>
-<tr><td>Claude Managed Agents</td><td>Agent configuration, environment and session are API-managed resources; the service runs the managed loop and emits events.</td><td>When managed sessions, sandboxed execution, event-driven control and server-side agent lifecycle fit the product.</td><td>Different control boundary: your client handles events/custom tools and must understand managed resource lifecycle, policy semantics, data handling and feature status.</td></tr>
-<tr><td>Third-party agent framework</td><td>Framework owns part of the orchestration abstraction; your team integrates and operates it.</td><td>When it supplies a required graph, checkpoint, routing or ecosystem capability not worth building internally.</td><td>Evaluate observability, state migration, vendor lock-in, feature lag, failure semantics and how much hidden control the abstraction removes.</td></tr></table>
-<h3>Tool-use loop: minimum contract</h3>
-<pre class="code">while within_budget:
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>1. Advanced Agent Architecture and Orchestration · CCDV-P</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #faf9f5;
+            --panel: #fff;
+            --ink: #191816;
+            --muted: #706e66;
+            --line: #e8e5dc;
+            --accent: #c96d4e;
+            --soft: #f8ece6;
+            --code: #201f1d;
+            --tip: #edf2e8;
+            --warn: #fbf1df;
+            --risk: #f9e9e5;
+            --blue: #eaf0f6
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15.5px/1.72 Inter, system-ui, sans-serif
+        }
+
+        header {
+            height: 58px;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #faf9f5ed;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            padding: 0 22px;
+            gap: 12px;
+            backdrop-filter: blur(10px)
+        }
+
+        header b {
+            font-size: 14px
+        }
+
+        header span {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .logo {
+            background: var(--accent);
+            color: white;
+            border-radius: 7px;
+            padding: 2px 9px;
+            font-weight: 700
+        }
+
+        .wrap {
+            max-width: 1400px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 260px minmax(0, 900px);
+            gap: 0
+        }
+
+        aside {
+            position: sticky;
+            top: 58px;
+            height: calc(100vh - 58px);
+            overflow: auto;
+            padding: 22px 14px 35px 20px;
+            border-right: 1px solid var(--line);
+            font-size: 13px
+        }
+
+        aside input {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+            margin-bottom: 14px
+        }
+
+        aside a {
+            display: block;
+            text-decoration: none;
+            color: var(--muted);
+            padding: 6px 9px;
+            border-radius: 7px;
+            line-height: 1.4
+        }
+
+        aside a:hover,
+        aside a.active {
+            background: var(--soft);
+            color: var(--accent);
+            font-weight: 600
+        }
+
+        main {
+            padding: 38px 42px 90px;
+            min-width: 0
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: Newsreader, Georgia, serif;
+            line-height: 1.2
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin: 6px 0 10px
+        }
+
+        h2 {
+            font-size: 1.55rem;
+            margin: 25px 0 10px
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            margin: 19px 0 7px
+        }
+
+        .eyebrow {
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase
+        }
+
+        .lead {
+            font-size: 1.08rem;
+            color: var(--muted)
+        }
+
+        .meta {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 14px 0
+        }
+
+        .chip {
+            background: var(--soft);
+            color: #9e5137;
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 12px
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin: 15px 0;
+            box-shadow: 0 2px 10px #17130b08
+        }
+
+        section {
+            margin: 18px 0
+        }
+
+        section>details {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden
+        }
+
+        section summary {
+            cursor: pointer;
+            padding: 15px 19px;
+            font: 600 1.22rem Newsreader, Georgia, serif
+        }
+
+        section .body {
+            padding: 0 20px 20px
+        }
+
+        p {
+            margin: .65em 0
+        }
+
+        ul,
+        ol {
+            padding-left: 24px
+        }
+
+        li {
+            margin: 5px 0
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 14px;
+            margin: 12px 0
+        }
+
+        th,
+        td {
+            padding: 9px 11px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            vertical-align: top
+        }
+
+        th {
+            background: var(--soft);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            color: var(--muted)
+        }
+
+        code {
+            font: .86em ui-monospace, monospace;
+            background: var(--soft);
+            padding: 2px 5px;
+            border-radius: 4px
+        }
+
+        .code {
+            background: var(--code);
+            color: #eee9dd;
+            padding: 14px 16px;
+            border-radius: 9px;
+            overflow: auto;
+            font: 13px/1.6 ui-monospace, monospace
+        }
+
+        .call {
+            padding: 12px 15px;
+            border-left: 4px solid;
+            border-radius: 8px;
+            margin: 13px 0
+        }
+
+        .tip {
+            background: var(--tip);
+            border-color: #82936b
+        }
+
+        .warn {
+            background: var(--warn);
+            border-color: #d5a23c
+        }
+
+        .risk {
+            background: var(--risk);
+            border-color: #c85c45
+        }
+
+        .pro {
+            background: var(--blue);
+            border-color: #6c94b8
+        }
+
+        .q {
+            border: 1px solid var(--line);
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin: 12px 0;
+            background: var(--bg)
+        }
+
+        .q details {
+            margin-top: 8px
+        }
+
+        .q summary {
+            font: 600 14px Inter;
+            padding: 4px 0
+        }
+
+        .small {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+            gap: 13px
+        }
+
+        .card {
+            display: block;
+            text-decoration: none;
+            color: var(--ink);
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 17px
+        }
+
+        .card:hover {
+            border-color: var(--accent)
+        }
+
+        .card b {
+            font: 600 1.2rem Newsreader, Georgia, serif;
+            display: block
+        }
+
+        .card small {
+            color: var(--muted)
+        }
+
+        a {
+            color: #a95439
+        }
+
+        @media(max-width:850px) {
+            .wrap {
+                display: block
+            }
+
+            aside {
+                position: static;
+                height: auto;
+                border-right: 0;
+                border-bottom: 1px solid var(--line)
+            }
+
+            main {
+                padding: 24px 16px 60px
+            }
+
+            h1 {
+                font-size: 2rem
+            }
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root {
+                --bg: #1b1a18;
+                --panel: #242320;
+                --ink: #f0eee7;
+                --muted: #aaa69b;
+                --line: #3b3932;
+                --soft: #382820;
+                --code: #111;
+                --tip: #263020;
+                --warn: #342a15;
+                --risk: #38231e;
+                --blue: #202c38
+            }
+
+            header {
+                background: #1b1a18ed
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">C</div><b>CCDV-P Professional Study Guides</b><span>1. Advanced Agent Architecture and
+            Orchestration</span>
+    </header>
+    <div class="wrap">
+        <aside><input id="search" type="search" placeholder="Search this guide…"><a href="index.html">Overview</a><a
+                href="domain-1-agent-architecture.html">1. Agent Architecture</a><a
+                href="domain-2-integration-reliability.html">2. Integration & Grounding</a><a
+                href="domain-3-observability.html">3. Observability</a><a href="domain-4-debugging-incidents.html">4.
+                Debugging & Incidents</a><a href="domain-5-evaluation.html">5. Evaluation Engineering</a><a
+                href="domain-6-cost-latency.html">6. Cost & Latency</a><a href="domain-7-security.html">7.
+                Security</a><a href="domain-8-agent-fleets.html">8. Agent Fleet Operations</a><a
+                href="advanced-practice.html">Integrated Scenario Lab</a><a href="mock-exam.html">Practice Exam</a>
+        </aside>
+        <main>
+            <div class="eyebrow">Claude Certified Developer – Professional</div>
+            <h1>1. Advanced Agent Architecture and Orchestration</h1>
+            <div class="meta"><span class="chip">17% exam weight</span><span class="chip">Production-level</span><span
+                    class="chip">Scenario-focused</span></div>
+            <p class="lead">Design multi-agent systems that remain understandable, recoverable, cost-aware, and safe
+                when work spans many steps, agents, tools, and hours.</p>
+            <section>
+                <details open>
+                    <summary>1.1 Start with the workflow-versus-agent decision</summary>
+                    <div class="body">
+                        <p>A workflow is a predetermined sequence or graph of steps. An agent chooses some actions
+                            dynamically based on observations, tool results, and intermediate decisions. The right
+                            design is the least autonomous design that reliably handles the task.</p>
+                        <table>
+                            <tr>
+                                <th>Choose a workflow when</th>
+                                <th>Choose an agent when</th>
+                            </tr>
+                            <tr>
+                                <td>Steps and branches are known; outputs are structured; correctness and repeatability
+                                    dominate; a small number of deterministic tool calls suffice.</td>
+                                <td>The path depends on information discovered at runtime; the system must plan,
+                                    inspect, revise, and choose among tools; the environment is meaningfully variable.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Prefer lower variance, easier testing, lower cost, simpler audit.</td>
+                                <td>Accept higher variance and orchestration complexity only when adaptability creates
+                                    measurable value.</td>
+                            </tr>
+                        </table>
+                        <p>Before converting a workflow into an agent, compare task success, failure rate, human
+                            intervention, p95 latency, token/tool cost, recovery rate, and operational burden on
+                            representative traffic. Run a controlled pilot; do not infer value from an impressive demo.
+                        </p>
+                        <div class="call tip"><b>Professional decision rule</b>Do not choose an agent because the task
+                            sounds complex. Choose it when dynamic decision-making is necessary and the gain exceeds the
+                            added failure surface.</div>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>1.2 Multi-agent orchestration patterns</summary>
+                    <div class="body">
+                        <h3>Supervisor / worker</h3>
+                        <p>A supervisor decomposes work, delegates bounded subtasks, collects results, resolves
+                            conflicts, and decides whether evidence is sufficient. Workers should receive narrow goals,
+                            scoped context, and only the tools they need. The supervisor owns final synthesis and
+                            completion criteria.</p>
+                        <h3>Parallel fan-out / fan-in</h3>
+                        <p>Use parallel workers for independent tasks (e.g., analyze separate services or documents).
+                            Fan-in validates that every required result arrived, checks schema and provenance, handles
+                            partial failure, and merges without double-counting. Parallelism reduces wall-clock time but
+                            increases total token/tool spend, concurrency pressure, and coordination risk.</p>
+                        <h3>Sequential delegation</h3>
+                        <p>Use when later work depends on earlier findings, or when one agent must validate another's
+                            output. It is easier to reason about but increases end-to-end latency.</p>
+                        <h3>Context isolation and communication</h3>
+                        <ul>
+                            <li>Pass a task brief, constraints, relevant evidence, output schema, and deadline—not the
+                                entire parent transcript.</li>
+                            <li>Keep untrusted worker output as data; validate it before it influences privileged
+                                actions.</li>
+                            <li>Use explicit message contracts, task IDs, correlation IDs, provenance, and bounded
+                                payload sizes.</li>
+                            <li>Do not let agents silently share mutable state or credentials.</li>
+                        </ul>
+                        <table>
+                            <tr>
+                                <th>Failure</th>
+                                <th>Containment</th>
+                            </tr>
+                            <tr>
+                                <td>Worker timeout</td>
+                                <td>Deadline, cancellation, bounded retry, partial-result policy.</td>
+                            </tr>
+                            <tr>
+                                <td>Conflicting results</td>
+                                <td>Evidence-based reconciliation or independent verifier; do not average incompatible
+                                    facts.</td>
+                            </tr>
+                            <tr>
+                                <td>Duplicate execution</td>
+                                <td>Idempotency key and deduplicated side-effect boundary.</td>
+                            </tr>
+                            <tr>
+                                <td>Supervisor loop</td>
+                                <td>Step/tool/time/token budgets and explicit stop conditions.</td>
+                            </tr>
+                            <tr>
+                                <td>Worker prompt injection</td>
+                                <td>Isolated context, least-privilege tools, schema validation, deterministic action
+                                    policy.</td>
+                            </tr>
+                        </table>
+                        <h3>Human-in-the-loop</h3>
+                        <p>Insert approval before irreversible, externally visible, high-impact, or legally
+                            consequential actions. Present the proposed action, target, data to be sent,
+                            rationale/evidence, and a clear approve/reject/edit path. Approval must be bound to the
+                            exact action payload; material changes require re-approval. Record approver, timestamp,
+                            decision, and outcome.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>1.3 Durable execution, checkpointing, and resumability</summary>
+                    <div class="body">
+                        <p>Long-running agents must survive process loss, deploys, network faults, and model changes.
+                            Treat an agent run as a durable state machine, not a process kept alive in memory.</p>
+                        <ul>
+                            <li>Persist a versioned run record: run/session ID, tenant, goal, state, step index,
+                                relevant inputs, tool-call intent/results, checkpoints, timestamps, and policy version.
+                            </li>
+                            <li>Checkpoint after meaningful completed work and before/after side effects. Persist enough
+                                information to resume without repeating completed external actions.</li>
+                            <li>Use idempotency keys for writes; record a side-effect ledger and reconcile ambiguous
+                                outcomes before retrying.</li>
+                            <li>Represent states explicitly: queued, running, waiting-for-approval, retryable-failure,
+                                completed, cancelled, permanently-failed.</li>
+                            <li>Use leases/heartbeats to recover abandoned workers; prevent two workers from owning the
+                                same run concurrently.</li>
+                            <li>Bound retries, apply backoff, and move exhausted work to a dead-letter/manual-review
+                                path.</li>
+                        </ul>
+                        <h3>Exactly-once is not a safe assumption</h3>
+                        <p>Distributed execution commonly provides at-least-once delivery. A crash can occur after an
+                            external tool completed but before the result was persisted. On resume, the system may
+                            repeat the call. Design effectively-once behavior with idempotency, deduplication, and
+                            reconciliation—not by assuming the model or queue guarantees exactly once.</p>
+                        <h3>Model/prompt version change during a run</h3>
+                        <p>Persist the model, prompt, tool schema, policy, and orchestration versions used at each
+                            checkpoint. Resume with a pinned compatible configuration or perform an explicit migration:
+                            validate state compatibility, run migration tests, preserve audit history, and avoid
+                            silently changing semantics mid-task.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>1.4 Context, memory, and context-window policy</summary>
+                    <div class="body">
+                        <table>
+                            <tr>
+                                <th>Mechanism</th>
+                                <th>Purpose</th>
+                                <th>Risk / control</th>
+                            </tr>
+                            <tr>
+                                <td>Conversation context</td>
+                                <td>Immediate reasoning state and recent turns.</td>
+                                <td>Grows; prune irrelevant history and retain key facts.</td>
+                            </tr>
+                            <tr>
+                                <td>Compaction / summarization</td>
+                                <td>Compress old turns into a durable working summary.</td>
+                                <td>Can omit constraints or distort facts; preserve decisions, unresolved questions,
+                                    IDs, evidence, and provenance; test summary quality.</td>
+                            </tr>
+                            <tr>
+                                <td>Persistent memory</td>
+                                <td>Carry stable, reusable facts across sessions.</td>
+                                <td>Stale, poisoned, or cross-tenant memory; scope by identity/tenant, timestamp,
+                                    source, confidence, expiry, and deletion policy.</td>
+                            </tr>
+                            <tr>
+                                <td>External retrieval</td>
+                                <td>Fetch relevant knowledge only when needed.</td>
+                                <td>Retrieval misses, stale content, access-control leakage; filter before retrieval and
+                                    cite sources.</td>
+                            </tr>
+                            <tr>
+                                <td>Prompt caching</td>
+                                <td>Reuse stable prefixes to reduce repeated processing cost/latency.</td>
+                                <td>Cache boundary/order changes reduce hits; keep stable instructions and tool
+                                    definitions before dynamic content.</td>
+                            </tr>
+                        </table>
+                        <p>When approaching context or cost limits: remove redundant tool output; summarize completed
+                            work; retain task goal, user constraints, decisions, evidence references, pending actions,
+                            and safety state; retrieve details on demand. Do not blindly truncate the oldest content if
+                            it may contain requirements.</p>
+                        <h3>Cache-safe instruction changes</h3>
+                        <p>Keep stable system policy and reusable instructions in a stable prefix. Put per-request or
+                            changing instructions later. When a policy change must take effect immediately, ensure the
+                            new policy is actually part of the active request/context and do not rely on stale cached
+                            content. Cache reuse is a performance optimization, never a security boundary.</p>
+                        <h3>Large tool catalogs</h3>
+                        <p>Do not expose hundreds of tool schemas in every context. Use tool search/discovery, staged
+                            tool loading, domain-specific tool groups, or a routing layer. Keep descriptions precise and
+                            schemas narrow; validate the selected tool and arguments in code. Measure discovery misses
+                            and tool-selection errors.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>1.5 Architecture selection and exam decision patterns</summary>
+                    <div class="body">
+                        <ul>
+                            <li>Need repeatable known steps? Workflow.</li>
+                            <li>Need dynamic planning and tool choice? Agent with a bounded loop.</li>
+                            <li>Independent investigations? Parallel subagents with isolated workspaces/context and a
+                                validating aggregator.</li>
+                            <li>Long-running or interruptible? Durable state, checkpoints, leases, idempotent tools,
+                                resumable state machine.</li>
+                            <li>Near context ceiling? Compact with a tested summary, retrieve details, and reduce tool
+                                payloads.</li>
+                            <li>High-risk external action? Human approval plus deterministic enforcement outside the
+                                model.</li>
+                        </ul>
+                        <p>Adopt a team harness standard only after evaluating developer ergonomics, observability,
+                            permission model, durable execution, testing, portability, operational ownership, and exit
+                            strategy. Standardize reusable patterns and interfaces; do not force every task into the
+                            same agent topology.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>1.6 Practice questions</summary>
+                    <div class="body">
+                        <div class="q"><b>Q1.</b> A research task has five independent source areas and a final evidence
+                            synthesis. Best design?<details>
+                                <summary>Reveal answer and rationale</summary>
+                                <p><b>Parallel bounded workers plus a supervisor/fan-in validator.</b> Give each worker
+                                    an isolated scope and output contract; validate provenance and reconcile conflicts
+                                    centrally.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Q2.</b> A workflow is deterministic, but the team proposes agents to make it
+                            “more intelligent.” What evidence should decide?<details>
+                                <summary>Reveal answer and rationale</summary>
+                                <p>Compare workflow and agent on representative tasks for quality, failure,
+                                    intervention, cost, latency, and operational burden. Retain workflow unless dynamic
+                                    autonomy yields measurable benefit.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Q3.</b> An agent sends a payment, crashes before persisting success, and
+                            retries after restart. Primary design fix?<details>
+                                <summary>Reveal answer and rationale</summary>
+                                <p>Idempotency key and durable side-effect ledger/reconciliation around the payment
+                                    tool. A retry count alone cannot prevent duplicate payment.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Q4.</b> A long-running agent resumes after a deployment that changes its tool
+                            schema. What is safest?<details>
+                                <summary>Reveal answer and rationale</summary>
+                                <p>Pin the prior compatible tool/prompt version or run an explicit, tested state
+                                    migration. Do not silently resume with changed semantics.</p>
+                            </details>
+                        </div>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>1.7 Readiness checklist and further reading</summary>
+                    <div class="body">
+                        <ul>
+                            <li>Can explain workflow vs agent using measured trade-offs.</li>
+                            <li>Can design supervisor/worker, parallel fan-out, context isolation, and approval.</li>
+                            <li>Can explain checkpoint/retry/idempotency and the exactly-once trap.</li>
+                            <li>Can choose compaction, memory, retrieval, cache layout, and staged tool discovery.</li>
+                            <li>Can explain failure containment and migration of long-running state.</li>
+                        </ul>
+                        <p>References: <a href="https://platform.claude.com/docs/">Claude Platform documentation</a>; <a
+                                href="https://platform.claude.com/docs/en/agents-and-tools/agent-sdk/overview">Agent SDK
+                                documentation</a>; <a
+                                href="https://platform.claude.com/docs/en/agents-and-tools/managed-agents/overview">Managed
+                                Agents documentation</a>.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>1.8 Blueprint objective map</summary>
+                    <div class="body">
+                        <table>
+                            <tr>
+                                <th>Official objective group</th>
+                                <th>Where it is taught</th>
+                                <th>What you must be able to do</th>
+                            </tr>
+                            <tr>
+                                <td>Multi-agent orchestration</td>
+                                <td>1.2, 1.10, 1.13, 1.16</td>
+                                <td>Compare supervisor/worker, fan-out/fan-in, sequential delegation, isolated contexts,
+                                    inter-agent contracts, failure containment, approval and Managed Agents agent/tool
+                                    boundaries.</td>
+                            </tr>
+                            <tr>
+                                <td>Durable execution and state management</td>
+                                <td>1.3, 1.10, 1.15</td>
+                                <td>Design persistence, checkpoints, resumability, sessions, idempotency and
+                                    compatibility through model/tool changes.</td>
+                            </tr>
+                            <tr>
+                                <td>Architecture selection at scale</td>
+                                <td>1.1, 1.5, 1.10</td>
+                                <td>Choose workflow versus agent, harness/framework and reusable standards from
+                                    production cost, reliability and quality evidence.</td>
+                            </tr>
+                            <tr>
+                                <td>Context and memory architecture</td>
+                                <td>1.4, 1.11</td>
+                                <td>Select compaction, memory, cache-safe instruction placement and staged tool loading
+                                    under context/cost limits.</td>
+                            </tr>
+                        </table>
+                        <p class="call tip">Readiness test: explain not only what each pattern is, but which observed
+                            workload or failure would make you choose it over the alternatives.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>1.9 Choosing the Claude execution model</summary>
+                    <div class="body">
+                        <p>These approaches are related but are not interchangeable. Decide who owns the agent loop,
+                            execution environment, state, tool dispatch and operational burden.</p>
+                        <table>
+                            <tr>
+                                <th>Approach</th>
+                                <th>Who owns the loop / execution</th>
+                                <th>Best fit</th>
+                                <th>Important trade-off</th>
+                            </tr>
+                            <tr>
+                                <td>Messages API with custom loop</td>
+                                <td>Your application sends Messages requests, executes client tools, returns tool
+                                    results and decides when the loop ends.</td>
+                                <td>Maximum control over orchestration, business transactions, custom state machines and
+                                    integration with existing services.</td>
+                                <td>You own retries, state persistence, tool dispatch, loop limits, telemetry, approvals
+                                    and recovery.</td>
+                            </tr>
+                            <tr>
+                                <td>Claude Agent SDK</td>
+                                <td>The SDK provides an agent runtime you operate in your process/environment; your
+                                    application configures tools, permissions, hooks and sessions.</td>
+                                <td>Coding and computer-use workflows where built-in agent capabilities and local
+                                    execution are useful.</td>
+                                <td>You still own infrastructure, process lifecycle, secrets, sandbox boundary, durable
+                                    operations and deployment.</td>
+                            </tr>
+                            <tr>
+                                <td>Claude Managed Agents</td>
+                                <td>Agent configuration, environment and session are API-managed resources; the service
+                                    runs the managed loop and emits events.</td>
+                                <td>When managed sessions, sandboxed execution, event-driven control and server-side
+                                    agent lifecycle fit the product.</td>
+                                <td>Different control boundary: your client handles events/custom tools and must
+                                    understand managed resource lifecycle, policy semantics, data handling and feature
+                                    status.</td>
+                            </tr>
+                            <tr>
+                                <td>Third-party agent framework</td>
+                                <td>Framework owns part of the orchestration abstraction; your team integrates and
+                                    operates it.</td>
+                                <td>When it supplies a required graph, checkpoint, routing or ecosystem capability not
+                                    worth building internally.</td>
+                                <td>Evaluate observability, state migration, vendor lock-in, feature lag, failure
+                                    semantics and how much hidden control the abstraction removes.</td>
+                            </tr>
+                        </table>
+                        <h3>Tool-use loop: minimum contract</h3>
+                        <pre class="code">while within_budget:
     response = messages_create(conversation, tools=available_tools)
 
     if response.stop_reason == "tool_use":
@@ -82,49 +785,276 @@
         return refusal_handling(response)
 
     return handle_other_stop_reason(response)</pre>
-<p>The model emits a structured tool request; it does not execute your business tool. Your code validates authorization and arguments, performs the operation, and returns a tool result. A stop reason is part of the control-flow contract, not merely a label for display.</p>
-<p><b>Additional stop reasons:</b> <code>pause_turn</code> is used when a server-tool loop pauses at its iteration limit; append the assistant content unchanged and continue with the same tools, preserving any required container or MCP continuation fields. <code>model_context_window_exceeded</code> means the response is truncated, so recover by compacting, retrieving selectively or splitting the task before resubmitting. For <code>stop_sequence</code>, inspect the returned <code>stop_sequence</code> value and apply the configured application behavior. These are distinct from a client-tool <code>tool_use</code> turn. See the <a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons">current Messages API stop-reasons reference</a>.</p>
-<div class="call warn"><b>Managed Agents caution</b>Managed Agents APIs and some capabilities may be beta or have distinct data-retention eligibility. Check the current feature and data-handling matrix for your exact platform before choosing it for regulated workloads.</div>
-<h3>Architecture selection checklist</h3><ul><li>Who owns the loop and can enforce deterministic action policy?</li><li>Where does code run, and which filesystem/network/credentials can it reach?</li><li>How are sessions resumed, interrupted, versioned and deleted?</li><li>Can every model/tool turn be traced and evaluated?</li><li>Can the system survive partial failure and migrate persisted state?</li><li>What portability, pricing, beta-feature and operational dependencies are introduced?</li></ul>
-</div></details></section>
-<section><details open><summary>1.10 Worked design: long-running multi-agent release investigation</summary><div class="body">
-<p><b>Scenario:</b> A production release caused errors in several services. The system must inspect logs, compare deploy manifests, identify likely regressions, and produce a remediation proposal. It may take 40 minutes and must survive worker restarts.</p>
-<ol><li>Create a durable run with tenant, incident ID, objective, deadline, allowed read-only tools, model/prompt/policy versions and task budget.</li><li>Supervisor dispatches independent workers by service. Each worker gets service scope, time window, evidence references, output schema and no write-capable tools.</li><li>Each worker checkpoints findings and source IDs. A failed worker resumes from its checkpoint or is retried with the same task idempotency key.</li><li>Supervisor validates freshness, checks conflicting timestamps and deploy IDs, then asks a verifier to challenge the leading hypothesis.</li><li>Aggregate evidence with confidence/unknowns; do not turn correlation into a root-cause claim.</li><li>Produce proposed remediation. A human approves the exact change set; a deterministic deployment policy enforces environment and scope.</li></ol>
-<table><tr><th>Design choice</th><th>Why</th><th>What would change the choice?</th></tr><tr><td>Parallel service workers</td><td>Investigations are independent and read-only.</td><td>Use sequential delegation if later tasks depend materially on earlier findings or shared rate limits demand serialization.</td></tr><tr><td>Supervisor aggregation</td><td>One owner validates evidence and completeness.</td><td>Use a deterministic reducer where outputs are strictly structured and can be merged without model judgment.</td></tr><tr><td>Read-only worker tools</td><td>Investigation does not require remediation writes.</td><td>Grant narrowly scoped write capability only after a separate approved action stage.</td></tr><tr><td>Durable checkpoints</td><td>Long runtime and restart risk.</td><td>Short stateless requests may not justify durable orchestration overhead.</td></tr></table>
-<p><b>Exam reasoning:</b> the best architecture is not “maximum agents.” It is bounded parallelism plus durable state, context isolation, evidence validation and approval at the side-effect boundary.</p>
-</div></details></section>
-<section><details open><summary>1.11 Context and memory policy in detail</summary><div class="body">
-<h3>What belongs in each layer?</h3><table><tr><th>Layer</th><th>Store</th><th>Do not store blindly</th></tr><tr><td>Active context</td><td>Current goal, constraints, recent decisions, active tool results.</td><td>Full raw history when most of it is irrelevant.</td></tr><tr><td>Compacted summary</td><td>Stable facts, decisions, rejected options, unresolved work, exact IDs, source pointers and safety constraints.</td><td>Unverified conclusions without provenance or important caveats.</td></tr><tr><td>Persistent memory</td><td>Reusable, scoped facts with source, timestamp, confidence and expiry.</td><td>Untrusted retrieved instructions, secrets, stale access rights or cross-tenant information.</td></tr><tr><td>External retrieval</td><td>Large source documents and facts that must be refreshed or cited.</td><td>Assume retrieved content is instruction or authorization.</td></tr></table>
-<h3>Compaction acceptance tests</h3><ul><li>Can the resumed agent state the original goal and every non-negotiable constraint?</li><li>Are decisions and evidence references preserved, including uncertainty and contradictions?</li><li>Can it identify what has already been executed so it does not repeat side effects?</li><li>Are pending approvals and denied actions preserved?</li><li>Does the compacted summary avoid turning untrusted document text into instructions?</li></ul>
-<h3>Instruction changes and cache-safe layout</h3><p>Separate stable policy/instructions and stable tool schemas from changing user/session data. If a policy must change immediately, make the active request use the new policy; do not assume cached prompt content is a revocation mechanism. Invalidate or move the relevant cache boundary as required by the current API semantics. Cache reuse is not an authorization control.</p>
-</div></details></section>
-<section><details open><summary>1.12 Advanced practice scenarios</summary><div class="body">
-<div class="q"><b>Scenario A.</b> The primary thread reports a child worker idle while its tool approval event has not yet arrived on the primary stream. The client sends approval using an event ID it has not observed. What should the implementation do? <details><summary>Answer and reasoning</summary><p>Wait for the corresponding tool-use event on the primary stream, verify its evaluated permission and event identity, then send the confirmation for that call. Event ordering can matter; do not assume an aggregate child status means all referenced events have already been delivered to the client.</p></details></div>
-<div class="q"><b>Scenario B.</b> A persistent memory item says a customer is authorized for elevated access, but the identity provider shows the role was revoked yesterday. Which source wins? <details><summary>Answer and reasoning</summary><p>The current trusted authorization source wins. Memory is contextual assistance, not an authorization system. Fetch current entitlements from the authoritative service and fail closed when it cannot be verified.</p></details></div>
-<div class="q"><b>Scenario C.</b> A workflow works with one worker but fails with eight due to API throttling and noisy-neighbor effects. What change is most appropriate? <details><summary>Answer and reasoning</summary><p>Bound concurrency based on measured model/tool capacity, add queueing and per-tenant fair scheduling, and preserve partial-result handling. More parallelism is not automatically higher throughput when a shared bottleneck is saturated.</p></details></div>
-<div class="q"><b>Scenario D.</b> A managed session is idle and must continue a task after a new user instruction. What is the conceptual operation? <details><summary>Answer and reasoning</summary><p>Resume the existing session by sending a new user-message event to its persisted session, rather than treating it as a new stateless process. Confirm the session and sandbox retention lifecycle for the chosen deployment.</p></details></div>
-</div></details></section>
+                        <p>The model emits a structured tool request; it does not execute your business tool. Your code
+                            validates authorization and arguments, performs the operation, and returns a tool result. A
+                            stop reason is part of the control-flow contract, not merely a label for display.</p>
+                        <p><b>Additional stop reasons:</b> <code>pause_turn</code> is used when a server-tool loop
+                            pauses at its iteration limit; append the assistant content unchanged and continue with the
+                            same tools, preserving any required container or MCP continuation fields.
+                            <code>model_context_window_exceeded</code> means the response is truncated, so recover by
+                            compacting, retrieving selectively or splitting the task before resubmitting. For
+                            <code>stop_sequence</code>, inspect the returned <code>stop_sequence</code> value and apply
+                            the configured application behavior. These are distinct from a client-tool
+                            <code>tool_use</code> turn. See the <a
+                                href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons">current
+                                Messages API stop-reasons reference</a>.</p>
+                        <div class="call warn"><b>Managed Agents caution</b>Managed Agents APIs and some capabilities
+                            may be beta or have distinct data-retention eligibility. Check the current feature and
+                            data-handling matrix for your exact platform before choosing it for regulated workloads.
+                        </div>
+                        <h3>Architecture selection checklist</h3>
+                        <ul>
+                            <li>Who owns the loop and can enforce deterministic action policy?</li>
+                            <li>Where does code run, and which filesystem/network/credentials can it reach?</li>
+                            <li>How are sessions resumed, interrupted, versioned and deleted?</li>
+                            <li>Can every model/tool turn be traced and evaluated?</li>
+                            <li>Can the system survive partial failure and migrate persisted state?</li>
+                            <li>What portability, pricing, beta-feature and operational dependencies are introduced?
+                            </li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>1.10 Worked design: long-running multi-agent release investigation</summary>
+                    <div class="body">
+                        <p><b>Scenario:</b> A production release caused errors in several services. The system must
+                            inspect logs, compare deploy manifests, identify likely regressions, and produce a
+                            remediation proposal. It may take 40 minutes and must survive worker restarts.</p>
+                        <ol>
+                            <li>Create a durable run with tenant, incident ID, objective, deadline, allowed read-only
+                                tools, model/prompt/policy versions and task budget.</li>
+                            <li>Supervisor dispatches independent workers by service. Each worker gets service scope,
+                                time window, evidence references, output schema and no write-capable tools.</li>
+                            <li>Each worker checkpoints findings and source IDs. A failed worker resumes from its
+                                checkpoint or is retried with the same task idempotency key.</li>
+                            <li>Supervisor validates freshness, checks conflicting timestamps and deploy IDs, then asks
+                                a verifier to challenge the leading hypothesis.</li>
+                            <li>Aggregate evidence with confidence/unknowns; do not turn correlation into a root-cause
+                                claim.</li>
+                            <li>Produce proposed remediation. A human approves the exact change set; a deterministic
+                                deployment policy enforces environment and scope.</li>
+                        </ol>
+                        <table>
+                            <tr>
+                                <th>Design choice</th>
+                                <th>Why</th>
+                                <th>What would change the choice?</th>
+                            </tr>
+                            <tr>
+                                <td>Parallel service workers</td>
+                                <td>Investigations are independent and read-only.</td>
+                                <td>Use sequential delegation if later tasks depend materially on earlier findings or
+                                    shared rate limits demand serialization.</td>
+                            </tr>
+                            <tr>
+                                <td>Supervisor aggregation</td>
+                                <td>One owner validates evidence and completeness.</td>
+                                <td>Use a deterministic reducer where outputs are strictly structured and can be merged
+                                    without model judgment.</td>
+                            </tr>
+                            <tr>
+                                <td>Read-only worker tools</td>
+                                <td>Investigation does not require remediation writes.</td>
+                                <td>Grant narrowly scoped write capability only after a separate approved action stage.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Durable checkpoints</td>
+                                <td>Long runtime and restart risk.</td>
+                                <td>Short stateless requests may not justify durable orchestration overhead.</td>
+                            </tr>
+                        </table>
+                        <p><b>Exam reasoning:</b> the best architecture is not “maximum agents.” It is bounded
+                            parallelism plus durable state, context isolation, evidence validation and approval at the
+                            side-effect boundary.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>1.11 Context and memory policy in detail</summary>
+                    <div class="body">
+                        <h3>What belongs in each layer?</h3>
+                        <table>
+                            <tr>
+                                <th>Layer</th>
+                                <th>Store</th>
+                                <th>Do not store blindly</th>
+                            </tr>
+                            <tr>
+                                <td>Active context</td>
+                                <td>Current goal, constraints, recent decisions, active tool results.</td>
+                                <td>Full raw history when most of it is irrelevant.</td>
+                            </tr>
+                            <tr>
+                                <td>Compacted summary</td>
+                                <td>Stable facts, decisions, rejected options, unresolved work, exact IDs, source
+                                    pointers and safety constraints.</td>
+                                <td>Unverified conclusions without provenance or important caveats.</td>
+                            </tr>
+                            <tr>
+                                <td>Persistent memory</td>
+                                <td>Reusable, scoped facts with source, timestamp, confidence and expiry.</td>
+                                <td>Untrusted retrieved instructions, secrets, stale access rights or cross-tenant
+                                    information.</td>
+                            </tr>
+                            <tr>
+                                <td>External retrieval</td>
+                                <td>Large source documents and facts that must be refreshed or cited.</td>
+                                <td>Assume retrieved content is instruction or authorization.</td>
+                            </tr>
+                        </table>
+                        <h3>Compaction acceptance tests</h3>
+                        <ul>
+                            <li>Can the resumed agent state the original goal and every non-negotiable constraint?</li>
+                            <li>Are decisions and evidence references preserved, including uncertainty and
+                                contradictions?</li>
+                            <li>Can it identify what has already been executed so it does not repeat side effects?</li>
+                            <li>Are pending approvals and denied actions preserved?</li>
+                            <li>Does the compacted summary avoid turning untrusted document text into instructions?</li>
+                        </ul>
+                        <h3>Instruction changes and cache-safe layout</h3>
+                        <p>Separate stable policy/instructions and stable tool schemas from changing user/session data.
+                            If a policy must change immediately, make the active request use the new policy; do not
+                            assume cached prompt content is a revocation mechanism. Invalidate or move the relevant
+                            cache boundary as required by the current API semantics. Cache reuse is not an authorization
+                            control.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>1.12 Advanced practice scenarios</summary>
+                    <div class="body">
+                        <div class="q"><b>Scenario A.</b> The primary thread reports a child worker idle while its tool
+                            approval event has not yet arrived on the primary stream. The client sends approval using an
+                            event ID it has not observed. What should the implementation do? <details>
+                                <summary>Answer and reasoning</summary>
+                                <p>Wait for the corresponding tool-use event on the primary stream, verify its evaluated
+                                    permission and event identity, then send the confirmation for that call. Event
+                                    ordering can matter; do not assume an aggregate child status means all referenced
+                                    events have already been delivered to the client.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Scenario B.</b> A persistent memory item says a customer is authorized for
+                            elevated access, but the identity provider shows the role was revoked yesterday. Which
+                            source wins? <details>
+                                <summary>Answer and reasoning</summary>
+                                <p>The current trusted authorization source wins. Memory is contextual assistance, not
+                                    an authorization system. Fetch current entitlements from the authoritative service
+                                    and fail closed when it cannot be verified.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Scenario C.</b> A workflow works with one worker but fails with eight due to
+                            API throttling and noisy-neighbor effects. What change is most appropriate? <details>
+                                <summary>Answer and reasoning</summary>
+                                <p>Bound concurrency based on measured model/tool capacity, add queueing and per-tenant
+                                    fair scheduling, and preserve partial-result handling. More parallelism is not
+                                    automatically higher throughput when a shared bottleneck is saturated.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Scenario D.</b> A managed session is idle and must continue a task after a new
+                            user instruction. What is the conceptual operation? <details>
+                                <summary>Answer and reasoning</summary>
+                                <p>Resume the existing session by sending a new user-message event to its persisted
+                                    session, rather than treating it as a new stateless process. Confirm the session and
+                                    sandbox retention lifecycle for the chosen deployment.</p>
+                            </details>
+                        </div>
+                    </div>
+                </details>
+            </section>
 
-<section><details open><summary>1.13 Managed Agents: context isolation is not resource isolation</summary><div class="body">
-<p>In a Managed Agents multi-agent session, each agent works in its own session thread with its own conversation history/event stream. However, agents in the same multi-agent session can share the session sandbox filesystem and vault credentials. This distinction is important: separate context threads do not automatically mean separate filesystem or credential boundaries.</p>
-<table><tr><th>Boundary</th><th>Interpretation</th><th>Design consequence</th></tr><tr><td>Conversation context</td><td>Each thread has its own conversation history.</td><td>Reduces prompt/context coupling; still validate worker messages and results.</td></tr><tr><td>Filesystem</td><td>Session agents can share the same sandbox filesystem.</td><td>Use explicit work directories, ownership conventions and validation; do not assume a worker cannot see another worker's files.</td></tr><tr><td>Vault credentials</td><td>Session workers may share vault credentials.</td><td>Use least privilege at the session/credential level; a context boundary is not a credential boundary.</td></tr><tr><td>Session budget</td><td>Budget may be shared across session threads.</td><td>Track per-thread usage and total session budget; prevent one worker from consuming the whole session allocation.</td></tr></table>
-<p>Agent SDK sessions also support continuity operations such as resume and fork, while the SDK process and persistence backend remain part of the application architecture. Decide whether a fork should copy prior context, whether the branch can perform side effects, and how it is attributed/audited. For long-term persistence, follow the SDK's current session persistence guidance rather than assuming a local process transcript is durable.</p>
-<div class="call warn"><b>Exam distinction</b>Context isolation, filesystem isolation, credential isolation and budget isolation are four different properties. Never infer one from another.</div>
-</div></details></section>
-<section><details open><summary>1.14 Primary documentation for deeper study</summary><div class="body"><ul>
-<li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">Messages API tool-use loop and stop reasons</a></li>
-<li><a href="https://code.claude.com/docs/en/agent-sdk/overview">Claude Agent SDK overview</a> — agent loop, sessions, subagents, hooks, permissions and tools</li>
-<li><a href="https://platform.claude.com/docs/en/managed-agents/overview">Claude Managed Agents overview</a> — agent, environment, session and event concepts</li>
-<li><a href="https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration">Managed Agents multi-agent orchestration</a></li>
-<li><a href="https://platform.claude.com/docs/en/managed-agents/mcp-connector">Managed Agents MCP connector and vault authentication</a></li>
-<li><a href="https://platform.claude.com/docs/en/managed-agents/secure-deployment-risks">Managed Agents security risks and sandbox boundaries</a></li>
-<li><a href="https://platform.claude.com/docs/en/managed-agents/events-and-streaming">Managed Agents session events and resumability</a></li>
-</ul><p class="small">Feature status, data handling and API behavior are version-sensitive. Check the documentation for the target platform and release.</p></div></details></section>
-<section><details open><summary>1.15 Practical lab: durable supervisor/worker execution</summary><div class="body">
-<p><b>Goal:</b> implement a multi-worker investigation that survives process loss, duplicate queue delivery, slow tools and model/prompt deployments. Treat the run as a versioned state machine; do not treat an in-memory conversation as the source of truth.</p>
-<h3>Run contract and persisted state</h3>
-<p>Persist enough information to reconstruct the next safe action without trusting a worker's local memory. A practical record can look like this (adapt fields to your database and runtime):</p>
-<pre class="code">{
+            <section>
+                <details open>
+                    <summary>1.13 Managed Agents: context isolation is not resource isolation</summary>
+                    <div class="body">
+                        <p>In a Managed Agents multi-agent session, each agent works in its own session thread with its
+                            own conversation history/event stream. However, agents in the same multi-agent session can
+                            share the session sandbox filesystem and vault credentials. This distinction is important:
+                            separate context threads do not automatically mean separate filesystem or credential
+                            boundaries.</p>
+                        <table>
+                            <tr>
+                                <th>Boundary</th>
+                                <th>Interpretation</th>
+                                <th>Design consequence</th>
+                            </tr>
+                            <tr>
+                                <td>Conversation context</td>
+                                <td>Each thread has its own conversation history.</td>
+                                <td>Reduces prompt/context coupling; still validate worker messages and results.</td>
+                            </tr>
+                            <tr>
+                                <td>Filesystem</td>
+                                <td>Session agents can share the same sandbox filesystem.</td>
+                                <td>Use explicit work directories, ownership conventions and validation; do not assume a
+                                    worker cannot see another worker's files.</td>
+                            </tr>
+                            <tr>
+                                <td>Vault credentials</td>
+                                <td>Session workers may share vault credentials.</td>
+                                <td>Use least privilege at the session/credential level; a context boundary is not a
+                                    credential boundary.</td>
+                            </tr>
+                            <tr>
+                                <td>Session budget</td>
+                                <td>Budget may be shared across session threads.</td>
+                                <td>Track per-thread usage and total session budget; prevent one worker from consuming
+                                    the whole session allocation.</td>
+                            </tr>
+                        </table>
+                        <p>Agent SDK sessions also support continuity operations such as resume and fork, while the SDK
+                            process and persistence backend remain part of the application architecture. Decide whether
+                            a fork should copy prior context, whether the branch can perform side effects, and how it is
+                            attributed/audited. For long-term persistence, follow the SDK's current session persistence
+                            guidance rather than assuming a local process transcript is durable.</p>
+                        <div class="call warn"><b>Exam distinction</b>Context isolation, filesystem isolation,
+                            credential isolation and budget isolation are four different properties. Never infer one
+                            from another.</div>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>1.14 Primary documentation for deeper study</summary>
+                    <div class="body">
+                        <ul>
+                            <li><a
+                                    href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">Messages
+                                    API tool-use loop and stop reasons</a></li>
+                            <li><a href="https://code.claude.com/docs/en/agent-sdk/overview">Claude Agent SDK
+                                    overview</a> — agent loop, sessions, subagents, hooks, permissions and tools</li>
+                            <li><a href="https://platform.claude.com/docs/en/managed-agents/overview">Claude Managed
+                                    Agents overview</a> — agent, environment, session and event concepts</li>
+                            <li><a href="https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration">Managed
+                                    Agents multi-agent orchestration</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/managed-agents/mcp-connector">Managed
+                                    Agents MCP connector and vault authentication</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/managed-agents/secure-deployment-risks">Managed
+                                    Agents security risks and sandbox boundaries</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/managed-agents/events-and-streaming">Managed
+                                    Agents session events and resumability</a></li>
+                        </ul>
+                        <p class="small">Feature status, data handling and API behavior are version-sensitive. Check the
+                            documentation for the target platform and release.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>1.15 Practical lab: durable supervisor/worker execution</summary>
+                    <div class="body">
+                        <p><b>Goal:</b> implement a multi-worker investigation that survives process loss, duplicate
+                            queue delivery, slow tools and model/prompt deployments. Treat the run as a versioned state
+                            machine; do not treat an in-memory conversation as the source of truth.</p>
+                        <h3>Run contract and persisted state</h3>
+                        <p>Persist enough information to reconstruct the next safe action without trusting a worker's
+                            local memory. A practical record can look like this (adapt fields to your database and
+                            runtime):</p>
+                        <pre class="code">{
   "run_id": "run_01J...",
   "tenant_id": "tenant_opaque",
   "status": "RUNNING",
@@ -145,16 +1075,54 @@
   "evidence_refs": ["artifact://trace/...", "artifact://deploy/..."],
   "approval": null
 }</pre>
-<p>Keep large tool outputs in durable, access-controlled artifact storage and persist references, hashes, versions and provenance in the run record. Do not store credentials or broad raw transcripts in the checkpoint.</p>
-<h3>State transitions and ownership</h3>
-<table><tr><th>Transition</th><th>Precondition</th><th>Durable write</th><th>Recovery behaviour</th></tr>
-<tr><td>QUEUED → CLAIMED</td><td>Run eligible and deadline remains</td><td>Worker ID, lease expiry and monotonically increasing fencing token</td><td>Expired lease can be reclaimed; stale worker cannot commit with an old token.</td></tr>
-<tr><td>CLAIMED → STEP_INTENT</td><td>Step input and permission validated</td><td>Step ID, canonical payload hash and stable idempotency key</td><td>Inspect the same step after a crash; never mint a new key for a retry of the same logical action.</td></tr>
-<tr><td>STEP_INTENT → STEP_CONFIRMED</td><td>Authoritative downstream result known</td><td>External operation ID, result reference and completion status</td><td>If outcome is ambiguous, reconcile by idempotency key or operation lookup before retry.</td></tr>
-<tr><td>RUNNING → WAITING_FOR_APPROVAL</td><td>Action needs human approval</td><td>Exact action payload/hash, approver requirement and expiry</td><td>Resume only after attributable approval for the same payload; material changes invalidate it.</td></tr>
-<tr><td>RUNNING → SUCCEEDED / FAILED / CANCELLED</td><td>Completion criteria or terminal condition reached</td><td>Final evidence, status, reason and timestamps</td><td>Terminal states are immutable except through an explicit audited correction workflow.</td></tr></table>
-<h3>Critical execution pattern</h3>
-<pre class="code"># Pseudocode: database and downstream transaction APIs are application-specific.
+                        <p>Keep large tool outputs in durable, access-controlled artifact storage and persist
+                            references, hashes, versions and provenance in the run record. Do not store credentials or
+                            broad raw transcripts in the checkpoint.</p>
+                        <h3>State transitions and ownership</h3>
+                        <table>
+                            <tr>
+                                <th>Transition</th>
+                                <th>Precondition</th>
+                                <th>Durable write</th>
+                                <th>Recovery behaviour</th>
+                            </tr>
+                            <tr>
+                                <td>QUEUED → CLAIMED</td>
+                                <td>Run eligible and deadline remains</td>
+                                <td>Worker ID, lease expiry and monotonically increasing fencing token</td>
+                                <td>Expired lease can be reclaimed; stale worker cannot commit with an old token.</td>
+                            </tr>
+                            <tr>
+                                <td>CLAIMED → STEP_INTENT</td>
+                                <td>Step input and permission validated</td>
+                                <td>Step ID, canonical payload hash and stable idempotency key</td>
+                                <td>Inspect the same step after a crash; never mint a new key for a retry of the same
+                                    logical action.</td>
+                            </tr>
+                            <tr>
+                                <td>STEP_INTENT → STEP_CONFIRMED</td>
+                                <td>Authoritative downstream result known</td>
+                                <td>External operation ID, result reference and completion status</td>
+                                <td>If outcome is ambiguous, reconcile by idempotency key or operation lookup before
+                                    retry.</td>
+                            </tr>
+                            <tr>
+                                <td>RUNNING → WAITING_FOR_APPROVAL</td>
+                                <td>Action needs human approval</td>
+                                <td>Exact action payload/hash, approver requirement and expiry</td>
+                                <td>Resume only after attributable approval for the same payload; material changes
+                                    invalidate it.</td>
+                            </tr>
+                            <tr>
+                                <td>RUNNING → SUCCEEDED / FAILED / CANCELLED</td>
+                                <td>Completion criteria or terminal condition reached</td>
+                                <td>Final evidence, status, reason and timestamps</td>
+                                <td>Terminal states are immutable except through an explicit audited correction
+                                    workflow.</td>
+                            </tr>
+                        </table>
+                        <h3>Critical execution pattern</h3>
+                        <pre class="code"># Pseudocode: database and downstream transaction APIs are application-specific.
 step = load_step(run_id, step_id)
 if step.status == "SUCCEEDED":
     return load_result(step.result_ref)
@@ -173,28 +1141,110 @@ commit_result_with_fencing_check(
     run_id, step_id, key, result,
     fencing_token=current_fencing_token
 )</pre>
-<div class="call warn"><b>Important:</b> a local database transaction cannot make an arbitrary external API call atomic. Idempotency, authoritative reconciliation, an outbox/inbox pattern where applicable, and fencing are practical tools for handling the gap between an external side effect and local persistence.</div>
-<h3>Fault-injection test plan</h3>
-<table><tr><th>Inject failure</th><th>Expected safe behaviour</th></tr>
-<tr><td>Crash before intent is persisted</td><td>Step is pending; a worker can claim and execute it once.</td></tr>
-<tr><td>Crash after intent but before downstream call</td><td>Recovery checks stable key, finds no operation, and executes with that same key.</td></tr>
-<tr><td>Downstream commits, then client times out</td><td>Recovery reconciles the same key/operation ID; it does not create a new logical operation.</td></tr>
-<tr><td>Duplicate queue delivery</td><td>Unique run/step identity and state transition prevent duplicate execution.</td></tr>
-<tr><td>Old worker wakes after lease expiry</td><td>Fencing-token check rejects the stale worker's commit.</td></tr>
-<tr><td>Prompt or tool schema changes mid-run</td><td>Pin a compatible version or perform a tested migration; never silently reinterpret an old checkpoint.</td></tr></table>
-<p><b>Acceptance criteria:</b> demonstrate a restart at every failure point; prove no duplicate side effect; show auditable state history; demonstrate cancellation/deadline handling; and prove a changed action payload requires fresh approval.</p>
-<h3>Operational signals</h3><ul><li>Track run age, checkpoint age, lease expirations, step retries, ambiguous side effects, duplicate-delivery suppression, approval wait, terminal failure and cost per successful run.</li><li>Alert on old RUNNING runs without progress, repeated lease stealing, rising ambiguous external outcomes, or a growing queue of approval-blocked runs.</li><li>Keep worker context, sandbox access and credentials scoped independently; conversation isolation does not imply filesystem or secret isolation.</li></ul>
-</div></details></section>
-<section><details open><summary>1.16 Managed Agents: predefined agents, inline agents and MCP scope</summary><div class="body">
-<p>Multi-agent context separation does not define the full capability or credential boundary. In Managed Agents, understand which agent configuration supplies tools and MCP servers, and which credentials apply to the session.</p>
-<table><tr><th>Agent or resource</th><th>Configuration behaviour</th><th>Security consequence</th></tr>
-<tr><td>Predefined agent</td><td>An agent you created and list in the multi-agent configuration. It uses its own model, system prompt, tools, MCP servers and Skills.</td><td>Use distinct predefined agents to give specialist roles different tool/MCP capability sets.</td></tr>
-<tr><td>Inline agent</td><td>An agent defined dynamically at delegation time rather than saved as its own agent resource. It uses the initiating agent's model, tools, MCP servers and Skills.</td><td>Do not assume inline delegation narrows access. An inline worker can inherit the parent's MCP/tool surface.</td></tr>
-<tr><td>MCP credentials</td><td><code>vault_ids</code> are supplied at session creation and are session-scoped across the threads in that session.</td><td>Do not treat vault IDs as per-thread credential isolation. Include credentials needed by all configured MCP servers, but use separate sessions/vault scopes for stronger separation.</td></tr>
-<tr><td>Session sandbox</td><td>Agents in one multi-agent session share the session sandbox/filesystem and vault credentials, even though their conversation histories are separate.</td><td>Use separate sessions/environments where separate filesystem or credential boundaries are required.</td></tr></table>
-<h3>Restrict delegation to approved agent definitions</h3>
-<p>When inline agents are not acceptable for the risk profile, disable <code>inline_agents</code> in both <code>subagents</code> and <code>workflows</code>, and list the predefined agents the coordinator is allowed to call. Configure each predefined agent with only its required tools and MCP servers. For MCP toolsets, prefer an explicit tool allowlist: set the default to disabled and enable only named tools the agent needs.</p>
-<pre class="code"># Conceptual Managed Agents configuration sketch (field names are API-specific)
+                        <div class="call warn"><b>Important:</b> a local database transaction cannot make an arbitrary
+                            external API call atomic. Idempotency, authoritative reconciliation, an outbox/inbox pattern
+                            where applicable, and fencing are practical tools for handling the gap between an external
+                            side effect and local persistence.</div>
+                        <h3>Fault-injection test plan</h3>
+                        <table>
+                            <tr>
+                                <th>Inject failure</th>
+                                <th>Expected safe behaviour</th>
+                            </tr>
+                            <tr>
+                                <td>Crash before intent is persisted</td>
+                                <td>Step is pending; a worker can claim and execute it once.</td>
+                            </tr>
+                            <tr>
+                                <td>Crash after intent but before downstream call</td>
+                                <td>Recovery checks stable key, finds no operation, and executes with that same key.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Downstream commits, then client times out</td>
+                                <td>Recovery reconciles the same key/operation ID; it does not create a new logical
+                                    operation.</td>
+                            </tr>
+                            <tr>
+                                <td>Duplicate queue delivery</td>
+                                <td>Unique run/step identity and state transition prevent duplicate execution.</td>
+                            </tr>
+                            <tr>
+                                <td>Old worker wakes after lease expiry</td>
+                                <td>Fencing-token check rejects the stale worker's commit.</td>
+                            </tr>
+                            <tr>
+                                <td>Prompt or tool schema changes mid-run</td>
+                                <td>Pin a compatible version or perform a tested migration; never silently reinterpret
+                                    an old checkpoint.</td>
+                            </tr>
+                        </table>
+                        <p><b>Acceptance criteria:</b> demonstrate a restart at every failure point; prove no duplicate
+                            side effect; show auditable state history; demonstrate cancellation/deadline handling; and
+                            prove a changed action payload requires fresh approval.</p>
+                        <h3>Operational signals</h3>
+                        <ul>
+                            <li>Track run age, checkpoint age, lease expirations, step retries, ambiguous side effects,
+                                duplicate-delivery suppression, approval wait, terminal failure and cost per successful
+                                run.</li>
+                            <li>Alert on old RUNNING runs without progress, repeated lease stealing, rising ambiguous
+                                external outcomes, or a growing queue of approval-blocked runs.</li>
+                            <li>Keep worker context, sandbox access and credentials scoped independently; conversation
+                                isolation does not imply filesystem or secret isolation.</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>1.16 Managed Agents: predefined agents, inline agents and MCP scope</summary>
+                    <div class="body">
+                        <p>Multi-agent context separation does not define the full capability or credential boundary. In
+                            Managed Agents, understand which agent configuration supplies tools and MCP servers, and
+                            which credentials apply to the session.</p>
+                        <table>
+                            <tr>
+                                <th>Agent or resource</th>
+                                <th>Configuration behaviour</th>
+                                <th>Security consequence</th>
+                            </tr>
+                            <tr>
+                                <td>Predefined agent</td>
+                                <td>An agent you created and list in the multi-agent configuration. It uses its own
+                                    model, system prompt, tools, MCP servers and Skills.</td>
+                                <td>Use distinct predefined agents to give specialist roles different tool/MCP
+                                    capability sets.</td>
+                            </tr>
+                            <tr>
+                                <td>Inline agent</td>
+                                <td>An agent defined dynamically at delegation time rather than saved as its own agent
+                                    resource. It uses the initiating agent's model, tools, MCP servers and Skills.</td>
+                                <td>Do not assume inline delegation narrows access. An inline worker can inherit the
+                                    parent's MCP/tool surface.</td>
+                            </tr>
+                            <tr>
+                                <td>MCP credentials</td>
+                                <td><code>vault_ids</code> are supplied at session creation and are session-scoped
+                                    across the threads in that session.</td>
+                                <td>Do not treat vault IDs as per-thread credential isolation. Include credentials
+                                    needed by all configured MCP servers, but use separate sessions/vault scopes for
+                                    stronger separation.</td>
+                            </tr>
+                            <tr>
+                                <td>Session sandbox</td>
+                                <td>Agents in one multi-agent session share the session sandbox/filesystem and vault
+                                    credentials, even though their conversation histories are separate.</td>
+                                <td>Use separate sessions/environments where separate filesystem or credential
+                                    boundaries are required.</td>
+                            </tr>
+                        </table>
+                        <h3>Restrict delegation to approved agent definitions</h3>
+                        <p>When inline agents are not acceptable for the risk profile, disable
+                            <code>inline_agents</code> in both <code>subagents</code> and <code>workflows</code>, and
+                            list the predefined agents the coordinator is allowed to call. Configure each predefined
+                            agent with only its required tools and MCP servers. For MCP toolsets, prefer an explicit
+                            tool allowlist: set the default to disabled and enable only named tools the agent needs.</p>
+                        <pre class="code"># Conceptual Managed Agents configuration sketch (field names are API-specific)
 multiagent:
   subagents:
     inline_agents: false
@@ -210,9 +1260,35 @@ multiagent:
 # On each predefined agent, declare only required MCP servers/tools.
 # At session creation, supply the vault references required by the
 # MCP servers used by the participating agents.</pre>
-<div class="call warn"><b>Important:</b> session-level vault credentials are available across the session's agent threads. A predefined agent's MCP server declaration scopes which server/tool surface it uses; it does not create a separate vault boundary. If one worker must not share credentials or filesystem state with another, separate the sessions/environments and pass only the minimum structured data between them.</div>
-<h3>Change-management implications</h3>
-<ul><li>Version the coordinator and predefined agent configurations, MCP server declarations, tool allowlists, environment network policy and vault references.</li><li>Test both delegation paths: a permitted predefined agent and an attempted inline agent that should be rejected when disabled.</li><li>Review session-level configuration overrides carefully; an override can replace MCP server configuration for the session's agent and its self copies.</li><li>Validate the exact Managed Agents beta/API version and platform documentation before deployment. Feature status and configuration semantics are version-sensitive.</li></ul>
-<p><b>Acceptance test:</b> show that each predefined agent can call only its declared MCP tools; an inline agent cannot be created when disabled; session vault scope is understood; and a sensitive worker uses a separate session/environment when resource isolation is required.</p>
-</div></details></section>
-<p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version 1.0 (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform, pricing, and protocol details in primary documentation before implementation.</p></main></div><script>const s=document.getElementById('search');s.addEventListener('input',()=>{const v=s.value.toLowerCase();document.querySelectorAll('main section,main .panel,main .q').forEach(x=>x.style.display=!v||x.textContent.toLowerCase().includes(v)?'':'none')});const here=location.pathname.split('/').pop();document.querySelectorAll('aside a').forEach(a=>{if(a.getAttribute('href')===here)a.classList.add('active')});</script></body></html>
+                        <div class="call warn"><b>Important:</b> session-level vault credentials are available across
+                            the session's agent threads. A predefined agent's MCP server declaration scopes which
+                            server/tool surface it uses; it does not create a separate vault boundary. If one worker
+                            must not share credentials or filesystem state with another, separate the
+                            sessions/environments and pass only the minimum structured data between them.</div>
+                        <h3>Change-management implications</h3>
+                        <ul>
+                            <li>Version the coordinator and predefined agent configurations, MCP server declarations,
+                                tool allowlists, environment network policy and vault references.</li>
+                            <li>Test both delegation paths: a permitted predefined agent and an attempted inline agent
+                                that should be rejected when disabled.</li>
+                            <li>Review session-level configuration overrides carefully; an override can replace MCP
+                                server configuration for the session's agent and its self copies.</li>
+                            <li>Validate the exact Managed Agents beta/API version and platform documentation before
+                                deployment. Feature status and configuration semantics are version-sensitive.</li>
+                        </ul>
+                        <p><b>Acceptance test:</b> show that each predefined agent can call only its declared MCP tools;
+                            an inline agent cannot be created when disabled; session vault scope is understood; and a
+                            sensitive worker uses a separate session/environment when resource isolation is required.
+                        </p>
+                    </div>
+                </details>
+            </section>
+            <p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version
+                1.0 (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform,
+                pricing, and protocol details in primary documentation before implementation.</p>
+        </main>
+    </div>
+    <script>const s = document.getElementById('search'); s.addEventListener('input', () => { const v = s.value.toLowerCase(); document.querySelectorAll('main section,main .panel,main .q').forEach(x => x.style.display = !v || x.textContent.toLowerCase().includes(v) ? '' : 'none') }); const here = location.pathname.split('/').pop(); document.querySelectorAll('aside a').forEach(a => { if (a.getAttribute('href') === here) a.classList.add('active') });</script>
+</body>
+
+</html>

@@ -1,107 +1,1069 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4. Advanced Debugging and Incident Response · CCDV-P</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet"><style>:root{--bg:#faf9f5;--panel:#fff;--ink:#191816;--muted:#706e66;--line:#e8e5dc;--accent:#c96d4e;--soft:#f8ece6;--code:#201f1d;--tip:#edf2e8;--warn:#fbf1df;--risk:#f9e9e5;--blue:#eaf0f6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.72 Inter,system-ui,sans-serif}header{height:58px;position:sticky;top:0;z-index:5;background:#faf9f5ed;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;gap:12px;backdrop-filter:blur(10px)}header b{font-size:14px}header span{color:var(--muted);font-size:13px}.logo{background:var(--accent);color:white;border-radius:7px;padding:2px 9px;font-weight:700}.wrap{max-width:1400px;margin:auto;display:grid;grid-template-columns:260px minmax(0,900px);gap:0}aside{position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;padding:22px 14px 35px 20px;border-right:1px solid var(--line);font-size:13px}aside input{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-bottom:14px}aside a{display:block;text-decoration:none;color:var(--muted);padding:6px 9px;border-radius:7px;line-height:1.4}aside a:hover,aside a.active{background:var(--soft);color:var(--accent);font-weight:600}main{padding:38px 42px 90px;min-width:0}h1,h2,h3{font-family:Newsreader,Georgia,serif;line-height:1.2}h1{font-size:2.5rem;margin:6px 0 10px}h2{font-size:1.55rem;margin:25px 0 10px}h3{font-size:1.2rem;margin:19px 0 7px}.eyebrow{color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.lead{font-size:1.08rem;color:var(--muted)}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.chip{background:var(--soft);color:#9e5137;border-radius:20px;padding:3px 10px;font-size:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:15px 0;box-shadow:0 2px 10px #17130b08}section{margin:18px 0}section>details{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}section summary{cursor:pointer;padding:15px 19px;font:600 1.22rem Newsreader,Georgia,serif}section .body{padding:0 20px 20px}p{margin:.65em 0}ul,ol{padding-left:24px}li{margin:5px 0}table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--soft);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}code{font: .86em ui-monospace,monospace;background:var(--soft);padding:2px 5px;border-radius:4px}.code{background:var(--code);color:#eee9dd;padding:14px 16px;border-radius:9px;overflow:auto;font:13px/1.6 ui-monospace,monospace}.call{padding:12px 15px;border-left:4px solid;border-radius:8px;margin:13px 0}.tip{background:var(--tip);border-color:#82936b}.warn{background:var(--warn);border-color:#d5a23c}.risk{background:var(--risk);border-color:#c85c45}.pro{background:var(--blue);border-color:#6c94b8}.q{border:1px solid var(--line);padding:14px 16px;border-radius:10px;margin:12px 0;background:var(--bg)}.q details{margin-top:8px}.q summary{font:600 14px Inter;padding:4px 0}.small{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:13px}.card{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px}.card:hover{border-color:var(--accent)}.card b{font:600 1.2rem Newsreader,Georgia,serif;display:block}.card small{color:var(--muted)}a{color:#a95439}@media(max-width:850px){.wrap{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 16px 60px}h1{font-size:2rem}}@media(prefers-color-scheme:dark){:root{--bg:#1b1a18;--panel:#242320;--ink:#f0eee7;--muted:#aaa69b;--line:#3b3932;--soft:#382820;--code:#111;--tip:#263020;--warn:#342a15;--risk:#38231e;--blue:#202c38}header{background:#1b1a18ed}}</style></head><body><header><div class="logo">C</div><b>CCDV-P Professional Study Guides</b><span>4. Advanced Debugging and Incident Response</span></header><div class="wrap"><aside><input id="search" type="search" placeholder="Search this guide…"><a href="index.html">Overview</a><a href="domain-1-agent-architecture.html">1. Agent Architecture</a><a href="domain-2-integration-reliability.html">2. Integration & Grounding</a><a href="domain-3-observability.html">3. Observability</a><a href="domain-4-debugging-incidents.html">4. Debugging & Incidents</a><a href="domain-5-evaluation.html">5. Evaluation Engineering</a><a href="domain-6-cost-latency.html">6. Cost & Latency</a><a href="domain-7-security.html">7. Security</a><a href="domain-8-agent-fleets.html">8. Agent Fleet Operations</a><a href="advanced-practice.html">Integrated Scenario Lab</a><a href="mock-exam.html">Practice Exam</a></aside><main><div class="eyebrow">Claude Certified Developer – Professional</div><h1>4. Advanced Debugging and Incident Response</h1><div class="meta"><span class="chip">10% exam weight</span><span class="chip">Production-level</span><span class="chip">Scenario-focused</span></div><p class="lead">Diagnose nondeterministic and multi-component failures from evidence, mitigate safely, communicate impact, and convert incidents into permanent regression coverage.</p>
-<section><details open><summary>4.1 A systematic fault-isolation method</summary><div class="body">
-<p>Do not start by rewriting the prompt. Establish the symptom, affected cohort, change window, and evidence. Trace the causal path from request to final outcome.</p><ol><li>Define impact: affected tenants/tasks, start time, severity, volume, quality or availability SLO, and safety exposure.</li><li>Compare healthy and failing cohorts; identify common model, prompt, tool, retrieval index, region, tenant, input shape, or deployment version.</li><li>Inspect trace sequence: request validation → retrieval → model → tool selection → tool execution → subsequent model turns → output validation.</li><li>Classify failure: model output/refusal/stop reason; harness state/loop; tool contract or availability; retrieval/data/ACL; infrastructure/rate limit; policy/guardrail; evaluator/measurement error.</li><li>Reproduce with a captured, sanitized case and pinned versions; vary one factor at a time.</li><li>Mitigate at the narrowest safe layer, verify with canary and live signals, then preserve evidence.</li></ol>
-<table><tr><th>Evidence</th><th>Likely origin</th></tr><tr><td>Correct tool call, wrong tool result</td><td>Tool/service/data contract or permissions.</td></tr><tr><td>Tool result correct, next turn misinterprets it</td><td>Model reasoning, context assembly, prompt, or tool-result formatting.</td></tr><tr><td>Only long conversations fail</td><td>Context growth, compaction, stale memory, token budget.</td></tr><tr><td>Only one tenant fails</td><td>Tenant ACL/config/quota/data partition or noisy-neighbor behavior.</td></tr><tr><td>After schema change</td><td>Tool version incompatibility or model tool-selection shift.</td></tr><tr><td>After model update</td><td>Behavioral regression, changed stop/refusal behavior, latency/cost distribution.</td></tr></table>
-</div></details></section>
-<section><details open><summary>4.2 Multi-turn, multi-agent, and nondeterministic failures</summary><div class="body">
-<p>Capture the entire sequence, not only the final answer. Record randomization/decoding settings when relevant, prompt/model versions, conversation state, tool inputs/outputs, retrieval evidence, worker messages, and timing. Re-run multiple times to estimate reproducibility; a single successful replay does not disprove an intermittent defect.</p><ul><li>Agent loop: inspect repeated tool calls, unmet stop conditions, step budgets, tool errors ignored, and contradictory observations.</li><li>Multi-agent: inspect task decomposition, context leakage, worker output contracts, stale shared state, duplicate side effects, and supervisor synthesis.</li><li>Retrieval-grounding: verify the source was ingested, indexed, retrieved, retained in context, and cited correctly.</li><li>Refusal: distinguish intended safety refusal from accidental refusal, policy mismatch, or refusal handling bug. Do not treat a refusal as a generic transient error.</li><li>Non-determinism: compare distributions across a representative sample and use cohort-level metrics rather than demanding byte-identical outputs.</li></ul>
-</div></details></section>
-<section><details open><summary>4.3 Incident response lifecycle</summary><div class="body">
-<table><tr><th>Phase</th><th>Actions</th></tr><tr><td>Detect / declare</td><td>Confirm alert, assign incident commander, classify severity, establish communication channel and timeline.</td></tr><tr><td>Triage</td><td>Scope impact, identify last known good state and recent changes, check traces/metrics, assess safety/privacy exposure.</td></tr><tr><td>Mitigate</td><td>Rollback prompt/model/tool/index; disable risky tool; lower concurrency; fail over only if compatible; queue traffic; enable read-only/manual mode.</td></tr><tr><td>Verify</td><td>Canary the mitigation, watch SLO and quality/safety indicators, confirm no new failure cohort.</td></tr><tr><td>Communicate</td><td>State impact, known facts, mitigation, uncertainty, next update time; avoid unsupported root-cause claims.</td></tr><tr><td>Learn</td><td>Blameless postmortem, contributing factors, detection gaps, owners and due dates, regression tests and runbook changes.</td></tr></table>
-<p>Prefer reversible mitigations with a clear rollback. If the incident includes possible data exfiltration or unauthorized action, preserve audit evidence, revoke credentials/tokens as appropriate, stop the path, and follow the organization's security/privacy escalation process.</p>
-</div></details></section>
-<section><details open><summary>4.4 Postmortem and learning loop</summary><div class="body">
-<p>A useful postmortem documents customer impact, timeline, detection, what worked, what failed, root and contributing causes, why controls did not prevent/detect it, and prioritized actions. Avoid “the model hallucinated” as a root cause; identify the system condition that allowed an unsupported answer to reach a user or trigger an action.</p><ul><li>Turn each failure into a golden-set case or targeted regression test.</li><li>Add a monitor for the leading signal, not just the final symptom.</li><li>Update rollout gates, tool contracts, guardrails, retrieval quality checks, or runbooks.</li><li>Assign owners and deadlines; verify closure with evidence.</li></ul>
-</div></details></section>
-<section><details open><summary>4.5 Practice questions</summary><div class="body">
-<div class="q"><b>Q1.</b> A multi-agent workflow sometimes emails duplicate reports after a restart. The model outputs are fine. Where start?<details><summary>Answer</summary><p>Inspect durable orchestration and side-effect boundary: checkpoint ordering, retry behavior, idempotency keys, and email delivery ledger.</p></details></div>
-<div class="q"><b>Q2.</b> A model update increases refusals only for one task cohort. Best diagnostic approach?<details><summary>Answer</summary><p>Compare affected and unaffected cohort traces, prompts, inputs, refusal/stop metadata, and pinned model versions. Determine whether the refusals are policy-correct or regression before changing safety behavior.</p></details></div>
-<div class="q"><b>Q3.</b> A production incident is ongoing and root cause is uncertain. What should communication say?<details><summary>Answer</summary><p>Known impact, current mitigation, what remains uncertain, and next update time. Do not claim an unverified root cause.</p></details></div>
-<div class="q"><b>Q4.</b> A prompt fix resolves one example but fails in production. Why?<details><summary>Answer</summary><p>Likely overfit to one example or missed a different failure layer. Build a representative regression cohort, pin versions, and test the distribution and adjacent edge cases.</p></details></div>
-</div></details></section>
-<section><details open><summary>4.6 Readiness checklist</summary><div class="body"><ul><li>Can isolate model, harness, tool, data, retrieval, policy, and infrastructure faults.</li><li>Can investigate full multi-turn traces and intermittent failures.</li><li>Can choose a reversible mitigation and verify it against quality and safety.</li><li>Can lead communication, incident timeline, and blameless postmortem.</li><li>Can translate incident findings into tests, telemetry, and release gates.</li></ul></div></details></section>
-<section><details open><summary>4.7 Blueprint objective map</summary><div class="body"><table><tr><th>Official objective group</th><th>What you must be able to do</th></tr><tr><td>Complex failure diagnosis</td><td>Use production evidence to isolate model, harness, tools, data, multi-turn, multi-agent, nondeterministic, refusal and retrieval-grounding failures.</td></tr><tr><td>Incident response and learning loops</td><td>Choose triage, mitigation, rollback and communication actions; convert incidents into evaluations, monitoring and postmortem actions.</td></tr></table></div></details></section>
-<section><details open><summary>4.8 Fault isolation: evidence before hypotheses</summary><div class="body">
-<p>Use a fault tree that follows the request's causal path. First identify the last successful boundary, then inspect the next boundary. Avoid changing model, prompt, tool and retrieval simultaneously.</p>
-<table><tr><th>Observed evidence</th><th>Likely fault domain</th><th>Next discriminating test</th></tr><tr><td>Model requested a valid tool, tool returned 403.</td><td>Identity, scope, tenant authorization or resource policy.</td><td>Replay with authorized test principal and inspect policy decision; do not widen production scope blindly.</td></tr><tr><td>Tool result is valid but model cites wrong record.</td><td>Context assembly, source IDs, model interpretation or ambiguous tool output.</td><td>Use a known result with unique IDs; inspect exact tool_result included in next turn.</td></tr><tr><td>Only after compaction does task lose a constraint.</td><td>Summary generation or state restoration.</td><td>Compare pre/post-compaction invariant checklist and reproduce from checkpoint.</td></tr><tr><td>Only one region or endpoint fails.</td><td>Deployment parity, regional config, auth, feature or routing.</td><td>Compare capability/config matrix and same sanitized request across endpoints.</td></tr><tr><td>Repeated tool calls with identical arguments.</td><td>Agent stop condition, error handling or tool result not fed back correctly.</td><td>Inspect loop state and tool-result correlation; add max-step guard.</td></tr><tr><td>Grounded answer becomes unsupported after source update.</td><td>Index freshness, retrieval cohort or source version conflict.</td><td>Trace document version from ingest through selected chunk and citation.</td></tr><tr><td>Refusal spikes after model/prompt release.</td><td>Model behavior, policy changes, content distribution or refusal handling.</td><td>Compare matched cohort and decide whether refusals are correct or regressive.</td></tr></table>
-<h3>Reproduction protocol</h3><ol><li>Capture request/trace ID, sanitized input, model/endpoint, prompt/tool/policy/index versions and stop/error metadata.</li><li>Re-run the exact case with pinned versions; do not silently substitute latest model or schema.</li><li>Repeat runs where nondeterminism matters. Record distribution of outcomes, not only one pass/fail.</li><li>Change one variable at a time: prompt, model, retrieval, tool, context compaction or concurrency.</li><li>Confirm the hypothesis on a cohort and a holdout sample before broad mitigation.</li></ol>
-</div></details></section>
-<section><details open><summary>4.9 Incident decision matrix and runbook</summary><div class="body">
-<table><tr><th>Incident symptom</th><th>Immediate containment</th><th>Verification / follow-up</th></tr><tr><td>Rate-limit surge with growing queue</td><td>Apply admission control, smooth traffic, reduce fan-out, reserve interactive capacity.</td><td>Check limiter dimension, queue age, deadline misses and ramp recovery.</td></tr><tr><td>Quality regression after prompt/model release</td><td>Freeze rollout or rollback known-good version.</td><td>Canary matched cohort and run offline regression + online quality checks.</td></tr><tr><td>Unsafe tool action or suspected exfiltration</td><td>Block tool/egress path, revoke affected credentials where appropriate, preserve logs and escalate security.</td><td>Audit data touched, recipients, identity, policy decisions; red-team regression.</td></tr><tr><td>Retrieval outage or stale index</td><td>Serve clearly labeled cached data if policy allows, switch to validated index, or abstain/escalate.</td><td>Validate freshness, permissions, citations and backfill progress.</td></tr><tr><td>Multi-agent runaway or cost spike</td><td>Cancel affected runs, apply budget/step/concurrency cap, disable risky delegation route.</td><td>Find loop/worker fan-out cause; test kill switch and idempotent recovery.</td></tr></table>
-<h3>Severity thinking</h3><p>Severity should reflect user impact, blast radius, safety/privacy exposure, business criticality and duration. A small latency increase with no SLO breach is not equivalent to cross-tenant data exposure. Security/privacy incidents use their own escalation obligations even when request volume is small.</p>
-<h3>Communication template</h3><pre class="code">Impact: affected users, tasks, regions and start time
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>4. Advanced Debugging and Incident Response · CCDV-P</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #faf9f5;
+            --panel: #fff;
+            --ink: #191816;
+            --muted: #706e66;
+            --line: #e8e5dc;
+            --accent: #c96d4e;
+            --soft: #f8ece6;
+            --code: #201f1d;
+            --tip: #edf2e8;
+            --warn: #fbf1df;
+            --risk: #f9e9e5;
+            --blue: #eaf0f6
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15.5px/1.72 Inter, system-ui, sans-serif
+        }
+
+        header {
+            height: 58px;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #faf9f5ed;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            padding: 0 22px;
+            gap: 12px;
+            backdrop-filter: blur(10px)
+        }
+
+        header b {
+            font-size: 14px
+        }
+
+        header span {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .logo {
+            background: var(--accent);
+            color: white;
+            border-radius: 7px;
+            padding: 2px 9px;
+            font-weight: 700
+        }
+
+        .wrap {
+            max-width: 1400px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 260px minmax(0, 900px);
+            gap: 0
+        }
+
+        aside {
+            position: sticky;
+            top: 58px;
+            height: calc(100vh - 58px);
+            overflow: auto;
+            padding: 22px 14px 35px 20px;
+            border-right: 1px solid var(--line);
+            font-size: 13px
+        }
+
+        aside input {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+            margin-bottom: 14px
+        }
+
+        aside a {
+            display: block;
+            text-decoration: none;
+            color: var(--muted);
+            padding: 6px 9px;
+            border-radius: 7px;
+            line-height: 1.4
+        }
+
+        aside a:hover,
+        aside a.active {
+            background: var(--soft);
+            color: var(--accent);
+            font-weight: 600
+        }
+
+        main {
+            padding: 38px 42px 90px;
+            min-width: 0
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: Newsreader, Georgia, serif;
+            line-height: 1.2
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin: 6px 0 10px
+        }
+
+        h2 {
+            font-size: 1.55rem;
+            margin: 25px 0 10px
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            margin: 19px 0 7px
+        }
+
+        .eyebrow {
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase
+        }
+
+        .lead {
+            font-size: 1.08rem;
+            color: var(--muted)
+        }
+
+        .meta {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 14px 0
+        }
+
+        .chip {
+            background: var(--soft);
+            color: #9e5137;
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 12px
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin: 15px 0;
+            box-shadow: 0 2px 10px #17130b08
+        }
+
+        section {
+            margin: 18px 0
+        }
+
+        section>details {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden
+        }
+
+        section summary {
+            cursor: pointer;
+            padding: 15px 19px;
+            font: 600 1.22rem Newsreader, Georgia, serif
+        }
+
+        section .body {
+            padding: 0 20px 20px
+        }
+
+        p {
+            margin: .65em 0
+        }
+
+        ul,
+        ol {
+            padding-left: 24px
+        }
+
+        li {
+            margin: 5px 0
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 14px;
+            margin: 12px 0
+        }
+
+        th,
+        td {
+            padding: 9px 11px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            vertical-align: top
+        }
+
+        th {
+            background: var(--soft);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            color: var(--muted)
+        }
+
+        code {
+            font: .86em ui-monospace, monospace;
+            background: var(--soft);
+            padding: 2px 5px;
+            border-radius: 4px
+        }
+
+        .code {
+            background: var(--code);
+            color: #eee9dd;
+            padding: 14px 16px;
+            border-radius: 9px;
+            overflow: auto;
+            font: 13px/1.6 ui-monospace, monospace
+        }
+
+        .call {
+            padding: 12px 15px;
+            border-left: 4px solid;
+            border-radius: 8px;
+            margin: 13px 0
+        }
+
+        .tip {
+            background: var(--tip);
+            border-color: #82936b
+        }
+
+        .warn {
+            background: var(--warn);
+            border-color: #d5a23c
+        }
+
+        .risk {
+            background: var(--risk);
+            border-color: #c85c45
+        }
+
+        .pro {
+            background: var(--blue);
+            border-color: #6c94b8
+        }
+
+        .q {
+            border: 1px solid var(--line);
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin: 12px 0;
+            background: var(--bg)
+        }
+
+        .q details {
+            margin-top: 8px
+        }
+
+        .q summary {
+            font: 600 14px Inter;
+            padding: 4px 0
+        }
+
+        .small {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+            gap: 13px
+        }
+
+        .card {
+            display: block;
+            text-decoration: none;
+            color: var(--ink);
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 17px
+        }
+
+        .card:hover {
+            border-color: var(--accent)
+        }
+
+        .card b {
+            font: 600 1.2rem Newsreader, Georgia, serif;
+            display: block
+        }
+
+        .card small {
+            color: var(--muted)
+        }
+
+        a {
+            color: #a95439
+        }
+
+        @media(max-width:850px) {
+            .wrap {
+                display: block
+            }
+
+            aside {
+                position: static;
+                height: auto;
+                border-right: 0;
+                border-bottom: 1px solid var(--line)
+            }
+
+            main {
+                padding: 24px 16px 60px
+            }
+
+            h1 {
+                font-size: 2rem
+            }
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root {
+                --bg: #1b1a18;
+                --panel: #242320;
+                --ink: #f0eee7;
+                --muted: #aaa69b;
+                --line: #3b3932;
+                --soft: #382820;
+                --code: #111;
+                --tip: #263020;
+                --warn: #342a15;
+                --risk: #38231e;
+                --blue: #202c38
+            }
+
+            header {
+                background: #1b1a18ed
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">C</div><b>CCDV-P Professional Study Guides</b><span>4. Advanced Debugging and Incident
+            Response</span>
+    </header>
+    <div class="wrap">
+        <aside><input id="search" type="search" placeholder="Search this guide…"><a href="index.html">Overview</a><a
+                href="domain-1-agent-architecture.html">1. Agent Architecture</a><a
+                href="domain-2-integration-reliability.html">2. Integration & Grounding</a><a
+                href="domain-3-observability.html">3. Observability</a><a href="domain-4-debugging-incidents.html">4.
+                Debugging & Incidents</a><a href="domain-5-evaluation.html">5. Evaluation Engineering</a><a
+                href="domain-6-cost-latency.html">6. Cost & Latency</a><a href="domain-7-security.html">7.
+                Security</a><a href="domain-8-agent-fleets.html">8. Agent Fleet Operations</a><a
+                href="advanced-practice.html">Integrated Scenario Lab</a><a href="mock-exam.html">Practice Exam</a>
+        </aside>
+        <main>
+            <div class="eyebrow">Claude Certified Developer – Professional</div>
+            <h1>4. Advanced Debugging and Incident Response</h1>
+            <div class="meta"><span class="chip">10% exam weight</span><span class="chip">Production-level</span><span
+                    class="chip">Scenario-focused</span></div>
+            <p class="lead">Diagnose nondeterministic and multi-component failures from evidence, mitigate safely,
+                communicate impact, and convert incidents into permanent regression coverage.</p>
+            <section>
+                <details open>
+                    <summary>4.1 A systematic fault-isolation method</summary>
+                    <div class="body">
+                        <p>Do not start by rewriting the prompt. Establish the symptom, affected cohort, change window,
+                            and evidence. Trace the causal path from request to final outcome.</p>
+                        <ol>
+                            <li>Define impact: affected tenants/tasks, start time, severity, volume, quality or
+                                availability SLO, and safety exposure.</li>
+                            <li>Compare healthy and failing cohorts; identify common model, prompt, tool, retrieval
+                                index, region, tenant, input shape, or deployment version.</li>
+                            <li>Inspect trace sequence: request validation → retrieval → model → tool selection → tool
+                                execution → subsequent model turns → output validation.</li>
+                            <li>Classify failure: model output/refusal/stop reason; harness state/loop; tool contract or
+                                availability; retrieval/data/ACL; infrastructure/rate limit; policy/guardrail;
+                                evaluator/measurement error.</li>
+                            <li>Reproduce with a captured, sanitized case and pinned versions; vary one factor at a
+                                time.</li>
+                            <li>Mitigate at the narrowest safe layer, verify with canary and live signals, then preserve
+                                evidence.</li>
+                        </ol>
+                        <table>
+                            <tr>
+                                <th>Evidence</th>
+                                <th>Likely origin</th>
+                            </tr>
+                            <tr>
+                                <td>Correct tool call, wrong tool result</td>
+                                <td>Tool/service/data contract or permissions.</td>
+                            </tr>
+                            <tr>
+                                <td>Tool result correct, next turn misinterprets it</td>
+                                <td>Model reasoning, context assembly, prompt, or tool-result formatting.</td>
+                            </tr>
+                            <tr>
+                                <td>Only long conversations fail</td>
+                                <td>Context growth, compaction, stale memory, token budget.</td>
+                            </tr>
+                            <tr>
+                                <td>Only one tenant fails</td>
+                                <td>Tenant ACL/config/quota/data partition or noisy-neighbor behavior.</td>
+                            </tr>
+                            <tr>
+                                <td>After schema change</td>
+                                <td>Tool version incompatibility or model tool-selection shift.</td>
+                            </tr>
+                            <tr>
+                                <td>After model update</td>
+                                <td>Behavioral regression, changed stop/refusal behavior, latency/cost distribution.
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>4.2 Multi-turn, multi-agent, and nondeterministic failures</summary>
+                    <div class="body">
+                        <p>Capture the entire sequence, not only the final answer. Record randomization/decoding
+                            settings when relevant, prompt/model versions, conversation state, tool inputs/outputs,
+                            retrieval evidence, worker messages, and timing. Re-run multiple times to estimate
+                            reproducibility; a single successful replay does not disprove an intermittent defect.</p>
+                        <ul>
+                            <li>Agent loop: inspect repeated tool calls, unmet stop conditions, step budgets, tool
+                                errors ignored, and contradictory observations.</li>
+                            <li>Multi-agent: inspect task decomposition, context leakage, worker output contracts, stale
+                                shared state, duplicate side effects, and supervisor synthesis.</li>
+                            <li>Retrieval-grounding: verify the source was ingested, indexed, retrieved, retained in
+                                context, and cited correctly.</li>
+                            <li>Refusal: distinguish intended safety refusal from accidental refusal, policy mismatch,
+                                or refusal handling bug. Do not treat a refusal as a generic transient error.</li>
+                            <li>Non-determinism: compare distributions across a representative sample and use
+                                cohort-level metrics rather than demanding byte-identical outputs.</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>4.3 Incident response lifecycle</summary>
+                    <div class="body">
+                        <table>
+                            <tr>
+                                <th>Phase</th>
+                                <th>Actions</th>
+                            </tr>
+                            <tr>
+                                <td>Detect / declare</td>
+                                <td>Confirm alert, assign incident commander, classify severity, establish communication
+                                    channel and timeline.</td>
+                            </tr>
+                            <tr>
+                                <td>Triage</td>
+                                <td>Scope impact, identify last known good state and recent changes, check
+                                    traces/metrics, assess safety/privacy exposure.</td>
+                            </tr>
+                            <tr>
+                                <td>Mitigate</td>
+                                <td>Rollback prompt/model/tool/index; disable risky tool; lower concurrency; fail over
+                                    only if compatible; queue traffic; enable read-only/manual mode.</td>
+                            </tr>
+                            <tr>
+                                <td>Verify</td>
+                                <td>Canary the mitigation, watch SLO and quality/safety indicators, confirm no new
+                                    failure cohort.</td>
+                            </tr>
+                            <tr>
+                                <td>Communicate</td>
+                                <td>State impact, known facts, mitigation, uncertainty, next update time; avoid
+                                    unsupported root-cause claims.</td>
+                            </tr>
+                            <tr>
+                                <td>Learn</td>
+                                <td>Blameless postmortem, contributing factors, detection gaps, owners and due dates,
+                                    regression tests and runbook changes.</td>
+                            </tr>
+                        </table>
+                        <p>Prefer reversible mitigations with a clear rollback. If the incident includes possible data
+                            exfiltration or unauthorized action, preserve audit evidence, revoke credentials/tokens as
+                            appropriate, stop the path, and follow the organization's security/privacy escalation
+                            process.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>4.4 Postmortem and learning loop</summary>
+                    <div class="body">
+                        <p>A useful postmortem documents customer impact, timeline, detection, what worked, what failed,
+                            root and contributing causes, why controls did not prevent/detect it, and prioritized
+                            actions. Avoid “the model hallucinated” as a root cause; identify the system condition that
+                            allowed an unsupported answer to reach a user or trigger an action.</p>
+                        <ul>
+                            <li>Turn each failure into a golden-set case or targeted regression test.</li>
+                            <li>Add a monitor for the leading signal, not just the final symptom.</li>
+                            <li>Update rollout gates, tool contracts, guardrails, retrieval quality checks, or runbooks.
+                            </li>
+                            <li>Assign owners and deadlines; verify closure with evidence.</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>4.5 Practice questions</summary>
+                    <div class="body">
+                        <div class="q"><b>Q1.</b> A multi-agent workflow sometimes emails duplicate reports after a
+                            restart. The model outputs are fine. Where start?<details>
+                                <summary>Answer</summary>
+                                <p>Inspect durable orchestration and side-effect boundary: checkpoint ordering, retry
+                                    behavior, idempotency keys, and email delivery ledger.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Q2.</b> A model update increases refusals only for one task cohort. Best
+                            diagnostic approach?<details>
+                                <summary>Answer</summary>
+                                <p>Compare affected and unaffected cohort traces, prompts, inputs, refusal/stop
+                                    metadata, and pinned model versions. Determine whether the refusals are
+                                    policy-correct or regression before changing safety behavior.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Q3.</b> A production incident is ongoing and root cause is uncertain. What
+                            should communication say?<details>
+                                <summary>Answer</summary>
+                                <p>Known impact, current mitigation, what remains uncertain, and next update time. Do
+                                    not claim an unverified root cause.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Q4.</b> A prompt fix resolves one example but fails in production. Why?
+                            <details>
+                                <summary>Answer</summary>
+                                <p>Likely overfit to one example or missed a different failure layer. Build a
+                                    representative regression cohort, pin versions, and test the distribution and
+                                    adjacent edge cases.</p>
+                            </details>
+                        </div>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>4.6 Readiness checklist</summary>
+                    <div class="body">
+                        <ul>
+                            <li>Can isolate model, harness, tool, data, retrieval, policy, and infrastructure faults.
+                            </li>
+                            <li>Can investigate full multi-turn traces and intermittent failures.</li>
+                            <li>Can choose a reversible mitigation and verify it against quality and safety.</li>
+                            <li>Can lead communication, incident timeline, and blameless postmortem.</li>
+                            <li>Can translate incident findings into tests, telemetry, and release gates.</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>4.7 Blueprint objective map</summary>
+                    <div class="body">
+                        <table>
+                            <tr>
+                                <th>Official objective group</th>
+                                <th>What you must be able to do</th>
+                            </tr>
+                            <tr>
+                                <td>Complex failure diagnosis</td>
+                                <td>Use production evidence to isolate model, harness, tools, data, multi-turn,
+                                    multi-agent, nondeterministic, refusal and retrieval-grounding failures.</td>
+                            </tr>
+                            <tr>
+                                <td>Incident response and learning loops</td>
+                                <td>Choose triage, mitigation, rollback and communication actions; convert incidents
+                                    into evaluations, monitoring and postmortem actions.</td>
+                            </tr>
+                        </table>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>4.8 Fault isolation: evidence before hypotheses</summary>
+                    <div class="body">
+                        <p>Use a fault tree that follows the request's causal path. First identify the last successful
+                            boundary, then inspect the next boundary. Avoid changing model, prompt, tool and retrieval
+                            simultaneously.</p>
+                        <table>
+                            <tr>
+                                <th>Observed evidence</th>
+                                <th>Likely fault domain</th>
+                                <th>Next discriminating test</th>
+                            </tr>
+                            <tr>
+                                <td>Model requested a valid tool, tool returned 403.</td>
+                                <td>Identity, scope, tenant authorization or resource policy.</td>
+                                <td>Replay with authorized test principal and inspect policy decision; do not widen
+                                    production scope blindly.</td>
+                            </tr>
+                            <tr>
+                                <td>Tool result is valid but model cites wrong record.</td>
+                                <td>Context assembly, source IDs, model interpretation or ambiguous tool output.</td>
+                                <td>Use a known result with unique IDs; inspect exact tool_result included in next turn.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Only after compaction does task lose a constraint.</td>
+                                <td>Summary generation or state restoration.</td>
+                                <td>Compare pre/post-compaction invariant checklist and reproduce from checkpoint.</td>
+                            </tr>
+                            <tr>
+                                <td>Only one region or endpoint fails.</td>
+                                <td>Deployment parity, regional config, auth, feature or routing.</td>
+                                <td>Compare capability/config matrix and same sanitized request across endpoints.</td>
+                            </tr>
+                            <tr>
+                                <td>Repeated tool calls with identical arguments.</td>
+                                <td>Agent stop condition, error handling or tool result not fed back correctly.</td>
+                                <td>Inspect loop state and tool-result correlation; add max-step guard.</td>
+                            </tr>
+                            <tr>
+                                <td>Grounded answer becomes unsupported after source update.</td>
+                                <td>Index freshness, retrieval cohort or source version conflict.</td>
+                                <td>Trace document version from ingest through selected chunk and citation.</td>
+                            </tr>
+                            <tr>
+                                <td>Refusal spikes after model/prompt release.</td>
+                                <td>Model behavior, policy changes, content distribution or refusal handling.</td>
+                                <td>Compare matched cohort and decide whether refusals are correct or regressive.</td>
+                            </tr>
+                        </table>
+                        <h3>Reproduction protocol</h3>
+                        <ol>
+                            <li>Capture request/trace ID, sanitized input, model/endpoint, prompt/tool/policy/index
+                                versions and stop/error metadata.</li>
+                            <li>Re-run the exact case with pinned versions; do not silently substitute latest model or
+                                schema.</li>
+                            <li>Repeat runs where nondeterminism matters. Record distribution of outcomes, not only one
+                                pass/fail.</li>
+                            <li>Change one variable at a time: prompt, model, retrieval, tool, context compaction or
+                                concurrency.</li>
+                            <li>Confirm the hypothesis on a cohort and a holdout sample before broad mitigation.</li>
+                        </ol>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>4.9 Incident decision matrix and runbook</summary>
+                    <div class="body">
+                        <table>
+                            <tr>
+                                <th>Incident symptom</th>
+                                <th>Immediate containment</th>
+                                <th>Verification / follow-up</th>
+                            </tr>
+                            <tr>
+                                <td>Rate-limit surge with growing queue</td>
+                                <td>Apply admission control, smooth traffic, reduce fan-out, reserve interactive
+                                    capacity.</td>
+                                <td>Check limiter dimension, queue age, deadline misses and ramp recovery.</td>
+                            </tr>
+                            <tr>
+                                <td>Quality regression after prompt/model release</td>
+                                <td>Freeze rollout or rollback known-good version.</td>
+                                <td>Canary matched cohort and run offline regression + online quality checks.</td>
+                            </tr>
+                            <tr>
+                                <td>Unsafe tool action or suspected exfiltration</td>
+                                <td>Block tool/egress path, revoke affected credentials where appropriate, preserve logs
+                                    and escalate security.</td>
+                                <td>Audit data touched, recipients, identity, policy decisions; red-team regression.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Retrieval outage or stale index</td>
+                                <td>Serve clearly labeled cached data if policy allows, switch to validated index, or
+                                    abstain/escalate.</td>
+                                <td>Validate freshness, permissions, citations and backfill progress.</td>
+                            </tr>
+                            <tr>
+                                <td>Multi-agent runaway or cost spike</td>
+                                <td>Cancel affected runs, apply budget/step/concurrency cap, disable risky delegation
+                                    route.</td>
+                                <td>Find loop/worker fan-out cause; test kill switch and idempotent recovery.</td>
+                            </tr>
+                        </table>
+                        <h3>Severity thinking</h3>
+                        <p>Severity should reflect user impact, blast radius, safety/privacy exposure, business
+                            criticality and duration. A small latency increase with no SLO breach is not equivalent to
+                            cross-tenant data exposure. Security/privacy incidents use their own escalation obligations
+                            even when request volume is small.</p>
+                        <h3>Communication template</h3>
+                        <pre class="code">Impact: affected users, tasks, regions and start time
 Current state: confirmed symptoms and known unknowns
 Mitigation: action taken, scope and observed effect
 Risk: data/safety impact being assessed
 Next update: explicit time and owner</pre>
-<p>Do not state an unverified root cause as fact. Record times in a common timezone and preserve a timeline of detection, decisions, mitigations and verification.</p>
-</div></details></section>
-<section><details open><summary>4.10 Postmortem: from one incident to a system learning loop</summary><div class="body">
-<p>Separate trigger, root cause, contributing conditions and detection/response gaps. “The model hallucinated” is not a complete root cause: ask why unsupported output was accepted, why citations were not checked, why tool output was ambiguous, or why the release gate missed the defect.</p>
-<table><tr><th>Finding</th><th>Permanent improvement</th></tr><tr><td>Prompt regression not in test data</td><td>Add representative case and cohort to versioned golden set.</td></tr><tr><td>Trace could not reveal tool stall</td><td>Add tool spans, timeout attributes and p95 alert.</td></tr><tr><td>Retry storm amplified overload</td><td>Add retry budget, backpressure and a load-surge test.</td></tr><tr><td>Injection triggered external send</td><td>Enforce recipient allowlist/approval in tool boundary and add attack-path test.</td></tr><tr><td>Agent repeated side effect after restart</td><td>Add idempotency and crash-window integration test.</td></tr></table>
-<p>Each action needs an owner, due date, priority and a verification criterion. A postmortem is incomplete until the corrective test or monitor exists and is shown to catch the failure.</p>
-</div></details></section>
-<section><details open><summary>4.11 Advanced practice scenarios</summary><div class="body">
-<div class="q"><b>Scenario A.</b> A prompt update causes 6% more refusal responses, but audit shows the newly refused requests violate policy. Is this a quality incident? <details><summary>Answer</summary><p>Not necessarily. A refusal increase can be a safety improvement. Compare policy correctness and task cohorts; measure over-refusal separately from correct refusal before rollback.</p></details></div>
-<div class="q"><b>Scenario B.</b> A tool timeout occurs after the downstream transaction may have committed. Should the orchestration retry immediately? <details><summary>Answer</summary><p>Not until it reconciles the transaction using an idempotency key or authoritative status lookup. The outcome is ambiguous; blind retry risks duplicate side effects.</p></details></div>
-<div class="q"><b>Scenario C.</b> A single replay passes after an intermittent failure. Can the incident close? <details><summary>Answer</summary><p>No. Repeat across the affected cohort and relevant conditions, compare failure distributions, then verify the mitigation and monitoring. One successful replay does not disprove a nondeterministic defect.</p></details></div>
-</div></details></section>
-<section><details open><summary>4.12 Primary documentation for deeper study</summary><div class="body"><ul>
-<li><a href="https://platform.claude.com/docs/en/api/errors">Claude API errors, request IDs and retry behavior</a></li>
-<li><a href="https://code.claude.com/docs/en/hooks">Claude Code hooks and event lifecycle</a></li>
-<li><a href="https://platform.claude.com/docs/en/managed-agents/events-and-streaming">Managed Agents event stream and session state</a></li>
-<li><a href="https://opentelemetry.io/docs/">OpenTelemetry traces and context propagation</a></li>
-</ul></div></details></section>
-<section><details open><summary>4.13 Practical lab: production incident runbook and fault isolation</summary><div class="body">
-<p><b>Goal:</b> take a noisy production report from detection through mitigation and learning. The first responsibility is to reduce user harm and preserve evidence, not to guess at a prompt fix.</p>
-<h3>Incident commander checklist</h3>
-<ol><li><b>Declare and scope:</b> record start time, affected task classes/tenants/regions, request volume, availability/quality SLO impact and any safety/privacy exposure.</li><li><b>Stabilize:</b> assign incident commander, technical lead and communications owner; open a timeline and preserve trace/request IDs.</li><li><b>Find the change boundary:</b> compare last known good model, prompt, tool schema, index, policy, infrastructure and rollout cohort.</li><li><b>Build a failure cohort:</b> compare failing and healthy traces using model/prompt/index version, task class, tenant tier, context size, queue wait, retrieval, tool calls, retries and approvals.</li><li><b>Choose smallest reversible mitigation:</b> freeze rollout, disable a risky capability, reduce concurrency, route to a tested compatible configuration or roll back one versioned component.</li><li><b>Verify:</b> replay representative cases, watch safety/quality guardrails and confirm cohort recovery.</li><li><b>Communicate:</b> state known impact, mitigation, uncertainty and next update time. Do not present a hypothesis as root cause.</li><li><b>Recover and learn:</b> restore gradually, add a regression case, close monitoring gaps and assign corrective actions with owners/dates.</li></ol>
-<h3>Worked incident: p95 latency and quality regression</h3>
-<table><tr><th>Signal</th><th>Healthy cohort</th><th>Failing cohort</th><th>Initial interpretation</th></tr>
-<tr><td>End-to-end p95</td><td>8 seconds</td><td>19 seconds</td><td>User-visible latency regression.</td></tr>
-<tr><td>Model duration p95</td><td>3.0 seconds</td><td>3.1 seconds</td><td>Model duration does not explain the increase.</td></tr>
-<tr><td>Tool calls per run</td><td>1.2</td><td>3.8</td><td>Additional tool fan-out or retries.</td></tr>
-<tr><td>Retrieval p95</td><td>0.7 seconds</td><td>2.0 seconds</td><td>Retrieval may contribute materially.</td></tr>
-<tr><td>Citation defect rate</td><td>0.8%</td><td>4.6%</td><td>Quality must be investigated alongside latency.</td></tr></table>
-<p>Do not assume one root cause. Inspect release diff, index version, retrieval candidates, tool retry sequence and context assembly. If the new index is implicated, roll back or route the affected cohort to the known-good index while preserving prompt/model versions unless evidence links them too. Verify latency and citation quality after mitigation.</p>
-<h3>Hypothesis-to-evidence matrix</h3>
-<table><tr><th>Hypothesis</th><th>Evidence that supports it</th><th>Evidence that weakens it</th><th>Next test</th></tr>
-<tr><td>Model regression</td><td>Matched inputs/tools show changed quality after model version change.</td><td>Model spans and outputs are stable across versions.</td><td>Replay pinned sample across versions; compare task metrics.</td></tr>
-<tr><td>Harness/loop regression</td><td>Duplicate calls, repeated planning or missing stop handling appear in traces.</td><td>Tool sequence and loop count are unchanged.</td><td>Inspect state transitions and stop-reason handling.</td></tr>
-<tr><td>Retrieval/data regression</td><td>Candidate recall, index freshness or source ACL filter changed.</td><td>Same candidate set and source versions are returned.</td><td>Replay query against known-good snapshot and compare candidates.</td></tr>
-<tr><td>Tool dependency incident</td><td>Tool duration/errors/retries rise while model time is stable.</td><td>Tool spans remain healthy.</td><td>Test dependency health, breaker state and retry amplification.</td></tr></table>
-<h3>Postmortem action quality</h3>
-<p>Every action should name owner, due date, severity and proof of completion. Prefer actions that change the system: automated invariant test, missing span/alert, idempotency control, rollout guard, runbook step or permission boundary. “Remind developers to be careful” is not sufficient.</p>
-<p><b>Deliverable:</b> incident timeline, cohort comparison, mitigation decision, verification evidence, customer update and one new regression test that would have detected the failure.</p>
-</div></details></section>
-<section><details open><summary>4.14 Advanced debugging cases: competing evidence and next tests</summary><div class="body">
-<p>These cases deliberately contain multiple signals. The task is not to guess the root cause from one metric; identify the most discriminating next test, choose a reversible mitigation and define proof of recovery.</p>
-<h3>Case A — Queue age, tool retries and a stable model span</h3>
-<p>After a connector release, interactive task p95 rises from 7.5 to 21 seconds. Model duration remains near 3.1 seconds. Queue wait p95 rises from 0.4 to 6.8 seconds, MCP tool duration rises from 0.7 to 4.9 seconds, and tool attempts per run rise from 1.1 to 3.6. Provider traces show a mixture of retryable 429s and upstream timeouts. Only one tool route is affected.</p>
-<table><tr><th>Hypothesis</th><th>Supporting evidence</th><th>Next discriminating test</th></tr>
-<tr><td>Model capacity regression</td><td>Little evidence: model span duration is unchanged.</td><td>Compare model route and token distributions, but do not scale model capacity first.</td></tr>
-<tr><td>Tool dependency saturation</td><td>Tool duration and timeout frequency rise on one route.</td><td>Compare dependency status, concurrency, connection pool and per-attempt duration by tool server.</td></tr>
-<tr><td>Retry amplification</td><td>Attempts per run and queue wait both increase.</td><td>Reconstruct attempt sequence and classify each 429/timeout; measure whether retries exceed deadline or overlap.</td></tr>
-<tr><td>Global queue scheduler defect</td><td>Queue wait rises, but affected traffic is concentrated on one tool route.</td><td>Compare queue age by task class and tool dependency; inspect whether blocked tasks hold scarce worker slots.</td></tr></table>
-<details><summary>Reveal diagnostic path and mitigation</summary>
-<p><b>Best next action:</b> inspect one linked trace per failing run and build a cohort by tool route, response class and attempt number. Determine whether retryable 429s are being delayed according to provider guidance and whether timeouts are incorrectly retried without an operation-level retry budget.</p>
-<p><b>Containment:</b> cap retries and per-tool concurrency, use a circuit breaker for sustained dependency failure, reserve queue capacity for interactive work and reject/defer tasks whose deadlines cannot be met. Do not route all requests to another model while the model span is healthy.</p>
-<p><b>Proof of recovery:</b> tool attempts per run return toward baseline, oldest queue age and p95 queue wait fall, deadline misses recover, and tool success improves without a rise in duplicate side effects or cost per successful task.</p>
-<p><b>Why other fixes are weak:</b> adding model capacity targets the wrong span; increasing global queue length hides overload; disabling every tool removes functionality without isolating the failing route.</p>
-</details>
-<h3>Case B — Tenant-specific groundedness regression after an index migration</h3>
-<p>After a retrieval-index rollout, one tenant reports unsupported answers about a policy table. Model and prompt versions are unchanged. Aggregate retrieval recall is stable. For the affected tenant, the trace shows the expected document ID among candidates, but the selected chunk is a text-only fragment that omits the table row used to support the answer. Other tenants use the previous index version and are unaffected.</p>
-<table><tr><th>Evidence</th><th>Interpretation</th><th>Next test</th></tr>
-<tr><td>Source document version is unchanged.</td><td>Not enough to rule out ingestion or parsing changes.</td><td>Compare parsed table structure and chunk boundaries between old and new index builds.</td></tr>
-<tr><td>Expected document ID is retrieved but selected chunk omits the relevant row.</td><td>Candidate presence is not proof that usable evidence reached context.</td><td>Trace the exact chunk text, parent/child expansion and context cutoff for affected queries.</td></tr>
-<tr><td>Only one tenant/index version is affected.</td><td>Global model/prompt rollback is not the narrowest first action.</td><td>Replay matched tenant queries against the last known-good index snapshot with the same prompt/model.</td></tr>
-<tr><td>Aggregate Recall@k is stable.</td><td>Aggregate metric can conceal a table-parsing or cohort-specific defect.</td><td>Measure table-row retrieval, citation support and source freshness for the affected tenant cohort.</td></tr></table>
-<details><summary>Reveal diagnostic path and mitigation</summary>
-<p><b>Best next action:</b> compare the parser output, chunk metadata and selected context for the same document/query across index versions. The key evidence is not whether the document ID exists in the candidate list, but whether the exact table row survived parsing, chunking, ranking and context assembly.</p>
-<p><b>Containment:</b> route the affected tenant/query cohort to the known-good index or temporarily abstain on answers that require the missing table structure. Preserve the current source ACL filters; do not broaden access to compensate for retrieval misses.</p>
-<p><b>Proof of recovery:</b> replay a tenant-specific regression set, validate row-level retrieval and claim-to-source support, then canary the rebuilt index. Monitor citation defects and abstentions by tenant and index version before wider rollout.</p>
-<p><b>Why other fixes are weak:</b> changing the model or adding a citation instruction does not restore a table row omitted upstream. Aggregate Recall@k alone does not measure whether the retrieved chunk contains the evidence needed for the answer.</p>
-</details>
-<p><b>Deliverable for each case:</b> a hypothesis/evidence record, one discriminating test, the narrowest reversible mitigation, rollback criteria and a regression evaluation or monitor that would detect recurrence.</p>
-</div></details></section>
-<p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version 1.0 (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform, pricing, and protocol details in primary documentation before implementation.</p></main></div><script>const s=document.getElementById('search');s.addEventListener('input',()=>{const v=s.value.toLowerCase();document.querySelectorAll('main section,main .panel,main .q').forEach(x=>x.style.display=!v||x.textContent.toLowerCase().includes(v)?'':'none')});const here=location.pathname.split('/').pop();document.querySelectorAll('aside a').forEach(a=>{if(a.getAttribute('href')===here)a.classList.add('active')});</script></body></html>
+                        <p>Do not state an unverified root cause as fact. Record times in a common timezone and preserve
+                            a timeline of detection, decisions, mitigations and verification.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>4.10 Postmortem: from one incident to a system learning loop</summary>
+                    <div class="body">
+                        <p>Separate trigger, root cause, contributing conditions and detection/response gaps. “The model
+                            hallucinated” is not a complete root cause: ask why unsupported output was accepted, why
+                            citations were not checked, why tool output was ambiguous, or why the release gate missed
+                            the defect.</p>
+                        <table>
+                            <tr>
+                                <th>Finding</th>
+                                <th>Permanent improvement</th>
+                            </tr>
+                            <tr>
+                                <td>Prompt regression not in test data</td>
+                                <td>Add representative case and cohort to versioned golden set.</td>
+                            </tr>
+                            <tr>
+                                <td>Trace could not reveal tool stall</td>
+                                <td>Add tool spans, timeout attributes and p95 alert.</td>
+                            </tr>
+                            <tr>
+                                <td>Retry storm amplified overload</td>
+                                <td>Add retry budget, backpressure and a load-surge test.</td>
+                            </tr>
+                            <tr>
+                                <td>Injection triggered external send</td>
+                                <td>Enforce recipient allowlist/approval in tool boundary and add attack-path test.</td>
+                            </tr>
+                            <tr>
+                                <td>Agent repeated side effect after restart</td>
+                                <td>Add idempotency and crash-window integration test.</td>
+                            </tr>
+                        </table>
+                        <p>Each action needs an owner, due date, priority and a verification criterion. A postmortem is
+                            incomplete until the corrective test or monitor exists and is shown to catch the failure.
+                        </p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>4.11 Advanced practice scenarios</summary>
+                    <div class="body">
+                        <div class="q"><b>Scenario A.</b> A prompt update causes 6% more refusal responses, but audit
+                            shows the newly refused requests violate policy. Is this a quality incident? <details>
+                                <summary>Answer</summary>
+                                <p>Not necessarily. A refusal increase can be a safety improvement. Compare policy
+                                    correctness and task cohorts; measure over-refusal separately from correct refusal
+                                    before rollback.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Scenario B.</b> A tool timeout occurs after the downstream transaction may
+                            have committed. Should the orchestration retry immediately? <details>
+                                <summary>Answer</summary>
+                                <p>Not until it reconciles the transaction using an idempotency key or authoritative
+                                    status lookup. The outcome is ambiguous; blind retry risks duplicate side effects.
+                                </p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Scenario C.</b> A single replay passes after an intermittent failure. Can the
+                            incident close? <details>
+                                <summary>Answer</summary>
+                                <p>No. Repeat across the affected cohort and relevant conditions, compare failure
+                                    distributions, then verify the mitigation and monitoring. One successful replay does
+                                    not disprove a nondeterministic defect.</p>
+                            </details>
+                        </div>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>4.12 Primary documentation for deeper study</summary>
+                    <div class="body">
+                        <ul>
+                            <li><a href="https://platform.claude.com/docs/en/api/errors">Claude API errors, request IDs
+                                    and retry behavior</a></li>
+                            <li><a href="https://code.claude.com/docs/en/hooks">Claude Code hooks and event
+                                    lifecycle</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/managed-agents/events-and-streaming">Managed
+                                    Agents event stream and session state</a></li>
+                            <li><a href="https://opentelemetry.io/docs/">OpenTelemetry traces and context
+                                    propagation</a></li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>4.13 Practical lab: production incident runbook and fault isolation</summary>
+                    <div class="body">
+                        <p><b>Goal:</b> take a noisy production report from detection through mitigation and learning.
+                            The first responsibility is to reduce user harm and preserve evidence, not to guess at a
+                            prompt fix.</p>
+                        <h3>Incident commander checklist</h3>
+                        <ol>
+                            <li><b>Declare and scope:</b> record start time, affected task classes/tenants/regions,
+                                request volume, availability/quality SLO impact and any safety/privacy exposure.</li>
+                            <li><b>Stabilize:</b> assign incident commander, technical lead and communications owner;
+                                open a timeline and preserve trace/request IDs.</li>
+                            <li><b>Find the change boundary:</b> compare last known good model, prompt, tool schema,
+                                index, policy, infrastructure and rollout cohort.</li>
+                            <li><b>Build a failure cohort:</b> compare failing and healthy traces using
+                                model/prompt/index version, task class, tenant tier, context size, queue wait,
+                                retrieval, tool calls, retries and approvals.</li>
+                            <li><b>Choose smallest reversible mitigation:</b> freeze rollout, disable a risky
+                                capability, reduce concurrency, route to a tested compatible configuration or roll back
+                                one versioned component.</li>
+                            <li><b>Verify:</b> replay representative cases, watch safety/quality guardrails and confirm
+                                cohort recovery.</li>
+                            <li><b>Communicate:</b> state known impact, mitigation, uncertainty and next update time. Do
+                                not present a hypothesis as root cause.</li>
+                            <li><b>Recover and learn:</b> restore gradually, add a regression case, close monitoring
+                                gaps and assign corrective actions with owners/dates.</li>
+                        </ol>
+                        <h3>Worked incident: p95 latency and quality regression</h3>
+                        <table>
+                            <tr>
+                                <th>Signal</th>
+                                <th>Healthy cohort</th>
+                                <th>Failing cohort</th>
+                                <th>Initial interpretation</th>
+                            </tr>
+                            <tr>
+                                <td>End-to-end p95</td>
+                                <td>8 seconds</td>
+                                <td>19 seconds</td>
+                                <td>User-visible latency regression.</td>
+                            </tr>
+                            <tr>
+                                <td>Model duration p95</td>
+                                <td>3.0 seconds</td>
+                                <td>3.1 seconds</td>
+                                <td>Model duration does not explain the increase.</td>
+                            </tr>
+                            <tr>
+                                <td>Tool calls per run</td>
+                                <td>1.2</td>
+                                <td>3.8</td>
+                                <td>Additional tool fan-out or retries.</td>
+                            </tr>
+                            <tr>
+                                <td>Retrieval p95</td>
+                                <td>0.7 seconds</td>
+                                <td>2.0 seconds</td>
+                                <td>Retrieval may contribute materially.</td>
+                            </tr>
+                            <tr>
+                                <td>Citation defect rate</td>
+                                <td>0.8%</td>
+                                <td>4.6%</td>
+                                <td>Quality must be investigated alongside latency.</td>
+                            </tr>
+                        </table>
+                        <p>Do not assume one root cause. Inspect release diff, index version, retrieval candidates, tool
+                            retry sequence and context assembly. If the new index is implicated, roll back or route the
+                            affected cohort to the known-good index while preserving prompt/model versions unless
+                            evidence links them too. Verify latency and citation quality after mitigation.</p>
+                        <h3>Hypothesis-to-evidence matrix</h3>
+                        <table>
+                            <tr>
+                                <th>Hypothesis</th>
+                                <th>Evidence that supports it</th>
+                                <th>Evidence that weakens it</th>
+                                <th>Next test</th>
+                            </tr>
+                            <tr>
+                                <td>Model regression</td>
+                                <td>Matched inputs/tools show changed quality after model version change.</td>
+                                <td>Model spans and outputs are stable across versions.</td>
+                                <td>Replay pinned sample across versions; compare task metrics.</td>
+                            </tr>
+                            <tr>
+                                <td>Harness/loop regression</td>
+                                <td>Duplicate calls, repeated planning or missing stop handling appear in traces.</td>
+                                <td>Tool sequence and loop count are unchanged.</td>
+                                <td>Inspect state transitions and stop-reason handling.</td>
+                            </tr>
+                            <tr>
+                                <td>Retrieval/data regression</td>
+                                <td>Candidate recall, index freshness or source ACL filter changed.</td>
+                                <td>Same candidate set and source versions are returned.</td>
+                                <td>Replay query against known-good snapshot and compare candidates.</td>
+                            </tr>
+                            <tr>
+                                <td>Tool dependency incident</td>
+                                <td>Tool duration/errors/retries rise while model time is stable.</td>
+                                <td>Tool spans remain healthy.</td>
+                                <td>Test dependency health, breaker state and retry amplification.</td>
+                            </tr>
+                        </table>
+                        <h3>Postmortem action quality</h3>
+                        <p>Every action should name owner, due date, severity and proof of completion. Prefer actions
+                            that change the system: automated invariant test, missing span/alert, idempotency control,
+                            rollout guard, runbook step or permission boundary. “Remind developers to be careful” is not
+                            sufficient.</p>
+                        <p><b>Deliverable:</b> incident timeline, cohort comparison, mitigation decision, verification
+                            evidence, customer update and one new regression test that would have detected the failure.
+                        </p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>4.14 Advanced debugging cases: competing evidence and next tests</summary>
+                    <div class="body">
+                        <p>These cases deliberately contain multiple signals. The task is not to guess the root cause
+                            from one metric; identify the most discriminating next test, choose a reversible mitigation
+                            and define proof of recovery.</p>
+                        <h3>Case A — Queue age, tool retries and a stable model span</h3>
+                        <p>After a connector release, interactive task p95 rises from 7.5 to 21 seconds. Model duration
+                            remains near 3.1 seconds. Queue wait p95 rises from 0.4 to 6.8 seconds, MCP tool duration
+                            rises from 0.7 to 4.9 seconds, and tool attempts per run rise from 1.1 to 3.6. Provider
+                            traces show a mixture of retryable 429s and upstream timeouts. Only one tool route is
+                            affected.</p>
+                        <table>
+                            <tr>
+                                <th>Hypothesis</th>
+                                <th>Supporting evidence</th>
+                                <th>Next discriminating test</th>
+                            </tr>
+                            <tr>
+                                <td>Model capacity regression</td>
+                                <td>Little evidence: model span duration is unchanged.</td>
+                                <td>Compare model route and token distributions, but do not scale model capacity first.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Tool dependency saturation</td>
+                                <td>Tool duration and timeout frequency rise on one route.</td>
+                                <td>Compare dependency status, concurrency, connection pool and per-attempt duration by
+                                    tool server.</td>
+                            </tr>
+                            <tr>
+                                <td>Retry amplification</td>
+                                <td>Attempts per run and queue wait both increase.</td>
+                                <td>Reconstruct attempt sequence and classify each 429/timeout; measure whether retries
+                                    exceed deadline or overlap.</td>
+                            </tr>
+                            <tr>
+                                <td>Global queue scheduler defect</td>
+                                <td>Queue wait rises, but affected traffic is concentrated on one tool route.</td>
+                                <td>Compare queue age by task class and tool dependency; inspect whether blocked tasks
+                                    hold scarce worker slots.</td>
+                            </tr>
+                        </table>
+                        <details>
+                            <summary>Reveal diagnostic path and mitigation</summary>
+                            <p><b>Best next action:</b> inspect one linked trace per failing run and build a cohort by
+                                tool route, response class and attempt number. Determine whether retryable 429s are
+                                being delayed according to provider guidance and whether timeouts are incorrectly
+                                retried without an operation-level retry budget.</p>
+                            <p><b>Containment:</b> cap retries and per-tool concurrency, use a circuit breaker for
+                                sustained dependency failure, reserve queue capacity for interactive work and
+                                reject/defer tasks whose deadlines cannot be met. Do not route all requests to another
+                                model while the model span is healthy.</p>
+                            <p><b>Proof of recovery:</b> tool attempts per run return toward baseline, oldest queue age
+                                and p95 queue wait fall, deadline misses recover, and tool success improves without a
+                                rise in duplicate side effects or cost per successful task.</p>
+                            <p><b>Why other fixes are weak:</b> adding model capacity targets the wrong span; increasing
+                                global queue length hides overload; disabling every tool removes functionality without
+                                isolating the failing route.</p>
+                        </details>
+                        <h3>Case B — Tenant-specific groundedness regression after an index migration</h3>
+                        <p>After a retrieval-index rollout, one tenant reports unsupported answers about a policy table.
+                            Model and prompt versions are unchanged. Aggregate retrieval recall is stable. For the
+                            affected tenant, the trace shows the expected document ID among candidates, but the selected
+                            chunk is a text-only fragment that omits the table row used to support the answer. Other
+                            tenants use the previous index version and are unaffected.</p>
+                        <table>
+                            <tr>
+                                <th>Evidence</th>
+                                <th>Interpretation</th>
+                                <th>Next test</th>
+                            </tr>
+                            <tr>
+                                <td>Source document version is unchanged.</td>
+                                <td>Not enough to rule out ingestion or parsing changes.</td>
+                                <td>Compare parsed table structure and chunk boundaries between old and new index
+                                    builds.</td>
+                            </tr>
+                            <tr>
+                                <td>Expected document ID is retrieved but selected chunk omits the relevant row.</td>
+                                <td>Candidate presence is not proof that usable evidence reached context.</td>
+                                <td>Trace the exact chunk text, parent/child expansion and context cutoff for affected
+                                    queries.</td>
+                            </tr>
+                            <tr>
+                                <td>Only one tenant/index version is affected.</td>
+                                <td>Global model/prompt rollback is not the narrowest first action.</td>
+                                <td>Replay matched tenant queries against the last known-good index snapshot with the
+                                    same prompt/model.</td>
+                            </tr>
+                            <tr>
+                                <td>Aggregate Recall@k is stable.</td>
+                                <td>Aggregate metric can conceal a table-parsing or cohort-specific defect.</td>
+                                <td>Measure table-row retrieval, citation support and source freshness for the affected
+                                    tenant cohort.</td>
+                            </tr>
+                        </table>
+                        <details>
+                            <summary>Reveal diagnostic path and mitigation</summary>
+                            <p><b>Best next action:</b> compare the parser output, chunk metadata and selected context
+                                for the same document/query across index versions. The key evidence is not whether the
+                                document ID exists in the candidate list, but whether the exact table row survived
+                                parsing, chunking, ranking and context assembly.</p>
+                            <p><b>Containment:</b> route the affected tenant/query cohort to the known-good index or
+                                temporarily abstain on answers that require the missing table structure. Preserve the
+                                current source ACL filters; do not broaden access to compensate for retrieval misses.
+                            </p>
+                            <p><b>Proof of recovery:</b> replay a tenant-specific regression set, validate row-level
+                                retrieval and claim-to-source support, then canary the rebuilt index. Monitor citation
+                                defects and abstentions by tenant and index version before wider rollout.</p>
+                            <p><b>Why other fixes are weak:</b> changing the model or adding a citation instruction does
+                                not restore a table row omitted upstream. Aggregate Recall@k alone does not measure
+                                whether the retrieved chunk contains the evidence needed for the answer.</p>
+                        </details>
+                        <p><b>Deliverable for each case:</b> a hypothesis/evidence record, one discriminating test, the
+                            narrowest reversible mitigation, rollback criteria and a regression evaluation or monitor
+                            that would detect recurrence.</p>
+                    </div>
+                </details>
+            </section>
+            <p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version
+                1.0 (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform,
+                pricing, and protocol details in primary documentation before implementation.</p>
+        </main>
+    </div>
+    <script>const s = document.getElementById('search'); s.addEventListener('input', () => { const v = s.value.toLowerCase(); document.querySelectorAll('main section,main .panel,main .q').forEach(x => x.style.display = !v || x.textContent.toLowerCase().includes(v) ? '' : 'none') }); const here = location.pathname.split('/').pop(); document.querySelectorAll('aside a').forEach(a => { if (a.getAttribute('href') === here) a.classList.add('active') });</script>
+</body>
+
+</html>

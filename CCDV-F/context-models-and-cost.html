@@ -644,7 +644,14 @@
             <p>How to control what Claude sees, how much it thinks, which model runs, and what it costs. Exam items in
                 these two domains hand you a symptom or a usage report and ask for the technique that fixes the cause,
                 not the symptom.</p>
-            <div class="call warn"><b>Verify before you rely on it</b>Thinking behavior and sampling support are model-specific. Claude Fable 5.2 uses adaptive thinking with effort; it does not accept the legacy <code>thinking.type: "enabled"</code> plus <code>budget_tokens</code>, or <code>thinking.type: "disabled</code>. Claude 4.7 and later reject that legacy manual mode with HTTP 400. Claude Sonnet 5.5 is the only current model in this group that supports <code>thinking.type: "between_tools"</code>. Confirm model behavior, defaults and effort levels against the live model-specific reference. Context editing and compaction can be beta features; confirm their headers and strategy names before implementation.</div>
+            <div class="call warn"><b>Verify before you rely on it</b>Thinking behavior and sampling support are
+                model-specific. Claude Fable 5.2 uses adaptive thinking with effort; it does not accept the legacy
+                <code>thinking.type: "enabled"</code> plus <code>budget_tokens</code>, or
+                <code>thinking.type: "disabled</code>. Claude 4.7 and later reject that legacy manual mode with HTTP
+                400. Claude Sonnet 5.5 is the only current model in this group that supports
+                <code>thinking.type: "between_tools"</code>. Confirm model behavior, defaults and effort levels against
+                the live model-specific reference. Context editing and compaction can be beta features; confirm their
+                headers and strategy names before implementation.</div>
 
             <section id="overview">
                 <details open>
@@ -654,7 +661,8 @@
                             you send and receive, the <strong>model tier</strong> and its thinking settings, the
                             <strong>caching and batching</strong> you apply, and how you <strong>manage context</strong>
                             as sessions grow. They interact: a larger window does not remove the cost of filling it, and
-                            a cheaper model does not fix a prompt that leaves the task ambiguous.</p>
+                            a cheaper model does not fix a prompt that leaves the task ambiguous.
+                        </p>
                     </div>
                 </details>
             </section>
@@ -708,13 +716,18 @@
                                     <td>Whether and how deeply Claude reasons</td>
                                     <td><code>thinking: {"type":"adaptive"}</code> plus
                                         <code>output_config.effort</code>. Supported levels and defaults vary by model.
-                                        Fable 5.2 always thinks adaptively and supports low, medium, high, xhigh and max;
-                                        its API default is high. Effort is guidance, while <code>max_tokens</code> is a hard cap.</td>
+                                        Fable 5.2 always thinks adaptively and supports low, medium, high, xhigh and
+                                        max;
+                                        its API default is high. Effort is guidance, while <code>max_tokens</code> is a
+                                        hard cap.
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td>Model tier</td>
                                     <td>Quality, latency, cost</td>
-                                    <td>Haiku for high-volume latency-sensitive work; Sonnet for balanced general workloads; Opus for demanding reasoning; Fable 5.2 for long-horizon reasoning and agentic work when its higher cost is justified by evals.</td>
+                                    <td>Haiku for high-volume latency-sensitive work; Sonnet for balanced general
+                                        workloads; Opus for demanding reasoning; Fable 5.2 for long-horizon reasoning
+                                        and agentic work when its higher cost is justified by evals.</td>
                                 </tr>
                                 <tr>
                                     <td>Prompt caching</td>
@@ -823,7 +836,8 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                             long-horizon agentic work, evaluate Fable 5.2 against Opus and Sonnet on your own workload;
                             it is not automatically the right choice for every task. Fable 5.2's API default effort is
                             <code>high</code>. Step up to <code>xhigh</code> only when evaluations show a benefit, and
-                            reserve <code>max</code> for ceiling tests where cost and latency are secondary.</p>
+                            reserve <code>max</code> for ceiling tests where cost and latency are secondary.
+                        </p>
                         <p>First-party Claude API list prices checked December 3, 2026 (verify before budgeting):
                             Haiku 5.5 starts at $0.10 per million input tokens and $0.50 per million output tokens
                             (higher rates apply to prompts over 100,000 tokens); Sonnet 5.5 is $2 and $10; Opus 5.5
@@ -846,7 +860,8 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                             price it is about 5,000×0.1 + 3,000×0.1 + 200 = 1,000 units, roughly 88% less on input.
                             At the 0.05× read price of Opus 5.5 and Sonnet 5.5 it is 600 units, about 93% less.
                             At Fable 5.2's 0.025× read price it is 400 units, about 95% less. These estimates ignore
-                            the one-time write premium (1.25×) per TTL.</p>
+                            the one-time write premium (1.25×) per TTL.
+                        </p>
                         <h3>Context management in long sessions</h3>
                         <p>Symptoms: the agent ignores early constraints, repeats work, or quality sags as old tool
                             results pile up. Match the technique to the cause:</p>
@@ -917,7 +932,8 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                             </table>
                         </div>
                         <h3>Thinking, sampling and tool-choice compatibility by model</h3>
-                        <p>Checked against the first-party model, thinking, effort and API error references on December 3, 2026. Treat each row as model-specific, not as a blanket rule for every Claude model.</p>
+                        <p>Checked against the first-party model, thinking, effort and API error references on December
+                            3, 2026. Treat each row as model-specific, not as a blanket rule for every Claude model.</p>
                         <div class="tw">
                             <table>
                                 <tr>
@@ -928,7 +944,8 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                                     <td>Sampling</td>
                                     <td>Claude Fable 5.2 requires you to omit <code>temperature</code>,
                                         <code>top_p</code> and <code>top_k</code>. Check the selected model's reference
-                                        before assuming the same restrictions apply elsewhere.</td>
+                                        before assuming the same restrictions apply elsewhere.
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td>Assistant prefill</td>
@@ -941,7 +958,8 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                                         omit <code>thinking</code> or set <code>{"type":"adaptive"}</code>;
                                         <code>enabled</code> with <code>budget_tokens</code> and <code>disabled</code>
                                         both return HTTP 400. Use <code>output_config.effort</code> to control thinking
-                                        depth.</td>
+                                        depth.
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td>Thinking on Sonnet 5</td>
@@ -961,7 +979,8 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                                 </tr>
                                 <tr>
                                     <td>Forced tool choice</td>
-                                    <td>Rejected on Opus 5.5, Sonnet 5.5, Fable 5.2, Mythos 5.2, Fable 5.1 and Mythos 5.1;
+                                    <td>Rejected on Opus 5.5, Sonnet 5.5, Fable 5.2, Mythos 5.2, Fable 5.1 and Mythos
+                                        5.1;
                                         use <code>auto</code> with strict tool schemas or JSON outputs instead.</td>
                                 </tr>
                                 <tr>
@@ -973,7 +992,8 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                                 <tr>
                                     <td>Output handling</td>
                                     <td>Thinking can consume <code>max_tokens</code>, and on a refusal
-                                        <code>content[0]</code> may not be a text block</td>
+                                        <code>content[0]</code> may not be a text block
+                                    </td>
                                 </tr>
                             </table>
                         </div>

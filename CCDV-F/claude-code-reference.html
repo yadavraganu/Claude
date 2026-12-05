@@ -653,7 +653,8 @@
             <p>Three kinds of knowledge are tested. <strong>Operation:</strong> which command, mode or flag fits a
               situation. <strong>Authoring:</strong> what a skill, subagent, rule or plugin file must contain to work.
               <strong>Packaging:</strong> how to distribute and validate extensions so teams get identical behavior. The
-              recurring skill is choosing the smallest correct mechanism and knowing its file layout.</p>
+              recurring skill is choosing the smallest correct mechanism and knowing its file layout.
+            </p>
             <div class="tw">
               <table>
                 <tr>
@@ -744,7 +745,8 @@
                   <td><code>/init</code> (generate a starter CLAUDE.md), <code>/memory</code> (view and edit memory
                     files), <code>/permissions</code>, <code>/model</code>, <code>/effort</code>, <code>/hooks</code>,
                     <code>/agents</code>, <code>/skills</code>, <code>/mcp</code>, <code>/plugin</code>,
-                    <code>/add-dir</code>, <code>/help</code></td>
+                    <code>/add-dir</code>, <code>/help</code>
+                  </td>
                 </tr>
                 <tr>
                   <td>Plan and steer</td>
@@ -755,7 +757,8 @@
                   <td>Manage context</td>
                   <td><code>/context</code> (usage breakdown), <code>/compact [focus]</code> (summarize and continue),
                     <code>/clear [name]</code> (new conversation, project memory kept; aliases <code>/reset</code>,
-                    <code>/new</code>)</td>
+                    <code>/new</code>)
+                  </td>
                 </tr>
                 <tr>
                   <td>Move between sessions</td>
@@ -833,7 +836,8 @@
                 </tr>
                 <tr>
                   <td><code>--model</code>, <code>--permission-mode</code>, <code>--append-system-prompt</code>,
-                    <code>--json-schema</code></td>
+                    <code>--json-schema</code>
+                  </td>
                   <td>Choose a model, set the mode, add instructions at system level, request structured results</td>
                 </tr>
               </table>
@@ -1004,13 +1008,15 @@ You are a strict code reviewer. Report findings only. Never edit files.</code></
             <p>Use <code>stream-json</code> when you need events as they happen (it requires <code>--verbose</code>),
               and <code>--json-schema</code> to get a result in a shape you define. Capture <code>session_id</code> to
               continue the same work in a later call with <code>--resume</code>. Always bound unattended runs with
-              <code>--max-turns</code> and a tool whitelist, and keep the API key in your CI secrets.</p>
+              <code>--max-turns</code> and a tool whitelist, and keep the API key in your CI secrets.
+            </p>
             <h3>5.4 Authoring skills</h3>
             <p>Skills follow the open Agent Skills standard, with Claude Code extensions such as invocation control,
               subagent execution and dynamic context injection. A skill lives in a folder containing
               <code>SKILL.md</code>, and the folder name (or the <code>name</code> field) becomes the
               <code>/command</code>. The <code>description</code> is what Claude reads to decide when to load the skill,
-              so it must say what the skill does and when to use it.</p>
+              so it must say what the skill does and when to use it.
+            </p>
             <div class="tw">
               <table>
                 <tr>
@@ -1100,7 +1106,8 @@ You are a strict code reviewer. Report findings only. Never edit files.</code></
               <code>background</code> and <code>isolation</code>. The body is the subagent’s system prompt. The
               description drives delegation, so write it like a tool description, and keep it short because descriptions
               load into the main context every session while the body loads only when the subagent runs. Agent files on
-              disk load at session start, so a new file may need a restart.</p>
+              disk load at session start, so a new file may need a restart.
+            </p>
             <p>One failure is easy to miss: if the frontmatter does not parse, Claude Code names the agent after the
               file, gives it a generic description and ignores every field in the file. The tools restriction you wrote
               silently does not apply. <code>claude plugin validate</code> finds these files.</p>
@@ -1115,12 +1122,14 @@ You are a strict code reviewer. Report findings only. Never edit files.</code></
                   <td>Bundle</td>
                   <td>A plugin directory with <code>.claude-plugin/plugin.json</code> and any of <code>skills/</code>
                     (or <code>commands/</code>), <code>agents/</code>, <code>hooks/hooks.json</code>,
-                    <code>.mcp.json</code></td>
+                    <code>.mcp.json</code>
+                  </td>
                 </tr>
                 <tr>
                   <td>Name things</td>
                   <td>Plugin skills and agents are namespaced by plugin name, for example
-                    <code>my-plugin:reviewer</code></td>
+                    <code>my-plugin:reviewer</code>
+                  </td>
                 </tr>
                 <tr>
                   <td>Validate</td>
@@ -1155,10 +1164,12 @@ You are a strict code reviewer. Report findings only. Never edit files.</code></
           <div class="body wide">
             <h3>A. Onboarding a repository</h3>
             <p><code>/init</code>, then <code>/memory</code> to trim, <code>/permissions</code> for safe commands,
-              <code>/mcp</code> and <code>/agents</code> for what the project needs.</p>
+              <code>/mcp</code> and <code>/agents</code> for what the project needs.
+            </p>
             <h3>B. A long task</h3>
             <p>Plan with <code>/plan</code>, work in <code>acceptEdits</code>, watch <code>/context</code>,
-              <code>/compact</code> with a focus when it fills, and delegate noisy investigations to a subagent.</p>
+              <code>/compact</code> with a focus when it fills, and delegate noisy investigations to a subagent.
+            </p>
             <h3>C. CI review job</h3>
             <p><code>claude -p</code> with <code>--output-format json</code>, a read-only <code>--allowed-tools</code>
               list and <code>--max-turns</code>, failing the check on findings.</p>
@@ -1336,7 +1347,8 @@ You are a strict code reviewer. Report findings only. Never edit files.</code></
                 <tr>
                   <td>Set up</td>
                   <td><code>/init</code>, <code>/memory</code>, <code>/permissions</code>, <code>/mcp</code>,
-                    <code>/agents</code></td>
+                    <code>/agents</code>
+                  </td>
                 </tr>
                 <tr>
                   <td>Context</td>
@@ -1369,7 +1381,8 @@ You are a strict code reviewer. Report findings only. Never edit files.</code></
                 <tr>
                   <td>Headless</td>
                   <td><code>-p</code>, <code>--output-format</code>, <code>--max-turns</code>,
-                    <code>--allowed-tools</code></td>
+                    <code>--allowed-tools</code>
+                  </td>
                 </tr>
               </table>
             </div>

@@ -648,7 +648,8 @@
             <div class="call warn"><b>Verify before you rely on it</b>Error semantics below were checked against current
                 documentation and Anthropic’s SDK behavior (two automatic retries by default, with backoff, honoring
                 <code>retry-after</code>). Rate-limit header names, tier numbers and data-retention options change:
-                confirm them in the Rate limits and Privacy pages.</div>
+                confirm them in the Rate limits and Privacy pages.
+            </div>
 
             <section id="overview">
                 <details open>
@@ -678,7 +679,8 @@
                             <rect x="480" y="90" width="270" height="44" rx="8" /><text x="492" y="117">backoff +
                                 jitter, bounded</text>
                             <path d="M180 32H230M430 32H480M330 54V90M430 112H480" />
-                            <text x="20" y="150">429: inspect error.details.error_code; follow x-should-retry and retry-after</text>
+                            <text x="20" y="150">429: inspect error.details.error_code; follow x-should-retry and
+                                retry-after</text>
                         </svg>
                     </div>
                 </details>
@@ -716,7 +718,8 @@
                                     <td>Wait for <code>retry-after</code>, then retry.</td>
                                 </tr>
                                 <tr>
-                                    <td>429 with <code>error.details.error_code = enforced_spend_limit_reached</code></td>
+                                    <td>429 with <code>error.details.error_code = enforced_spend_limit_reached</code>
+                                    </td>
                                     <td>Confirmed enforced spend cap</td>
                                     <td>Do not retry: usage stays blocked until access resumes or the limit is raised.
                                         Alert an administrator. A missing <code>retry-after</code> header alone is not
@@ -820,7 +823,8 @@ client error 400 id=req_011CSHoEeqs5C35K2UUqR7Fy</code></pre>
                         <p>The official SDKs already retry connection errors, 429s and 5xx twice, with backoff, honoring
                             <code>retry-after</code>. Stacking your own loop on top multiplies attempts, so either set
                             <code>max_retries=0</code> and own the policy, or leave the defaults and handle only what is
-                            left.</p>
+                            left.
+                        </p>
                         <h3>Evals</h3>
                         <p>A prompt change is a code change. Keep a versioned set of representative inputs with expected
                             outputs or a grading rubric, run it on every prompt, model or parameter change, and compare
@@ -891,7 +895,8 @@ assert score("v2") &gt;= score("v1"), "regression: do not ship v2"</code></pre>
                                     <td>Retrying every 429 blindly</td>
                                     <td>A confirmed spend-cap 429 cannot succeed until access resumes: inspect
                                         <code>error.details.error_code</code>. Do not infer a spend cap from a missing
-                                        <code>retry-after</code> header alone.</td>
+                                        <code>retry-after</code> header alone.
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td>Retry loops on top of SDK retries</td>
@@ -945,7 +950,8 @@ assert score("v2") &gt;= score("v1"), "regression: do not ship v2"</code></pre>
                     <summary>9. Exam focus</summary>
                     <div class="body">
                         <p>Know which errors are retryable and with what policy; that 529 is overload (not your limit);
-                            that a 429 with <code>error.details.error_code = enforced_spend_limit_reached</code> is a spend cap; what the SDK retries by
+                            that a 429 with <code>error.details.error_code = enforced_spend_limit_reached</code> is a
+                            spend cap; what the SDK retries by
                             default; what belongs in logs; and how evals, caching, batching and model choice combine to
                             control cost and quality. Scenario questions usually ask for the <em>first</em> thing to do:
                             classify the failure before choosing a remedy.</p>
@@ -987,12 +993,15 @@ assert score("v2") &gt;= score("v1"), "regression: do not ship v2"</code></pre>
                                     <td>Fix and resend: never retry as is</td>
                                 </tr>
                                 <tr>
-                                    <td>429 with <code>error.details.error_code = enforced_spend_limit_reached</code></td>
+                                    <td>429 with <code>error.details.error_code = enforced_spend_limit_reached</code>
+                                    </td>
                                     <td>Confirmed Messages API spend cap: do not retry; alert the administrator.</td>
                                 </tr>
                                 <tr>
                                     <td>Other 429 responses</td>
-                                    <td>Follow <code>x-should-retry</code> and <code>retry-after</code> when present; otherwise use bounded exponential backoff. Do not infer a spend cap from a missing header alone.</td>
+                                    <td>Follow <code>x-should-retry</code> and <code>retry-after</code> when present;
+                                        otherwise use bounded exponential backoff. Do not infer a spend cap from a
+                                        missing header alone.</td>
                                 </tr>
                                 <tr>
                                     <td>500, 504</td>

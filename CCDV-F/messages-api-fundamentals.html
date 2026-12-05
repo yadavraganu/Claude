@@ -671,7 +671,8 @@
                 <tr>
                   <td>Headers</td>
                   <td><code>x-api-key</code>, <code>anthropic-version</code>,
-                    <code>content-type: application/json</code></td>
+                    <code>content-type: application/json</code>
+                  </td>
                 </tr>
                 <tr>
                   <td>Required fields</td>
@@ -728,7 +729,8 @@
                   <td><code>model</code></td>
                   <td>string</td>
                   <td>Pin an explicit ID such as <code>claude-sonnet-5-5</code>, <code>claude-opus-5-5</code> or
-                    <code>claude-haiku-5-5</code>. Avoid unpinned aliases in production.</td>
+                    <code>claude-haiku-5-5</code>. Avoid unpinned aliases in production.
+                  </td>
                 </tr>
                 <tr>
                   <td><code>max_tokens</code></td>
@@ -754,7 +756,8 @@
                   <td>Default 1.0 on models that support it, and lower values reduce variability. <strong>Removed on
                       Claude 5-generation models</strong> (Sonnet 5, Opus 5.5, Sonnet 5.5): non-default values are
                     ignored or rejected, so rely on schemas, examples and evals instead (reported by migration guides:
-                    <em>verify</em> on the model page).</td>
+                    <em>verify</em> on the model page).
+                  </td>
                 </tr>
                 <tr>
                   <td><code>top_p</code>, <code>top_k</code></td>
@@ -839,7 +842,8 @@
             </div>
             <div class="call tip"><b>Tip</b>Headers are <code>x-api-key</code>, <code>anthropic-version</code> and
               <code>content-type: application/json</code>. The official SDKs set the version header for you, so you
-              rarely write it by hand.</div>
+              rarely write it by hand.
+            </div>
           </div>
         </details>
       </section>
@@ -948,7 +952,8 @@ end_turn 28 54</code></pre>
                   <td>1. Build</td>
                   <td>Your app</td>
                   <td>Assemble <code>model</code>, <code>max_tokens</code>, optional <code>system</code>, and the full
-                    <code>messages</code> history.</td>
+                    <code>messages</code> history.
+                  </td>
                 </tr>
                 <tr>
                   <td>2. Send</td>
@@ -959,7 +964,8 @@ end_turn 28 54</code></pre>
                   <td>3. Generate</td>
                   <td>Claude</td>
                   <td>The model reads the whole request and generates tokens until it finishes, hits
-                    <code>max_tokens</code>, or hits a stop condition.</td>
+                    <code>max_tokens</code>, or hits a stop condition.
+                  </td>
                 </tr>
                 <tr>
                   <td>4. Respond</td>

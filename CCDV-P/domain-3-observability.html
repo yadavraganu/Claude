@@ -1,37 +1,629 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3. Observability and Production Monitoring · CCDV-P</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet"><style>:root{--bg:#faf9f5;--panel:#fff;--ink:#191816;--muted:#706e66;--line:#e8e5dc;--accent:#c96d4e;--soft:#f8ece6;--code:#201f1d;--tip:#edf2e8;--warn:#fbf1df;--risk:#f9e9e5;--blue:#eaf0f6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.72 Inter,system-ui,sans-serif}header{height:58px;position:sticky;top:0;z-index:5;background:#faf9f5ed;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;gap:12px;backdrop-filter:blur(10px)}header b{font-size:14px}header span{color:var(--muted);font-size:13px}.logo{background:var(--accent);color:white;border-radius:7px;padding:2px 9px;font-weight:700}.wrap{max-width:1400px;margin:auto;display:grid;grid-template-columns:260px minmax(0,900px);gap:0}aside{position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;padding:22px 14px 35px 20px;border-right:1px solid var(--line);font-size:13px}aside input{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-bottom:14px}aside a{display:block;text-decoration:none;color:var(--muted);padding:6px 9px;border-radius:7px;line-height:1.4}aside a:hover,aside a.active{background:var(--soft);color:var(--accent);font-weight:600}main{padding:38px 42px 90px;min-width:0}h1,h2,h3{font-family:Newsreader,Georgia,serif;line-height:1.2}h1{font-size:2.5rem;margin:6px 0 10px}h2{font-size:1.55rem;margin:25px 0 10px}h3{font-size:1.2rem;margin:19px 0 7px}.eyebrow{color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.lead{font-size:1.08rem;color:var(--muted)}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.chip{background:var(--soft);color:#9e5137;border-radius:20px;padding:3px 10px;font-size:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:15px 0;box-shadow:0 2px 10px #17130b08}section{margin:18px 0}section>details{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}section summary{cursor:pointer;padding:15px 19px;font:600 1.22rem Newsreader,Georgia,serif}section .body{padding:0 20px 20px}p{margin:.65em 0}ul,ol{padding-left:24px}li{margin:5px 0}table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--soft);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}code{font: .86em ui-monospace,monospace;background:var(--soft);padding:2px 5px;border-radius:4px}.code{background:var(--code);color:#eee9dd;padding:14px 16px;border-radius:9px;overflow:auto;font:13px/1.6 ui-monospace,monospace}.call{padding:12px 15px;border-left:4px solid;border-radius:8px;margin:13px 0}.tip{background:var(--tip);border-color:#82936b}.warn{background:var(--warn);border-color:#d5a23c}.risk{background:var(--risk);border-color:#c85c45}.pro{background:var(--blue);border-color:#6c94b8}.q{border:1px solid var(--line);padding:14px 16px;border-radius:10px;margin:12px 0;background:var(--bg)}.q details{margin-top:8px}.q summary{font:600 14px Inter;padding:4px 0}.small{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:13px}.card{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px}.card:hover{border-color:var(--accent)}.card b{font:600 1.2rem Newsreader,Georgia,serif;display:block}.card small{color:var(--muted)}a{color:#a95439}@media(max-width:850px){.wrap{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 16px 60px}h1{font-size:2rem}}@media(prefers-color-scheme:dark){:root{--bg:#1b1a18;--panel:#242320;--ink:#f0eee7;--muted:#aaa69b;--line:#3b3932;--soft:#382820;--code:#111;--tip:#263020;--warn:#342a15;--risk:#38231e;--blue:#202c38}header{background:#1b1a18ed}}</style></head><body><header><div class="logo">C</div><b>CCDV-P Professional Study Guides</b><span>3. Observability and Production Monitoring</span></header><div class="wrap"><aside><input id="search" type="search" placeholder="Search this guide…"><a href="index.html">Overview</a><a href="domain-1-agent-architecture.html">1. Agent Architecture</a><a href="domain-2-integration-reliability.html">2. Integration & Grounding</a><a href="domain-3-observability.html">3. Observability</a><a href="domain-4-debugging-incidents.html">4. Debugging & Incidents</a><a href="domain-5-evaluation.html">5. Evaluation Engineering</a><a href="domain-6-cost-latency.html">6. Cost & Latency</a><a href="domain-7-security.html">7. Security</a><a href="domain-8-agent-fleets.html">8. Agent Fleet Operations</a><a href="advanced-practice.html">Integrated Scenario Lab</a><a href="mock-exam.html">Practice Exam</a></aside><main><div class="eyebrow">Claude Certified Developer – Professional</div><h1>3. Observability and Production Monitoring</h1><div class="meta"><span class="chip">12% exam weight</span><span class="chip">Production-level</span><span class="chip">Scenario-focused</span></div><p class="lead">Instrument agent loops and tool calls so that reliability, quality, spend, privacy, and drift can be understood across a fleet—not just in a single request.</p>
-<section><details open><summary>3.1 Observability model for LLM systems</summary><div class="body">
-<p>Traditional service telemetry remains necessary but is insufficient. An LLM request may include model calls, tool calls, retries, retrieval, subagents, approvals, and asynchronous work. Capture the causal path and the outcome.</p>
-<table><tr><th>Signal</th><th>What to capture</th><th>Question answered</th></tr><tr><td>Traces</td><td>Request/run span, model call, tool call, retrieval, subagent, retry, queue wait, approval.</td><td>Where did time/failure originate?</td></tr><tr><td>Metrics</td><td>Latency, tokens, cost, cache hits, tool success, refusal, queue, quality, tenant usage.</td><td>Is the service healthy and trending?</td></tr><tr><td>Logs/events</td><td>Structured state transitions, errors, policy decisions, version identifiers, redacted metadata.</td><td>What happened and why?</td></tr><tr><td>Evaluations</td><td>Offline/online task quality, groundedness, safety, judge/human labels.</td><td>Did behavior meet the task bar?</td></tr></table>
-</div></details></section>
-<section><details open><summary>3.2 Distributed tracing for agent loops</summary><div class="body">
-<p>Use a trace per user request or durable run. Parent-child spans should represent each consequential operation. Include correlation IDs across queues and asynchronous worker boundaries.</p><ul><li>Request: request ID, tenant ID (opaque), route, priority, deadline, region, outcome.</li><li>Model span: model and endpoint, API version, prompt version/hash, input/output token counts, cache read/write tokens where available, latency, stop reason, refusal signal, retry number.</li><li>Tool span: tool/server/schema version, sanitized argument metadata, duration, result size, status, timeout, approval state.</li><li>Retrieval span: corpus/index version, query strategy, filters, candidate count, reranker, selected source IDs and scores (not necessarily full content).</li><li>Agent span: step count, worker IDs, delegation graph, checkpoint ID, budget remaining, final status.</li><li>Release metadata: model, prompt, tool, policy, retrieval index, and application build versions.</li></ul>
-<p>Trace critical state transitions: queued → started → tool requested → approved/denied → completed/failed. For asynchronous work, persist trace context or a stable correlation ID rather than assuming one process-local trace remains alive.</p>
-<div class="call warn"><b>Privacy boundary</b>Full prompt and tool-output capture is not automatically good observability. Prefer metadata, hashes, redacted samples, and access-controlled content capture. Respect contractual retention and zero-data-retention constraints.</div>
-</div></details></section>
-<section><details open><summary>3.3 Metrics, SLIs, SLOs, and alerting</summary><div class="body">
-<p>Define SLIs around user-visible outcomes and system behavior. SLOs should be measurable over a window and have an owner and an error-budget policy.</p>
-<table><tr><th>Area</th><th>Example SLI</th><th>Useful breakdowns</th></tr><tr><td>Availability</td><td>Successful eligible requests / eligible requests.</td><td>Endpoint, model, region, tenant, failure class.</td></tr><tr><td>Latency</td><td>p50/p95/p99 end-to-end; time to first token (TTFT); queue wait.</td><td>Interactive vs batch, tool-heavy vs model-only.</td></tr><tr><td>Quality</td><td>Task success, schema validity, groundedness, human escalation, refusal appropriateness.</td><td>Task type, prompt/model version, cohort.</td></tr><tr><td>Cost</td><td>Cost/request, cost/successful task, tokens/task, cost/tenant.</td><td>Model, cache status, agent depth, retries.</td></tr><tr><td>Safety</td><td>Policy violations, blocked actions, approval rate, false positives/negatives.</td><td>Tool, action class, risk tier.</td></tr><tr><td>Retrieval</td><td>Recall@k, citation coverage/correctness, stale-source rate.</td><td>Corpus, index, query class.</td></tr></table>
-<p>Alert on symptoms and actionable causes: SLO burn rate, sustained p95/TTFT increase, unusual 429/5xx/refusal rates, tool failure cohorts, queue age, spend anomalies, cache-hit collapse, quality drift, and safety-control bypass attempts. Avoid alerting on every transient error.</p>
-<h3>Quality drift</h3><p>Model changes, prompt edits, corpus updates, tool schema changes, user mix, and adversarial pressure can all shift behavior. Monitor cohorts against a stable baseline and maintain a representative evaluation sample. A stable infrastructure dashboard does not prove stable answer quality.</p>
-</div></details></section>
-<section><details open><summary>3.4 Token, cost, and cache telemetry</summary><div class="body">
-<p>Record input/output tokens separately, model and price schedule version, cache read/write tokens, batch/realtime mode, retries, and tenant. Derive cost from the applicable pricing contract rather than hardcoding a stale price. Distinguish cost per request from cost per successful task: retries and agent loops can make a cheap call an expensive outcome.</p><ul><li>Track cache hit rate and cached-token fraction by prompt version and traffic cohort.</li><li>Measure prompt-prefix stability and identify which dynamic content is breaking cache reuse.</li><li>Track tool calls and subagent count; model token usage alone misses external compute and orchestration costs.</li><li>Set budget alerts and per-tenant attribution; avoid high-cardinality labels such as raw user text.</li></ul>
-</div></details></section>
-<section><details open><summary>3.5 Trace analysis at fleet scale</summary><div class="body">
-<p>Individual traces explain individual requests; cohort analysis reveals systemic patterns. Use sampling deliberately: retain all errors, high-latency traces, safety events, and selected exemplars; sample routine successes at a rate that supports trend analysis. Tail-based sampling is useful when the outcome is only known after completion.</p><ul><li>Group by model/prompt/tool/index version, tenant tier, region, task type, stop reason, and failure signature.</li><li>Compare success and failure cohorts; inspect retries, context size, tool count, and queue time.</li><li>Use aggregation/histograms for latency and token distributions; do not average percentiles.</li><li>Track trace coverage and missing spans; missing telemetry can look like a mysterious model delay.</li><li>Preserve exemplars that link metrics to representative traces while controlling cardinality and sensitive data.</li></ul>
-</div></details></section>
-<section><details open><summary>3.6 Practice and readiness</summary><div class="body">
-<div class="q"><b>Q1.</b> p95 latency doubled, but model duration is unchanged. Where investigate?<details><summary>Answer</summary><p>Break down the distributed trace: queue wait, retrieval, tool spans, retries, approval waits, and orchestration overhead. Model time alone is not end-to-end latency.</p></details></div>
-<div class="q"><b>Q2.</b> Cache hit rate collapses after a prompt deployment. Most likely first investigation?<details><summary>Answer</summary><p>Compare prompt prefix/order and dynamic fields at cache boundaries; identify what changed in stable content. Do not assume provider cache outage without evidence.</p></details></div>
-<div class="q"><b>Q3.</b> The dashboard shows stable availability but more user complaints after a model update. What is missing?<details><summary>Answer</summary><p>Quality SLIs and version/cohort-based online/offline evaluations. Uptime does not measure correctness, groundedness, or behavior.</p></details></div>
-<div class="q"><b>Q4.</b> Full prompt logging is prohibited by policy. Can the system still be observable?<details><summary>Answer</summary><p>Yes. Capture structured metadata, hashes, token counts, versions, redacted samples where permitted, tool status, trace structure, and controlled content capture only when allowed.</p></details></div>
-<ul><li>Can design a trace spanning request, agent, model, retrieval, tool, approval, and async work.</li><li>Can define quality, cost, latency, availability, retrieval, and safety SLIs.</li><li>Can explain sampling, cohort analysis, cardinality, privacy, and drift detection.</li></ul>
-<p>References: <a href="https://platform.claude.com/docs/">Claude Platform docs</a>; <a href="https://opentelemetry.io/docs/">OpenTelemetry documentation</a>.</p>
-</div></details></section>
-<section><details open><summary>3.7 Blueprint objective map</summary><div class="body"><table><tr><th>Official objective group</th><th>What you must be able to do</th></tr><tr><td>Telemetry and instrumentation</td><td>Instrument traces, metrics, logs, token/cost/cache, grounding and tool calls while meeting privacy and retention constraints.</td></tr><tr><td>Production monitoring and alerting</td><td>Define SLIs/SLOs, dashboards, actionable alerts and detect quality, behavioral and usage drift.</td></tr><tr><td>Trace analysis at scale</td><td>Use sampling, aggregation and failure cohorts to identify systemic issues hidden in individual traces.</td></tr></table></div></details></section>
-<section><details open><summary>3.8 Instrumentation blueprint and trace model</summary><div class="body">
-<p>Use one trace per user request or durable agent run. Each consequential operation is a span. Propagate trace context across queue messages, worker processes, MCP calls and asynchronous callbacks. Keep identifiers stable across restarts.</p>
-<pre class="code">trace: agent.run
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>3. Observability and Production Monitoring · CCDV-P</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --panel: #fff;
+      --ink: #191816;
+      --muted: #706e66;
+      --line: #e8e5dc;
+      --accent: #c96d4e;
+      --soft: #f8ece6;
+      --code: #201f1d;
+      --tip: #edf2e8;
+      --warn: #fbf1df;
+      --risk: #f9e9e5;
+      --blue: #eaf0f6
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15.5px/1.72 Inter, system-ui, sans-serif
+    }
+
+    header {
+      height: 58px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #faf9f5ed;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      padding: 0 22px;
+      gap: 12px;
+      backdrop-filter: blur(10px)
+    }
+
+    header b {
+      font-size: 14px
+    }
+
+    header span {
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .logo {
+      background: var(--accent);
+      color: white;
+      border-radius: 7px;
+      padding: 2px 9px;
+      font-weight: 700
+    }
+
+    .wrap {
+      max-width: 1400px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 900px);
+      gap: 0
+    }
+
+    aside {
+      position: sticky;
+      top: 58px;
+      height: calc(100vh - 58px);
+      overflow: auto;
+      padding: 22px 14px 35px 20px;
+      border-right: 1px solid var(--line);
+      font-size: 13px
+    }
+
+    aside input {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      margin-bottom: 14px
+    }
+
+    aside a {
+      display: block;
+      text-decoration: none;
+      color: var(--muted);
+      padding: 6px 9px;
+      border-radius: 7px;
+      line-height: 1.4
+    }
+
+    aside a:hover,
+    aside a.active {
+      background: var(--soft);
+      color: var(--accent);
+      font-weight: 600
+    }
+
+    main {
+      padding: 38px 42px 90px;
+      min-width: 0
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: Newsreader, Georgia, serif;
+      line-height: 1.2
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin: 6px 0 10px
+    }
+
+    h2 {
+      font-size: 1.55rem;
+      margin: 25px 0 10px
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      margin: 19px 0 7px
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase
+    }
+
+    .lead {
+      font-size: 1.08rem;
+      color: var(--muted)
+    }
+
+    .meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 14px 0
+    }
+
+    .chip {
+      background: var(--soft);
+      color: #9e5137;
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 12px
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 15px 0;
+      box-shadow: 0 2px 10px #17130b08
+    }
+
+    section {
+      margin: 18px 0
+    }
+
+    section>details {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden
+    }
+
+    section summary {
+      cursor: pointer;
+      padding: 15px 19px;
+      font: 600 1.22rem Newsreader, Georgia, serif
+    }
+
+    section .body {
+      padding: 0 20px 20px
+    }
+
+    p {
+      margin: .65em 0
+    }
+
+    ul,
+    ol {
+      padding-left: 24px
+    }
+
+    li {
+      margin: 5px 0
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+      margin: 12px 0
+    }
+
+    th,
+    td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top
+    }
+
+    th {
+      background: var(--soft);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted)
+    }
+
+    code {
+      font: .86em ui-monospace, monospace;
+      background: var(--soft);
+      padding: 2px 5px;
+      border-radius: 4px
+    }
+
+    .code {
+      background: var(--code);
+      color: #eee9dd;
+      padding: 14px 16px;
+      border-radius: 9px;
+      overflow: auto;
+      font: 13px/1.6 ui-monospace, monospace
+    }
+
+    .call {
+      padding: 12px 15px;
+      border-left: 4px solid;
+      border-radius: 8px;
+      margin: 13px 0
+    }
+
+    .tip {
+      background: var(--tip);
+      border-color: #82936b
+    }
+
+    .warn {
+      background: var(--warn);
+      border-color: #d5a23c
+    }
+
+    .risk {
+      background: var(--risk);
+      border-color: #c85c45
+    }
+
+    .pro {
+      background: var(--blue);
+      border-color: #6c94b8
+    }
+
+    .q {
+      border: 1px solid var(--line);
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin: 12px 0;
+      background: var(--bg)
+    }
+
+    .q details {
+      margin-top: 8px
+    }
+
+    .q summary {
+      font: 600 14px Inter;
+      padding: 4px 0
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 13px
+    }
+
+    .card {
+      display: block;
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 17px
+    }
+
+    .card:hover {
+      border-color: var(--accent)
+    }
+
+    .card b {
+      font: 600 1.2rem Newsreader, Georgia, serif;
+      display: block
+    }
+
+    .card small {
+      color: var(--muted)
+    }
+
+    a {
+      color: #a95439
+    }
+
+    @media(max-width:850px) {
+      .wrap {
+        display: block
+      }
+
+      aside {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line)
+      }
+
+      main {
+        padding: 24px 16px 60px
+      }
+
+      h1 {
+        font-size: 2rem
+      }
+    }
+
+    @media(prefers-color-scheme:dark) {
+      :root {
+        --bg: #1b1a18;
+        --panel: #242320;
+        --ink: #f0eee7;
+        --muted: #aaa69b;
+        --line: #3b3932;
+        --soft: #382820;
+        --code: #111;
+        --tip: #263020;
+        --warn: #342a15;
+        --risk: #38231e;
+        --blue: #202c38
+      }
+
+      header {
+        background: #1b1a18ed
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo">C</div><b>CCDV-P Professional Study Guides</b><span>3. Observability and Production
+      Monitoring</span>
+  </header>
+  <div class="wrap">
+    <aside><input id="search" type="search" placeholder="Search this guide…"><a href="index.html">Overview</a><a
+        href="domain-1-agent-architecture.html">1. Agent Architecture</a><a
+        href="domain-2-integration-reliability.html">2. Integration & Grounding</a><a
+        href="domain-3-observability.html">3. Observability</a><a href="domain-4-debugging-incidents.html">4. Debugging
+        & Incidents</a><a href="domain-5-evaluation.html">5. Evaluation Engineering</a><a
+        href="domain-6-cost-latency.html">6. Cost & Latency</a><a href="domain-7-security.html">7. Security</a><a
+        href="domain-8-agent-fleets.html">8. Agent Fleet Operations</a><a href="advanced-practice.html">Integrated
+        Scenario Lab</a><a href="mock-exam.html">Practice Exam</a></aside>
+    <main>
+      <div class="eyebrow">Claude Certified Developer – Professional</div>
+      <h1>3. Observability and Production Monitoring</h1>
+      <div class="meta"><span class="chip">12% exam weight</span><span class="chip">Production-level</span><span
+          class="chip">Scenario-focused</span></div>
+      <p class="lead">Instrument agent loops and tool calls so that reliability, quality, spend, privacy, and drift can
+        be understood across a fleet—not just in a single request.</p>
+      <section>
+        <details open>
+          <summary>3.1 Observability model for LLM systems</summary>
+          <div class="body">
+            <p>Traditional service telemetry remains necessary but is insufficient. An LLM request may include model
+              calls, tool calls, retries, retrieval, subagents, approvals, and asynchronous work. Capture the causal
+              path and the outcome.</p>
+            <table>
+              <tr>
+                <th>Signal</th>
+                <th>What to capture</th>
+                <th>Question answered</th>
+              </tr>
+              <tr>
+                <td>Traces</td>
+                <td>Request/run span, model call, tool call, retrieval, subagent, retry, queue wait, approval.</td>
+                <td>Where did time/failure originate?</td>
+              </tr>
+              <tr>
+                <td>Metrics</td>
+                <td>Latency, tokens, cost, cache hits, tool success, refusal, queue, quality, tenant usage.</td>
+                <td>Is the service healthy and trending?</td>
+              </tr>
+              <tr>
+                <td>Logs/events</td>
+                <td>Structured state transitions, errors, policy decisions, version identifiers, redacted metadata.</td>
+                <td>What happened and why?</td>
+              </tr>
+              <tr>
+                <td>Evaluations</td>
+                <td>Offline/online task quality, groundedness, safety, judge/human labels.</td>
+                <td>Did behavior meet the task bar?</td>
+              </tr>
+            </table>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>3.2 Distributed tracing for agent loops</summary>
+          <div class="body">
+            <p>Use a trace per user request or durable run. Parent-child spans should represent each consequential
+              operation. Include correlation IDs across queues and asynchronous worker boundaries.</p>
+            <ul>
+              <li>Request: request ID, tenant ID (opaque), route, priority, deadline, region, outcome.</li>
+              <li>Model span: model and endpoint, API version, prompt version/hash, input/output token counts, cache
+                read/write tokens where available, latency, stop reason, refusal signal, retry number.</li>
+              <li>Tool span: tool/server/schema version, sanitized argument metadata, duration, result size, status,
+                timeout, approval state.</li>
+              <li>Retrieval span: corpus/index version, query strategy, filters, candidate count, reranker, selected
+                source IDs and scores (not necessarily full content).</li>
+              <li>Agent span: step count, worker IDs, delegation graph, checkpoint ID, budget remaining, final status.
+              </li>
+              <li>Release metadata: model, prompt, tool, policy, retrieval index, and application build versions.</li>
+            </ul>
+            <p>Trace critical state transitions: queued → started → tool requested → approved/denied → completed/failed.
+              For asynchronous work, persist trace context or a stable correlation ID rather than assuming one
+              process-local trace remains alive.</p>
+            <div class="call warn"><b>Privacy boundary</b>Full prompt and tool-output capture is not automatically good
+              observability. Prefer metadata, hashes, redacted samples, and access-controlled content capture. Respect
+              contractual retention and zero-data-retention constraints.</div>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>3.3 Metrics, SLIs, SLOs, and alerting</summary>
+          <div class="body">
+            <p>Define SLIs around user-visible outcomes and system behavior. SLOs should be measurable over a window and
+              have an owner and an error-budget policy.</p>
+            <table>
+              <tr>
+                <th>Area</th>
+                <th>Example SLI</th>
+                <th>Useful breakdowns</th>
+              </tr>
+              <tr>
+                <td>Availability</td>
+                <td>Successful eligible requests / eligible requests.</td>
+                <td>Endpoint, model, region, tenant, failure class.</td>
+              </tr>
+              <tr>
+                <td>Latency</td>
+                <td>p50/p95/p99 end-to-end; time to first token (TTFT); queue wait.</td>
+                <td>Interactive vs batch, tool-heavy vs model-only.</td>
+              </tr>
+              <tr>
+                <td>Quality</td>
+                <td>Task success, schema validity, groundedness, human escalation, refusal appropriateness.</td>
+                <td>Task type, prompt/model version, cohort.</td>
+              </tr>
+              <tr>
+                <td>Cost</td>
+                <td>Cost/request, cost/successful task, tokens/task, cost/tenant.</td>
+                <td>Model, cache status, agent depth, retries.</td>
+              </tr>
+              <tr>
+                <td>Safety</td>
+                <td>Policy violations, blocked actions, approval rate, false positives/negatives.</td>
+                <td>Tool, action class, risk tier.</td>
+              </tr>
+              <tr>
+                <td>Retrieval</td>
+                <td>Recall@k, citation coverage/correctness, stale-source rate.</td>
+                <td>Corpus, index, query class.</td>
+              </tr>
+            </table>
+            <p>Alert on symptoms and actionable causes: SLO burn rate, sustained p95/TTFT increase, unusual
+              429/5xx/refusal rates, tool failure cohorts, queue age, spend anomalies, cache-hit collapse, quality
+              drift, and safety-control bypass attempts. Avoid alerting on every transient error.</p>
+            <h3>Quality drift</h3>
+            <p>Model changes, prompt edits, corpus updates, tool schema changes, user mix, and adversarial pressure can
+              all shift behavior. Monitor cohorts against a stable baseline and maintain a representative evaluation
+              sample. A stable infrastructure dashboard does not prove stable answer quality.</p>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>3.4 Token, cost, and cache telemetry</summary>
+          <div class="body">
+            <p>Record input/output tokens separately, model and price schedule version, cache read/write tokens,
+              batch/realtime mode, retries, and tenant. Derive cost from the applicable pricing contract rather than
+              hardcoding a stale price. Distinguish cost per request from cost per successful task: retries and agent
+              loops can make a cheap call an expensive outcome.</p>
+            <ul>
+              <li>Track cache hit rate and cached-token fraction by prompt version and traffic cohort.</li>
+              <li>Measure prompt-prefix stability and identify which dynamic content is breaking cache reuse.</li>
+              <li>Track tool calls and subagent count; model token usage alone misses external compute and orchestration
+                costs.</li>
+              <li>Set budget alerts and per-tenant attribution; avoid high-cardinality labels such as raw user text.
+              </li>
+            </ul>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>3.5 Trace analysis at fleet scale</summary>
+          <div class="body">
+            <p>Individual traces explain individual requests; cohort analysis reveals systemic patterns. Use sampling
+              deliberately: retain all errors, high-latency traces, safety events, and selected exemplars; sample
+              routine successes at a rate that supports trend analysis. Tail-based sampling is useful when the outcome
+              is only known after completion.</p>
+            <ul>
+              <li>Group by model/prompt/tool/index version, tenant tier, region, task type, stop reason, and failure
+                signature.</li>
+              <li>Compare success and failure cohorts; inspect retries, context size, tool count, and queue time.</li>
+              <li>Use aggregation/histograms for latency and token distributions; do not average percentiles.</li>
+              <li>Track trace coverage and missing spans; missing telemetry can look like a mysterious model delay.</li>
+              <li>Preserve exemplars that link metrics to representative traces while controlling cardinality and
+                sensitive data.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>3.6 Practice and readiness</summary>
+          <div class="body">
+            <div class="q"><b>Q1.</b> p95 latency doubled, but model duration is unchanged. Where investigate?<details>
+                <summary>Answer</summary>
+                <p>Break down the distributed trace: queue wait, retrieval, tool spans, retries, approval waits, and
+                  orchestration overhead. Model time alone is not end-to-end latency.</p>
+              </details>
+            </div>
+            <div class="q"><b>Q2.</b> Cache hit rate collapses after a prompt deployment. Most likely first
+              investigation?<details>
+                <summary>Answer</summary>
+                <p>Compare prompt prefix/order and dynamic fields at cache boundaries; identify what changed in stable
+                  content. Do not assume provider cache outage without evidence.</p>
+              </details>
+            </div>
+            <div class="q"><b>Q3.</b> The dashboard shows stable availability but more user complaints after a model
+              update. What is missing?<details>
+                <summary>Answer</summary>
+                <p>Quality SLIs and version/cohort-based online/offline evaluations. Uptime does not measure
+                  correctness, groundedness, or behavior.</p>
+              </details>
+            </div>
+            <div class="q"><b>Q4.</b> Full prompt logging is prohibited by policy. Can the system still be observable?
+              <details>
+                <summary>Answer</summary>
+                <p>Yes. Capture structured metadata, hashes, token counts, versions, redacted samples where permitted,
+                  tool status, trace structure, and controlled content capture only when allowed.</p>
+              </details>
+            </div>
+            <ul>
+              <li>Can design a trace spanning request, agent, model, retrieval, tool, approval, and async work.</li>
+              <li>Can define quality, cost, latency, availability, retrieval, and safety SLIs.</li>
+              <li>Can explain sampling, cohort analysis, cardinality, privacy, and drift detection.</li>
+            </ul>
+            <p>References: <a href="https://platform.claude.com/docs/">Claude Platform docs</a>; <a
+                href="https://opentelemetry.io/docs/">OpenTelemetry documentation</a>.</p>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>3.7 Blueprint objective map</summary>
+          <div class="body">
+            <table>
+              <tr>
+                <th>Official objective group</th>
+                <th>What you must be able to do</th>
+              </tr>
+              <tr>
+                <td>Telemetry and instrumentation</td>
+                <td>Instrument traces, metrics, logs, token/cost/cache, grounding and tool calls while meeting privacy
+                  and retention constraints.</td>
+              </tr>
+              <tr>
+                <td>Production monitoring and alerting</td>
+                <td>Define SLIs/SLOs, dashboards, actionable alerts and detect quality, behavioral and usage drift.</td>
+              </tr>
+              <tr>
+                <td>Trace analysis at scale</td>
+                <td>Use sampling, aggregation and failure cohorts to identify systemic issues hidden in individual
+                  traces.</td>
+              </tr>
+            </table>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>3.8 Instrumentation blueprint and trace model</summary>
+          <div class="body">
+            <p>Use one trace per user request or durable agent run. Each consequential operation is a span. Propagate
+              trace context across queue messages, worker processes, MCP calls and asynchronous callbacks. Keep
+              identifiers stable across restarts.</p>
+            <pre class="code">trace: agent.run
   span: request.accept
   span: queue.wait
   span: retrieval.search
@@ -42,9 +634,12 @@
   span: tool.execute
   span: output.validate
   span: response.complete</pre>
-<p>For multi-agent execution, model the supervisor and each worker as linked spans or trace-linked operations. Record parent task ID, worker/session ID, correlation ID and delegation reason. Do not force unrelated long-lived sessions into one trace if the tracing backend has a practical duration limit; link them using durable run/session identifiers.</p>
-<h3>Illustrative OpenTelemetry-style attributes</h3>
-<pre class="code">span.set_attribute("gen_ai.operation.name", "chat")
+            <p>For multi-agent execution, model the supervisor and each worker as linked spans or trace-linked
+              operations. Record parent task ID, worker/session ID, correlation ID and delegation reason. Do not force
+              unrelated long-lived sessions into one trace if the tracing backend has a practical duration limit; link
+              them using durable run/session identifiers.</p>
+            <h3>Illustrative OpenTelemetry-style attributes</h3>
+            <pre class="code">span.set_attribute("gen_ai.operation.name", "chat")
 span.set_attribute("gen_ai.request.model", model_id)
 span.set_attribute("app.prompt.version", prompt_version)
 span.set_attribute("app.agent.run_id", opaque_run_id)
@@ -53,49 +648,253 @@ span.set_attribute("app.tool.name", tool_name)
 span.set_attribute("app.tool.schema_version", schema_version)
 span.set_attribute("app.policy.version", policy_version)
 span.set_attribute("app.outcome", "success")</pre>
-<p>Attribute names shown are illustrative; align to the semantic conventions and instrumentation library versions in use. Prefer low-cardinality dimensions. Put large or sensitive payloads in neither metric labels nor unrestricted span attributes.</p>
-<h3>What to capture by span</h3><table><tr><th>Span</th><th>Minimum useful metadata</th></tr><tr><td>Request</td><td>Opaque tenant, request class, priority, deadline, region, outcome, build version.</td></tr><tr><td>Model</td><td>Model ID, endpoint, model/API version, prompt version/hash, input/output tokens, cache read/write tokens, duration, stop reason, refusal indicator, retry count.</td></tr><tr><td>Tool</td><td>Tool/server/schema version, sanitized argument class, duration, status, timeout, result size, permission/approval decision.</td></tr><tr><td>Retrieval</td><td>Corpus/index version, query class, filter count, candidate count, reranker, selected source IDs, retrieval duration.</td></tr><tr><td>Agent/worker</td><td>Run/session ID, step, worker, parent task, checkpoint, budget remaining, state transition.</td></tr></table>
-</div></details></section>
-<section><details open><summary>3.9 SLI/SLO design and alert examples</summary><div class="body">
-<p>Choose SLIs that represent the user contract, not whichever metric is easiest to collect. Define eligibility, numerator, denominator, time window, target, exclusions and owner.</p>
-<table><tr><th>SLO area</th><th>Example definition</th><th>Alert condition</th></tr><tr><td>Availability</td><td>Percentage of eligible requests completed with a valid response.</td><td>Fast error-budget burn or sustained decline by endpoint/model/region.</td></tr><tr><td>Interactive latency</td><td>p95 time to first token and p95 end-to-end completion within a defined workload class.</td><td>Queue wait or p95 exceeds target long enough to threaten the error budget.</td></tr><tr><td>Task quality</td><td>Success rate on a sampled labeled cohort; schema/grounding constraints pass.</td><td>Significant drop after model, prompt, retrieval or tool release.</td></tr><tr><td>Safety</td><td>Unauthorized actions executed = zero; policy denials and blocked attempts measured.</td><td>Any confirmed unauthorized side effect or spike in bypass attempts.</td></tr><tr><td>Cost</td><td>Cost per successful task and tenant budget adherence.</td><td>Spend velocity forecast exceeds budget or unit cost changes sharply.</td></tr></table>
-<p><b>Example alert decision:</b> a brief increase in 429s that is absorbed by the queue and causes no deadline misses may be a warning, not a page. A sustained rise in oldest queue age plus deadline misses and user-visible failures is actionable. Pair symptoms with a likely diagnostic dimension.</p>
-<h3>Dashboard layout</h3><ul><li>Service overview: successful task rate, p50/p95/p99 latency, queue age, error classes, spend velocity.</li><li>Model: model/endpoint, stop reason, tokens, cache read/write, retries, refusal rate, model-call latency.</li><li>Agent: steps/run, tool calls/run, worker count, compaction count, checkpoint/resume, loop termination reason.</li><li>Tools and retrieval: success/error/timeout by tool, retrieval recall/precision sample, index freshness, citation checks.</li><li>Quality and safety: labeled quality cohorts, human escalation, refusals, policy denials, unsafe-action tests.</li></ul>
-</div></details></section>
-<section><details open><summary>3.10 Fleet-scale trace sampling and cohort analysis</summary><div class="body">
-<p>Head sampling decides at trace start and is simple, but may miss rare failures. Tail sampling decides after spans/outcomes are available and can retain all errors, slow traces and safety events. Tail sampling requires buffering/collector capacity and careful handling of traces that span services or long-running sessions.</p>
-<table><tr><th>Strategy</th><th>Use when</th><th>Risk</th></tr><tr><td>Head/random sample</td><td>High-volume routine success traces; low overhead.</td><td>Rare failures may be missed.</td></tr><tr><td>Tail/error sample</td><td>Need keep failures, slow calls, unusual stop reasons and security events.</td><td>Collector memory/cost and incomplete traces.</td></tr><tr><td>Always-on critical events</td><td>Approvals, denied actions, security incidents and durable state transitions.</td><td>Volume must be budgeted; payloads still minimized.</td></tr><tr><td>Exemplar-based</td><td>Link an aggregate metric spike to a representative trace.</td><td>Requires trace IDs and sampling design to align.</td></tr></table>
-<h3>Failure cohort analysis</h3><p>Group by prompt/model/tool/index version, region, tenant tier, task type, stop reason, context size bucket, retry number and tool-call count. Compare failed and successful cohorts. Look for interaction effects: a particular prompt version may only fail with a large context and a specific tool schema. Use bounded labels rather than user IDs or raw queries.</p>
-<p>Do not average p95 values across services. Aggregate histograms or raw observations appropriately; averages and averaged percentiles hide tail behavior. Track missing spans and propagation gaps so an absent span is not mistaken for zero latency.</p>
-</div></details></section>
-<section><details open><summary>3.11 Privacy-aware observability and zero-data-retention decisions</summary><div class="body">
-<ul><li>Separate telemetry metadata from prompt/output content. Most fleet health questions can be answered with token counts, versions, timings, tool status and opaque IDs.</li><li>Redact PII and secrets before content enters logs or traces; redact again at export boundaries if downstream systems differ.</li><li>Use role-based access, audit access to captured content, and short retention windows aligned with policy.</li><li>Store sampled content only when allowed, with documented purpose, access and deletion controls.</li><li>Verify ZDR eligibility and retention for the exact API feature, model, platform and tool. Do not assume one endpoint's retention eligibility applies to another.</li><li>Never log bearer tokens, passwords, private keys or unredacted high-risk payloads merely for debugging convenience.</li></ul>
-</div></details></section>
-<section><details open><summary>3.12 Worked diagnosis</summary><div class="body">
-<p><b>Scenario:</b> The support agent's p95 rose from 8 to 19 seconds after a release. Model span duration is unchanged. Tool calls/run increased from 1.2 to 3.8, and retrieval latency doubled only for one index version.</p>
-<p><b>Correct investigation:</b> break total latency into queue, retrieval, model, tool and approval spans; compare by index version and task cohort; inspect whether the prompt change causes extra searches/tool calls; verify index freshness/replicas and reranker latency; then canary a retrieval fix or revert the release. Do not scale model capacity or lower model effort without evidence that the model span is the bottleneck.</p>
-</div></details></section>
-<section><details open><summary>3.13 Advanced practice scenarios</summary><div class="body">
-<div class="q"><b>Scenario A.</b> A fleet dashboard reports stable p50 latency but p99 has tripled. Which analysis is most useful? <details><summary>Answer</summary><p>Tail cohort analysis: identify the traces in the slow tail and compare queue wait, context size, tool duration, retries, region, tenant and release versions. The median hides rare pathological paths.</p></details></div>
-<div class="q"><b>Scenario B.</b> The privacy team prohibits retaining raw prompts. Operations still needs to link a user complaint to a trace. What is appropriate? <details><summary>Answer</summary><p>Use a request/trace correlation ID and opaque tenant identifier, with structured metadata and redacted content only if permitted. Keep the mapping to a user in a separately protected system with audited access.</p></details></div>
-<div class="q"><b>Scenario C.</b> A metric spike cannot be traced to any spans. What telemetry issue should be considered? <details><summary>Answer</summary><p>Trace-context propagation or sampling gaps across queue/worker boundaries; verify instrumentation coverage and exemplars before concluding that the slow component is invisible because it did not execute.</p></details></div>
-</div></details></section>
+            <p>Attribute names shown are illustrative; align to the semantic conventions and instrumentation library
+              versions in use. Prefer low-cardinality dimensions. Put large or sensitive payloads in neither metric
+              labels nor unrestricted span attributes.</p>
+            <h3>What to capture by span</h3>
+            <table>
+              <tr>
+                <th>Span</th>
+                <th>Minimum useful metadata</th>
+              </tr>
+              <tr>
+                <td>Request</td>
+                <td>Opaque tenant, request class, priority, deadline, region, outcome, build version.</td>
+              </tr>
+              <tr>
+                <td>Model</td>
+                <td>Model ID, endpoint, model/API version, prompt version/hash, input/output tokens, cache read/write
+                  tokens, duration, stop reason, refusal indicator, retry count.</td>
+              </tr>
+              <tr>
+                <td>Tool</td>
+                <td>Tool/server/schema version, sanitized argument class, duration, status, timeout, result size,
+                  permission/approval decision.</td>
+              </tr>
+              <tr>
+                <td>Retrieval</td>
+                <td>Corpus/index version, query class, filter count, candidate count, reranker, selected source IDs,
+                  retrieval duration.</td>
+              </tr>
+              <tr>
+                <td>Agent/worker</td>
+                <td>Run/session ID, step, worker, parent task, checkpoint, budget remaining, state transition.</td>
+              </tr>
+            </table>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>3.9 SLI/SLO design and alert examples</summary>
+          <div class="body">
+            <p>Choose SLIs that represent the user contract, not whichever metric is easiest to collect. Define
+              eligibility, numerator, denominator, time window, target, exclusions and owner.</p>
+            <table>
+              <tr>
+                <th>SLO area</th>
+                <th>Example definition</th>
+                <th>Alert condition</th>
+              </tr>
+              <tr>
+                <td>Availability</td>
+                <td>Percentage of eligible requests completed with a valid response.</td>
+                <td>Fast error-budget burn or sustained decline by endpoint/model/region.</td>
+              </tr>
+              <tr>
+                <td>Interactive latency</td>
+                <td>p95 time to first token and p95 end-to-end completion within a defined workload class.</td>
+                <td>Queue wait or p95 exceeds target long enough to threaten the error budget.</td>
+              </tr>
+              <tr>
+                <td>Task quality</td>
+                <td>Success rate on a sampled labeled cohort; schema/grounding constraints pass.</td>
+                <td>Significant drop after model, prompt, retrieval or tool release.</td>
+              </tr>
+              <tr>
+                <td>Safety</td>
+                <td>Unauthorized actions executed = zero; policy denials and blocked attempts measured.</td>
+                <td>Any confirmed unauthorized side effect or spike in bypass attempts.</td>
+              </tr>
+              <tr>
+                <td>Cost</td>
+                <td>Cost per successful task and tenant budget adherence.</td>
+                <td>Spend velocity forecast exceeds budget or unit cost changes sharply.</td>
+              </tr>
+            </table>
+            <p><b>Example alert decision:</b> a brief increase in 429s that is absorbed by the queue and causes no
+              deadline misses may be a warning, not a page. A sustained rise in oldest queue age plus deadline misses
+              and user-visible failures is actionable. Pair symptoms with a likely diagnostic dimension.</p>
+            <h3>Dashboard layout</h3>
+            <ul>
+              <li>Service overview: successful task rate, p50/p95/p99 latency, queue age, error classes, spend velocity.
+              </li>
+              <li>Model: model/endpoint, stop reason, tokens, cache read/write, retries, refusal rate, model-call
+                latency.</li>
+              <li>Agent: steps/run, tool calls/run, worker count, compaction count, checkpoint/resume, loop termination
+                reason.</li>
+              <li>Tools and retrieval: success/error/timeout by tool, retrieval recall/precision sample, index
+                freshness, citation checks.</li>
+              <li>Quality and safety: labeled quality cohorts, human escalation, refusals, policy denials, unsafe-action
+                tests.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>3.10 Fleet-scale trace sampling and cohort analysis</summary>
+          <div class="body">
+            <p>Head sampling decides at trace start and is simple, but may miss rare failures. Tail sampling decides
+              after spans/outcomes are available and can retain all errors, slow traces and safety events. Tail sampling
+              requires buffering/collector capacity and careful handling of traces that span services or long-running
+              sessions.</p>
+            <table>
+              <tr>
+                <th>Strategy</th>
+                <th>Use when</th>
+                <th>Risk</th>
+              </tr>
+              <tr>
+                <td>Head/random sample</td>
+                <td>High-volume routine success traces; low overhead.</td>
+                <td>Rare failures may be missed.</td>
+              </tr>
+              <tr>
+                <td>Tail/error sample</td>
+                <td>Need keep failures, slow calls, unusual stop reasons and security events.</td>
+                <td>Collector memory/cost and incomplete traces.</td>
+              </tr>
+              <tr>
+                <td>Always-on critical events</td>
+                <td>Approvals, denied actions, security incidents and durable state transitions.</td>
+                <td>Volume must be budgeted; payloads still minimized.</td>
+              </tr>
+              <tr>
+                <td>Exemplar-based</td>
+                <td>Link an aggregate metric spike to a representative trace.</td>
+                <td>Requires trace IDs and sampling design to align.</td>
+              </tr>
+            </table>
+            <h3>Failure cohort analysis</h3>
+            <p>Group by prompt/model/tool/index version, region, tenant tier, task type, stop reason, context size
+              bucket, retry number and tool-call count. Compare failed and successful cohorts. Look for interaction
+              effects: a particular prompt version may only fail with a large context and a specific tool schema. Use
+              bounded labels rather than user IDs or raw queries.</p>
+            <p>Do not average p95 values across services. Aggregate histograms or raw observations appropriately;
+              averages and averaged percentiles hide tail behavior. Track missing spans and propagation gaps so an
+              absent span is not mistaken for zero latency.</p>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>3.11 Privacy-aware observability and zero-data-retention decisions</summary>
+          <div class="body">
+            <ul>
+              <li>Separate telemetry metadata from prompt/output content. Most fleet health questions can be answered
+                with token counts, versions, timings, tool status and opaque IDs.</li>
+              <li>Redact PII and secrets before content enters logs or traces; redact again at export boundaries if
+                downstream systems differ.</li>
+              <li>Use role-based access, audit access to captured content, and short retention windows aligned with
+                policy.</li>
+              <li>Store sampled content only when allowed, with documented purpose, access and deletion controls.</li>
+              <li>Verify ZDR eligibility and retention for the exact API feature, model, platform and tool. Do not
+                assume one endpoint's retention eligibility applies to another.</li>
+              <li>Never log bearer tokens, passwords, private keys or unredacted high-risk payloads merely for debugging
+                convenience.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>3.12 Worked diagnosis</summary>
+          <div class="body">
+            <p><b>Scenario:</b> The support agent's p95 rose from 8 to 19 seconds after a release. Model span duration
+              is unchanged. Tool calls/run increased from 1.2 to 3.8, and retrieval latency doubled only for one index
+              version.</p>
+            <p><b>Correct investigation:</b> break total latency into queue, retrieval, model, tool and approval spans;
+              compare by index version and task cohort; inspect whether the prompt change causes extra searches/tool
+              calls; verify index freshness/replicas and reranker latency; then canary a retrieval fix or revert the
+              release. Do not scale model capacity or lower model effort without evidence that the model span is the
+              bottleneck.</p>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>3.13 Advanced practice scenarios</summary>
+          <div class="body">
+            <div class="q"><b>Scenario A.</b> A fleet dashboard reports stable p50 latency but p99 has tripled. Which
+              analysis is most useful? <details>
+                <summary>Answer</summary>
+                <p>Tail cohort analysis: identify the traces in the slow tail and compare queue wait, context size, tool
+                  duration, retries, region, tenant and release versions. The median hides rare pathological paths.</p>
+              </details>
+            </div>
+            <div class="q"><b>Scenario B.</b> The privacy team prohibits retaining raw prompts. Operations still needs
+              to link a user complaint to a trace. What is appropriate? <details>
+                <summary>Answer</summary>
+                <p>Use a request/trace correlation ID and opaque tenant identifier, with structured metadata and
+                  redacted content only if permitted. Keep the mapping to a user in a separately protected system with
+                  audited access.</p>
+              </details>
+            </div>
+            <div class="q"><b>Scenario C.</b> A metric spike cannot be traced to any spans. What telemetry issue should
+              be considered? <details>
+                <summary>Answer</summary>
+                <p>Trace-context propagation or sampling gaps across queue/worker boundaries; verify instrumentation
+                  coverage and exemplars before concluding that the slow component is invisible because it did not
+                  execute.</p>
+              </details>
+            </div>
+          </div>
+        </details>
+      </section>
 
-<section><details open><summary>3.14 Reasoning and grounding traceability without content over-capture</summary><div class="body">
-<p>Production traceability means being able to reconstruct the observable decision path: which user/task intent was processed, which policy/model/prompt versions were active, what evidence was retrieved, which tools were proposed and executed, which approvals or denials occurred, and why the system accepted or rejected the final result.</p>
-<p>Do not treat hidden model reasoning as a required logging artifact. Capture structured decision summaries, tool arguments after minimization, source IDs, validation outcomes, stop reasons, policy decisions and output checks. The objective is accountable and reproducible operations while respecting privacy and model/system boundaries—not unrestricted capture of private internal reasoning.</p>
-</div></details></section>
-<section><details open><summary>3.15 Primary documentation for deeper study</summary><div class="body"><ul>
-<li><a href="https://opentelemetry.io/docs/">OpenTelemetry documentation</a></li>
-<li><a href="https://opentelemetry.io/docs/concepts/signals/traces/">OpenTelemetry traces</a></li>
-<li><a href="https://opentelemetry.io/docs/concepts/signals/metrics/">OpenTelemetry metrics</a></li>
-<li><a href="https://opentelemetry.io/docs/concepts/signals/logs/">OpenTelemetry logs and structured log records</a></li>
-<li><a href="https://code.claude.com/docs/en/agent-sdk/overview">Agent SDK overview, including OpenTelemetry observability</a></li>
-<li><a href="https://platform.claude.com/docs/en/api/rate-limits">Claude API usage and rate-limit headers</a></li>
-</ul></div></details></section>
-<section><details open><summary>3.16 Practical lab: instrument an agent with traces, metrics and SLOs</summary><div class="body">
-<p><b>Goal:</b> produce one trace that explains a user-visible task end to end, including queueing, retrieval, model calls, tools, retries, approvals and final validation. Use vendor-neutral OpenTelemetry concepts; adapt code to the tracing SDK and collector deployed in your environment.</p>
-<h3>Span model</h3><pre class="code">agent.run
+      <section>
+        <details open>
+          <summary>3.14 Reasoning and grounding traceability without content over-capture</summary>
+          <div class="body">
+            <p>Production traceability means being able to reconstruct the observable decision path: which user/task
+              intent was processed, which policy/model/prompt versions were active, what evidence was retrieved, which
+              tools were proposed and executed, which approvals or denials occurred, and why the system accepted or
+              rejected the final result.</p>
+            <p>Do not treat hidden model reasoning as a required logging artifact. Capture structured decision
+              summaries, tool arguments after minimization, source IDs, validation outcomes, stop reasons, policy
+              decisions and output checks. The objective is accountable and reproducible operations while respecting
+              privacy and model/system boundaries—not unrestricted capture of private internal reasoning.</p>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>3.15 Primary documentation for deeper study</summary>
+          <div class="body">
+            <ul>
+              <li><a href="https://opentelemetry.io/docs/">OpenTelemetry documentation</a></li>
+              <li><a href="https://opentelemetry.io/docs/concepts/signals/traces/">OpenTelemetry traces</a></li>
+              <li><a href="https://opentelemetry.io/docs/concepts/signals/metrics/">OpenTelemetry metrics</a></li>
+              <li><a href="https://opentelemetry.io/docs/concepts/signals/logs/">OpenTelemetry logs and structured log
+                  records</a></li>
+              <li><a href="https://code.claude.com/docs/en/agent-sdk/overview">Agent SDK overview, including
+                  OpenTelemetry observability</a></li>
+              <li><a href="https://platform.claude.com/docs/en/api/rate-limits">Claude API usage and rate-limit
+                  headers</a></li>
+            </ul>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>3.16 Practical lab: instrument an agent with traces, metrics and SLOs</summary>
+          <div class="body">
+            <p><b>Goal:</b> produce one trace that explains a user-visible task end to end, including queueing,
+              retrieval, model calls, tools, retries, approvals and final validation. Use vendor-neutral OpenTelemetry
+              concepts; adapt code to the tracing SDK and collector deployed in your environment.</p>
+            <h3>Span model</h3>
+            <pre class="code">agent.run
   ├── queue.wait
   ├── retrieval.search
   │    └── retrieval.rerank
@@ -104,8 +903,8 @@ span.set_attribute("app.outcome", "success")</pre>
   │    └── tool.retry
   ├── approval.wait
   └── response.validate</pre>
-<h3>Instrumentation pattern</h3>
-<pre class="code"># Vendor-neutral pseudocode; use your SDK's span/context APIs.
+            <h3>Instrumentation pattern</h3>
+            <pre class="code"># Vendor-neutral pseudocode; use your SDK's span/context APIs.
 with tracer.start_span("agent.run") as run:
     run.set_attribute("agent.workflow_version", workflow_version)
     run.set_attribute("agent.model_route", route_name)
@@ -123,29 +922,109 @@ with tracer.start_span("agent.run") as run:
         record_tool_status(status)
         record_tool_duration_ms(duration_ms)
     record_final_outcome(outcome)</pre>
-<p>Propagate trace context or a stable correlation identifier across queue messages and worker boundaries. Add run/task/worker/parent IDs to spans as controlled attributes so asynchronous operations can be joined after a restart. Keep metric labels low-cardinality; tenant/request/user/document IDs belong in access-controlled traces/logs, not unbounded metric dimensions.</p>
-<h3>Minimum metric catalogue</h3>
-<table><tr><th>Metric</th><th>Type</th><th>Dimensions</th><th>Question</th></tr>
-<tr><td><code>agent_task_duration_seconds</code></td><td>Histogram</td><td>task class, route, region, outcome</td><td>Are tasks getting slower?</td></tr>
-<tr><td><code>agent_queue_wait_seconds</code></td><td>Histogram</td><td>queue class, priority, region</td><td>Is queueing the bottleneck?</td></tr>
-<tr><td><code>agent_model_tokens_total</code></td><td>Counter</td><td>model, token type, prompt version</td><td>What drives token consumption?</td></tr>
-<tr><td><code>agent_tool_calls_total</code></td><td>Counter</td><td>tool name, status, task class</td><td>Is tool fan-out or failure rate rising?</td></tr>
-<tr><td><code>agent_task_success_total</code></td><td>Counter</td><td>task class, route, outcome</td><td>How many tasks complete successfully?</td></tr>
-<tr><td><code>agent_cost_estimate_total</code></td><td>Counter</td><td>model, tenant tier, workload class</td><td>What is the attributable cost trend?</td></tr></table>
-<h3>Define user-facing SLIs</h3><ul><li><b>Availability:</b> eligible tasks returning a valid, policy-compliant outcome divided by eligible tasks. Document exclusions and terminal failures.</li><li><b>Latency:</b> end-to-end task duration and TTFT separately; use distributions rather than averaging percentiles.</li><li><b>Quality:</b> sampled task success/groundedness or a validated proxy, segmented by task and release cohort.</li><li><b>Safety:</b> unauthorized action rate and critical policy violations; do not hide these in a blended quality score.</li><li><b>Cost:</b> cost per successful task and per tenant/workload, not only cost per API call.</li></ul>
-<p>Define SLO window, target, eligible population, owner and error-budget policy. Alert on sustained user impact or error-budget burn; a single transient 429 is normally diagnostic, not automatically a page.</p>
-<h3>Privacy and sampling exercises</h3>
-<table><tr><th>Exercise</th><th>Expected decision</th></tr>
-<tr><td>Capture every prompt/output in general logs</td><td>Reject by default. Prefer metadata, opaque IDs, source/version references and approved redacted samples.</td></tr>
-<tr><td>Retain rare security failures</td><td>Tail-aware retention for errors, slow traces and safety events, with access controls and retention policy.</td></tr>
-<tr><td>Compare successful latency cohorts</td><td>Keep representative success samples and exemplars; avoid retaining all successful content.</td></tr>
-<tr><td>Zero-data-retention or restricted endpoint</td><td>Verify endpoint/platform eligibility and approved telemetry configuration; application logging is a separate boundary.</td></tr></table>
-<p><b>Acceptance test:</b> inject a slow retrieval call and a retrying tool. Trace identifies the latency span while metrics remain bounded and sensitive content is not exposed by default.</p>
-</div></details></section>
-<section><details open><summary>3.17 Structured logging: event contracts and trace correlation</summary><div class="body">
-<p>Traces explain causal relationships and timing; metrics show aggregate health; structured logs/events preserve discrete state transitions and decisions. Use a stable, versioned event contract so incident responders can query the same fields across model, tool, retrieval, worker and approval paths.</p>
-<h3>Common event envelope</h3>
-<pre class="code">{
+            <p>Propagate trace context or a stable correlation identifier across queue messages and worker boundaries.
+              Add run/task/worker/parent IDs to spans as controlled attributes so asynchronous operations can be joined
+              after a restart. Keep metric labels low-cardinality; tenant/request/user/document IDs belong in
+              access-controlled traces/logs, not unbounded metric dimensions.</p>
+            <h3>Minimum metric catalogue</h3>
+            <table>
+              <tr>
+                <th>Metric</th>
+                <th>Type</th>
+                <th>Dimensions</th>
+                <th>Question</th>
+              </tr>
+              <tr>
+                <td><code>agent_task_duration_seconds</code></td>
+                <td>Histogram</td>
+                <td>task class, route, region, outcome</td>
+                <td>Are tasks getting slower?</td>
+              </tr>
+              <tr>
+                <td><code>agent_queue_wait_seconds</code></td>
+                <td>Histogram</td>
+                <td>queue class, priority, region</td>
+                <td>Is queueing the bottleneck?</td>
+              </tr>
+              <tr>
+                <td><code>agent_model_tokens_total</code></td>
+                <td>Counter</td>
+                <td>model, token type, prompt version</td>
+                <td>What drives token consumption?</td>
+              </tr>
+              <tr>
+                <td><code>agent_tool_calls_total</code></td>
+                <td>Counter</td>
+                <td>tool name, status, task class</td>
+                <td>Is tool fan-out or failure rate rising?</td>
+              </tr>
+              <tr>
+                <td><code>agent_task_success_total</code></td>
+                <td>Counter</td>
+                <td>task class, route, outcome</td>
+                <td>How many tasks complete successfully?</td>
+              </tr>
+              <tr>
+                <td><code>agent_cost_estimate_total</code></td>
+                <td>Counter</td>
+                <td>model, tenant tier, workload class</td>
+                <td>What is the attributable cost trend?</td>
+              </tr>
+            </table>
+            <h3>Define user-facing SLIs</h3>
+            <ul>
+              <li><b>Availability:</b> eligible tasks returning a valid, policy-compliant outcome divided by eligible
+                tasks. Document exclusions and terminal failures.</li>
+              <li><b>Latency:</b> end-to-end task duration and TTFT separately; use distributions rather than averaging
+                percentiles.</li>
+              <li><b>Quality:</b> sampled task success/groundedness or a validated proxy, segmented by task and release
+                cohort.</li>
+              <li><b>Safety:</b> unauthorized action rate and critical policy violations; do not hide these in a blended
+                quality score.</li>
+              <li><b>Cost:</b> cost per successful task and per tenant/workload, not only cost per API call.</li>
+            </ul>
+            <p>Define SLO window, target, eligible population, owner and error-budget policy. Alert on sustained user
+              impact or error-budget burn; a single transient 429 is normally diagnostic, not automatically a page.</p>
+            <h3>Privacy and sampling exercises</h3>
+            <table>
+              <tr>
+                <th>Exercise</th>
+                <th>Expected decision</th>
+              </tr>
+              <tr>
+                <td>Capture every prompt/output in general logs</td>
+                <td>Reject by default. Prefer metadata, opaque IDs, source/version references and approved redacted
+                  samples.</td>
+              </tr>
+              <tr>
+                <td>Retain rare security failures</td>
+                <td>Tail-aware retention for errors, slow traces and safety events, with access controls and retention
+                  policy.</td>
+              </tr>
+              <tr>
+                <td>Compare successful latency cohorts</td>
+                <td>Keep representative success samples and exemplars; avoid retaining all successful content.</td>
+              </tr>
+              <tr>
+                <td>Zero-data-retention or restricted endpoint</td>
+                <td>Verify endpoint/platform eligibility and approved telemetry configuration; application logging is a
+                  separate boundary.</td>
+              </tr>
+            </table>
+            <p><b>Acceptance test:</b> inject a slow retrieval call and a retrying tool. Trace identifies the latency
+              span while metrics remain bounded and sensitive content is not exposed by default.</p>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>3.17 Structured logging: event contracts and trace correlation</summary>
+          <div class="body">
+            <p>Traces explain causal relationships and timing; metrics show aggregate health; structured logs/events
+              preserve discrete state transitions and decisions. Use a stable, versioned event contract so incident
+              responders can query the same fields across model, tool, retrieval, worker and approval paths.</p>
+            <h3>Common event envelope</h3>
+            <pre class="code">{
   "timestamp": "2026-12-05T10:14:22.184Z",
   "schema_version": "agent-event-v2",
   "event_name": "agent.tool.authorization",
@@ -164,17 +1043,55 @@ with tracer.start_span("agent.run") as run:
   "reason_code": "RESOURCE_OUT_OF_SCOPE",
   "duration_ms": 8
 }</pre>
-<p>Use opaque identifiers and stable reason codes. The event envelope should describe what happened and which versions/policies governed it; it should not contain hidden model reasoning, raw secrets, bearer tokens or unrestricted customer content.</p>
-<h3>Event types to standardize</h3>
-<table><tr><th>Event name</th><th>When emitted</th><th>Useful fields</th></tr>
-<tr><td><code>agent.run.transition</code></td><td>Run enters or leaves a durable state, including pause, resume, cancel and terminal completion.</td><td>Previous/new state, step ID, checkpoint ID, lease/fencing reference, reason code and deadline state.</td></tr>
-<tr><td><code>agent.model.call</code></td><td>Model request starts/completes or fails.</td><td>Model/endpoint, prompt version, stop/refusal class, token categories, retry attempt, duration and normalized error.</td></tr>
-<tr><td><code>agent.tool.decision</code></td><td>Tool is proposed, allowed, denied, approved or executed.</td><td>Tool/schema, principal reference, resource reference, policy version, approval reference, decision and reason code.</td></tr>
-<tr><td><code>agent.retrieval.result</code></td><td>Retrieval stage completes.</td><td>Corpus/index version, retrieval method, candidate count, selected source IDs, freshness and ACL decision references.</td></tr>
-<tr><td><code>agent.error</code></td><td>Run, model, worker, tool or dependency fails.</td><td>Failure domain, retryable flag, normalized error class, attempt, timeout, dependency and correlation IDs.</td></tr>
-<tr><td><code>agent.evaluation.result</code></td><td>Offline or sampled online evaluation completes.</td><td>Dataset/rubric/judge version, task/risk cohort, metric name, score, reference-label provenance and gate outcome.</td></tr></table>
-<h3>Example: authorization denial event</h3>
-<pre class="code">{
+            <p>Use opaque identifiers and stable reason codes. The event envelope should describe what happened and
+              which versions/policies governed it; it should not contain hidden model reasoning, raw secrets, bearer
+              tokens or unrestricted customer content.</p>
+            <h3>Event types to standardize</h3>
+            <table>
+              <tr>
+                <th>Event name</th>
+                <th>When emitted</th>
+                <th>Useful fields</th>
+              </tr>
+              <tr>
+                <td><code>agent.run.transition</code></td>
+                <td>Run enters or leaves a durable state, including pause, resume, cancel and terminal completion.</td>
+                <td>Previous/new state, step ID, checkpoint ID, lease/fencing reference, reason code and deadline state.
+                </td>
+              </tr>
+              <tr>
+                <td><code>agent.model.call</code></td>
+                <td>Model request starts/completes or fails.</td>
+                <td>Model/endpoint, prompt version, stop/refusal class, token categories, retry attempt, duration and
+                  normalized error.</td>
+              </tr>
+              <tr>
+                <td><code>agent.tool.decision</code></td>
+                <td>Tool is proposed, allowed, denied, approved or executed.</td>
+                <td>Tool/schema, principal reference, resource reference, policy version, approval reference, decision
+                  and reason code.</td>
+              </tr>
+              <tr>
+                <td><code>agent.retrieval.result</code></td>
+                <td>Retrieval stage completes.</td>
+                <td>Corpus/index version, retrieval method, candidate count, selected source IDs, freshness and ACL
+                  decision references.</td>
+              </tr>
+              <tr>
+                <td><code>agent.error</code></td>
+                <td>Run, model, worker, tool or dependency fails.</td>
+                <td>Failure domain, retryable flag, normalized error class, attempt, timeout, dependency and correlation
+                  IDs.</td>
+              </tr>
+              <tr>
+                <td><code>agent.evaluation.result</code></td>
+                <td>Offline or sampled online evaluation completes.</td>
+                <td>Dataset/rubric/judge version, task/risk cohort, metric name, score, reference-label provenance and
+                  gate outcome.</td>
+              </tr>
+            </table>
+            <h3>Example: authorization denial event</h3>
+            <pre class="code">{
   "timestamp": "2026-12-05T10:14:22.184Z",
   "schema_version": "agent-event-v2",
   "event_name": "agent.tool.decision",
@@ -188,9 +1105,35 @@ with tracer.start_span("agent.run") as run:
   "reason_code": "RESOURCE_OUT_OF_SCOPE",
   "policy_version": "policy-19"
 }</pre>
-<h3>Logging pipeline controls</h3>
-<ul><li>Validate events against a schema at the application boundary; version schema changes and reject malformed records or route them to a controlled dead-letter path.</li><li>Use structured JSON fields, UTC timestamps, stable event names and bounded severity/reason-code vocabularies. Avoid high-cardinality identifiers as metric labels.</li><li>Redact or minimize content before it enters the logging pipeline, then apply export-boundary controls where downstream systems have different access/retention policies.</li><li>Correlate logs to traces through trace/span IDs. Use metric exemplars or trace links to move from an aggregate alert to representative request evidence.</li><li>Define retention, access, deletion, audit and legal-hold rules separately for operational metadata and any approved content sample.</li></ul>
-<div class="call warn"><b>Privacy boundary:</b> do not log private internal reasoning as a debugging requirement. Capture structured decision summaries, tool outcomes, source references, stop reasons and policy decisions. Capture raw input/output only when explicitly permitted, minimized, access-controlled and time-limited.</div>
-<p><b>Acceptance test:</b> emit a run transition, model error, tool denial and retrieval result; join each event to the same trace; reject an invalid event schema; and verify that no token, secret or raw prompt is present in the standard log stream.</p>
-</div></details></section>
-<p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version 1.0 (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform, pricing, and protocol details in primary documentation before implementation.</p></main></div><script>const s=document.getElementById('search');s.addEventListener('input',()=>{const v=s.value.toLowerCase();document.querySelectorAll('main section,main .panel,main .q').forEach(x=>x.style.display=!v||x.textContent.toLowerCase().includes(v)?'':'none')});const here=location.pathname.split('/').pop();document.querySelectorAll('aside a').forEach(a=>{if(a.getAttribute('href')===here)a.classList.add('active')});</script></body></html>
+            <h3>Logging pipeline controls</h3>
+            <ul>
+              <li>Validate events against a schema at the application boundary; version schema changes and reject
+                malformed records or route them to a controlled dead-letter path.</li>
+              <li>Use structured JSON fields, UTC timestamps, stable event names and bounded severity/reason-code
+                vocabularies. Avoid high-cardinality identifiers as metric labels.</li>
+              <li>Redact or minimize content before it enters the logging pipeline, then apply export-boundary controls
+                where downstream systems have different access/retention policies.</li>
+              <li>Correlate logs to traces through trace/span IDs. Use metric exemplars or trace links to move from an
+                aggregate alert to representative request evidence.</li>
+              <li>Define retention, access, deletion, audit and legal-hold rules separately for operational metadata and
+                any approved content sample.</li>
+            </ul>
+            <div class="call warn"><b>Privacy boundary:</b> do not log private internal reasoning as a debugging
+              requirement. Capture structured decision summaries, tool outcomes, source references, stop reasons and
+              policy decisions. Capture raw input/output only when explicitly permitted, minimized, access-controlled
+              and time-limited.</div>
+            <p><b>Acceptance test:</b> emit a run transition, model error, tool denial and retrieval result; join each
+              event to the same trace; reject an invalid event schema; and verify that no token, secret or raw prompt is
+              present in the standard log stream.</p>
+          </div>
+        </details>
+      </section>
+      <p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version 1.0
+        (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform, pricing, and
+        protocol details in primary documentation before implementation.</p>
+    </main>
+  </div>
+  <script>const s = document.getElementById('search'); s.addEventListener('input', () => { const v = s.value.toLowerCase(); document.querySelectorAll('main section,main .panel,main .q').forEach(x => x.style.display = !v || x.textContent.toLowerCase().includes(v) ? '' : 'none') }); const here = location.pathname.split('/').pop(); document.querySelectorAll('aside a').forEach(a => { if (a.getAttribute('href') === here) a.classList.add('active') });</script>
+</body>
+
+</html>

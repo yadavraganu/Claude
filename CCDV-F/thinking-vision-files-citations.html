@@ -694,7 +694,8 @@
                   <td>Extended thinking</td>
                   <td><code>thinking: {"type":"enabled","budget_tokens":N}</code>. Minimum 1,024, and
                     <code>budget_tokens &lt; max_tokens</code> (interleaved thinking with tools is the exception). Newer
-                    models may use adaptive thinking with <code>effort</code>: <em>verify</em>.</td>
+                    models may use adaptive thinking with <code>effort</code>: <em>verify</em>.
+                  </td>
                   <td><code>thinking</code> blocks, usually a summary on Claude 4 and later. You are billed for the full
                     thinking tokens as output tokens, not the summary.</td>
                 </tr>
@@ -719,7 +720,8 @@
                   <td>Citations</td>
                   <td><code>"citations": {"enabled": true}</code> on a document block.</td>
                   <td>Text blocks carry <code>citations</code> (page, character or block locations). Quoted
-                    <code>cited_text</code> is not billed as output.</td>
+                    <code>cited_text</code> is not billed as output.
+                  </td>
                 </tr>
               </table>
             </div>
@@ -795,7 +797,8 @@ for b in r.content:
             <h3>Interactions to know</h3>
             <p>With thinking enabled, <code>tool_choice</code> is limited to <code>auto</code> and <code>none</code>;
               changing thinking settings can invalidate cached message blocks; and the thinking budget must fit inside
-              <code>max_tokens</code>, so set <code>max_tokens</code> comfortably above it.</p>
+              <code>max_tokens</code>, so set <code>max_tokens</code> comfortably above it.
+            </p>
             <h3>Vision</h3>
             <p>Resolution is capped, and large images are downscaled, so tiny text in a huge screenshot may be lost:
               crop to the region that matters. Claude can describe, extract text, read charts and compare images, but it
@@ -926,7 +929,8 @@ for b in r.content:
                 <tr>
                   <td>Reference it</td>
                   <td>Use <code>{"type":"file","file_id":"..."}</code> as the source of a <code>document</code> or
-                    <code>image</code> block</td>
+                    <code>image</code> block
+                  </td>
                 </tr>
                 <tr>
                   <td>Reuse</td>
@@ -969,11 +973,19 @@ for b in r.content:
             <p>Every citation also carries <code>cited_text</code>, <code>document_index</code> and
               <code>document_title</code>. To render sources, iterate the text blocks in order, show each block’s text,
               and attach its citations as numbered markers. Remember that <code>cited_text</code> is not billed as
-              output, and that citations cannot be combined with JSON-schema outputs in the same request.</p>
+              output, and that citations cannot be combined with JSON-schema outputs in the same request.
+            </p>
             <div class="call pro"><b>Pro level</b>For long-lived files, upload through the Files API and reference the
               id, then mark the document block with a cache breakpoint. You skip re-uploading and you pay the
               cached-read rate after the first call.</div>
-            <div class="call tip"><b>Update: current model behavior (checked Dec 3, 2026)</b>Claude Fable 5.2 has adaptive thinking always on; it cannot be disabled, and <code>effort</code> controls thinking depth. Use a comfortably sized <code>max_tokens</code> because thinking counts toward the output limit. The adaptive configuration shown in Pattern A is explicit and valid for Fable 5.2. Manual thinking with <code>type="enabled"</code> and <code>budget_tokens</code> remains relevant only to models whose current model page documents that mode; do not copy a manual-budget example onto an adaptive-only model. When a tool call follows a thinking response, preserve the returned thinking block exactly as received in the same tool round trip. Guide 10 compares model-selection implications.</div>
+            <div class="call tip"><b>Update: current model behavior (checked Dec 3, 2026)</b>Claude Fable 5.2 has
+              adaptive thinking always on; it cannot be disabled, and <code>effort</code> controls thinking depth. Use a
+              comfortably sized <code>max_tokens</code> because thinking counts toward the output limit. The adaptive
+              configuration shown in Pattern A is explicit and valid for Fable 5.2. Manual thinking with
+              <code>type="enabled"</code> and <code>budget_tokens</code> remains relevant only to models whose current
+              model page documents that mode; do not copy a manual-budget example onto an adaptive-only model. When a
+              tool call follows a thinking response, preserve the returned thinking block exactly as received in the
+              same tool round trip. Guide 10 compares model-selection implications.</div>
           </div>
         </details>
       </section>
@@ -1056,7 +1068,8 @@ print(r.usage.output_tokens)   # includes thinking tokens</code></pre>
           <div class="body">
             <ul>
               <li>Thinking only where evals show a benefit, with a deliberate budget and a larger
-                <code>max_tokens</code>.</li>
+                <code>max_tokens</code>.
+              </li>
               <li>Thinking blocks preserved in tool turns.</li>
               <li>Images cropped and within limits.</li>
               <li>PDFs split or cached when large.</li>

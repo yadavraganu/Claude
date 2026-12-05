@@ -1,5 +1,53 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Practical labs and capstone · Claude Code Handbook</title><link rel="stylesheet" href="styles.css"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"></head><body><header><a class="brandmark" href="index.html">C</a><a class="brand" href="index.html">Claude Code Handbook</a><span class="crumb">/ Chapter 11</span><span class="spacer"></span><button class="btn" id="theme-toggle">Theme</button></header><div class="layout"><aside><input id="guide-search" type="search" placeholder="Search this page"><h4>Handbook</h4><nav id="site-nav"></nav><h4>On this page</h4><nav id="toc"></nav></aside><main><div class="eyebrow">Chapter 11 · Practical mastery</div><h1>Practical labs and capstone project</h1><div class="chips"><span>Portfolio project</span><span>Data engineering</span><span>Full workflow</span><span>Mastery rubric</span></div><p class="lede">Consolidate the handbook by building one realistic application and using Claude Code at every stage. The goal is a reviewable engineering outcome and a repeatable agent workflow—not an impressive transcript.</p>
-<section id="project"><details open><summary>1. Capstone: build an observable incremental data pipeline</summary><div class="body"><p>Build a small Python ETL application that ingests source records, validates schema, transforms records into a normalized model and writes Parquet output. Include tests, structured logging, data-quality checks, incremental processing and a simple CLI. Use synthetic data so the lab runs locally without production credentials.</p><div class="diagram"><div class="step"><b>Raw input</b><small>CSV/JSON fixtures with schema version</small></div><div class="step"><b>Validate</b><small>Required fields, types, nulls and duplicates</small></div><div class="step"><b>Transform</b><small>Normalize, deduplicate and derive columns</small></div><div class="step"><b>Persist</b><small>Partitioned Parquet output</small></div><div class="step"><b>Verify</b><small>Counts, schema, quality and idempotency</small></div></div><p>Suggested repository shape:</p><div class="codebox"><pre><code>etl-capstone/
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Practical labs and capstone · Claude Code Handbook</title>
+  <link rel="stylesheet" href="styles.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <header><a class="brandmark" href="index.html">C</a><a class="brand" href="index.html">Claude Code Handbook</a><span
+      class="crumb">/ Chapter 11</span><span class="spacer"></span><button class="btn" id="theme-toggle">Theme</button>
+  </header>
+  <div class="layout">
+    <aside><input id="guide-search" type="search" placeholder="Search this page">
+      <h4>Handbook</h4>
+      <nav id="site-nav"></nav>
+      <h4>On this page</h4>
+      <nav id="toc"></nav>
+    </aside>
+    <main>
+      <div class="eyebrow">Chapter 11 · Practical mastery</div>
+      <h1>Practical labs and capstone project</h1>
+      <div class="chips"><span>Portfolio project</span><span>Data engineering</span><span>Full
+          workflow</span><span>Mastery rubric</span></div>
+      <p class="lede">Consolidate the handbook by building one realistic application and using Claude Code at every
+        stage. The goal is a reviewable engineering outcome and a repeatable agent workflow—not an impressive
+        transcript.</p>
+      <section id="project">
+        <details open>
+          <summary>1. Capstone: build an observable incremental data pipeline</summary>
+          <div class="body">
+            <p>Build a small Python ETL application that ingests source records, validates schema, transforms records
+              into a normalized model and writes Parquet output. Include tests, structured logging, data-quality checks,
+              incremental processing and a simple CLI. Use synthetic data so the lab runs locally without production
+              credentials.</p>
+            <div class="diagram">
+              <div class="step"><b>Raw input</b><small>CSV/JSON fixtures with schema version</small></div>
+              <div class="step"><b>Validate</b><small>Required fields, types, nulls and duplicates</small></div>
+              <div class="step"><b>Transform</b><small>Normalize, deduplicate and derive columns</small></div>
+              <div class="step"><b>Persist</b><small>Partitioned Parquet output</small></div>
+              <div class="step"><b>Verify</b><small>Counts, schema, quality and idempotency</small></div>
+            </div>
+            <p>Suggested repository shape:</p>
+            <div class="codebox">
+              <pre><code>etl-capstone/
   src/etl/
     cli.py
     ingest.py
@@ -20,10 +68,107 @@
   pyproject.toml
   CLAUDE.md
   README.md
-  .github/workflows/</code></pre></div><p>Keep the implementation deliberately small. The project exists to exercise Claude Code's engineering workflow, not to build a full data platform.</p></div></details></section>
-<section id="milestones"><details open><summary>2. Milestones and expected artifacts</summary><div class="body"><div class="table-wrap"><table><tr><th>Milestone</th><th>Capability</th><th>Artifact / evidence</th></tr><tr><td>1. Repository map</td><td>Read-only exploration</td><td>Architecture note with file references and verified commands</td></tr><tr><td>2. Data contract</td><td>Plan mode and decomposition</td><td>Input/output schema, failure policy and acceptance criteria</td></tr><tr><td>3. Pipeline implementation</td><td>Multi-file edits, debugging and tests</td><td>Working ingestion, transformation and Parquet output</td></tr><tr><td>4. Context design</td><td>CLAUDE.md, rules and session hygiene</td><td>Concise project instructions and scoped rule</td></tr><tr><td>5. Quality automation</td><td>Skills and hooks</td><td>Review skill and safe formatting/validation hook</td></tr><tr><td>6. Specialist review</td><td>Subagents and delegation</td><td>Read-only reviewer and test analyst reports</td></tr><tr><td>7. External context</td><td>MCP</td><td>Optional read-only approved integration</td></tr><tr><td>8. CI workflow</td><td>Print mode and GitHub Actions</td><td>Bounded read-only pipeline or PR review job</td></tr><tr><td>9. Release review</td><td>Verification and operational controls</td><td>Test matrix, diff review, run record and limitations</td></tr></table></div></div></details></section>
-<section id="baseline"><details open><summary>3. Lab A: establish a known baseline</summary><div class="body"><ol><li>Create the repository and commit a minimal working skeleton.</li><li>Run existing tests and record runtime, test count and exit code.</li><li>Start Claude in Plan mode and request an architecture map and implementation sequence.</li><li>Review the plan and correct assumptions about input format, schema and idempotency.</li><li>Create project instructions only after verifying commands and paths.</li></ol><p><strong>Acceptance:</strong> clean starting Git state, verified baseline and a plan that names files, interfaces, failure modes and tests.</p></div></details></section>
-<section id="implementation"><details open><summary>4. Lab B: implement the pipeline with acceptance tests</summary><div class="body"><p>Use these acceptance criteria:</p><ul><li>Reject malformed records with actionable error details and no partial output corruption.</li><li>Preserve required columns and explicit data types in Parquet.</li><li>Handle nulls, duplicate business keys and invalid timestamps according to the documented contract.</li><li>Repeated execution over the same input is idempotent or has a documented overwrite/version policy.</li><li>Quality metrics include input, accepted, rejected and duplicate counts.</li><li>Tests cover happy path, malformed input, empty batch, duplicates, nulls and repeated execution.</li></ul><div class="codebox"><pre><code>Implement the pipeline contract in small steps.
+  .github/workflows/</code></pre>
+            </div>
+            <p>Keep the implementation deliberately small. The project exists to exercise Claude Code's engineering
+              workflow, not to build a full data platform.</p>
+          </div>
+        </details>
+      </section>
+      <section id="milestones">
+        <details open>
+          <summary>2. Milestones and expected artifacts</summary>
+          <div class="body">
+            <div class="table-wrap">
+              <table>
+                <tr>
+                  <th>Milestone</th>
+                  <th>Capability</th>
+                  <th>Artifact / evidence</th>
+                </tr>
+                <tr>
+                  <td>1. Repository map</td>
+                  <td>Read-only exploration</td>
+                  <td>Architecture note with file references and verified commands</td>
+                </tr>
+                <tr>
+                  <td>2. Data contract</td>
+                  <td>Plan mode and decomposition</td>
+                  <td>Input/output schema, failure policy and acceptance criteria</td>
+                </tr>
+                <tr>
+                  <td>3. Pipeline implementation</td>
+                  <td>Multi-file edits, debugging and tests</td>
+                  <td>Working ingestion, transformation and Parquet output</td>
+                </tr>
+                <tr>
+                  <td>4. Context design</td>
+                  <td>CLAUDE.md, rules and session hygiene</td>
+                  <td>Concise project instructions and scoped rule</td>
+                </tr>
+                <tr>
+                  <td>5. Quality automation</td>
+                  <td>Skills and hooks</td>
+                  <td>Review skill and safe formatting/validation hook</td>
+                </tr>
+                <tr>
+                  <td>6. Specialist review</td>
+                  <td>Subagents and delegation</td>
+                  <td>Read-only reviewer and test analyst reports</td>
+                </tr>
+                <tr>
+                  <td>7. External context</td>
+                  <td>MCP</td>
+                  <td>Optional read-only approved integration</td>
+                </tr>
+                <tr>
+                  <td>8. CI workflow</td>
+                  <td>Print mode and GitHub Actions</td>
+                  <td>Bounded read-only pipeline or PR review job</td>
+                </tr>
+                <tr>
+                  <td>9. Release review</td>
+                  <td>Verification and operational controls</td>
+                  <td>Test matrix, diff review, run record and limitations</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section id="baseline">
+        <details open>
+          <summary>3. Lab A: establish a known baseline</summary>
+          <div class="body">
+            <ol>
+              <li>Create the repository and commit a minimal working skeleton.</li>
+              <li>Run existing tests and record runtime, test count and exit code.</li>
+              <li>Start Claude in Plan mode and request an architecture map and implementation sequence.</li>
+              <li>Review the plan and correct assumptions about input format, schema and idempotency.</li>
+              <li>Create project instructions only after verifying commands and paths.</li>
+            </ol>
+            <p><strong>Acceptance:</strong> clean starting Git state, verified baseline and a plan that names files,
+              interfaces, failure modes and tests.</p>
+          </div>
+        </details>
+      </section>
+      <section id="implementation">
+        <details open>
+          <summary>4. Lab B: implement the pipeline with acceptance tests</summary>
+          <div class="body">
+            <p>Use these acceptance criteria:</p>
+            <ul>
+              <li>Reject malformed records with actionable error details and no partial output corruption.</li>
+              <li>Preserve required columns and explicit data types in Parquet.</li>
+              <li>Handle nulls, duplicate business keys and invalid timestamps according to the documented contract.
+              </li>
+              <li>Repeated execution over the same input is idempotent or has a documented overwrite/version policy.
+              </li>
+              <li>Quality metrics include input, accepted, rejected and duplicate counts.</li>
+              <li>Tests cover happy path, malformed input, empty batch, duplicates, nulls and repeated execution.</li>
+            </ul>
+            <div class="codebox">
+              <pre><code>Implement the pipeline contract in small steps.
 
 First show files and interfaces you intend to change.
 Do not change the public CLI contract without approval.
@@ -35,11 +180,80 @@ For each stage:
 4. Inspect the diff before proceeding.
 
 Preserve deterministic output and safe re-runs.
-Do not use real external credentials or services.</code></pre></div><p>Ask Claude to explain trade-offs in schema evolution, partitioning or overwrite behavior. Do not accept a design that silently drops bad records or loses source lineage.</p></div></details></section>
-<section id="extensions"><details open><summary>5. Lab C: configure reusable team behavior</summary><div class="body"><ol><li>Write root CLAUDE.md with architecture, commands and data invariants.</li><li>Create a path-scoped rule for schema and transformation code.</li><li>Create a <code>review-change</code> skill that reads diffs and reports findings only.</li><li>Create a read-only reviewer subagent with restricted tools.</li><li>Add a hook that runs a safe formatter or schema check after relevant edits.</li><li>Verify each extension in a fresh session and document how to disable it.</li></ol><p><strong>Acceptance:</strong> a new contributor can clone the project, understand instructions and reproduce checks without personal configuration.</p></div></details></section>
-<section id="review"><details open><summary>6. Lab D: independent review and evidence</summary><div class="body"><p>Seed controlled defects in a separate branch: incorrect duplicate key, schema type mismatch, unsafe overwrite and missing edge-case test. Ask the specialist reviewer to inspect the diff and the test analyst to evaluate coverage. Do not tell either agent where defects are.</p><p>Measure how many seeded defects were found, whether findings were actionable, false positives, untested paths and what the human reviewer found that agents missed. Improve the skill and agent descriptions, then add unseen examples to reduce overfitting.</p></div></details></section>
-<section id="ci"><details open><summary>7. Lab E: automate a bounded CI check</summary><div class="body"><ol><li>Run a local <code>claude -p</code> review with read-only tools and JSON output.</li><li>Define a schema for findings, evidence and checks performed.</li><li>Restrict available tools to repository inspection.</li><li>Set a turn cap and, if relevant, a budget cap.</li><li>Test a clean change, known defect, malformed output and prompt-injection text.</li><li>Move workflow into GitHub Actions with read-only permissions.</li><li>Verify fork PRs do not receive privileged secrets and reruns do not duplicate comments.</li></ol><p><strong>Acceptance:</strong> machine-readable result, no source modification by default, analyzed commit recorded and operational errors fail closed.</p></div></details></section>
-<section id="release"><details open><summary>8. Release checklist and final engineering report</summary><div class="body"><ul><li>Public behavior and data contracts are documented.</li><li>Unit, integration and quality tests pass with reproducible commands.</li><li>Schema and output data are independently validated.</li><li>Repeated runs and partial failures have an explicit policy.</li><li>Project instructions and settings contain no secrets.</li><li>Skills, hooks and agents have clear ownership and minimal permissions.</li><li>MCP use is optional, approved and read-only for the capstone.</li><li>CI tools, turns and budget are bounded.</li><li>Git diff contains only intended files; no generated or secret files were committed.</li><li>Known limitations, assumptions and untested conditions are explicit.</li></ul><p>Final report format:</p><div class="codebox"><pre><code>Outcome:
+Do not use real external credentials or services.</code></pre>
+            </div>
+            <p>Ask Claude to explain trade-offs in schema evolution, partitioning or overwrite behavior. Do not accept a
+              design that silently drops bad records or loses source lineage.</p>
+          </div>
+        </details>
+      </section>
+      <section id="extensions">
+        <details open>
+          <summary>5. Lab C: configure reusable team behavior</summary>
+          <div class="body">
+            <ol>
+              <li>Write root CLAUDE.md with architecture, commands and data invariants.</li>
+              <li>Create a path-scoped rule for schema and transformation code.</li>
+              <li>Create a <code>review-change</code> skill that reads diffs and reports findings only.</li>
+              <li>Create a read-only reviewer subagent with restricted tools.</li>
+              <li>Add a hook that runs a safe formatter or schema check after relevant edits.</li>
+              <li>Verify each extension in a fresh session and document how to disable it.</li>
+            </ol>
+            <p><strong>Acceptance:</strong> a new contributor can clone the project, understand instructions and
+              reproduce checks without personal configuration.</p>
+          </div>
+        </details>
+      </section>
+      <section id="review">
+        <details open>
+          <summary>6. Lab D: independent review and evidence</summary>
+          <div class="body">
+            <p>Seed controlled defects in a separate branch: incorrect duplicate key, schema type mismatch, unsafe
+              overwrite and missing edge-case test. Ask the specialist reviewer to inspect the diff and the test analyst
+              to evaluate coverage. Do not tell either agent where defects are.</p>
+            <p>Measure how many seeded defects were found, whether findings were actionable, false positives, untested
+              paths and what the human reviewer found that agents missed. Improve the skill and agent descriptions, then
+              add unseen examples to reduce overfitting.</p>
+          </div>
+        </details>
+      </section>
+      <section id="ci">
+        <details open>
+          <summary>7. Lab E: automate a bounded CI check</summary>
+          <div class="body">
+            <ol>
+              <li>Run a local <code>claude -p</code> review with read-only tools and JSON output.</li>
+              <li>Define a schema for findings, evidence and checks performed.</li>
+              <li>Restrict available tools to repository inspection.</li>
+              <li>Set a turn cap and, if relevant, a budget cap.</li>
+              <li>Test a clean change, known defect, malformed output and prompt-injection text.</li>
+              <li>Move workflow into GitHub Actions with read-only permissions.</li>
+              <li>Verify fork PRs do not receive privileged secrets and reruns do not duplicate comments.</li>
+            </ol>
+            <p><strong>Acceptance:</strong> machine-readable result, no source modification by default, analyzed commit
+              recorded and operational errors fail closed.</p>
+          </div>
+        </details>
+      </section>
+      <section id="release">
+        <details open>
+          <summary>8. Release checklist and final engineering report</summary>
+          <div class="body">
+            <ul>
+              <li>Public behavior and data contracts are documented.</li>
+              <li>Unit, integration and quality tests pass with reproducible commands.</li>
+              <li>Schema and output data are independently validated.</li>
+              <li>Repeated runs and partial failures have an explicit policy.</li>
+              <li>Project instructions and settings contain no secrets.</li>
+              <li>Skills, hooks and agents have clear ownership and minimal permissions.</li>
+              <li>MCP use is optional, approved and read-only for the capstone.</li>
+              <li>CI tools, turns and budget are bounded.</li>
+              <li>Git diff contains only intended files; no generated or secret files were committed.</li>
+              <li>Known limitations, assumptions and untested conditions are explicit.</li>
+            </ul>
+            <p>Final report format:</p>
+            <div class="codebox">
+              <pre><code>Outcome:
 Architecture and files changed:
 Important design decisions:
 Tests/checks run (include exact commands):
@@ -48,7 +262,74 @@ Review findings resolved:
 Known limitations and risks:
 Security and permission boundaries:
 CI run and commit SHA:
-Human approvals still required:</code></pre></div></div></details></section>
-<section id="rubric"><details open><summary>9. Mastery rubric</summary><div class="body"><div class="table-wrap"><table><tr><th>Level</th><th>Observable behavior</th></tr><tr><td>Beginner</td><td>Starts sessions, explores a repo, asks bounded questions and reviews diffs</td></tr><tr><td>Working practitioner</td><td>Plans and implements multi-file changes with tests and Git discipline</td></tr><tr><td>Advanced</td><td>Designs context, permissions, skills, hooks, MCP and specialist subagents</td></tr><tr><td>Production-ready</td><td>Builds observable, least-privilege, bounded automation with independent verification and human approval at high-impact boundaries</td></tr></table></div><p>Mastery is demonstrated by reliable outcomes, safe failure behavior, maintainability and an ability to explain exactly what the agent did and what remains uncertain—not by the number of features configured.</p></div></details></section>
-<section id="resources"><details open><summary>10. Keep the handbook current</summary><div class="body"><p>Consult official docs for current syntax and constraints. High-change areas include CLI flags, permission modes, skills frontmatter, hook events, subagent configuration, MCP transports, plugin behavior, model availability and cloud integrations.</p><ul><li><a href="https://code.claude.com/docs/en/overview" target="_blank" rel="noopener">Claude Code overview</a></li><li><a href="https://code.claude.com/docs/en/cli-reference" target="_blank" rel="noopener">CLI reference</a></li><li><a href="https://code.claude.com/docs/en/settings" target="_blank" rel="noopener">Settings reference</a></li><li><a href="https://code.claude.com/docs/en/skills" target="_blank" rel="noopener">Skills</a></li><li><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Hooks</a></li><li><a href="https://code.claude.com/docs/en/sub-agents" target="_blank" rel="noopener">Subagents</a></li><li><a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">MCP</a></li><li><a href="https://code.claude.com/docs/en/github-actions" target="_blank" rel="noopener">GitHub Actions</a></li></ul></div></details></section>
-<footer>Claude Code Handbook · Original learning material · No build step required</footer></main></div><script src="app.js"></script></body></html>
+Human approvals still required:</code></pre>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section id="rubric">
+        <details open>
+          <summary>9. Mastery rubric</summary>
+          <div class="body">
+            <div class="table-wrap">
+              <table>
+                <tr>
+                  <th>Level</th>
+                  <th>Observable behavior</th>
+                </tr>
+                <tr>
+                  <td>Beginner</td>
+                  <td>Starts sessions, explores a repo, asks bounded questions and reviews diffs</td>
+                </tr>
+                <tr>
+                  <td>Working practitioner</td>
+                  <td>Plans and implements multi-file changes with tests and Git discipline</td>
+                </tr>
+                <tr>
+                  <td>Advanced</td>
+                  <td>Designs context, permissions, skills, hooks, MCP and specialist subagents</td>
+                </tr>
+                <tr>
+                  <td>Production-ready</td>
+                  <td>Builds observable, least-privilege, bounded automation with independent verification and human
+                    approval at high-impact boundaries</td>
+                </tr>
+              </table>
+            </div>
+            <p>Mastery is demonstrated by reliable outcomes, safe failure behavior, maintainability and an ability to
+              explain exactly what the agent did and what remains uncertain—not by the number of features configured.
+            </p>
+          </div>
+        </details>
+      </section>
+      <section id="resources">
+        <details open>
+          <summary>10. Keep the handbook current</summary>
+          <div class="body">
+            <p>Consult official docs for current syntax and constraints. High-change areas include CLI flags, permission
+              modes, skills frontmatter, hook events, subagent configuration, MCP transports, plugin behavior, model
+              availability and cloud integrations.</p>
+            <ul>
+              <li><a href="https://code.claude.com/docs/en/overview" target="_blank" rel="noopener">Claude Code
+                  overview</a></li>
+              <li><a href="https://code.claude.com/docs/en/cli-reference" target="_blank" rel="noopener">CLI
+                  reference</a></li>
+              <li><a href="https://code.claude.com/docs/en/settings" target="_blank" rel="noopener">Settings
+                  reference</a></li>
+              <li><a href="https://code.claude.com/docs/en/skills" target="_blank" rel="noopener">Skills</a></li>
+              <li><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Hooks</a></li>
+              <li><a href="https://code.claude.com/docs/en/sub-agents" target="_blank" rel="noopener">Subagents</a></li>
+              <li><a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">MCP</a></li>
+              <li><a href="https://code.claude.com/docs/en/github-actions" target="_blank" rel="noopener">GitHub
+                  Actions</a></li>
+            </ul>
+          </div>
+        </details>
+      </section>
+      <footer>Claude Code Handbook · Original learning material · No build step required</footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+
+</html>

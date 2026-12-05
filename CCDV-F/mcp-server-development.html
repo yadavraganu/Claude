@@ -648,7 +648,8 @@
                 specification pages on modelcontextprotocol.io, which are revised often (the authorization section is
                 still being tightened). FastMCP decorators, Claude Code CLI commands and the
                 <code>mcp__server__tool</code> naming were not run: check each against current docs. Code here is a
-                sketch, not production-ready.</div>
+                sketch, not production-ready.
+            </div>
             <section id="overview">
                 <details open>
                     <summary>1. Overview</summary>
@@ -728,7 +729,8 @@
                                     <td>Readable data identified by a URI (files, records, logs), including URI
                                         templates</td>
                                     <td><code>resources/list</code>, <code>resources/read</code>,
-                                        <code>resources/templates/list</code></td>
+                                        <code>resources/templates/list</code>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td>Prompts</td>
@@ -885,11 +887,34 @@ if __name__ == "__main__":
                             non-browser clients that send none), validate the <code>Host</code> header, and bind local
                             servers to localhost rather than 0.0.0.0. The older HTTP+SSE transport is deprecated, and
                             because current Streamable HTTP has no protocol-level sessions you validate authorization on
-                            every request.</p>
-                        <div class="call tip"><b>Protocol version compatibility: 2026-07-28 and earlier</b>The MCP specification revision <code>2026-07-28</code> changes the transport lifecycle. It is a stateless protocol core: no <code>initialize</code> handshake and no protocol-level session identifier. A client first discovers supported versions and capabilities with <code>server/discover</code>; each request carries protocol metadata. The previous <code>2025-11-25</code> and earlier revisions use the legacy <code>initialize</code> handshake and may use a session identifier. A modern client and a legacy server are not automatically interoperable: negotiate or configure a mutually supported revision, and check the MCP SDK version and client/server capabilities.</div>
-                        <p><strong>Multi Round-Trip Requests (MRTR).</strong> In the 2026-07-28 revision, the server does not start a new server-to-client JSON-RPC request for elicitation/sampling/roots input. It returns an input-required result from the original operation; the client gathers the requested input and retries the original call with <code>inputResponses</code> and request state. Treat this as a continuation of the original operation, not as an unrelated new tool call.</p>
-                        <p><strong>Streamable HTTP headers.</strong> The 2026-07-28 revision adds <code>Mcp-Method</code> and <code>Mcp-Name</code> headers for routing and rejects a request when these headers disagree with the JSON-RPC body. List and resource-read results can carry cache freshness/scope metadata. Do not copy a legacy protocol example into a modern SDK without checking its versioned documentation.</p>
-                        <p>Official references: <a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/">MCP 2026-07-28 release</a>, <a href="https://ts.sdk.modelcontextprotocol.io/v2/migration/support-2026-07-28">TypeScript SDK migration guide</a>, and <a href="https://go.sdk.modelcontextprotocol.io/protocol/">Go SDK protocol lifecycle</a>.</p>
+                            every request.
+                        </p>
+                        <div class="call tip"><b>Protocol version compatibility: 2026-07-28 and earlier</b>The MCP
+                            specification revision <code>2026-07-28</code> changes the transport lifecycle. It is a
+                            stateless protocol core: no <code>initialize</code> handshake and no protocol-level session
+                            identifier. A client first discovers supported versions and capabilities with
+                            <code>server/discover</code>; each request carries protocol metadata. The previous
+                            <code>2025-11-25</code> and earlier revisions use the legacy <code>initialize</code>
+                            handshake and may use a session identifier. A modern client and a legacy server are not
+                            automatically interoperable: negotiate or configure a mutually supported revision, and check
+                            the MCP SDK version and client/server capabilities.</div>
+                        <p><strong>Multi Round-Trip Requests (MRTR).</strong> In the 2026-07-28 revision, the server
+                            does not start a new server-to-client JSON-RPC request for elicitation/sampling/roots input.
+                            It returns an input-required result from the original operation; the client gathers the
+                            requested input and retries the original call with <code>inputResponses</code> and request
+                            state. Treat this as a continuation of the original operation, not as an unrelated new tool
+                            call.</p>
+                        <p><strong>Streamable HTTP headers.</strong> The 2026-07-28 revision adds
+                            <code>Mcp-Method</code> and <code>Mcp-Name</code> headers for routing and rejects a request
+                            when these headers disagree with the JSON-RPC body. List and resource-read results can carry
+                            cache freshness/scope metadata. Do not copy a legacy protocol example into a modern SDK
+                            without checking its versioned documentation.</p>
+                        <p>Official references: <a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/">MCP
+                                2026-07-28 release</a>, <a
+                                href="https://ts.sdk.modelcontextprotocol.io/v2/migration/support-2026-07-28">TypeScript
+                                SDK migration guide</a>, and <a
+                                href="https://go.sdk.modelcontextprotocol.io/protocol/">Go SDK protocol lifecycle</a>.
+                        </p>
                         <h3>5.3 Authorization on HTTP</h3>
                         <p>Authorization is optional in the specification, but any server that exposes data or actions
                             over HTTP needs it. When supported, the MCP client acts as an OAuth 2.1 client and the
@@ -930,7 +955,8 @@ if __name__ == "__main__":
                                     <td>Proxy servers (confused deputy)</td>
                                     <td>An MCP server that fronts a third-party API with a static OAuth client ID must
                                         get per-client consent, validate the redirect URI exactly, and check the
-                                        <code>state</code> parameter</td>
+                                        <code>state</code> parameter
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td>Scopes</td>
@@ -1036,7 +1062,8 @@ if __name__ == "__main__":
                                     <td>Claude Code</td>
                                     <td>Add the server through the <code>claude mcp</code> command or a project
                                         <code>.mcp.json</code>, local (stdio) or remote (HTTP), at user, project or
-                                        local scope (<em>verify</em> flags)</td>
+                                        local scope (<em>verify</em> flags)
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td>Claude Desktop</td>
@@ -1051,7 +1078,8 @@ if __name__ == "__main__":
                                     <td>Agent SDK</td>
                                     <td>The <code>mcp_servers</code> option. Tools appear as
                                         <code>mcp__server__tool</code>, which is the form to use in allow lists and hook
-                                        matchers (<em>verify</em>)</td>
+                                        matchers (<em>verify</em>)
+                                    </td>
                                 </tr>
                             </table>
                         </div>
@@ -1064,7 +1092,8 @@ if __name__ == "__main__":
                     <div class="body wide">
                         <h3>A. Read-only data server</h3>
                         <p>Resources for browsable data, read tools for clients that only call tools,
-                            <code>readOnlyHint</code> on every tool, and read-only backend credentials.</p>
+                            <code>readOnlyHint</code> on every tool, and read-only backend credentials.
+                        </p>
                         <h3>B. Write tools with approval</h3>
                         <p>Narrow, idempotent write tools marked with a destructive hint, a separate write scope, and an
                             approval step in the client or a hook that asks a person (Guide 17).</p>

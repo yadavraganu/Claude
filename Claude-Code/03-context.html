@@ -1,7 +1,160 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Context, instructions and memory · Claude Code Handbook</title><meta name="description" content="Claude Code's effectiveness depends on what enters the working context, when it is loaded and whether it remains relevant. Learn to design context as an en"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head><body><header><a class="brandmark" href="index.html">C</a><a class="brand" href="index.html">Claude Code Handbook</a><span class="crumb">/ Chapter 03</span><span class="spacer"></span><button class="btn" id="theme-toggle" type="button">Theme</button></header><div class="layout"><aside><input id="guide-search" type="search" placeholder="Search this page…" aria-label="Search this page"><h4>Handbook</h4><nav id="site-nav"></nav><h4>On this page</h4><nav id="toc"></nav><div class="side-note">A practical engineering handbook. Verify commands, settings and integrations against your installed Claude Code version before adopting them.</div></aside><main><div class="eyebrow">Chapter 03 · Deep theory + practical engineering</div><h1>Context, instructions and memory</h1><div class="chips"><span>Context engineering</span><span>CLAUDE.md</span><span>Rules</span><span>Sessions</span></div><p class="lede">Claude Code's effectiveness depends on what enters the working context, when it is loaded and whether it remains relevant. Learn to design context as an engineering resource rather than filling a conversation with everything the repository contains.</p>
-<section id="window"><details open><summary>1. What the context window contains</summary><div class="body"><p>The context window is the model's current working information. It can include system instructions, the conversation, tool results, file excerpts, project instructions, auto memory, loaded skill material and other session metadata. It is not identical to the whole repository: Claude discovers relevant files with search and reads them when needed.</p><p>Context is a finite working set. More text does not automatically produce better reasoning. Irrelevant history, repeated instructions, huge command outputs and unrelated source files can dilute the signal needed for the current task.</p><div class="table-wrap"><table><tr><th>Context source</th><th>When useful</th><th>Risk if unmanaged</th></tr><tr><td>Current prompt</td><td>Task objective, constraints and acceptance criteria</td><td>Ambiguity or conflicting instructions</td></tr><tr><td>Repository files</td><td>Concrete implementation and conventions</td><td>Large irrelevant files or generated output</td></tr><tr><td>CLAUDE.md and rules</td><td>Durable project guidance</td><td>Stale, broad or duplicated instructions</td></tr><tr><td>Tool output</td><td>Fresh evidence from tests, commands and APIs</td><td>Unbounded logs consume context</td></tr><tr><td>Skills and subagents</td><td>Specialized knowledge and isolated work</td><td>Too many irrelevant skill descriptions or vague reports</td></tr><tr><td>Auto memory</td><td>Recurring repository learnings and preferences</td><td>Incorrect or outdated observations become sticky</td></tr></table></div><p>Use <code>/context</code> to inspect context usage in supported versions. Prefer targeted commands—a specific test, bounded log tail or one module's diff—instead of dumping the whole repository or a full build log.</p></div></details></section>
-<section id="instructions"><details open><summary>2. Persistent instructions: CLAUDE.md and scope</summary><div class="body"><p>A <code>CLAUDE.md</code> file is durable project guidance that Claude reads at session start or when relevant directory context is loaded. It is a steering document, not a policy enforcement mechanism. It helps explain how the project is built, tested and maintained; it cannot guarantee that Claude will always follow every statement.</p><div class="table-wrap"><table><tr><th>Location</th><th>Typical purpose</th><th>Share?</th></tr><tr><td><code>~/.claude/CLAUDE.md</code></td><td>Personal defaults across projects</td><td>No, personal</td></tr><tr><td>Repository <code>CLAUDE.md</code> or <code>.claude/CLAUDE.md</code></td><td>Project architecture, build/test commands, invariants</td><td>Yes, commit it</td></tr><tr><td><code>CLAUDE.local.md</code> or local project guidance</td><td>Private notes for this working copy</td><td>No</td></tr><tr><td>Nested <code>CLAUDE.md</code></td><td>Subsystem-specific conventions</td><td>Usually yes if team-wide</td></tr><tr><td><code>.claude/rules/*.md</code></td><td>Focused instructions; may be path-scoped</td><td>Yes when shared</td></tr></table></div><p>Claude Code can also work with an existing <code>AGENTS.md</code> in supported configurations. Confirm current behavior in the official memory documentation instead of maintaining conflicting instruction files accidentally.</p><h3>What belongs in a good project file</h3><ul><li>One-paragraph purpose and a small architecture map with real paths.</li><li>Exact setup, build, targeted test, full test, lint and type-check commands.</li><li>Important invariants: API compatibility, data contracts, migration rules and security boundaries.</li><li>Local coding conventions that are not obvious from the code.</li><li>Generated files and areas that should not be edited directly.</li><li>How to verify work and what counts as an acceptable change.</li></ul><p>Do not put secrets, personal access tokens, giant copied documentation or generic advice like “write clean code” in this file.</p></div></details></section>
-<section id="template"><details open><summary>3. A practical CLAUDE.md template</summary><div class="body"><div class="codebox"><pre><code># Project guide
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Context, instructions and memory · Claude Code Handbook</title>
+  <meta name="description"
+    content="Claude Code's effectiveness depends on what enters the working context, when it is loaded and whether it remains relevant. Learn to design context as an en">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <header><a class="brandmark" href="index.html">C</a><a class="brand" href="index.html">Claude Code Handbook</a><span
+      class="crumb">/ Chapter 03</span><span class="spacer"></span><button class="btn" id="theme-toggle"
+      type="button">Theme</button></header>
+  <div class="layout">
+    <aside><input id="guide-search" type="search" placeholder="Search this page…" aria-label="Search this page">
+      <h4>Handbook</h4>
+      <nav id="site-nav"></nav>
+      <h4>On this page</h4>
+      <nav id="toc"></nav>
+      <div class="side-note">A practical engineering handbook. Verify commands, settings and integrations against your
+        installed Claude Code version before adopting them.</div>
+    </aside>
+    <main>
+      <div class="eyebrow">Chapter 03 · Deep theory + practical engineering</div>
+      <h1>Context, instructions and memory</h1>
+      <div class="chips"><span>Context engineering</span><span>CLAUDE.md</span><span>Rules</span><span>Sessions</span>
+      </div>
+      <p class="lede">Claude Code's effectiveness depends on what enters the working context, when it is loaded and
+        whether it remains relevant. Learn to design context as an engineering resource rather than filling a
+        conversation with everything the repository contains.</p>
+      <section id="window">
+        <details open>
+          <summary>1. What the context window contains</summary>
+          <div class="body">
+            <p>The context window is the model's current working information. It can include system instructions, the
+              conversation, tool results, file excerpts, project instructions, auto memory, loaded skill material and
+              other session metadata. It is not identical to the whole repository: Claude discovers relevant files with
+              search and reads them when needed.</p>
+            <p>Context is a finite working set. More text does not automatically produce better reasoning. Irrelevant
+              history, repeated instructions, huge command outputs and unrelated source files can dilute the signal
+              needed for the current task.</p>
+            <div class="table-wrap">
+              <table>
+                <tr>
+                  <th>Context source</th>
+                  <th>When useful</th>
+                  <th>Risk if unmanaged</th>
+                </tr>
+                <tr>
+                  <td>Current prompt</td>
+                  <td>Task objective, constraints and acceptance criteria</td>
+                  <td>Ambiguity or conflicting instructions</td>
+                </tr>
+                <tr>
+                  <td>Repository files</td>
+                  <td>Concrete implementation and conventions</td>
+                  <td>Large irrelevant files or generated output</td>
+                </tr>
+                <tr>
+                  <td>CLAUDE.md and rules</td>
+                  <td>Durable project guidance</td>
+                  <td>Stale, broad or duplicated instructions</td>
+                </tr>
+                <tr>
+                  <td>Tool output</td>
+                  <td>Fresh evidence from tests, commands and APIs</td>
+                  <td>Unbounded logs consume context</td>
+                </tr>
+                <tr>
+                  <td>Skills and subagents</td>
+                  <td>Specialized knowledge and isolated work</td>
+                  <td>Too many irrelevant skill descriptions or vague reports</td>
+                </tr>
+                <tr>
+                  <td>Auto memory</td>
+                  <td>Recurring repository learnings and preferences</td>
+                  <td>Incorrect or outdated observations become sticky</td>
+                </tr>
+              </table>
+            </div>
+            <p>Use <code>/context</code> to inspect context usage in supported versions. Prefer targeted commands—a
+              specific test, bounded log tail or one module's diff—instead of dumping the whole repository or a full
+              build log.</p>
+          </div>
+        </details>
+      </section>
+      <section id="instructions">
+        <details open>
+          <summary>2. Persistent instructions: CLAUDE.md and scope</summary>
+          <div class="body">
+            <p>A <code>CLAUDE.md</code> file is durable project guidance that Claude reads at session start or when
+              relevant directory context is loaded. It is a steering document, not a policy enforcement mechanism. It
+              helps explain how the project is built, tested and maintained; it cannot guarantee that Claude will always
+              follow every statement.</p>
+            <div class="table-wrap">
+              <table>
+                <tr>
+                  <th>Location</th>
+                  <th>Typical purpose</th>
+                  <th>Share?</th>
+                </tr>
+                <tr>
+                  <td><code>~/.claude/CLAUDE.md</code></td>
+                  <td>Personal defaults across projects</td>
+                  <td>No, personal</td>
+                </tr>
+                <tr>
+                  <td>Repository <code>CLAUDE.md</code> or <code>.claude/CLAUDE.md</code></td>
+                  <td>Project architecture, build/test commands, invariants</td>
+                  <td>Yes, commit it</td>
+                </tr>
+                <tr>
+                  <td><code>CLAUDE.local.md</code> or local project guidance</td>
+                  <td>Private notes for this working copy</td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <td>Nested <code>CLAUDE.md</code></td>
+                  <td>Subsystem-specific conventions</td>
+                  <td>Usually yes if team-wide</td>
+                </tr>
+                <tr>
+                  <td><code>.claude/rules/*.md</code></td>
+                  <td>Focused instructions; may be path-scoped</td>
+                  <td>Yes when shared</td>
+                </tr>
+              </table>
+            </div>
+            <p>Claude Code can also work with an existing <code>AGENTS.md</code> in supported configurations. Confirm
+              current behavior in the official memory documentation instead of maintaining conflicting instruction files
+              accidentally.</p>
+            <h3>What belongs in a good project file</h3>
+            <ul>
+              <li>One-paragraph purpose and a small architecture map with real paths.</li>
+              <li>Exact setup, build, targeted test, full test, lint and type-check commands.</li>
+              <li>Important invariants: API compatibility, data contracts, migration rules and security boundaries.</li>
+              <li>Local coding conventions that are not obvious from the code.</li>
+              <li>Generated files and areas that should not be edited directly.</li>
+              <li>How to verify work and what counts as an acceptable change.</li>
+            </ul>
+            <p>Do not put secrets, personal access tokens, giant copied documentation or generic advice like “write
+              clean code” in this file.</p>
+          </div>
+        </details>
+      </section>
+      <section id="template">
+        <details open>
+          <summary>3. A practical CLAUDE.md template</summary>
+          <div class="body">
+            <div class="codebox">
+              <pre><code># Project guide
 
 ## Purpose
 One or two sentences describing what this system does.
@@ -34,8 +187,22 @@ One or two sentences describing what this system does.
 
 ## Review checklist
 Correctness, authorization, error handling, idempotency,
-concurrency, observability and compatibility.</code></pre></div><p>Replace illustrative paths and commands with values observed in the actual repository. Test each command manually. Keep the root file short; move subsystem-specific instructions into focused rules.</p></div></details></section>
-<section id="rules"><details open><summary>4. Rules and path-scoped context</summary><div class="body"><p>Rules split durable guidance into small units. A rule can have frontmatter that scopes it to files matching path patterns. In a monorepo, React guidance need not load for database migrations, and SQL migration rules need not load for documentation-only work.</p><div class="codebox"><pre><code>---
+concurrency, observability and compatibility.</code></pre>
+            </div>
+            <p>Replace illustrative paths and commands with values observed in the actual repository. Test each command
+              manually. Keep the root file short; move subsystem-specific instructions into focused rules.</p>
+          </div>
+        </details>
+      </section>
+      <section id="rules">
+        <details open>
+          <summary>4. Rules and path-scoped context</summary>
+          <div class="body">
+            <p>Rules split durable guidance into small units. A rule can have frontmatter that scopes it to files
+              matching path patterns. In a monorepo, React guidance need not load for database migrations, and SQL
+              migration rules need not load for documentation-only work.</p>
+            <div class="codebox">
+              <pre><code>---
 paths:
   - "src/api/**/*.py"
 ---
@@ -44,13 +211,150 @@ paths:
 - Validate input at the boundary.
 - Keep authorization checks close to the route or service boundary.
 - Preserve the documented response schema.
-- Add request and permission tests for new routes.</code></pre></div><p>Use path scoping when the rule is truly local. Avoid dozens of overlapping files that turn configuration into a maze. Check the current rules reference for supported frontmatter and matching syntax.</p></div></details></section>
-<section id="memory"><details open><summary>5. Auto memory: useful learning, not a source of truth</summary><div class="body"><p>Claude Code can maintain auto memory for observations that may help future sessions, such as build quirks or recurring project conventions. The main memory file is stored under the Claude user configuration area; current documentation describes a bounded portion of memory being loaded at session start. Topic files may be read when relevant.</p><p>Memory is different from project instructions. Use <strong>CLAUDE.md</strong> for stable, reviewed team guidance; use <strong>auto memory</strong> for useful observations that emerge during work. Treat a memory entry as a hypothesis until confirmed against the current repository. A dependency upgrade or branch change can make an old note wrong.</p><div class="call warn"><b>Memory hygiene</b>Do not store credentials, secrets, customer data or confidential personal information. Review and correct stale observations; verify memory behavior and settings in the current docs.</div></div></details></section>
-<section id="sessions"><details open><summary>6. Session management and compaction</summary><div class="body"><p>Conversation history provides continuity, but it is not an ideal long-term project knowledge base. When the task changes materially, start a clean session with <code>/clear</code>. When a long task must continue, compact the conversation with a focus so the summary preserves decisions and unresolved work. Use <code>/context</code> to inspect what is consuming the working window.</p><div class="table-wrap"><table><tr><th>Action</th><th>Use when</th><th>Conceptual effect</th></tr><tr><td><code>/clear</code></td><td>Switching to unrelated task</td><td>Starts a clean conversation context</td></tr><tr><td><code>/compact</code></td><td>Continuing a long task</td><td>Summarizes history to recover context capacity</td></tr><tr><td><code>/context</code></td><td>Context is crowded or behavior drifts</td><td>Shows context usage breakdown</td></tr><tr><td><code>/resume</code></td><td>Returning to a previous session</td><td>Restores a conversation thread</td></tr><tr><td><code>/rename</code></td><td>Several sessions are open</td><td>Gives a session a recognizable name</td></tr></table></div><p>Before compaction, preserve objective, decisions, files changed, tests run, exact failures, remaining tasks and constraints. Do not assume the summary automatically preserves every nuance.</p><div class="codebox"><pre><code>/compact Focus on implementation decisions, changed files,
+- Add request and permission tests for new routes.</code></pre>
+            </div>
+            <p>Use path scoping when the rule is truly local. Avoid dozens of overlapping files that turn configuration
+              into a maze. Check the current rules reference for supported frontmatter and matching syntax.</p>
+          </div>
+        </details>
+      </section>
+      <section id="memory">
+        <details open>
+          <summary>5. Auto memory: useful learning, not a source of truth</summary>
+          <div class="body">
+            <p>Claude Code can maintain auto memory for observations that may help future sessions, such as build quirks
+              or recurring project conventions. The main memory file is stored under the Claude user configuration area;
+              current documentation describes a bounded portion of memory being loaded at session start. Topic files may
+              be read when relevant.</p>
+            <p>Memory is different from project instructions. Use <strong>CLAUDE.md</strong> for stable, reviewed team
+              guidance; use <strong>auto memory</strong> for useful observations that emerge during work. Treat a memory
+              entry as a hypothesis until confirmed against the current repository. A dependency upgrade or branch
+              change can make an old note wrong.</p>
+            <div class="call warn"><b>Memory hygiene</b>Do not store credentials, secrets, customer data or confidential
+              personal information. Review and correct stale observations; verify memory behavior and settings in the
+              current docs.</div>
+          </div>
+        </details>
+      </section>
+      <section id="sessions">
+        <details open>
+          <summary>6. Session management and compaction</summary>
+          <div class="body">
+            <p>Conversation history provides continuity, but it is not an ideal long-term project knowledge base. When
+              the task changes materially, start a clean session with <code>/clear</code>. When a long task must
+              continue, compact the conversation with a focus so the summary preserves decisions and unresolved work.
+              Use <code>/context</code> to inspect what is consuming the working window.</p>
+            <div class="table-wrap">
+              <table>
+                <tr>
+                  <th>Action</th>
+                  <th>Use when</th>
+                  <th>Conceptual effect</th>
+                </tr>
+                <tr>
+                  <td><code>/clear</code></td>
+                  <td>Switching to unrelated task</td>
+                  <td>Starts a clean conversation context</td>
+                </tr>
+                <tr>
+                  <td><code>/compact</code></td>
+                  <td>Continuing a long task</td>
+                  <td>Summarizes history to recover context capacity</td>
+                </tr>
+                <tr>
+                  <td><code>/context</code></td>
+                  <td>Context is crowded or behavior drifts</td>
+                  <td>Shows context usage breakdown</td>
+                </tr>
+                <tr>
+                  <td><code>/resume</code></td>
+                  <td>Returning to a previous session</td>
+                  <td>Restores a conversation thread</td>
+                </tr>
+                <tr>
+                  <td><code>/rename</code></td>
+                  <td>Several sessions are open</td>
+                  <td>Gives a session a recognizable name</td>
+                </tr>
+              </table>
+            </div>
+            <p>Before compaction, preserve objective, decisions, files changed, tests run, exact failures, remaining
+              tasks and constraints. Do not assume the summary automatically preserves every nuance.</p>
+            <div class="codebox">
+              <pre><code>/compact Focus on implementation decisions, changed files,
 acceptance criteria, tests already run, exact remaining failures,
 and constraints that must not be violated.
 
-/context</code></pre></div></div></details></section>
-<section id="lab"><details open><summary>7. Lab: engineer a useful context system</summary><div class="body"><ol><li>Inspect a practice repository and write a concise root <code>CLAUDE.md</code>.</li><li>Add one path-scoped rule for a subsystem with different conventions.</li><li>Ask Claude to identify instructions that are duplicated, vague or stale.</li><li>Start a task, inspect <code>/context</code>, and note what enters context before the task begins.</li><li>Perform a long analysis, compact with a focused instruction and check whether key decisions survived.</li><li>Start an unrelated task with <code>/clear</code> and compare drift with the long session.</li></ol><p><strong>Deliverable:</strong> reviewed instructions, one path-scoped rule, a context usage observation and a compaction summary that preserves state without copying the transcript.</p></div></details></section>
-<section id="quiz"><details open><summary>8. Knowledge check</summary><div class="body"><span class="score" id="quiz-score">0 / 0</span><div class="q" data-answer="2"><strong>Q1. Which information belongs in the shared root CLAUDE.md?</strong><button class="opt">An API token used by one developer</button><button class="opt">A complete copy of all project documentation</button><button class="opt">Verified test commands, architecture facts and stable invariants</button><button class="opt">A temporary debugging hypothesis</button><div class="ex">Project instructions should be concise, durable, reviewed and useful to contributors.</div></div><div class="q" data-answer="0"><strong>Q2. A rule applies only to SQL migrations. Best approach?</strong><button class="opt">A focused path-scoped rule</button><button class="opt">Copy it into every prompt</button><button class="opt">Put all SQL documentation in the root file</button><button class="opt">Create a hook that edits the prompt</button><div class="ex">Path scoping keeps specialized context relevant to matching files.</div></div><div class="q" data-answer="1"><strong>Q3. When should you clear a session?</strong><button class="opt">After every tool call</button><button class="opt">When switching to a materially unrelated task</button><button class="opt">Before every test run</button><button class="opt">Only after a model update</button><div class="ex">A clean context is often better than carrying irrelevant history into a new task.</div></div></div></details></section>
-<section id="resources"><details open><summary>9. Official references</summary><div class="body"><ul><li><a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener">Memory and CLAUDE.md</a></li><li><a href="https://code.claude.com/docs/en/settings" target="_blank" rel="noopener">Settings files and precedence</a></li><li><a href="https://code.claude.com/docs/en/how-claude-code-works" target="_blank" rel="noopener">Context window and session model</a></li></ul></div></details></section><footer>Claude Code Handbook · Learning material, not product documentation. Check official documentation for current behavior.</footer></main></div><script src="app.js"></script></body></html>
+/context</code></pre>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section id="lab">
+        <details open>
+          <summary>7. Lab: engineer a useful context system</summary>
+          <div class="body">
+            <ol>
+              <li>Inspect a practice repository and write a concise root <code>CLAUDE.md</code>.</li>
+              <li>Add one path-scoped rule for a subsystem with different conventions.</li>
+              <li>Ask Claude to identify instructions that are duplicated, vague or stale.</li>
+              <li>Start a task, inspect <code>/context</code>, and note what enters context before the task begins.</li>
+              <li>Perform a long analysis, compact with a focused instruction and check whether key decisions survived.
+              </li>
+              <li>Start an unrelated task with <code>/clear</code> and compare drift with the long session.</li>
+            </ol>
+            <p><strong>Deliverable:</strong> reviewed instructions, one path-scoped rule, a context usage observation
+              and a compaction summary that preserves state without copying the transcript.</p>
+          </div>
+        </details>
+      </section>
+      <section id="quiz">
+        <details open>
+          <summary>8. Knowledge check</summary>
+          <div class="body"><span class="score" id="quiz-score">0 / 0</span>
+            <div class="q" data-answer="2"><strong>Q1. Which information belongs in the shared root
+                CLAUDE.md?</strong><button class="opt">An API token used by one developer</button><button class="opt">A
+                complete copy of all project documentation</button><button class="opt">Verified test commands,
+                architecture facts and stable invariants</button><button class="opt">A temporary debugging
+                hypothesis</button>
+              <div class="ex">Project instructions should be concise, durable, reviewed and useful to contributors.
+              </div>
+            </div>
+            <div class="q" data-answer="0"><strong>Q2. A rule applies only to SQL migrations. Best
+                approach?</strong><button class="opt">A focused path-scoped rule</button><button class="opt">Copy it
+                into every prompt</button><button class="opt">Put all SQL documentation in the root file</button><button
+                class="opt">Create a hook that edits the prompt</button>
+              <div class="ex">Path scoping keeps specialized context relevant to matching files.</div>
+            </div>
+            <div class="q" data-answer="1"><strong>Q3. When should you clear a session?</strong><button
+                class="opt">After every tool call</button><button class="opt">When switching to a materially unrelated
+                task</button><button class="opt">Before every test run</button><button class="opt">Only after a model
+                update</button>
+              <div class="ex">A clean context is often better than carrying irrelevant history into a new task.</div>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section id="resources">
+        <details open>
+          <summary>9. Official references</summary>
+          <div class="body">
+            <ul>
+              <li><a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener">Memory and
+                  CLAUDE.md</a></li>
+              <li><a href="https://code.claude.com/docs/en/settings" target="_blank" rel="noopener">Settings files and
+                  precedence</a></li>
+              <li><a href="https://code.claude.com/docs/en/how-claude-code-works" target="_blank" rel="noopener">Context
+                  window and session model</a></li>
+            </ul>
+          </div>
+        </details>
+      </section>
+      <footer>Claude Code Handbook · Learning material, not product documentation. Check official documentation for
+        current behavior.</footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+
+</html>

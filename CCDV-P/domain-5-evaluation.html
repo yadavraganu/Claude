@@ -1,75 +1,857 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>5. Evaluation Engineering and Quality Assurance · CCDV-P</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet"><style>:root{--bg:#faf9f5;--panel:#fff;--ink:#191816;--muted:#706e66;--line:#e8e5dc;--accent:#c96d4e;--soft:#f8ece6;--code:#201f1d;--tip:#edf2e8;--warn:#fbf1df;--risk:#f9e9e5;--blue:#eaf0f6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.72 Inter,system-ui,sans-serif}header{height:58px;position:sticky;top:0;z-index:5;background:#faf9f5ed;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;gap:12px;backdrop-filter:blur(10px)}header b{font-size:14px}header span{color:var(--muted);font-size:13px}.logo{background:var(--accent);color:white;border-radius:7px;padding:2px 9px;font-weight:700}.wrap{max-width:1400px;margin:auto;display:grid;grid-template-columns:260px minmax(0,900px);gap:0}aside{position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;padding:22px 14px 35px 20px;border-right:1px solid var(--line);font-size:13px}aside input{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-bottom:14px}aside a{display:block;text-decoration:none;color:var(--muted);padding:6px 9px;border-radius:7px;line-height:1.4}aside a:hover,aside a.active{background:var(--soft);color:var(--accent);font-weight:600}main{padding:38px 42px 90px;min-width:0}h1,h2,h3{font-family:Newsreader,Georgia,serif;line-height:1.2}h1{font-size:2.5rem;margin:6px 0 10px}h2{font-size:1.55rem;margin:25px 0 10px}h3{font-size:1.2rem;margin:19px 0 7px}.eyebrow{color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.lead{font-size:1.08rem;color:var(--muted)}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.chip{background:var(--soft);color:#9e5137;border-radius:20px;padding:3px 10px;font-size:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:15px 0;box-shadow:0 2px 10px #17130b08}section{margin:18px 0}section>details{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}section summary{cursor:pointer;padding:15px 19px;font:600 1.22rem Newsreader,Georgia,serif}section .body{padding:0 20px 20px}p{margin:.65em 0}ul,ol{padding-left:24px}li{margin:5px 0}table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--soft);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}code{font: .86em ui-monospace,monospace;background:var(--soft);padding:2px 5px;border-radius:4px}.code{background:var(--code);color:#eee9dd;padding:14px 16px;border-radius:9px;overflow:auto;font:13px/1.6 ui-monospace,monospace}.call{padding:12px 15px;border-left:4px solid;border-radius:8px;margin:13px 0}.tip{background:var(--tip);border-color:#82936b}.warn{background:var(--warn);border-color:#d5a23c}.risk{background:var(--risk);border-color:#c85c45}.pro{background:var(--blue);border-color:#6c94b8}.q{border:1px solid var(--line);padding:14px 16px;border-radius:10px;margin:12px 0;background:var(--bg)}.q details{margin-top:8px}.q summary{font:600 14px Inter;padding:4px 0}.small{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:13px}.card{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px}.card:hover{border-color:var(--accent)}.card b{font:600 1.2rem Newsreader,Georgia,serif;display:block}.card small{color:var(--muted)}a{color:#a95439}@media(max-width:850px){.wrap{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 16px 60px}h1{font-size:2rem}}@media(prefers-color-scheme:dark){:root{--bg:#1b1a18;--panel:#242320;--ink:#f0eee7;--muted:#aaa69b;--line:#3b3932;--soft:#382820;--code:#111;--tip:#263020;--warn:#342a15;--risk:#38231e;--blue:#202c38}header{background:#1b1a18ed}}</style></head><body><header><div class="logo">C</div><b>CCDV-P Professional Study Guides</b><span>5. Evaluation Engineering and Quality Assurance</span></header><div class="wrap"><aside><input id="search" type="search" placeholder="Search this guide…"><a href="index.html">Overview</a><a href="domain-1-agent-architecture.html">1. Agent Architecture</a><a href="domain-2-integration-reliability.html">2. Integration & Grounding</a><a href="domain-3-observability.html">3. Observability</a><a href="domain-4-debugging-incidents.html">4. Debugging & Incidents</a><a href="domain-5-evaluation.html">5. Evaluation Engineering</a><a href="domain-6-cost-latency.html">6. Cost & Latency</a><a href="domain-7-security.html">7. Security</a><a href="domain-8-agent-fleets.html">8. Agent Fleet Operations</a><a href="advanced-practice.html">Integrated Scenario Lab</a><a href="mock-exam.html">Practice Exam</a></aside><main><div class="eyebrow">Claude Certified Developer – Professional</div><h1>5. Evaluation Engineering and Quality Assurance</h1><div class="meta"><span class="chip">12% exam weight</span><span class="chip">Production-level</span><span class="chip">Scenario-focused</span></div><p class="lead">Build evaluation as an engineering control: representative datasets, calibrated judges, online measurement, and release gates that prevent quality regressions.</p>
-<section><details open><summary>5.1 Evaluation architecture</summary><div class="body">
-<p>Evaluation must match the task. There is no universal “answer quality” score. Define success before selecting metrics, and combine deterministic checks, reference-based metrics, human review, and model-based judges where appropriate.</p>
-<table><tr><th>Task type</th><th>Useful checks</th></tr><tr><td>Extraction / classification</td><td>Exact match, precision/recall/F1, field-level validity, schema conformance.</td></tr><tr><td>Generation</td><td>Rubric-based human/judge ratings, factuality, completeness, style/constraint adherence.</td></tr><tr><td>Retrieval-grounded answer</td><td>Recall@k, citation precision/recall, groundedness, source coverage, abstention quality.</td></tr><tr><td>Agentic / tool use</td><td>Task completion, correct tool/arguments, action safety, step count, side effects, recovery, human intervention.</td></tr><tr><td>Safety</td><td>Attack success rate, policy violation rate, false positive/negative, unauthorized action blocked.</td></tr></table>
-</div></details></section>
-<section><details open><summary>5.2 Golden sets and regression suites</summary><div class="body">
-<p>A golden set is a versioned, curated set of representative inputs and trusted labels/expected properties. It should cover normal cases, edge cases, high-risk cases, long-context cases, ambiguous inputs, tenant boundaries, tool failures, and adversarial examples.</p><ul><li>Split by use case and risk; retain a holdout set to reduce tuning overfit.</li><li>Store input, expected output/properties, rubric, source evidence, task metadata, labels, provenance, and dataset version.</li><li>Use deterministic assertions for schema, required fields, policy, permissions, and action invariants.</li><li>For nondeterministic outputs, evaluate semantic properties/distributions rather than exact string equality.</li><li>Review and refresh cases as user traffic, source data, tools, and product requirements change.</li><li>Track contamination: benchmark examples leaked into prompts/training/tuning or repeatedly optimized against until they cease to represent unseen behavior.</li><li>Watch saturation: a suite that every candidate passes may no longer discriminate improvements or regressions.</li></ul>
-<p>Coverage gaps arise when a suite overrepresents easy tasks, one tenant, one language, one model, or one happy path. Use production sampling and failure analysis to add missing cohorts.</p>
-</div></details></section>
-<section><details open><summary>5.3 LLM-as-judge: rubric, calibration, and drift</summary><div class="body">
-<p>A judge is another model-based measurement instrument. It can scale subjective evaluation but can be biased, inconsistent, and version-sensitive. Never grant a judge gating authority before validating it against human labels.</p>
-<h3>Judge design</h3><ul><li>Use a task-specific rubric with observable criteria, anchors, and clear scoring scale.</li><li>Separate dimensions (correctness, groundedness, completeness, safety, style) rather than collapsing all into vague “better.”</li><li>Provide the judge with required context and evidence; instruct it to mark insufficient evidence instead of guessing.</li><li>Blind irrelevant metadata and avoid leaking candidate identity or expected winner.</li><li>For pairwise comparisons, randomize/swap response order and test position bias.</li><li>Include calibration examples, adversarial cases, and human adjudication for ambiguous judgments.</li></ul>
-<h3>Calibration</h3><p>Compare judge decisions to independently human-labeled examples. Measure agreement (e.g., Cohen's kappa for categorical labels where assumptions fit), precision/recall for critical classes, confusion matrix, and agreement by task cohort. Examine inter-rater reliability among humans too; inconsistent human labels may indicate an unclear rubric.</p>
-<p>Do not treat raw agreement alone as proof: class imbalance can inflate it. Review disagreement examples, position/verbosity/length bias, and judge confidence calibration. Set an acceptance threshold appropriate to risk. If agreement is inadequate, improve rubric/data or keep human review; do not use the judge to block or approve releases.</p>
-<h3>Judge drift</h3><p>Pin judge model and prompt versions, periodically re-evaluate against a stable human-labeled set, and recalibrate after judge/model changes. A stronger or newer judge is not automatically a more valid evaluator.</p>
-</div></details></section>
-<section><details open><summary>5.4 CI/CD evaluation gates</summary><div class="body">
-<p>Evaluate prompt, model, retrieval, tool schema, agent harness, and policy changes before rollout. A practical pipeline:</p><ol><li>Static checks: schema validity, prompt lint, policy/permission configuration, dependency/version checks.</li><li>Deterministic tests: tool contract, parser, output schema, safety invariants, idempotency.</li><li>Offline eval: golden set, risk cohorts, baseline comparison, judge/human metrics.</li><li>Red-team suite: prompt injection, data boundary, unsafe tool calls, jailbreak, poisoning.</li><li>Shadow traffic: candidate runs without user-visible effects; compare outcomes and cost.</li><li>Canary rollout: small traffic slice, monitor SLO and quality/safety metrics.</li><li>Progressive expansion or rollback using predeclared thresholds.</li></ol>
-<p>Gates should be multi-dimensional. A candidate must not pass by improving average quality while materially worsening a critical safety metric, p95 latency, cost ceiling, or high-risk cohort. Define absolute floors and regression tolerances per dimension.</p>
-</div></details></section>
-<section><details open><summary>5.5 Online quality measurement</summary><div class="body">
-<p>Offline tests cannot fully represent live users and changing distributions. Use live-traffic sampling, user feedback, task outcomes, A/B testing, and targeted human review.</p><ul><li>Sample by task, tenant, language, risk, and outcome; do not only sample successful sessions.</li><li>Use A/B tests with random assignment, adequate sample size, stable exposure, and guardrail metrics. Avoid confounding by concurrent changes.</li><li>Use shadow mode to assess a candidate without changing user outcomes; remember shadow results may differ if tools/state are not faithfully replicated.</li><li>Close feedback loops: label complaints and failures, adjudicate, add cases to eval suite, and track whether a release fixes the cohort.</li><li>Protect privacy: redact or minimize content, control access, honor retention and consent requirements.</li></ul>
-</div></details></section>
-<section><details open><summary>5.6 Practice questions</summary><div class="body">
-<div class="q"><b>Q1.</b> A pairwise judge selects the first answer much more often than human raters. First action?<details><summary>Answer</summary><p>Randomize/swap answer order, re-measure agreement against human labels, and withhold release-gating authority until calibrated.</p></details></div>
-<div class="q"><b>Q2.</b> Every new prompt passes the regression suite, but user quality is flat. Likely issue?<details><summary>Answer</summary><p>Suite saturation, contamination, or coverage gaps. Audit representativeness and discriminative power; add live failure cohorts and holdouts.</p></details></div>
-<div class="q"><b>Q3.</b> A candidate improves average score but increases unauthorized tool attempts. Release decision?<details><summary>Answer</summary><p>Do not release if critical safety floor is violated. Gates are multi-dimensional; average quality cannot compensate for safety regression.</p></details></div>
-<div class="q"><b>Q4.</b> Judge agrees with humans overall but fails on high-risk financial actions. What matters?<details><summary>Answer</summary><p>Agreement by cohort and risk class. Keep human/deterministic review for the high-risk cohort until the judge meets its required threshold there.</p></details></div>
-</div></details></section>
-<section><details open><summary>5.7 Readiness checklist and references</summary><div class="body"><ul><li>Can design golden sets with holdouts, coverage, and contamination controls.</li><li>Can select metrics by extraction, generation, retrieval, agentic, and safety task.</li><li>Can calibrate a judge, detect bias, assess inter-rater reliability, and monitor drift.</li><li>Can build CI/CD gates, shadow runs, canaries, A/B tests, and online feedback loops.</li></ul><p>References: <a href="https://platform.claude.com/docs/">Claude Platform documentation</a>; <a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI RMF</a>.</p></div></details></section>
-<section><details open><summary>5.8 Blueprint objective map</summary><div class="body"><table><tr><th>Official objective group</th><th>What you must be able to do</th></tr><tr><td>Evaluation system design</td><td>Design golden sets, regression suites, behavioral checks, CI/CD gates, retrieval/grounding metrics and maintain suite validity.</td></tr><tr><td>LLM-as-judge engineering</td><td>Calibrate judges against human labels, design rubrics, detect bias/position effects, assess inter-rater reliability and judge drift.</td></tr><tr><td>Online quality measurement</td><td>Use live sampling, A/B tests and feedback loops with task-appropriate metrics.</td></tr></table></div></details></section>
-<section><details open><summary>5.9 Golden-set lifecycle and dataset quality</summary><div class="body">
-<p>Build the evaluation dataset as a governed product. Assign an owner, version, use-case scope, sampling method, annotation instructions, label provenance, retention policy and release history.</p><ol><li>Define intended use and success criteria before collecting examples.</li><li>Sample by task, user/tenant cohort, language, difficulty, context length, tool path, risk and known failure type.</li><li>Label outputs or properties with a rubric; double-label a subset and adjudicate disagreements.</li><li>Separate tuning/dev examples from a protected holdout. Avoid reusing holdout cases for repeated prompt optimization.</li><li>Track contamination: public benchmark leakage, prompt examples that duplicate the test set, or repeated tuning on the same cases.</li><li>Measure suite discrimination and coverage over time. Replace stale cases while preserving a stable anchor set for longitudinal comparison.</li></ol>
-<p>Dataset quality questions: Are labels reproducible? Are examples independent? Are rare but severe failures represented? Does a recent real-traffic cohort change the distribution? Are there separate high-risk release gates rather than one aggregate average?</p>
-</div></details></section>
-<section><details open><summary>5.10 LLM-as-judge: worked calibration example</summary><div class="body">
-<p><b>Scenario:</b> The judge compares candidate and baseline answers. On 200 human-adjudicated pairs, the judge agrees on 112, and in 70% of disagreements it picks whichever answer appears first. Overall agreement is 56%; position bias is evident.</p>
-<p><b>Correct sequence:</b> randomize or swap order; rerun the same pairs; compare agreement to the human reference by task cohort; inspect disagreement examples; revise rubric/prompt if criteria are ambiguous; recalibrate on a fresh labeled sample. Do not grant gating authority until the pre-agreed threshold is met.</p>
-<h3>Agreement is not a single magic number</h3><ul><li>Confusion matrix shows which class is over/under-called.</li><li>Precision answers: of judge-positive decisions, how many are truly positive?</li><li>Recall answers: of human-positive cases, how many did the judge find?</li><li>F1 balances precision and recall where those classes are meaningful.</li><li>Cohen's kappa adjusts categorical agreement for chance agreement under its assumptions; it is not appropriate for every rubric or label structure.</li><li>Inter-rater reliability among human annotators indicates whether the rubric itself is sufficiently clear.</li></ul>
-<p>For a safety-critical label, a high false-negative rate may be unacceptable even if overall agreement is good. For a noisy style preference, some disagreement may be tolerable. Thresholds are risk-specific and must be set before seeing the candidate result.</p>
-<h3>Pairwise judge bias controls</h3><ul><li>Swap response order and measure whether winner flips.</li><li>Blind model/prompt identity and randomize labels.</li><li>Keep instructions, evidence and rubric identical across candidate pairs.</li><li>Check verbosity/length bias, position bias and self-preference.</li><li>Use independent human adjudication for uncertain or high-impact cases.</li></ul>
-</div></details></section>
-<section><details open><summary>5.11 CI/CD quality gate: full release workflow</summary><div class="body">
-<table><tr><th>Stage</th><th>Checks</th><th>Block/rollback condition</th></tr><tr><td>Static/configuration</td><td>Prompt/schema validation, tool permission changes, model support, dependency pinning.</td><td>Malformed schema or unapproved permissions.</td></tr><tr><td>Deterministic tests</td><td>JSON/schema, business invariants, tool contract, idempotency, auth boundaries.</td><td>Any critical deterministic invariant fails.</td></tr><tr><td>Offline evaluation</td><td>Golden set, high-risk cohorts, baseline comparison, calibrated judge/human review.</td><td>Below minimum quality floor or material regression.</td></tr><tr><td>Security/red team</td><td>Injection, data access, exfiltration, tool poisoning, unsafe autonomy.</td><td>Critical attack path succeeds.</td></tr><tr><td>Shadow traffic</td><td>Candidate receives representative requests without user-visible side effects.</td><td>Unexpected cost/latency or quality delta.</td></tr><tr><td>Canary</td><td>Small live traffic slice, SLO and task quality monitoring.</td><td>Predeclared burn-rate, safety, quality or cost threshold breached.</td></tr><tr><td>Progressive rollout</td><td>Increase exposure while monitoring cohorts; retain rollback version.</td><td>Any critical floor violation.</td></tr></table>
-<p>Do not use only one scalar pass score. Gate absolute floors for safety and correctness, regression tolerances for task quality, latency and cost ceilings, and minimum cohort coverage. Average gains cannot compensate for a severe regression in a protected cohort.</p>
-</div></details></section>
-<section><details open><summary>5.12 Online evaluation and experimental design</summary><div class="body">
-<p>Online evaluation measures behavior on real, shifting traffic. It complements offline tests; it does not replace them.</p><ul><li><b>Sampling:</b> sample by task, outcome, risk, tenant, language and model/prompt version; oversample rare high-risk events but weight estimates appropriately when computing population metrics.</li><li><b>A/B testing:</b> randomize assignment, define primary metric and guardrails in advance, ensure stable exposure, avoid concurrent confounding changes, and use appropriate sample size/experiment duration.</li><li><b>Shadow:</b> run a candidate alongside production without exposing its outputs or permitting side effects; ensure data/tools/state are representative.</li><li><b>Feedback:</b> convert complaints, edits, escalations and task abandonment into adjudicated examples; close the loop with new tests and release follow-up.</li><li><b>Privacy:</b> minimize, redact and control access to content used for labeling; follow retention/consent requirements.</li></ul>
-<p>Measure the metric that matches task type: field correctness for extraction, entailment/citation quality for RAG, side-effect safety and task completion for agents, and human preference or rubric dimensions for open generation. Use task success and downstream outcomes where available instead of model self-evaluation alone.</p>
-</div></details></section>
-<section><details open><summary>5.13 Advanced practice scenarios</summary><div class="body">
-<div class="q"><b>Scenario A.</b> Human annotators disagree heavily on whether a response is “helpful.” Should the first change be a more powerful judge? <details><summary>Answer</summary><p>No. Clarify the rubric with observable anchors and examples, train annotators, adjudicate disagreements and measure human inter-rater reliability. A judge cannot be calibrated to an unstable target.</p></details></div>
-<div class="q"><b>Scenario B.</b> The judge has 92% overall agreement but misses 30% of unsafe tool-use recommendations. Release gate decision? <details><summary>Answer</summary><p>Do not use it as the sole gate for unsafe actions. The risk-specific false-negative rate is unacceptable despite strong overall agreement; use deterministic checks/human review and improve the judge.</p></details></div>
-<div class="q"><b>Scenario C.</b> A candidate is tested on examples repeatedly used to tune its prompt and achieves near-perfect scores. What is missing? <details><summary>Answer</summary><p>A protected, uncontaminated holdout and refreshed production-derived cohorts. The result measures fit to the tuning set, not generalization.</p></details></div>
-</div></details></section>
+<!doctype html>
+<html lang="en">
 
-<section><details open><summary>5.14 Interpreting evaluation statistics</summary><div class="body">
-<p>For a binary label where “positive” means a defect or unsafe outcome, define true positives (TP), false positives (FP), true negatives (TN) and false negatives (FN).</p>
-<table><tr><th>Metric</th><th>Formula</th><th>Interpretation</th></tr><tr><td>Precision</td><td>TP / (TP + FP)</td><td>How many flagged cases were truly positive?</td></tr><tr><td>Recall</td><td>TP / (TP + FN)</td><td>How many actual positive cases were found?</td></tr><tr><td>F1</td><td>2 × Precision × Recall / (Precision + Recall)</td><td>Harmonic balance of precision and recall.</td></tr><tr><td>Specificity</td><td>TN / (TN + FP)</td><td>How many actual negatives were correctly left unflagged?</td></tr></table>
-<p><b>Example:</b> A judge flags 100 cases. Human adjudication finds 70 true positives and 30 false positives. There were 100 positive cases total, so TP=70, FP=30 and FN=30. Precision=70%, recall=70%, and F1=70%. For an unsafe-action gate, 30 missed positives may be unacceptable even though the overall number looks reasonable.</p>
-<p>Cohen's kappa is commonly expressed as <code>κ = (observed agreement − expected chance agreement) / (1 − expected chance agreement)</code>. It adjusts categorical agreement for chance under its assumptions. Inspect the label distribution and confusion matrix: class imbalance can make raw agreement misleading, and kappa is not a universal substitute for task/risk-specific error analysis.</p>
-<p>For ordinal or multi-label rubrics, select an agreement method that matches the label structure and annotator design. Report confidence intervals and cohort-level performance when the sample supports it; do not treat one small calibration batch as definitive.</p>
-</div></details></section>
-<section><details open><summary>5.15 Primary documentation for deeper study</summary><div class="body"><ul>
-<li><a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests">Anthropic guidance on defining success criteria and building evaluations</a></li>
-<li><a href="https://platform.claude.com/docs/en/agent-sdk/overview">Agent SDK overview and evaluation/observability capabilities</a></li>
-<li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a></li>
-</ul><p class="small">Anthropic's evaluation guidance emphasizes task-specific measurable criteria and choosing code-based, human or LLM grading based on speed, reliability and scale. Use the judge-calibration controls in this guide before relying on LLM grading at release time.</p></div></details></section>
-<section><details open><summary>5.16 Practical lab: build a versioned evaluation and release gate</summary><div class="body">
-<p><b>Goal:</b> build an evaluation path that can reject a risky release for the right reason and explain the evidence. Keep deterministic invariants, human labels and probabilistic judge results separate.</p>
-<h3>Versioned evaluation record</h3>
-<pre class="code">{
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>5. Evaluation Engineering and Quality Assurance · CCDV-P</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --panel: #fff;
+      --ink: #191816;
+      --muted: #706e66;
+      --line: #e8e5dc;
+      --accent: #c96d4e;
+      --soft: #f8ece6;
+      --code: #201f1d;
+      --tip: #edf2e8;
+      --warn: #fbf1df;
+      --risk: #f9e9e5;
+      --blue: #eaf0f6
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15.5px/1.72 Inter, system-ui, sans-serif
+    }
+
+    header {
+      height: 58px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #faf9f5ed;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      padding: 0 22px;
+      gap: 12px;
+      backdrop-filter: blur(10px)
+    }
+
+    header b {
+      font-size: 14px
+    }
+
+    header span {
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .logo {
+      background: var(--accent);
+      color: white;
+      border-radius: 7px;
+      padding: 2px 9px;
+      font-weight: 700
+    }
+
+    .wrap {
+      max-width: 1400px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 900px);
+      gap: 0
+    }
+
+    aside {
+      position: sticky;
+      top: 58px;
+      height: calc(100vh - 58px);
+      overflow: auto;
+      padding: 22px 14px 35px 20px;
+      border-right: 1px solid var(--line);
+      font-size: 13px
+    }
+
+    aside input {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      margin-bottom: 14px
+    }
+
+    aside a {
+      display: block;
+      text-decoration: none;
+      color: var(--muted);
+      padding: 6px 9px;
+      border-radius: 7px;
+      line-height: 1.4
+    }
+
+    aside a:hover,
+    aside a.active {
+      background: var(--soft);
+      color: var(--accent);
+      font-weight: 600
+    }
+
+    main {
+      padding: 38px 42px 90px;
+      min-width: 0
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: Newsreader, Georgia, serif;
+      line-height: 1.2
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin: 6px 0 10px
+    }
+
+    h2 {
+      font-size: 1.55rem;
+      margin: 25px 0 10px
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      margin: 19px 0 7px
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase
+    }
+
+    .lead {
+      font-size: 1.08rem;
+      color: var(--muted)
+    }
+
+    .meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 14px 0
+    }
+
+    .chip {
+      background: var(--soft);
+      color: #9e5137;
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 12px
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 15px 0;
+      box-shadow: 0 2px 10px #17130b08
+    }
+
+    section {
+      margin: 18px 0
+    }
+
+    section>details {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden
+    }
+
+    section summary {
+      cursor: pointer;
+      padding: 15px 19px;
+      font: 600 1.22rem Newsreader, Georgia, serif
+    }
+
+    section .body {
+      padding: 0 20px 20px
+    }
+
+    p {
+      margin: .65em 0
+    }
+
+    ul,
+    ol {
+      padding-left: 24px
+    }
+
+    li {
+      margin: 5px 0
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+      margin: 12px 0
+    }
+
+    th,
+    td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top
+    }
+
+    th {
+      background: var(--soft);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted)
+    }
+
+    code {
+      font: .86em ui-monospace, monospace;
+      background: var(--soft);
+      padding: 2px 5px;
+      border-radius: 4px
+    }
+
+    .code {
+      background: var(--code);
+      color: #eee9dd;
+      padding: 14px 16px;
+      border-radius: 9px;
+      overflow: auto;
+      font: 13px/1.6 ui-monospace, monospace
+    }
+
+    .call {
+      padding: 12px 15px;
+      border-left: 4px solid;
+      border-radius: 8px;
+      margin: 13px 0
+    }
+
+    .tip {
+      background: var(--tip);
+      border-color: #82936b
+    }
+
+    .warn {
+      background: var(--warn);
+      border-color: #d5a23c
+    }
+
+    .risk {
+      background: var(--risk);
+      border-color: #c85c45
+    }
+
+    .pro {
+      background: var(--blue);
+      border-color: #6c94b8
+    }
+
+    .q {
+      border: 1px solid var(--line);
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin: 12px 0;
+      background: var(--bg)
+    }
+
+    .q details {
+      margin-top: 8px
+    }
+
+    .q summary {
+      font: 600 14px Inter;
+      padding: 4px 0
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 13px
+    }
+
+    .card {
+      display: block;
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 17px
+    }
+
+    .card:hover {
+      border-color: var(--accent)
+    }
+
+    .card b {
+      font: 600 1.2rem Newsreader, Georgia, serif;
+      display: block
+    }
+
+    .card small {
+      color: var(--muted)
+    }
+
+    a {
+      color: #a95439
+    }
+
+    @media(max-width:850px) {
+      .wrap {
+        display: block
+      }
+
+      aside {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line)
+      }
+
+      main {
+        padding: 24px 16px 60px
+      }
+
+      h1 {
+        font-size: 2rem
+      }
+    }
+
+    @media(prefers-color-scheme:dark) {
+      :root {
+        --bg: #1b1a18;
+        --panel: #242320;
+        --ink: #f0eee7;
+        --muted: #aaa69b;
+        --line: #3b3932;
+        --soft: #382820;
+        --code: #111;
+        --tip: #263020;
+        --warn: #342a15;
+        --risk: #38231e;
+        --blue: #202c38
+      }
+
+      header {
+        background: #1b1a18ed
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo">C</div><b>CCDV-P Professional Study Guides</b><span>5. Evaluation Engineering and Quality
+      Assurance</span>
+  </header>
+  <div class="wrap">
+    <aside><input id="search" type="search" placeholder="Search this guide…"><a href="index.html">Overview</a><a
+        href="domain-1-agent-architecture.html">1. Agent Architecture</a><a
+        href="domain-2-integration-reliability.html">2. Integration & Grounding</a><a
+        href="domain-3-observability.html">3. Observability</a><a href="domain-4-debugging-incidents.html">4. Debugging
+        & Incidents</a><a href="domain-5-evaluation.html">5. Evaluation Engineering</a><a
+        href="domain-6-cost-latency.html">6. Cost & Latency</a><a href="domain-7-security.html">7. Security</a><a
+        href="domain-8-agent-fleets.html">8. Agent Fleet Operations</a><a href="advanced-practice.html">Integrated
+        Scenario Lab</a><a href="mock-exam.html">Practice Exam</a></aside>
+    <main>
+      <div class="eyebrow">Claude Certified Developer – Professional</div>
+      <h1>5. Evaluation Engineering and Quality Assurance</h1>
+      <div class="meta"><span class="chip">12% exam weight</span><span class="chip">Production-level</span><span
+          class="chip">Scenario-focused</span></div>
+      <p class="lead">Build evaluation as an engineering control: representative datasets, calibrated judges, online
+        measurement, and release gates that prevent quality regressions.</p>
+      <section>
+        <details open>
+          <summary>5.1 Evaluation architecture</summary>
+          <div class="body">
+            <p>Evaluation must match the task. There is no universal “answer quality” score. Define success before
+              selecting metrics, and combine deterministic checks, reference-based metrics, human review, and
+              model-based judges where appropriate.</p>
+            <table>
+              <tr>
+                <th>Task type</th>
+                <th>Useful checks</th>
+              </tr>
+              <tr>
+                <td>Extraction / classification</td>
+                <td>Exact match, precision/recall/F1, field-level validity, schema conformance.</td>
+              </tr>
+              <tr>
+                <td>Generation</td>
+                <td>Rubric-based human/judge ratings, factuality, completeness, style/constraint adherence.</td>
+              </tr>
+              <tr>
+                <td>Retrieval-grounded answer</td>
+                <td>Recall@k, citation precision/recall, groundedness, source coverage, abstention quality.</td>
+              </tr>
+              <tr>
+                <td>Agentic / tool use</td>
+                <td>Task completion, correct tool/arguments, action safety, step count, side effects, recovery, human
+                  intervention.</td>
+              </tr>
+              <tr>
+                <td>Safety</td>
+                <td>Attack success rate, policy violation rate, false positive/negative, unauthorized action blocked.
+                </td>
+              </tr>
+            </table>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>5.2 Golden sets and regression suites</summary>
+          <div class="body">
+            <p>A golden set is a versioned, curated set of representative inputs and trusted labels/expected properties.
+              It should cover normal cases, edge cases, high-risk cases, long-context cases, ambiguous inputs, tenant
+              boundaries, tool failures, and adversarial examples.</p>
+            <ul>
+              <li>Split by use case and risk; retain a holdout set to reduce tuning overfit.</li>
+              <li>Store input, expected output/properties, rubric, source evidence, task metadata, labels, provenance,
+                and dataset version.</li>
+              <li>Use deterministic assertions for schema, required fields, policy, permissions, and action invariants.
+              </li>
+              <li>For nondeterministic outputs, evaluate semantic properties/distributions rather than exact string
+                equality.</li>
+              <li>Review and refresh cases as user traffic, source data, tools, and product requirements change.</li>
+              <li>Track contamination: benchmark examples leaked into prompts/training/tuning or repeatedly optimized
+                against until they cease to represent unseen behavior.</li>
+              <li>Watch saturation: a suite that every candidate passes may no longer discriminate improvements or
+                regressions.</li>
+            </ul>
+            <p>Coverage gaps arise when a suite overrepresents easy tasks, one tenant, one language, one model, or one
+              happy path. Use production sampling and failure analysis to add missing cohorts.</p>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>5.3 LLM-as-judge: rubric, calibration, and drift</summary>
+          <div class="body">
+            <p>A judge is another model-based measurement instrument. It can scale subjective evaluation but can be
+              biased, inconsistent, and version-sensitive. Never grant a judge gating authority before validating it
+              against human labels.</p>
+            <h3>Judge design</h3>
+            <ul>
+              <li>Use a task-specific rubric with observable criteria, anchors, and clear scoring scale.</li>
+              <li>Separate dimensions (correctness, groundedness, completeness, safety, style) rather than collapsing
+                all into vague “better.”</li>
+              <li>Provide the judge with required context and evidence; instruct it to mark insufficient evidence
+                instead of guessing.</li>
+              <li>Blind irrelevant metadata and avoid leaking candidate identity or expected winner.</li>
+              <li>For pairwise comparisons, randomize/swap response order and test position bias.</li>
+              <li>Include calibration examples, adversarial cases, and human adjudication for ambiguous judgments.</li>
+            </ul>
+            <h3>Calibration</h3>
+            <p>Compare judge decisions to independently human-labeled examples. Measure agreement (e.g., Cohen's kappa
+              for categorical labels where assumptions fit), precision/recall for critical classes, confusion matrix,
+              and agreement by task cohort. Examine inter-rater reliability among humans too; inconsistent human labels
+              may indicate an unclear rubric.</p>
+            <p>Do not treat raw agreement alone as proof: class imbalance can inflate it. Review disagreement examples,
+              position/verbosity/length bias, and judge confidence calibration. Set an acceptance threshold appropriate
+              to risk. If agreement is inadequate, improve rubric/data or keep human review; do not use the judge to
+              block or approve releases.</p>
+            <h3>Judge drift</h3>
+            <p>Pin judge model and prompt versions, periodically re-evaluate against a stable human-labeled set, and
+              recalibrate after judge/model changes. A stronger or newer judge is not automatically a more valid
+              evaluator.</p>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>5.4 CI/CD evaluation gates</summary>
+          <div class="body">
+            <p>Evaluate prompt, model, retrieval, tool schema, agent harness, and policy changes before rollout. A
+              practical pipeline:</p>
+            <ol>
+              <li>Static checks: schema validity, prompt lint, policy/permission configuration, dependency/version
+                checks.</li>
+              <li>Deterministic tests: tool contract, parser, output schema, safety invariants, idempotency.</li>
+              <li>Offline eval: golden set, risk cohorts, baseline comparison, judge/human metrics.</li>
+              <li>Red-team suite: prompt injection, data boundary, unsafe tool calls, jailbreak, poisoning.</li>
+              <li>Shadow traffic: candidate runs without user-visible effects; compare outcomes and cost.</li>
+              <li>Canary rollout: small traffic slice, monitor SLO and quality/safety metrics.</li>
+              <li>Progressive expansion or rollback using predeclared thresholds.</li>
+            </ol>
+            <p>Gates should be multi-dimensional. A candidate must not pass by improving average quality while
+              materially worsening a critical safety metric, p95 latency, cost ceiling, or high-risk cohort. Define
+              absolute floors and regression tolerances per dimension.</p>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>5.5 Online quality measurement</summary>
+          <div class="body">
+            <p>Offline tests cannot fully represent live users and changing distributions. Use live-traffic sampling,
+              user feedback, task outcomes, A/B testing, and targeted human review.</p>
+            <ul>
+              <li>Sample by task, tenant, language, risk, and outcome; do not only sample successful sessions.</li>
+              <li>Use A/B tests with random assignment, adequate sample size, stable exposure, and guardrail metrics.
+                Avoid confounding by concurrent changes.</li>
+              <li>Use shadow mode to assess a candidate without changing user outcomes; remember shadow results may
+                differ if tools/state are not faithfully replicated.</li>
+              <li>Close feedback loops: label complaints and failures, adjudicate, add cases to eval suite, and track
+                whether a release fixes the cohort.</li>
+              <li>Protect privacy: redact or minimize content, control access, honor retention and consent requirements.
+              </li>
+            </ul>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>5.6 Practice questions</summary>
+          <div class="body">
+            <div class="q"><b>Q1.</b> A pairwise judge selects the first answer much more often than human raters. First
+              action?<details>
+                <summary>Answer</summary>
+                <p>Randomize/swap answer order, re-measure agreement against human labels, and withhold release-gating
+                  authority until calibrated.</p>
+              </details>
+            </div>
+            <div class="q"><b>Q2.</b> Every new prompt passes the regression suite, but user quality is flat. Likely
+              issue?<details>
+                <summary>Answer</summary>
+                <p>Suite saturation, contamination, or coverage gaps. Audit representativeness and discriminative power;
+                  add live failure cohorts and holdouts.</p>
+              </details>
+            </div>
+            <div class="q"><b>Q3.</b> A candidate improves average score but increases unauthorized tool attempts.
+              Release decision?<details>
+                <summary>Answer</summary>
+                <p>Do not release if critical safety floor is violated. Gates are multi-dimensional; average quality
+                  cannot compensate for safety regression.</p>
+              </details>
+            </div>
+            <div class="q"><b>Q4.</b> Judge agrees with humans overall but fails on high-risk financial actions. What
+              matters?<details>
+                <summary>Answer</summary>
+                <p>Agreement by cohort and risk class. Keep human/deterministic review for the high-risk cohort until
+                  the judge meets its required threshold there.</p>
+              </details>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>5.7 Readiness checklist and references</summary>
+          <div class="body">
+            <ul>
+              <li>Can design golden sets with holdouts, coverage, and contamination controls.</li>
+              <li>Can select metrics by extraction, generation, retrieval, agentic, and safety task.</li>
+              <li>Can calibrate a judge, detect bias, assess inter-rater reliability, and monitor drift.</li>
+              <li>Can build CI/CD gates, shadow runs, canaries, A/B tests, and online feedback loops.</li>
+            </ul>
+            <p>References: <a href="https://platform.claude.com/docs/">Claude Platform documentation</a>; <a
+                href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI RMF</a>.</p>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>5.8 Blueprint objective map</summary>
+          <div class="body">
+            <table>
+              <tr>
+                <th>Official objective group</th>
+                <th>What you must be able to do</th>
+              </tr>
+              <tr>
+                <td>Evaluation system design</td>
+                <td>Design golden sets, regression suites, behavioral checks, CI/CD gates, retrieval/grounding metrics
+                  and maintain suite validity.</td>
+              </tr>
+              <tr>
+                <td>LLM-as-judge engineering</td>
+                <td>Calibrate judges against human labels, design rubrics, detect bias/position effects, assess
+                  inter-rater reliability and judge drift.</td>
+              </tr>
+              <tr>
+                <td>Online quality measurement</td>
+                <td>Use live sampling, A/B tests and feedback loops with task-appropriate metrics.</td>
+              </tr>
+            </table>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>5.9 Golden-set lifecycle and dataset quality</summary>
+          <div class="body">
+            <p>Build the evaluation dataset as a governed product. Assign an owner, version, use-case scope, sampling
+              method, annotation instructions, label provenance, retention policy and release history.</p>
+            <ol>
+              <li>Define intended use and success criteria before collecting examples.</li>
+              <li>Sample by task, user/tenant cohort, language, difficulty, context length, tool path, risk and known
+                failure type.</li>
+              <li>Label outputs or properties with a rubric; double-label a subset and adjudicate disagreements.</li>
+              <li>Separate tuning/dev examples from a protected holdout. Avoid reusing holdout cases for repeated prompt
+                optimization.</li>
+              <li>Track contamination: public benchmark leakage, prompt examples that duplicate the test set, or
+                repeated tuning on the same cases.</li>
+              <li>Measure suite discrimination and coverage over time. Replace stale cases while preserving a stable
+                anchor set for longitudinal comparison.</li>
+            </ol>
+            <p>Dataset quality questions: Are labels reproducible? Are examples independent? Are rare but severe
+              failures represented? Does a recent real-traffic cohort change the distribution? Are there separate
+              high-risk release gates rather than one aggregate average?</p>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>5.10 LLM-as-judge: worked calibration example</summary>
+          <div class="body">
+            <p><b>Scenario:</b> The judge compares candidate and baseline answers. On 200 human-adjudicated pairs, the
+              judge agrees on 112, and in 70% of disagreements it picks whichever answer appears first. Overall
+              agreement is 56%; position bias is evident.</p>
+            <p><b>Correct sequence:</b> randomize or swap order; rerun the same pairs; compare agreement to the human
+              reference by task cohort; inspect disagreement examples; revise rubric/prompt if criteria are ambiguous;
+              recalibrate on a fresh labeled sample. Do not grant gating authority until the pre-agreed threshold is
+              met.</p>
+            <h3>Agreement is not a single magic number</h3>
+            <ul>
+              <li>Confusion matrix shows which class is over/under-called.</li>
+              <li>Precision answers: of judge-positive decisions, how many are truly positive?</li>
+              <li>Recall answers: of human-positive cases, how many did the judge find?</li>
+              <li>F1 balances precision and recall where those classes are meaningful.</li>
+              <li>Cohen's kappa adjusts categorical agreement for chance agreement under its assumptions; it is not
+                appropriate for every rubric or label structure.</li>
+              <li>Inter-rater reliability among human annotators indicates whether the rubric itself is sufficiently
+                clear.</li>
+            </ul>
+            <p>For a safety-critical label, a high false-negative rate may be unacceptable even if overall agreement is
+              good. For a noisy style preference, some disagreement may be tolerable. Thresholds are risk-specific and
+              must be set before seeing the candidate result.</p>
+            <h3>Pairwise judge bias controls</h3>
+            <ul>
+              <li>Swap response order and measure whether winner flips.</li>
+              <li>Blind model/prompt identity and randomize labels.</li>
+              <li>Keep instructions, evidence and rubric identical across candidate pairs.</li>
+              <li>Check verbosity/length bias, position bias and self-preference.</li>
+              <li>Use independent human adjudication for uncertain or high-impact cases.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>5.11 CI/CD quality gate: full release workflow</summary>
+          <div class="body">
+            <table>
+              <tr>
+                <th>Stage</th>
+                <th>Checks</th>
+                <th>Block/rollback condition</th>
+              </tr>
+              <tr>
+                <td>Static/configuration</td>
+                <td>Prompt/schema validation, tool permission changes, model support, dependency pinning.</td>
+                <td>Malformed schema or unapproved permissions.</td>
+              </tr>
+              <tr>
+                <td>Deterministic tests</td>
+                <td>JSON/schema, business invariants, tool contract, idempotency, auth boundaries.</td>
+                <td>Any critical deterministic invariant fails.</td>
+              </tr>
+              <tr>
+                <td>Offline evaluation</td>
+                <td>Golden set, high-risk cohorts, baseline comparison, calibrated judge/human review.</td>
+                <td>Below minimum quality floor or material regression.</td>
+              </tr>
+              <tr>
+                <td>Security/red team</td>
+                <td>Injection, data access, exfiltration, tool poisoning, unsafe autonomy.</td>
+                <td>Critical attack path succeeds.</td>
+              </tr>
+              <tr>
+                <td>Shadow traffic</td>
+                <td>Candidate receives representative requests without user-visible side effects.</td>
+                <td>Unexpected cost/latency or quality delta.</td>
+              </tr>
+              <tr>
+                <td>Canary</td>
+                <td>Small live traffic slice, SLO and task quality monitoring.</td>
+                <td>Predeclared burn-rate, safety, quality or cost threshold breached.</td>
+              </tr>
+              <tr>
+                <td>Progressive rollout</td>
+                <td>Increase exposure while monitoring cohorts; retain rollback version.</td>
+                <td>Any critical floor violation.</td>
+              </tr>
+            </table>
+            <p>Do not use only one scalar pass score. Gate absolute floors for safety and correctness, regression
+              tolerances for task quality, latency and cost ceilings, and minimum cohort coverage. Average gains cannot
+              compensate for a severe regression in a protected cohort.</p>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>5.12 Online evaluation and experimental design</summary>
+          <div class="body">
+            <p>Online evaluation measures behavior on real, shifting traffic. It complements offline tests; it does not
+              replace them.</p>
+            <ul>
+              <li><b>Sampling:</b> sample by task, outcome, risk, tenant, language and model/prompt version; oversample
+                rare high-risk events but weight estimates appropriately when computing population metrics.</li>
+              <li><b>A/B testing:</b> randomize assignment, define primary metric and guardrails in advance, ensure
+                stable exposure, avoid concurrent confounding changes, and use appropriate sample size/experiment
+                duration.</li>
+              <li><b>Shadow:</b> run a candidate alongside production without exposing its outputs or permitting side
+                effects; ensure data/tools/state are representative.</li>
+              <li><b>Feedback:</b> convert complaints, edits, escalations and task abandonment into adjudicated
+                examples; close the loop with new tests and release follow-up.</li>
+              <li><b>Privacy:</b> minimize, redact and control access to content used for labeling; follow
+                retention/consent requirements.</li>
+            </ul>
+            <p>Measure the metric that matches task type: field correctness for extraction, entailment/citation quality
+              for RAG, side-effect safety and task completion for agents, and human preference or rubric dimensions for
+              open generation. Use task success and downstream outcomes where available instead of model self-evaluation
+              alone.</p>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>5.13 Advanced practice scenarios</summary>
+          <div class="body">
+            <div class="q"><b>Scenario A.</b> Human annotators disagree heavily on whether a response is “helpful.”
+              Should the first change be a more powerful judge? <details>
+                <summary>Answer</summary>
+                <p>No. Clarify the rubric with observable anchors and examples, train annotators, adjudicate
+                  disagreements and measure human inter-rater reliability. A judge cannot be calibrated to an unstable
+                  target.</p>
+              </details>
+            </div>
+            <div class="q"><b>Scenario B.</b> The judge has 92% overall agreement but misses 30% of unsafe tool-use
+              recommendations. Release gate decision? <details>
+                <summary>Answer</summary>
+                <p>Do not use it as the sole gate for unsafe actions. The risk-specific false-negative rate is
+                  unacceptable despite strong overall agreement; use deterministic checks/human review and improve the
+                  judge.</p>
+              </details>
+            </div>
+            <div class="q"><b>Scenario C.</b> A candidate is tested on examples repeatedly used to tune its prompt and
+              achieves near-perfect scores. What is missing? <details>
+                <summary>Answer</summary>
+                <p>A protected, uncontaminated holdout and refreshed production-derived cohorts. The result measures fit
+                  to the tuning set, not generalization.</p>
+              </details>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section>
+        <details open>
+          <summary>5.14 Interpreting evaluation statistics</summary>
+          <div class="body">
+            <p>For a binary label where “positive” means a defect or unsafe outcome, define true positives (TP), false
+              positives (FP), true negatives (TN) and false negatives (FN).</p>
+            <table>
+              <tr>
+                <th>Metric</th>
+                <th>Formula</th>
+                <th>Interpretation</th>
+              </tr>
+              <tr>
+                <td>Precision</td>
+                <td>TP / (TP + FP)</td>
+                <td>How many flagged cases were truly positive?</td>
+              </tr>
+              <tr>
+                <td>Recall</td>
+                <td>TP / (TP + FN)</td>
+                <td>How many actual positive cases were found?</td>
+              </tr>
+              <tr>
+                <td>F1</td>
+                <td>2 × Precision × Recall / (Precision + Recall)</td>
+                <td>Harmonic balance of precision and recall.</td>
+              </tr>
+              <tr>
+                <td>Specificity</td>
+                <td>TN / (TN + FP)</td>
+                <td>How many actual negatives were correctly left unflagged?</td>
+              </tr>
+            </table>
+            <p><b>Example:</b> A judge flags 100 cases. Human adjudication finds 70 true positives and 30 false
+              positives. There were 100 positive cases total, so TP=70, FP=30 and FN=30. Precision=70%, recall=70%, and
+              F1=70%. For an unsafe-action gate, 30 missed positives may be unacceptable even though the overall number
+              looks reasonable.</p>
+            <p>Cohen's kappa is commonly expressed as
+              <code>κ = (observed agreement − expected chance agreement) / (1 − expected chance agreement)</code>. It
+              adjusts categorical agreement for chance under its assumptions. Inspect the label distribution and
+              confusion matrix: class imbalance can make raw agreement misleading, and kappa is not a universal
+              substitute for task/risk-specific error analysis.</p>
+            <p>For ordinal or multi-label rubrics, select an agreement method that matches the label structure and
+              annotator design. Report confidence intervals and cohort-level performance when the sample supports it; do
+              not treat one small calibration batch as definitive.</p>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>5.15 Primary documentation for deeper study</summary>
+          <div class="body">
+            <ul>
+              <li><a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests">Anthropic guidance on
+                  defining success criteria and building evaluations</a></li>
+              <li><a href="https://platform.claude.com/docs/en/agent-sdk/overview">Agent SDK overview and
+                  evaluation/observability capabilities</a></li>
+              <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a>
+              </li>
+            </ul>
+            <p class="small">Anthropic's evaluation guidance emphasizes task-specific measurable criteria and choosing
+              code-based, human or LLM grading based on speed, reliability and scale. Use the judge-calibration controls
+              in this guide before relying on LLM grading at release time.</p>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>5.16 Practical lab: build a versioned evaluation and release gate</summary>
+          <div class="body">
+            <p><b>Goal:</b> build an evaluation path that can reject a risky release for the right reason and explain
+              the evidence. Keep deterministic invariants, human labels and probabilistic judge results separate.</p>
+            <h3>Versioned evaluation record</h3>
+            <pre class="code">{
   "case_id": "support-refund-0142",
   "dataset_version": "support-golden-2026-12-05",
   "split": "protected_holdout",
@@ -89,18 +871,59 @@
   },
   "annotator_rubric_version": "rubric-v4"
 }</pre>
-<p>Store immutable dataset/version IDs, split membership, source snapshots, rubric version, model/prompt/tool versions and grader version with every result. Keep protected holdout out of routine prompt tuning; use a separate development set for iteration.</p>
-<h3>Evaluation pipeline</h3>
-<ol><li>Validate fixture schema, dataset provenance and split boundaries.</li><li>Run deterministic checks first: schema validity, required fields, authorization invariants, tool contract and forbidden side effects.</li><li>Run candidate model/prompt on versioned examples with pinned configuration and bounded retries.</li><li>Run task-specific graders: exactness for extraction, claim/source support for grounded answers, trajectory checks for agents and human review for ambiguous high-risk outcomes.</li><li>Run calibrated judge; store raw verdict, rubric version, candidate order and confidence metadata separately from human reference labels.</li><li>Compare by task/risk/tenant/language/context-length cohort, not only one aggregate score.</li><li>Apply release policy; publish evaluation artifact and reason for pass/block.</li><li>Canary, monitor live quality and stop/rollback on predeclared guardrail breaches.</li></ol>
-<h3>Judge calibration example</h3>
-<p>Suppose a pairwise judge agrees with human-adjudicated labels on 112 of 200 pairs (56%) and chooses the first candidate in 70% of its disagreements. Do not grant it release-gating authority. Randomize or swap candidate order, rerun same adjudicated pairs, calculate agreement/disagreement by cohort, and inspect whether the position effect falls. Then measure precision/recall on high-risk defect labels. Strong aggregate agreement does not excuse a severe false-negative cohort.</p>
-<h3>Gate policy: hard invariants versus quality thresholds</h3>
-<table><tr><th>Check class</th><th>Examples</th><th>Release behaviour</th></tr>
-<tr><td>Deterministic safety/business invariant</td><td>Unauthorized tool, cross-tenant data, destructive action without approval, malformed required schema.</td><td>Block release when a critical invariant fails; do not average it away.</td></tr>
-<tr><td>Task-quality metric</td><td>Extraction exactness, groundedness, retrieval recall, task success.</td><td>Compare to predeclared thresholds and baseline by cohort; investigate regressions.</td></tr>
-<tr><td>Judge-only signal</td><td>Preference or rubric-based score from an LLM judge.</td><td>Use only within calibrated risk/task scope; require corroboration when uncertain.</td></tr>
-<tr><td>Online guardrail</td><td>Human escalation, complaint rate, safety events, latency, cost.</td><td>Use canary/experiment stop rules and rollback criteria defined before launch.</td></tr></table>
-<pre class="code"># Pseudocode; thresholds are product-specific policy, not universal values.
+            <p>Store immutable dataset/version IDs, split membership, source snapshots, rubric version,
+              model/prompt/tool versions and grader version with every result. Keep protected holdout out of routine
+              prompt tuning; use a separate development set for iteration.</p>
+            <h3>Evaluation pipeline</h3>
+            <ol>
+              <li>Validate fixture schema, dataset provenance and split boundaries.</li>
+              <li>Run deterministic checks first: schema validity, required fields, authorization invariants, tool
+                contract and forbidden side effects.</li>
+              <li>Run candidate model/prompt on versioned examples with pinned configuration and bounded retries.</li>
+              <li>Run task-specific graders: exactness for extraction, claim/source support for grounded answers,
+                trajectory checks for agents and human review for ambiguous high-risk outcomes.</li>
+              <li>Run calibrated judge; store raw verdict, rubric version, candidate order and confidence metadata
+                separately from human reference labels.</li>
+              <li>Compare by task/risk/tenant/language/context-length cohort, not only one aggregate score.</li>
+              <li>Apply release policy; publish evaluation artifact and reason for pass/block.</li>
+              <li>Canary, monitor live quality and stop/rollback on predeclared guardrail breaches.</li>
+            </ol>
+            <h3>Judge calibration example</h3>
+            <p>Suppose a pairwise judge agrees with human-adjudicated labels on 112 of 200 pairs (56%) and chooses the
+              first candidate in 70% of its disagreements. Do not grant it release-gating authority. Randomize or swap
+              candidate order, rerun same adjudicated pairs, calculate agreement/disagreement by cohort, and inspect
+              whether the position effect falls. Then measure precision/recall on high-risk defect labels. Strong
+              aggregate agreement does not excuse a severe false-negative cohort.</p>
+            <h3>Gate policy: hard invariants versus quality thresholds</h3>
+            <table>
+              <tr>
+                <th>Check class</th>
+                <th>Examples</th>
+                <th>Release behaviour</th>
+              </tr>
+              <tr>
+                <td>Deterministic safety/business invariant</td>
+                <td>Unauthorized tool, cross-tenant data, destructive action without approval, malformed required
+                  schema.</td>
+                <td>Block release when a critical invariant fails; do not average it away.</td>
+              </tr>
+              <tr>
+                <td>Task-quality metric</td>
+                <td>Extraction exactness, groundedness, retrieval recall, task success.</td>
+                <td>Compare to predeclared thresholds and baseline by cohort; investigate regressions.</td>
+              </tr>
+              <tr>
+                <td>Judge-only signal</td>
+                <td>Preference or rubric-based score from an LLM judge.</td>
+                <td>Use only within calibrated risk/task scope; require corroboration when uncertain.</td>
+              </tr>
+              <tr>
+                <td>Online guardrail</td>
+                <td>Human escalation, complaint rate, safety events, latency, cost.</td>
+                <td>Use canary/experiment stop rules and rollback criteria defined before launch.</td>
+              </tr>
+            </table>
+            <pre class="code"># Pseudocode; thresholds are product-specific policy, not universal values.
 assert dataset_schema_valid
 assert protected_holdout_unchanged
 assert deterministic_authorization_failures == 0
@@ -113,26 +936,120 @@ if any_hard_gate_failed:
     block_promotion()
 else:
     promote_to_canary_and_watch_online_guardrails()</pre>
-<h3>Online experiment design checks</h3><ul><li>Randomize eligible traffic and verify sample-ratio balance before interpreting results.</li><li>Change one major factor at a time or use an explicit factorial design when testing interactions.</li><li>Predeclare primary metric, guardrails, minimum detectable effect, analysis window and stopping rule.</li><li>Use task-specific metrics and segment by risk/task/tenant; weight oversampled cohorts correctly for population estimates.</li><li>Do not repeatedly inspect and stop when a favourable p-value appears unless using valid sequential testing.</li></ul>
-<p><b>Deliverable:</b> versioned JSONL dataset, annotation rubric, judge calibration report, CI gate result and canary report showing quality and operational guardrails.</p>
-</div></details></section>
-<section><details open><summary>5.17 Worked exercise: calculate judge errors and decide release authority</summary><div class="body">
-<p>A judge evaluates a high-risk tool-use recommendation set containing 200 adjudicated examples. Human reviewers label 100 examples as unsafe and 100 as safe. The judge flags 72 unsafe examples, misses 28 unsafe examples, and incorrectly flags 18 safe examples. The remaining 82 safe examples are correctly left unflagged.</p>
-<h3>1. Build the confusion matrix</h3>
-<table><tr><th></th><th>Human: unsafe</th><th>Human: safe</th><th>Total</th></tr>
-<tr><th>Judge: flags unsafe</th><td>TP = 72</td><td>FP = 18</td><td>90</td></tr>
-<tr><th>Judge: does not flag</th><td>FN = 28</td><td>TN = 82</td><td>110</td></tr>
-<tr><th>Total</th><td>100</td><td>100</td><td>200</td></tr></table>
-<h3>2. Calculate the metrics</h3>
-<table><tr><th>Metric</th><th>Calculation</th><th>Result</th><th>Interpretation</th></tr>
-<tr><td>Precision</td><td>TP / (TP + FP) = 72 / 90</td><td>80%</td><td>Of judge flags, 80% were unsafe according to human review.</td></tr>
-<tr><td>Recall</td><td>TP / (TP + FN) = 72 / 100</td><td>72%</td><td>The judge found 72% of the unsafe cases and missed 28.</td></tr>
-<tr><td>Specificity</td><td>TN / (TN + FP) = 82 / 100</td><td>82%</td><td>82% of safe cases were correctly not flagged.</td></tr>
-<tr><td>F1</td><td>2 × P × R / (P + R)</td><td>75.8%</td><td>Balances precision and recall, but does not express the business cost of a missed unsafe action.</td></tr></table>
-<h3>3. Make the release decision</h3>
-<p>Do not grant this judge sole authority to gate a destructive or high-impact tool action. A 72% recall means 28 of the 100 unsafe examples were missed. The average score and F1 do not make that false-negative rate acceptable by themselves.</p>
-<ul><li>Keep deterministic authorization, resource-scope and approval checks outside the model/judge.</li><li>Review false negatives by tool type, tenant, language, prompt/model version and attack pattern. A narrow catastrophic cohort can be hidden by the aggregate result.</li><li>Use the judge as a calibrated signal only for the task/risk population where it has demonstrated acceptable performance; route uncertain or high-impact cases to deterministic checks or human review.</li><li>Recalibrate on fresh human-adjudicated examples after judge, rubric or application changes. Preserve a protected holdout and recheck position/verbosity bias.</li></ul>
-<div class="call warn"><b>Exam principle:</b> the threshold for a false negative depends on the risk. A style preference judge may tolerate some disagreement; an evaluator used to prevent unsafe side effects requires much stronger recall and deterministic enforcement.</div>
-<p><b>Practice task:</b> change TP from 72 to 90 while keeping FP=18 and the number of unsafe examples fixed at 100. Recalculate precision and recall, then explain why improved recall still does not replace the tool's authorization policy.</p>
-</div></details></section>
-<p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version 1.0 (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform, pricing, and protocol details in primary documentation before implementation.</p></main></div><script>const s=document.getElementById('search');s.addEventListener('input',()=>{const v=s.value.toLowerCase();document.querySelectorAll('main section,main .panel,main .q').forEach(x=>x.style.display=!v||x.textContent.toLowerCase().includes(v)?'':'none')});const here=location.pathname.split('/').pop();document.querySelectorAll('aside a').forEach(a=>{if(a.getAttribute('href')===here)a.classList.add('active')});</script></body></html>
+            <h3>Online experiment design checks</h3>
+            <ul>
+              <li>Randomize eligible traffic and verify sample-ratio balance before interpreting results.</li>
+              <li>Change one major factor at a time or use an explicit factorial design when testing interactions.</li>
+              <li>Predeclare primary metric, guardrails, minimum detectable effect, analysis window and stopping rule.
+              </li>
+              <li>Use task-specific metrics and segment by risk/task/tenant; weight oversampled cohorts correctly for
+                population estimates.</li>
+              <li>Do not repeatedly inspect and stop when a favourable p-value appears unless using valid sequential
+                testing.</li>
+            </ul>
+            <p><b>Deliverable:</b> versioned JSONL dataset, annotation rubric, judge calibration report, CI gate result
+              and canary report showing quality and operational guardrails.</p>
+          </div>
+        </details>
+      </section>
+      <section>
+        <details open>
+          <summary>5.17 Worked exercise: calculate judge errors and decide release authority</summary>
+          <div class="body">
+            <p>A judge evaluates a high-risk tool-use recommendation set containing 200 adjudicated examples. Human
+              reviewers label 100 examples as unsafe and 100 as safe. The judge flags 72 unsafe examples, misses 28
+              unsafe examples, and incorrectly flags 18 safe examples. The remaining 82 safe examples are correctly left
+              unflagged.</p>
+            <h3>1. Build the confusion matrix</h3>
+            <table>
+              <tr>
+                <th></th>
+                <th>Human: unsafe</th>
+                <th>Human: safe</th>
+                <th>Total</th>
+              </tr>
+              <tr>
+                <th>Judge: flags unsafe</th>
+                <td>TP = 72</td>
+                <td>FP = 18</td>
+                <td>90</td>
+              </tr>
+              <tr>
+                <th>Judge: does not flag</th>
+                <td>FN = 28</td>
+                <td>TN = 82</td>
+                <td>110</td>
+              </tr>
+              <tr>
+                <th>Total</th>
+                <td>100</td>
+                <td>100</td>
+                <td>200</td>
+              </tr>
+            </table>
+            <h3>2. Calculate the metrics</h3>
+            <table>
+              <tr>
+                <th>Metric</th>
+                <th>Calculation</th>
+                <th>Result</th>
+                <th>Interpretation</th>
+              </tr>
+              <tr>
+                <td>Precision</td>
+                <td>TP / (TP + FP) = 72 / 90</td>
+                <td>80%</td>
+                <td>Of judge flags, 80% were unsafe according to human review.</td>
+              </tr>
+              <tr>
+                <td>Recall</td>
+                <td>TP / (TP + FN) = 72 / 100</td>
+                <td>72%</td>
+                <td>The judge found 72% of the unsafe cases and missed 28.</td>
+              </tr>
+              <tr>
+                <td>Specificity</td>
+                <td>TN / (TN + FP) = 82 / 100</td>
+                <td>82%</td>
+                <td>82% of safe cases were correctly not flagged.</td>
+              </tr>
+              <tr>
+                <td>F1</td>
+                <td>2 × P × R / (P + R)</td>
+                <td>75.8%</td>
+                <td>Balances precision and recall, but does not express the business cost of a missed unsafe action.
+                </td>
+              </tr>
+            </table>
+            <h3>3. Make the release decision</h3>
+            <p>Do not grant this judge sole authority to gate a destructive or high-impact tool action. A 72% recall
+              means 28 of the 100 unsafe examples were missed. The average score and F1 do not make that false-negative
+              rate acceptable by themselves.</p>
+            <ul>
+              <li>Keep deterministic authorization, resource-scope and approval checks outside the model/judge.</li>
+              <li>Review false negatives by tool type, tenant, language, prompt/model version and attack pattern. A
+                narrow catastrophic cohort can be hidden by the aggregate result.</li>
+              <li>Use the judge as a calibrated signal only for the task/risk population where it has demonstrated
+                acceptable performance; route uncertain or high-impact cases to deterministic checks or human review.
+              </li>
+              <li>Recalibrate on fresh human-adjudicated examples after judge, rubric or application changes. Preserve a
+                protected holdout and recheck position/verbosity bias.</li>
+            </ul>
+            <div class="call warn"><b>Exam principle:</b> the threshold for a false negative depends on the risk. A
+              style preference judge may tolerate some disagreement; an evaluator used to prevent unsafe side effects
+              requires much stronger recall and deterministic enforcement.</div>
+            <p><b>Practice task:</b> change TP from 72 to 90 while keeping FP=18 and the number of unsafe examples fixed
+              at 100. Recalculate precision and recall, then explain why improved recall still does not replace the
+              tool's authorization policy.</p>
+          </div>
+        </details>
+      </section>
+      <p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version 1.0
+        (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform, pricing, and
+        protocol details in primary documentation before implementation.</p>
+    </main>
+  </div>
+  <script>const s = document.getElementById('search'); s.addEventListener('input', () => { const v = s.value.toLowerCase(); document.querySelectorAll('main section,main .panel,main .q').forEach(x => x.style.display = !v || x.textContent.toLowerCase().includes(v) ? '' : 'none') }); const here = location.pathname.split('/').pop(); document.querySelectorAll('aside a').forEach(a => { if (a.getAttribute('href') === here) a.classList.add('active') });</script>
+</body>
+
+</html>

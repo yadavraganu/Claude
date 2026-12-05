@@ -707,14 +707,16 @@
                                 <tr>
                                     <td><code>content_block_start</code></td>
                                     <td>Block type and <code>index</code>. For tool use it includes the tool
-                                        <code>id</code> and <code>name</code> with empty <code>input</code>.</td>
+                                        <code>id</code> and <code>name</code> with empty <code>input</code>.
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td><code>content_block_delta</code></td>
                                     <td>One delta: <code>text_delta</code> (<code>text</code>),
                                         <code>input_json_delta</code> (<code>partial_json</code>),
                                         <code>thinking_delta</code> and <code>signature_delta</code> for extended
-                                        thinking.</td>
+                                        thinking.
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td><code>content_block_stop</code></td>
@@ -724,7 +726,8 @@
                                 <tr>
                                     <td><code>message_delta</code></td>
                                     <td>Top-level changes: <code>stop_reason</code>, <code>stop_sequence</code> and
-                                        <strong>cumulative</strong> output usage.</td>
+                                        <strong>cumulative</strong> output usage.
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td><code>message_stop</code></td>
@@ -744,7 +747,8 @@
                         <p><strong>Usage fields:</strong> <code>input_tokens</code>, <code>output_tokens</code>, and,
                             when caching is in play, <code>cache_creation_input_tokens</code> and
                             <code>cache_read_input_tokens</code>. The counts in <code>message_delta</code> are
-                            cumulative for the response, so take the last value rather than summing deltas.</p>
+                            cumulative for the response, so take the last value rather than summing deltas.
+                        </p>
                     </div>
                 </details>
             </section>
@@ -773,7 +777,8 @@ print("\n", final.stop_reason, final.usage.input_tokens, final.usage.output_toke
 
                         </div>
                         <p>Expected output: the paragraph appearing progressively, then something like
-                            <code>end_turn 18 120</code>.</p>
+                            <code>end_turn 18 120</code>.
+                        </p>
                         <p><strong>Sample raw event stream.</strong> This is what the server sends for the call above
                             (ids, text and token counts are illustrative). The SDK helper assembles these events into
                             the text you printed.</p>
@@ -814,20 +819,23 @@ data: {"type": "message_stop"}</code></pre>
                         <p>Once the first byte is sent, the status is already 200, so a later failure arrives as an
                             <code>error</code> event, or as a dropped connection. Your handler must treat a stream
                             without <code>message_stop</code> as incomplete, keep whatever text arrived, and decide
-                            whether to retry the whole request.</p>
+                            whether to retry the whole request.
+                        </p>
                         <h3>Tool-call JSON</h3>
                         <p><code>input_json_delta</code> fragments are partial JSON strings: concatenate them per block
                             <code>index</code> and parse only at <code>content_block_stop</code>. Parsing early throws.
                             Field reports show that for very large tool arguments, deltas can be delivered in one burst
                             after a long silence rather than steadily, so don’t set a short idle-timeout on tool-heavy
-                            streams (a user bug report, not official documentation).</p>
+                            streams (a user bug report, not official documentation).
+                        </p>
                         <h3>Counting tokens before you send</h3>
                         <p>There is a token-counting endpoint, <code>POST /v1/messages/count_tokens</code>, that accepts
                             the same shape as a message request (system, messages, tools, images) and returns
                             <code>input_tokens</code> without generating. Use it for budget checks, trimming and cost
                             previews. <em>Verify</em> its current rate limits and pricing. The count is an estimate
                             against actual billing, and tokenizers differ between model families, so never reuse a count
-                            from one model for another.</p>
+                            from one model for another.
+                        </p>
                         <h3>Where the money goes</h3>
                         <p>Cost is roughly: fresh input tokens × input price + output tokens × output price + cache
                             writes + cache reads, with output priced above input and cache reads far cheaper than fresh
@@ -1010,7 +1018,8 @@ while not fits(history) and len(history) &gt; 2:
                                 <tr>
                                     <td>Trusting HTTP 200</td>
                                     <td>Wrong: assuming success once the stream opens. Right: require
-                                        <code>message_stop</code> and inspect <code>stop_reason</code>.</td>
+                                        <code>message_stop</code> and inspect <code>stop_reason</code>.
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td>Assuming streaming is cheaper</td>

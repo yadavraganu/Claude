@@ -645,7 +645,8 @@
       <div class="call warn"><b>Verify before you rely on it</b>Claude Code changes quickly. Precedence order, file
         locations and permission modes below follow the current settings and IAM docs (Dec 2026). Exact permission-mode
         names, hook event names and plugin dependency behavior were partly confirmed from secondary sources: check
-        <code>code.claude.com/docs</code> and <code>claude --help</code> on your version.</div>
+        <code>code.claude.com/docs</code> and <code>claude --help</code> on your version.
+      </div>
 
       <section id="overview">
         <details open>
@@ -729,7 +730,8 @@
                 </tr>
                 <tr>
                   <td><code>.claude/skills/name/SKILL.md</code>, <code>.claude/agents/name.md</code>,
-                    <code>.claude/commands/name.md</code></td>
+                    <code>.claude/commands/name.md</code>
+                  </td>
                   <td>Skills, subagents, slash commands</td>
                 </tr>
               </table>
@@ -823,7 +825,8 @@ You are a strict reviewer. Report findings only. Never edit files.</code></pre>
               which spends tokens even when irrelevant. Scoping a rule with <code>paths</code> (for example
               <code>src/api/**</code>) loads it only when Claude touches matching files. For guarantees, use hooks and
               permission rules (Guide 9). A <code>PreToolUse</code> hook runs before the permission system and can
-              approve or deny the call.</p>
+              approve or deny the call.
+            </p>
             <h3>Precedence in practice</h3>
             <p>Managed policy wins and cannot be overridden by users or projects. Command-line flags override the files
               for one session. Local beats project beats user for ordinary values, so a project value overrides the same
@@ -877,13 +880,15 @@ You are a strict reviewer. Report findings only. Never edit files.</code></pre>
               chosen scope (user, project or local). Dependencies between plugins resolve only from marketplaces already
               added, and the version should be set in one place only, since <code>plugin.json</code> takes precedence
               over the marketplace entry (<em>verify</em> both). Pin plugin versions in project settings so CI and
-              teammates match.</p>
+              teammates match.
+            </p>
             <h3>Headless and CI</h3>
             <p><code>claude -p</code> runs non-interactively. Use <code>--output-format json</code> (or
               <code>stream-json</code>, which needs <code>--verbose</code>) for parseable output,
               <code>--allowed-tools</code> to whitelist, <code>--max-turns</code> to cap, and <code>--json-schema</code>
               for structured results. Continue earlier work with <code>--continue</code> or
-              <code>--resume &lt;session_id&gt;</code>. Keep the API key in CI secrets, scoped to a workspace.</p>
+              <code>--resume &lt;session_id&gt;</code>. Keep the API key in CI secrets, scoped to a workspace.
+            </p>
             <h3>Environment configuration</h3>
             <p>Pin the model ID per environment and change it only after a regression run (Guide 10). Version prompts as
               files in the repo, tie each change to an eval result, and review them like code. Under restrictive IT
@@ -1056,7 +1061,8 @@ You are a strict reviewer. Report findings only. Never edit files.</code></pre>
               hook. (2) A skill and a read-only subagent for code review. (3) Package both as a plugin with a
               marketplace manifest and install it at project scope. (4) A GitHub Actions job running
               <code>claude -p</code> with a whitelist and JSON output. (5) A path-scoped rule and a test showing it does
-              not load for docs-only edits.</p>
+              not load for docs-only edits.
+            </p>
           </div>
         </details>
       </section>

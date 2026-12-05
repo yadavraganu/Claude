@@ -842,7 +842,8 @@ if "rm -rf" in cmd:                               # deterministic: no prompt can
 sys.exit(0)                                       # exit 0 with no output = no decision, normal flow</code></pre>
             </div>
             <p><strong>Sample event input</strong> (fields illustrative) that the script receives for
-              <code>rm -rf build/</code>:</p>
+              <code>rm -rf build/</code>:
+            </p>
             <div class="cb">
               <pre><code>{
   "session_id": "abc123",
@@ -921,12 +922,14 @@ sys.exit(0)                                       # exit 0 with no output = no d
               <code>PostToolUse</code>, <code>Stop</code>, <code>SessionStart</code> and <code>Notification</code>. The
               same events fire in the terminal, IDE extensions, the desktop app and cloud sessions, and tool events fire
               the same hooks when a subagent calls a tool, with <code>agent_id</code> and <code>agent_type</code> in the
-              input.</p>
+              input.
+            </p>
             <h3>5.2 Matchers</h3>
             <p>The matcher filters which tool or source triggers the hook, for example <code>Bash</code> or
               <code>Edit|Write</code>. MCP server tools appear as ordinary tool names in tool events, so you match them
               the same way. Tool events can also carry a more specific condition so that a hook runs only for certain
-              inputs, which keeps expensive hooks off most calls.</p>
+              inputs, which keeps expensive hooks off most calls.
+            </p>
             <h3>5.3 Decisions: exit codes and JSON</h3>
             <div class="tw">
               <table>
@@ -974,7 +977,8 @@ sys.exit(0)                                       # exit 0 with no output = no d
                 <tr>
                   <td><code>hookSpecificOutput.permissionDecision</code> (PreToolUse)</td>
                   <td><code>allow</code> skips the permission prompt, <code>deny</code> blocks like exit 2,
-                    <code>ask</code> requires human confirmation, <code>defer</code> leaves it to the normal flow</td>
+                    <code>ask</code> requires human confirmation, <code>defer</code> leaves it to the normal flow
+                  </td>
                 </tr>
                 <tr>
                   <td><code>permissionDecisionReason</code>, <code>updatedInput</code>, <code>additionalContext</code>

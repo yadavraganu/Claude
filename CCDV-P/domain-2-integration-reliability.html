@@ -1,49 +1,836 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2. Production Integration, Reliability, and Knowledge Grounding · CCDV-P</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet"><style>:root{--bg:#faf9f5;--panel:#fff;--ink:#191816;--muted:#706e66;--line:#e8e5dc;--accent:#c96d4e;--soft:#f8ece6;--code:#201f1d;--tip:#edf2e8;--warn:#fbf1df;--risk:#f9e9e5;--blue:#eaf0f6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.72 Inter,system-ui,sans-serif}header{height:58px;position:sticky;top:0;z-index:5;background:#faf9f5ed;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;gap:12px;backdrop-filter:blur(10px)}header b{font-size:14px}header span{color:var(--muted);font-size:13px}.logo{background:var(--accent);color:white;border-radius:7px;padding:2px 9px;font-weight:700}.wrap{max-width:1400px;margin:auto;display:grid;grid-template-columns:260px minmax(0,900px);gap:0}aside{position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;padding:22px 14px 35px 20px;border-right:1px solid var(--line);font-size:13px}aside input{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-bottom:14px}aside a{display:block;text-decoration:none;color:var(--muted);padding:6px 9px;border-radius:7px;line-height:1.4}aside a:hover,aside a.active{background:var(--soft);color:var(--accent);font-weight:600}main{padding:38px 42px 90px;min-width:0}h1,h2,h3{font-family:Newsreader,Georgia,serif;line-height:1.2}h1{font-size:2.5rem;margin:6px 0 10px}h2{font-size:1.55rem;margin:25px 0 10px}h3{font-size:1.2rem;margin:19px 0 7px}.eyebrow{color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.lead{font-size:1.08rem;color:var(--muted)}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.chip{background:var(--soft);color:#9e5137;border-radius:20px;padding:3px 10px;font-size:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:15px 0;box-shadow:0 2px 10px #17130b08}section{margin:18px 0}section>details{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}section summary{cursor:pointer;padding:15px 19px;font:600 1.22rem Newsreader,Georgia,serif}section .body{padding:0 20px 20px}p{margin:.65em 0}ul,ol{padding-left:24px}li{margin:5px 0}table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--soft);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}code{font: .86em ui-monospace,monospace;background:var(--soft);padding:2px 5px;border-radius:4px}.code{background:var(--code);color:#eee9dd;padding:14px 16px;border-radius:9px;overflow:auto;font:13px/1.6 ui-monospace,monospace}.call{padding:12px 15px;border-left:4px solid;border-radius:8px;margin:13px 0}.tip{background:var(--tip);border-color:#82936b}.warn{background:var(--warn);border-color:#d5a23c}.risk{background:var(--risk);border-color:#c85c45}.pro{background:var(--blue);border-color:#6c94b8}.q{border:1px solid var(--line);padding:14px 16px;border-radius:10px;margin:12px 0;background:var(--bg)}.q details{margin-top:8px}.q summary{font:600 14px Inter;padding:4px 0}.small{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:13px}.card{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px}.card:hover{border-color:var(--accent)}.card b{font:600 1.2rem Newsreader,Georgia,serif;display:block}.card small{color:var(--muted)}a{color:#a95439}@media(max-width:850px){.wrap{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 16px 60px}h1{font-size:2rem}}@media(prefers-color-scheme:dark){:root{--bg:#1b1a18;--panel:#242320;--ink:#f0eee7;--muted:#aaa69b;--line:#3b3932;--soft:#382820;--code:#111;--tip:#263020;--warn:#342a15;--risk:#38231e;--blue:#202c38}header{background:#1b1a18ed}}</style></head><body><header><div class="logo">C</div><b>CCDV-P Professional Study Guides</b><span>2. Production Integration, Reliability, and Knowledge Grounding</span></header><div class="wrap"><aside><input id="search" type="search" placeholder="Search this guide…"><a href="index.html">Overview</a><a href="domain-1-agent-architecture.html">1. Agent Architecture</a><a href="domain-2-integration-reliability.html">2. Integration & Grounding</a><a href="domain-3-observability.html">3. Observability</a><a href="domain-4-debugging-incidents.html">4. Debugging & Incidents</a><a href="domain-5-evaluation.html">5. Evaluation Engineering</a><a href="domain-6-cost-latency.html">6. Cost & Latency</a><a href="domain-7-security.html">7. Security</a><a href="domain-8-agent-fleets.html">8. Agent Fleet Operations</a><a href="advanced-practice.html">Integrated Scenario Lab</a><a href="mock-exam.html">Practice Exam</a></aside><main><div class="eyebrow">Claude Certified Developer – Professional</div><h1>2. Production Integration, Reliability, and Knowledge Grounding</h1><div class="meta"><span class="chip">20% exam weight</span><span class="chip">Production-level</span><span class="chip">Scenario-focused</span></div><p class="lead">The highest-weight domain: design Claude services that absorb failures and traffic spikes while keeping tool, prompt, model, and retrieval changes controlled.</p>
-<section><details open><summary>2.1 Reliability engineering: classify before retrying</summary><div class="body">
-<p>A robust integration distinguishes transport failures, provider errors, model stop reasons, policy refusals, invalid outputs, and downstream tool failures. One generic retry path is a common source of cost amplification and repeated failure.</p>
-<table><tr><th>Signal / failure</th><th>Correct handling</th><th>Do not</th></tr><tr><td>429 / rate limit</td><td>Respect retry guidance; exponential backoff with jitter; reduce concurrency; queue and retry within deadline.</td><td>Immediate retry storm or increase parallelism.</td></tr><tr><td>Transient 5xx / network timeout</td><td>Bounded retry with jitter, idempotency for writes, circuit breaker if sustained.</td><td>Retry forever or duplicate side effects.</td></tr><tr><td>Authentication / permission error</td><td>Fix credentials/scopes/config; alert.</td><td>Retry unchanged credentials.</td></tr><tr><td>Safety refusal</td><td>Route to refusal/safe alternative/clarification path; record separately.</td><td>Retry another model to bypass refusal.</td></tr><tr><td>Max output / length stop</td><td>Increase output budget when appropriate, stream/continue safely, or redesign output format.</td><td>Repeat same request with same limit.</td></tr><tr><td>Context-window stop</td><td>Reduce or compact context, retrieve selectively, split task.</td><td>Only increase retry count.</td></tr><tr><td>Invalid structured output</td><td>Validate schema; bounded repair/retry with explicit error; fallback to manual path.</td><td>Trust malformed JSON.</td></tr><tr><td>Tool failure</td><td>Classify tool error; retry only if transient/idempotent; isolate tool and return a controlled result.</td><td>Assume model retry fixes downstream outage.</td></tr></table>
-<h3>Retry design</h3><p>Use capped exponential backoff with full or decorrelated jitter, a maximum attempt count, an overall deadline, retry budgets, and server-provided retry-after where applicable. Retry only operations that are safe to repeat or protected by idempotency. Separate per-attempt timeout from end-to-end deadline.</p>
-<h3>Circuit breaker</h3><p>Closed: requests flow. Open: fail fast or use fallback after failures exceed a threshold. Half-open: allow limited probes to test recovery. Avoid synchronized recovery bursts. A circuit breaker is for sustained dependency failure, not a substitute for rate-limit handling.</p>
-<h3>Graceful degradation</h3><p>Offer cached/stale-but-labeled results, read-only mode, reduced feature set, queued asynchronous completion, deterministic fallback, or human handoff. Define what is safe to degrade; never silently return fabricated or ungrounded output.</p>
-</div></details></section>
-<section><details open><summary>2.2 Fallbacks and deployment parity</summary><div class="body">
-<p>Fallback can cross model, region, platform, or provider. Treat it as a compatibility contract, not simply a second endpoint.</p><ul><li>Build a feature matrix for model/API capabilities: tool use, structured outputs, streaming, thinking controls, context limits, prompt caching, batch, files/vision, stop-reason semantics, and safety behavior.</li><li>Test prompt and tool behavior on the actual target endpoint and region; do not assume first-party API and cloud-platform deployments expose identical features or limits.</li><li>Normalize errors and telemetry at the application boundary while preserving raw provider metadata for diagnosis.</li><li>Use fallback only for eligible failure classes. Preserve user intent, safety constraints, tenant policy, and output schema.</li><li>Canary fallback behavior and monitor quality/cost; a shorter or less capable fallback response may be a regression.</li></ul>
-<div class="call warn"><b>Exam trap</b>Routing every failure to a second model can repeat refusals, hide authentication faults, and increase spend. Branch on failure class and capability parity.</div>
-<p><b>Refusal fallback is a separate, version-sensitive feature:</b> the rule above rejects indiscriminate retries and safety-policy bypasses; it does not mean every refusal must always terminate. As of December 2026, supported Claude models on supported API/platform combinations can use Anthropic's category-aware refusal fallback. The server-side mechanism is beta, is not supported by Message Batches, and only applies to eligible safety-classifier refusals—not rate limits, overloads or server errors. Some categories, including reasoning-extraction refusals, have no recommended fallback and require prompt correction. Enable it only when the exact model/platform documentation supports it; inspect the returned model, refusal category and fallback telemetry, and never use fallback to evade policy. See <a href="https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback">Refusals and fallback</a>.</p>
-</div></details></section>
-<section><details open><summary>2.3 Scale, rate limits, queues, and multi-tenancy</summary><div class="body">
-<p>Capacity planning starts with demand and the binding constraint. Model requests per minute, input/output tokens per minute, concurrency, tool throughput, batch queue capacity, and per-tenant quotas separately.</p>
-<p><b>Cache-aware input-token throughput:</b> the default Claude API ITPM limiter is cache-aware: uncached input tokens and cache-creation input tokens count, while cache-read input tokens do not. Ramp-limit token accounting also excludes cache reads. This means total input processed can exceed the cache-aware ITPM ceiling when a large fraction is reused from cache. Distinguish total input usage from limiter-accounted input, and inspect the actual workspace limiter type: an explicitly configured non-cache-aware <code>input_tokens_per_minute</code> workspace limit can count cache reads, while <code>input_tokens_per_minute_cache_aware</code> does not. See <a href="https://platform.claude.com/docs/en/api/rate-limits">Claude rate-limit accounting</a> and Domain 6, Section 6.3 for cache telemetry.</p>
-<h3>Queueing and backpressure</h3><ul><li>Accept work into a bounded queue; reject, defer, or shed load when full.</li><li>Use admission control based on token estimates, tenant budget, request priority, and remaining deadline.</li><li>Apply concurrency limits per model/region and per tenant; ramp gradually after recovery.</li><li>Use separate pools for interactive and background traffic so batch jobs cannot starve user-facing requests.</li><li>Expose queue depth, wait time, age of oldest item, rejection rate, and deadline misses.</li></ul>
-<h3>Multi-tenant isolation</h3><p>Authenticate tenant identity at the server, enforce tenant-scoped quotas and data access, isolate cache keys and memory, tag cost attribution, and prevent noisy-neighbor starvation. A tenant ID supplied only by the model or client is not an authorization boundary.</p>
-<table><tr><th>Observed bottleneck</th><th>Likely response</th></tr><tr><td>RPM exhausted, tokens available</td><td>Reduce request fan-out, batch where suitable, smooth traffic, request appropriate quota.</td></tr><tr><td>Token throughput exhausted</td><td>Reduce context/output, route simple work to smaller model, queue, or provision capacity.</td></tr><tr><td>Concurrency saturation</td><td>Bound parallelism, use backpressure, inspect long-tail calls and tool stalls.</td></tr><tr><td>Batch queue saturation</td><td>Limit submissions, poll/reconcile batches, prioritize deadlines, split workload.</td></tr><tr><td>One tenant dominates</td><td>Per-tenant quota, fair scheduling, budget and concurrency caps.</td></tr></table>
-<h3>Batch versus real time</h3><p>Batch is appropriate when latency is flexible and workload is large/independent; it can improve economics but introduces asynchronous completion, polling, partial failure, and queue capacity concerns. Realtime is appropriate when user response deadlines matter. Never send urgent interactive requests into a batch path solely to save cost.</p>
-</div></details></section>
-<section><details open><summary>2.4 MCP production operations and change management</summary><div class="body">
-<p>Production MCP requires the same lifecycle discipline as any remote dependency: identity, authentication, authorization, versioning, availability, observability, and controlled rollout.</p>
-<ul><li>For remote servers, use authenticated transport and an explicit trust/allowlist process. Validate OAuth resource/audience and scopes; do not pass a client token through to an upstream service.</li><li>Keep local STDIO server secrets in a secure environment/credential store; do not assume remote HTTP authorization rules apply identically to STDIO.</li><li>Version tool names, descriptions, input/output schemas, server capabilities, and dependencies. A schema change can alter model selection and behavior even if the server still starts.</li><li>Test compatibility with representative prompts and real clients; include permission, timeout, malformed response, pagination, and partial outage tests.</li><li>Pin or stage server versions; use canary/gradual rollout, monitor tool success and behavior, and keep rollback artifacts.</li><li>Apply least privilege per tool and tenant; audit calls and denials; set timeouts and output-size limits.</li></ul>
-<p>Prompt changes also need versioning. Store prompt ID/version, model, tool schema version, and policy version in traces and evaluation results. Roll out via shadow, canary, then progressive percentage. Roll back on predeclared quality, safety, cost, or latency regression.</p>
-</div></details></section>
-<section><details open><summary>2.5 Retrieval and knowledge grounding at scale</summary><div class="body">
-<h3>RAG vs agentic search</h3><table><tr><th>RAG retrieval</th><th>Agentic search</th></tr><tr><td>Retrieve a bounded set of relevant chunks, then synthesize. Predictable latency/cost; good for stable corpora and known queries.</td><td>Agent decides what to search next, reformulates, follows references, and gathers evidence iteratively. Useful for ambiguous or multi-hop research but higher latency/cost and less predictable.</td></tr></table>
-<p>Use the simplest retrieval strategy that meets recall and freshness needs. Hybrid search combines lexical matching (exact terms, IDs, rare words) with semantic vector similarity. Reranking improves ordering of candidates but adds latency/cost; measure whether it improves downstream answer quality.</p>
-<h3>Pipeline stages and failure diagnosis</h3><ol><li>Ingestion: source completeness, permissions, freshness, deduplication, metadata.</li><li>Parsing: OCR/layout/table extraction and document structure.</li><li>Chunking: semantic boundaries, overlap, parent/child context, chunk-size trade-offs.</li><li>Embedding/index: model compatibility, vector quality, index freshness, tenant partitioning.</li><li>Candidate retrieval: query rewrite, lexical/vector/hybrid recall, filters.</li><li>Reranking: relevance ordering and threshold.</li><li>Context assembly: token budget, diversity, source metadata, deduplication.</li><li>Generation: answer grounded only in supplied evidence; abstain or declare uncertainty when evidence is insufficient.</li></ol>
-<p>Measure retrieval recall@k, precision@k, MRR/nDCG where appropriate, citation correctness, groundedness, answer completeness, and abstention quality. Diagnose the stage before changing the model prompt.</p>
-<h3>Grounding contract</h3><ul><li>Require citations to stable source IDs/URLs and, where possible, page/section/record identifiers.</li><li>Every factual claim should be traceable to supporting evidence; citations must not be decorative.</li><li>Separate retrieved evidence from model inference and explicitly state uncertainty or missing evidence.</li><li>Apply authorization filters before retrieval and again before returning content; never rely on the model to enforce tenant ACLs.</li><li>Handle conflicting and stale sources by timestamp, authority, version, and explicit conflict disclosure.</li></ul>
-</div></details></section>
-<section><details open><summary>2.6 Practice questions</summary><div class="body">
-<div class="q"><b>Q1.</b> Traces show 429s, max-output stops, and refusals all retried on a second model. Best fix?<details><summary>Answer</summary><p>Classify stop/error reason: backoff 429, adjust output budget/continuation for length stops, and route refusals to safety handling. Do not retry all classes uniformly.</p></details></div>
-<div class="q"><b>Q2.</b> Interactive latency is poor during nightly batch processing. Best architecture change?<details><summary>Answer</summary><p>Separate interactive and batch capacity/queues, reserve concurrency for interactive work, and apply admission control/backpressure.</p></details></div>
-<div class="q"><b>Q3.</b> A retrieval answer omits a relevant policy document. What should be inspected first?<details><summary>Answer</summary><p>Trace the retrieval pipeline stage by stage: ingestion/index freshness, ACL filters, chunking, query, candidate recall, rerank, and context assembly. Prompt edits are not the first diagnostic step.</p></details></div>
-<div class="q"><b>Q4.</b> A remote MCP tool accepts a token issued for a different upstream API. Correct security response?<details><summary>Answer</summary><p>Validate the token audience for this MCP resource and obtain a separate upstream token. Do not pass through tokens issued for another resource.</p></details></div>
-</div></details></section>
-<section><details open><summary>2.7 Readiness checklist and references</summary><div class="body"><ul><li>Can classify errors and map each to retry, repair, fallback, or safe refusal.</li><li>Can design retry budgets, jitter, breakers, deadlines, and graceful degradation.</li><li>Can distinguish RPM, token throughput, concurrency, and batch queue limits.</li><li>Can isolate tenants, enforce quotas, and attribute costs.</li><li>Can version and roll out MCP, prompt, model, and tool schema changes safely.</li><li>Can troubleshoot every retrieval stage and define grounded answer behavior.</li></ul><p>References: <a href="https://platform.claude.com/docs/en/api/errors">API errors</a>; <a href="https://platform.claude.com/docs/en/api/rate-limits">Rate limits</a>; <a href="https://modelcontextprotocol.io/specification/">MCP specification</a>; <a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization">MCP authorization</a>.</p></div></details></section>
-<section><details open><summary>2.8 Blueprint objective map</summary><div class="body"><table><tr><th>Official objective group</th><th>What you must be able to do</th></tr><tr><td>Reliability engineering</td><td>Choose retries, backoff, circuit breakers, degradation and eligible fallbacks; distinguish rate limits, refusals and context/output stops; assess platform feature parity.</td></tr><tr><td>Scale and throughput management</td><td>Analyze rate limits, queues, backpressure, batch pipelines, tenant isolation and capacity bottlenecks.</td></tr><tr><td>Production MCP and change management</td><td>Operate remote MCP, authentication, tool/schema versions, migrations, routing parity, prompt versioning and progressive rollback.</td></tr><tr><td>Retrieval and grounding at scale</td><td>Compare agentic search/RAG, select chunking/embeddings/hybrid/reranking, cite sources, express uncertainty and diagnose retrieval stage failures.</td></tr></table></div></details></section>
-<section><details open><summary>2.9 Production error classification: do not treat every 429 alike</summary><div class="body">
-<p>Use status, structured error type/code, headers and stop reason together. The precise fields differ by endpoint/platform; preserve raw response metadata and normalize it for application decisions.</p>
-<table><tr><th>Observed condition</th><th>Diagnostic clue</th><th>Action</th></tr><tr><td>429 rate limiter</td><td>RPM, input-token or output-token limiter exhausted; response may provide <code>retry-after</code>.</td><td>Wait the indicated time, smooth traffic, reduce concurrency and queue. Inspect remaining/reset headers.</td></tr><tr><td>429 ramp limit</td><td>Usage ramped up too quickly, even if steady-state per-minute quota is not exhausted; structured error code may identify ramp-limit condition.</td><td>Hold at a successful level and ramp gradually; avoid bursts.</td></tr><tr><td>429 monthly spend cap</td><td>Spend-cap error code/message; typically no useful retry-after and retrying unchanged will keep failing.</td><td>Do not retry in a loop. Notify billing/owner and request limit adjustment or wait for reset.</td></tr><tr><td>400 user-configured spend limit</td><td>Invalid-request error describing configured spend threshold.</td><td>Do not classify as a transient rate limit. Apply budget policy and owner escalation.</td></tr><tr><td>500 / 504</td><td>Internal API error or processing timeout; inspect retry guidance and request ID.</td><td>Retry only when allowed by response/SDK guidance, within deadline and retry budget.</td></tr><tr><td>529 overload</td><td>Service temporarily overloaded.</td><td>Back off, smooth traffic, use compatible fallback only if policy permits.</td></tr><tr><td>401 / permission errors</td><td>Credential, expiry, scope or configuration problem.</td><td>Correct identity/configuration; retrying unchanged credentials is waste.</td></tr><tr><td>Model refusal / <code>stop_reason=refusal</code></td><td>Safety-handling outcome, not provider capacity failure.</td><td>Use refusal or safe alternative flow; never route to another model to evade policy.</td></tr><tr><td><code>stop_reason=max_tokens</code></td><td>Output budget exhausted.</td><td>Increase budget only where appropriate, paginate/continue safely, or restructure output.</td></tr><tr><td>Context too large</td><td>Request exceeds model/context constraints.</td><td>Compact, retrieve selectively or split work; increasing retries does not help.</td></tr></table>
-<div class="call warn"><b>Important version note</b>Anthropic SDKs have built-in retry behavior, and exact defaults can change by SDK/version. Do not add a second unbounded retry loop around SDK retries. Inspect <code>retry-after</code>, <code>x-should-retry</code>, structured error details and request IDs. Confirm current behavior for the SDK in use.</div>
-<h3>Illustrative classifier</h3><pre class="code">def classify(response):
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>2. Production Integration, Reliability, and Knowledge Grounding · CCDV-P</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #faf9f5;
+            --panel: #fff;
+            --ink: #191816;
+            --muted: #706e66;
+            --line: #e8e5dc;
+            --accent: #c96d4e;
+            --soft: #f8ece6;
+            --code: #201f1d;
+            --tip: #edf2e8;
+            --warn: #fbf1df;
+            --risk: #f9e9e5;
+            --blue: #eaf0f6
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15.5px/1.72 Inter, system-ui, sans-serif
+        }
+
+        header {
+            height: 58px;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #faf9f5ed;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            padding: 0 22px;
+            gap: 12px;
+            backdrop-filter: blur(10px)
+        }
+
+        header b {
+            font-size: 14px
+        }
+
+        header span {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .logo {
+            background: var(--accent);
+            color: white;
+            border-radius: 7px;
+            padding: 2px 9px;
+            font-weight: 700
+        }
+
+        .wrap {
+            max-width: 1400px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 260px minmax(0, 900px);
+            gap: 0
+        }
+
+        aside {
+            position: sticky;
+            top: 58px;
+            height: calc(100vh - 58px);
+            overflow: auto;
+            padding: 22px 14px 35px 20px;
+            border-right: 1px solid var(--line);
+            font-size: 13px
+        }
+
+        aside input {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+            margin-bottom: 14px
+        }
+
+        aside a {
+            display: block;
+            text-decoration: none;
+            color: var(--muted);
+            padding: 6px 9px;
+            border-radius: 7px;
+            line-height: 1.4
+        }
+
+        aside a:hover,
+        aside a.active {
+            background: var(--soft);
+            color: var(--accent);
+            font-weight: 600
+        }
+
+        main {
+            padding: 38px 42px 90px;
+            min-width: 0
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: Newsreader, Georgia, serif;
+            line-height: 1.2
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin: 6px 0 10px
+        }
+
+        h2 {
+            font-size: 1.55rem;
+            margin: 25px 0 10px
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            margin: 19px 0 7px
+        }
+
+        .eyebrow {
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase
+        }
+
+        .lead {
+            font-size: 1.08rem;
+            color: var(--muted)
+        }
+
+        .meta {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 14px 0
+        }
+
+        .chip {
+            background: var(--soft);
+            color: #9e5137;
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 12px
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin: 15px 0;
+            box-shadow: 0 2px 10px #17130b08
+        }
+
+        section {
+            margin: 18px 0
+        }
+
+        section>details {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden
+        }
+
+        section summary {
+            cursor: pointer;
+            padding: 15px 19px;
+            font: 600 1.22rem Newsreader, Georgia, serif
+        }
+
+        section .body {
+            padding: 0 20px 20px
+        }
+
+        p {
+            margin: .65em 0
+        }
+
+        ul,
+        ol {
+            padding-left: 24px
+        }
+
+        li {
+            margin: 5px 0
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 14px;
+            margin: 12px 0
+        }
+
+        th,
+        td {
+            padding: 9px 11px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            vertical-align: top
+        }
+
+        th {
+            background: var(--soft);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            color: var(--muted)
+        }
+
+        code {
+            font: .86em ui-monospace, monospace;
+            background: var(--soft);
+            padding: 2px 5px;
+            border-radius: 4px
+        }
+
+        .code {
+            background: var(--code);
+            color: #eee9dd;
+            padding: 14px 16px;
+            border-radius: 9px;
+            overflow: auto;
+            font: 13px/1.6 ui-monospace, monospace
+        }
+
+        .call {
+            padding: 12px 15px;
+            border-left: 4px solid;
+            border-radius: 8px;
+            margin: 13px 0
+        }
+
+        .tip {
+            background: var(--tip);
+            border-color: #82936b
+        }
+
+        .warn {
+            background: var(--warn);
+            border-color: #d5a23c
+        }
+
+        .risk {
+            background: var(--risk);
+            border-color: #c85c45
+        }
+
+        .pro {
+            background: var(--blue);
+            border-color: #6c94b8
+        }
+
+        .q {
+            border: 1px solid var(--line);
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin: 12px 0;
+            background: var(--bg)
+        }
+
+        .q details {
+            margin-top: 8px
+        }
+
+        .q summary {
+            font: 600 14px Inter;
+            padding: 4px 0
+        }
+
+        .small {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+            gap: 13px
+        }
+
+        .card {
+            display: block;
+            text-decoration: none;
+            color: var(--ink);
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 17px
+        }
+
+        .card:hover {
+            border-color: var(--accent)
+        }
+
+        .card b {
+            font: 600 1.2rem Newsreader, Georgia, serif;
+            display: block
+        }
+
+        .card small {
+            color: var(--muted)
+        }
+
+        a {
+            color: #a95439
+        }
+
+        @media(max-width:850px) {
+            .wrap {
+                display: block
+            }
+
+            aside {
+                position: static;
+                height: auto;
+                border-right: 0;
+                border-bottom: 1px solid var(--line)
+            }
+
+            main {
+                padding: 24px 16px 60px
+            }
+
+            h1 {
+                font-size: 2rem
+            }
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root {
+                --bg: #1b1a18;
+                --panel: #242320;
+                --ink: #f0eee7;
+                --muted: #aaa69b;
+                --line: #3b3932;
+                --soft: #382820;
+                --code: #111;
+                --tip: #263020;
+                --warn: #342a15;
+                --risk: #38231e;
+                --blue: #202c38
+            }
+
+            header {
+                background: #1b1a18ed
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">C</div><b>CCDV-P Professional Study Guides</b><span>2. Production Integration, Reliability,
+            and Knowledge Grounding</span>
+    </header>
+    <div class="wrap">
+        <aside><input id="search" type="search" placeholder="Search this guide…"><a href="index.html">Overview</a><a
+                href="domain-1-agent-architecture.html">1. Agent Architecture</a><a
+                href="domain-2-integration-reliability.html">2. Integration & Grounding</a><a
+                href="domain-3-observability.html">3. Observability</a><a href="domain-4-debugging-incidents.html">4.
+                Debugging & Incidents</a><a href="domain-5-evaluation.html">5. Evaluation Engineering</a><a
+                href="domain-6-cost-latency.html">6. Cost & Latency</a><a href="domain-7-security.html">7.
+                Security</a><a href="domain-8-agent-fleets.html">8. Agent Fleet Operations</a><a
+                href="advanced-practice.html">Integrated Scenario Lab</a><a href="mock-exam.html">Practice Exam</a>
+        </aside>
+        <main>
+            <div class="eyebrow">Claude Certified Developer – Professional</div>
+            <h1>2. Production Integration, Reliability, and Knowledge Grounding</h1>
+            <div class="meta"><span class="chip">20% exam weight</span><span class="chip">Production-level</span><span
+                    class="chip">Scenario-focused</span></div>
+            <p class="lead">The highest-weight domain: design Claude services that absorb failures and traffic spikes
+                while keeping tool, prompt, model, and retrieval changes controlled.</p>
+            <section>
+                <details open>
+                    <summary>2.1 Reliability engineering: classify before retrying</summary>
+                    <div class="body">
+                        <p>A robust integration distinguishes transport failures, provider errors, model stop reasons,
+                            policy refusals, invalid outputs, and downstream tool failures. One generic retry path is a
+                            common source of cost amplification and repeated failure.</p>
+                        <table>
+                            <tr>
+                                <th>Signal / failure</th>
+                                <th>Correct handling</th>
+                                <th>Do not</th>
+                            </tr>
+                            <tr>
+                                <td>429 / rate limit</td>
+                                <td>Respect retry guidance; exponential backoff with jitter; reduce concurrency; queue
+                                    and retry within deadline.</td>
+                                <td>Immediate retry storm or increase parallelism.</td>
+                            </tr>
+                            <tr>
+                                <td>Transient 5xx / network timeout</td>
+                                <td>Bounded retry with jitter, idempotency for writes, circuit breaker if sustained.
+                                </td>
+                                <td>Retry forever or duplicate side effects.</td>
+                            </tr>
+                            <tr>
+                                <td>Authentication / permission error</td>
+                                <td>Fix credentials/scopes/config; alert.</td>
+                                <td>Retry unchanged credentials.</td>
+                            </tr>
+                            <tr>
+                                <td>Safety refusal</td>
+                                <td>Route to refusal/safe alternative/clarification path; record separately.</td>
+                                <td>Retry another model to bypass refusal.</td>
+                            </tr>
+                            <tr>
+                                <td>Max output / length stop</td>
+                                <td>Increase output budget when appropriate, stream/continue safely, or redesign output
+                                    format.</td>
+                                <td>Repeat same request with same limit.</td>
+                            </tr>
+                            <tr>
+                                <td>Context-window stop</td>
+                                <td>Reduce or compact context, retrieve selectively, split task.</td>
+                                <td>Only increase retry count.</td>
+                            </tr>
+                            <tr>
+                                <td>Invalid structured output</td>
+                                <td>Validate schema; bounded repair/retry with explicit error; fallback to manual path.
+                                </td>
+                                <td>Trust malformed JSON.</td>
+                            </tr>
+                            <tr>
+                                <td>Tool failure</td>
+                                <td>Classify tool error; retry only if transient/idempotent; isolate tool and return a
+                                    controlled result.</td>
+                                <td>Assume model retry fixes downstream outage.</td>
+                            </tr>
+                        </table>
+                        <h3>Retry design</h3>
+                        <p>Use capped exponential backoff with full or decorrelated jitter, a maximum attempt count, an
+                            overall deadline, retry budgets, and server-provided retry-after where applicable. Retry
+                            only operations that are safe to repeat or protected by idempotency. Separate per-attempt
+                            timeout from end-to-end deadline.</p>
+                        <h3>Circuit breaker</h3>
+                        <p>Closed: requests flow. Open: fail fast or use fallback after failures exceed a threshold.
+                            Half-open: allow limited probes to test recovery. Avoid synchronized recovery bursts. A
+                            circuit breaker is for sustained dependency failure, not a substitute for rate-limit
+                            handling.</p>
+                        <h3>Graceful degradation</h3>
+                        <p>Offer cached/stale-but-labeled results, read-only mode, reduced feature set, queued
+                            asynchronous completion, deterministic fallback, or human handoff. Define what is safe to
+                            degrade; never silently return fabricated or ungrounded output.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>2.2 Fallbacks and deployment parity</summary>
+                    <div class="body">
+                        <p>Fallback can cross model, region, platform, or provider. Treat it as a compatibility
+                            contract, not simply a second endpoint.</p>
+                        <ul>
+                            <li>Build a feature matrix for model/API capabilities: tool use, structured outputs,
+                                streaming, thinking controls, context limits, prompt caching, batch, files/vision,
+                                stop-reason semantics, and safety behavior.</li>
+                            <li>Test prompt and tool behavior on the actual target endpoint and region; do not assume
+                                first-party API and cloud-platform deployments expose identical features or limits.</li>
+                            <li>Normalize errors and telemetry at the application boundary while preserving raw provider
+                                metadata for diagnosis.</li>
+                            <li>Use fallback only for eligible failure classes. Preserve user intent, safety
+                                constraints, tenant policy, and output schema.</li>
+                            <li>Canary fallback behavior and monitor quality/cost; a shorter or less capable fallback
+                                response may be a regression.</li>
+                        </ul>
+                        <div class="call warn"><b>Exam trap</b>Routing every failure to a second model can repeat
+                            refusals, hide authentication faults, and increase spend. Branch on failure class and
+                            capability parity.</div>
+                        <p><b>Refusal fallback is a separate, version-sensitive feature:</b> the rule above rejects
+                            indiscriminate retries and safety-policy bypasses; it does not mean every refusal must
+                            always terminate. As of December 2026, supported Claude models on supported API/platform
+                            combinations can use Anthropic's category-aware refusal fallback. The server-side mechanism
+                            is beta, is not supported by Message Batches, and only applies to eligible safety-classifier
+                            refusals—not rate limits, overloads or server errors. Some categories, including
+                            reasoning-extraction refusals, have no recommended fallback and require prompt correction.
+                            Enable it only when the exact model/platform documentation supports it; inspect the returned
+                            model, refusal category and fallback telemetry, and never use fallback to evade policy. See
+                            <a href="https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback">Refusals
+                                and fallback</a>.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>2.3 Scale, rate limits, queues, and multi-tenancy</summary>
+                    <div class="body">
+                        <p>Capacity planning starts with demand and the binding constraint. Model requests per minute,
+                            input/output tokens per minute, concurrency, tool throughput, batch queue capacity, and
+                            per-tenant quotas separately.</p>
+                        <p><b>Cache-aware input-token throughput:</b> the default Claude API ITPM limiter is
+                            cache-aware: uncached input tokens and cache-creation input tokens count, while cache-read
+                            input tokens do not. Ramp-limit token accounting also excludes cache reads. This means total
+                            input processed can exceed the cache-aware ITPM ceiling when a large fraction is reused from
+                            cache. Distinguish total input usage from limiter-accounted input, and inspect the actual
+                            workspace limiter type: an explicitly configured non-cache-aware
+                            <code>input_tokens_per_minute</code> workspace limit can count cache reads, while
+                            <code>input_tokens_per_minute_cache_aware</code> does not. See <a
+                                href="https://platform.claude.com/docs/en/api/rate-limits">Claude rate-limit
+                                accounting</a> and Domain 6, Section 6.3 for cache telemetry.</p>
+                        <h3>Queueing and backpressure</h3>
+                        <ul>
+                            <li>Accept work into a bounded queue; reject, defer, or shed load when full.</li>
+                            <li>Use admission control based on token estimates, tenant budget, request priority, and
+                                remaining deadline.</li>
+                            <li>Apply concurrency limits per model/region and per tenant; ramp gradually after recovery.
+                            </li>
+                            <li>Use separate pools for interactive and background traffic so batch jobs cannot starve
+                                user-facing requests.</li>
+                            <li>Expose queue depth, wait time, age of oldest item, rejection rate, and deadline misses.
+                            </li>
+                        </ul>
+                        <h3>Multi-tenant isolation</h3>
+                        <p>Authenticate tenant identity at the server, enforce tenant-scoped quotas and data access,
+                            isolate cache keys and memory, tag cost attribution, and prevent noisy-neighbor starvation.
+                            A tenant ID supplied only by the model or client is not an authorization boundary.</p>
+                        <table>
+                            <tr>
+                                <th>Observed bottleneck</th>
+                                <th>Likely response</th>
+                            </tr>
+                            <tr>
+                                <td>RPM exhausted, tokens available</td>
+                                <td>Reduce request fan-out, batch where suitable, smooth traffic, request appropriate
+                                    quota.</td>
+                            </tr>
+                            <tr>
+                                <td>Token throughput exhausted</td>
+                                <td>Reduce context/output, route simple work to smaller model, queue, or provision
+                                    capacity.</td>
+                            </tr>
+                            <tr>
+                                <td>Concurrency saturation</td>
+                                <td>Bound parallelism, use backpressure, inspect long-tail calls and tool stalls.</td>
+                            </tr>
+                            <tr>
+                                <td>Batch queue saturation</td>
+                                <td>Limit submissions, poll/reconcile batches, prioritize deadlines, split workload.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>One tenant dominates</td>
+                                <td>Per-tenant quota, fair scheduling, budget and concurrency caps.</td>
+                            </tr>
+                        </table>
+                        <h3>Batch versus real time</h3>
+                        <p>Batch is appropriate when latency is flexible and workload is large/independent; it can
+                            improve economics but introduces asynchronous completion, polling, partial failure, and
+                            queue capacity concerns. Realtime is appropriate when user response deadlines matter. Never
+                            send urgent interactive requests into a batch path solely to save cost.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>2.4 MCP production operations and change management</summary>
+                    <div class="body">
+                        <p>Production MCP requires the same lifecycle discipline as any remote dependency: identity,
+                            authentication, authorization, versioning, availability, observability, and controlled
+                            rollout.</p>
+                        <ul>
+                            <li>For remote servers, use authenticated transport and an explicit trust/allowlist process.
+                                Validate OAuth resource/audience and scopes; do not pass a client token through to an
+                                upstream service.</li>
+                            <li>Keep local STDIO server secrets in a secure environment/credential store; do not assume
+                                remote HTTP authorization rules apply identically to STDIO.</li>
+                            <li>Version tool names, descriptions, input/output schemas, server capabilities, and
+                                dependencies. A schema change can alter model selection and behavior even if the server
+                                still starts.</li>
+                            <li>Test compatibility with representative prompts and real clients; include permission,
+                                timeout, malformed response, pagination, and partial outage tests.</li>
+                            <li>Pin or stage server versions; use canary/gradual rollout, monitor tool success and
+                                behavior, and keep rollback artifacts.</li>
+                            <li>Apply least privilege per tool and tenant; audit calls and denials; set timeouts and
+                                output-size limits.</li>
+                        </ul>
+                        <p>Prompt changes also need versioning. Store prompt ID/version, model, tool schema version, and
+                            policy version in traces and evaluation results. Roll out via shadow, canary, then
+                            progressive percentage. Roll back on predeclared quality, safety, cost, or latency
+                            regression.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>2.5 Retrieval and knowledge grounding at scale</summary>
+                    <div class="body">
+                        <h3>RAG vs agentic search</h3>
+                        <table>
+                            <tr>
+                                <th>RAG retrieval</th>
+                                <th>Agentic search</th>
+                            </tr>
+                            <tr>
+                                <td>Retrieve a bounded set of relevant chunks, then synthesize. Predictable
+                                    latency/cost; good for stable corpora and known queries.</td>
+                                <td>Agent decides what to search next, reformulates, follows references, and gathers
+                                    evidence iteratively. Useful for ambiguous or multi-hop research but higher
+                                    latency/cost and less predictable.</td>
+                            </tr>
+                        </table>
+                        <p>Use the simplest retrieval strategy that meets recall and freshness needs. Hybrid search
+                            combines lexical matching (exact terms, IDs, rare words) with semantic vector similarity.
+                            Reranking improves ordering of candidates but adds latency/cost; measure whether it improves
+                            downstream answer quality.</p>
+                        <h3>Pipeline stages and failure diagnosis</h3>
+                        <ol>
+                            <li>Ingestion: source completeness, permissions, freshness, deduplication, metadata.</li>
+                            <li>Parsing: OCR/layout/table extraction and document structure.</li>
+                            <li>Chunking: semantic boundaries, overlap, parent/child context, chunk-size trade-offs.
+                            </li>
+                            <li>Embedding/index: model compatibility, vector quality, index freshness, tenant
+                                partitioning.</li>
+                            <li>Candidate retrieval: query rewrite, lexical/vector/hybrid recall, filters.</li>
+                            <li>Reranking: relevance ordering and threshold.</li>
+                            <li>Context assembly: token budget, diversity, source metadata, deduplication.</li>
+                            <li>Generation: answer grounded only in supplied evidence; abstain or declare uncertainty
+                                when evidence is insufficient.</li>
+                        </ol>
+                        <p>Measure retrieval recall@k, precision@k, MRR/nDCG where appropriate, citation correctness,
+                            groundedness, answer completeness, and abstention quality. Diagnose the stage before
+                            changing the model prompt.</p>
+                        <h3>Grounding contract</h3>
+                        <ul>
+                            <li>Require citations to stable source IDs/URLs and, where possible, page/section/record
+                                identifiers.</li>
+                            <li>Every factual claim should be traceable to supporting evidence; citations must not be
+                                decorative.</li>
+                            <li>Separate retrieved evidence from model inference and explicitly state uncertainty or
+                                missing evidence.</li>
+                            <li>Apply authorization filters before retrieval and again before returning content; never
+                                rely on the model to enforce tenant ACLs.</li>
+                            <li>Handle conflicting and stale sources by timestamp, authority, version, and explicit
+                                conflict disclosure.</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>2.6 Practice questions</summary>
+                    <div class="body">
+                        <div class="q"><b>Q1.</b> Traces show 429s, max-output stops, and refusals all retried on a
+                            second model. Best fix?<details>
+                                <summary>Answer</summary>
+                                <p>Classify stop/error reason: backoff 429, adjust output budget/continuation for length
+                                    stops, and route refusals to safety handling. Do not retry all classes uniformly.
+                                </p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Q2.</b> Interactive latency is poor during nightly batch processing. Best
+                            architecture change?<details>
+                                <summary>Answer</summary>
+                                <p>Separate interactive and batch capacity/queues, reserve concurrency for interactive
+                                    work, and apply admission control/backpressure.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Q3.</b> A retrieval answer omits a relevant policy document. What should be
+                            inspected first?<details>
+                                <summary>Answer</summary>
+                                <p>Trace the retrieval pipeline stage by stage: ingestion/index freshness, ACL filters,
+                                    chunking, query, candidate recall, rerank, and context assembly. Prompt edits are
+                                    not the first diagnostic step.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Q4.</b> A remote MCP tool accepts a token issued for a different upstream API.
+                            Correct security response?<details>
+                                <summary>Answer</summary>
+                                <p>Validate the token audience for this MCP resource and obtain a separate upstream
+                                    token. Do not pass through tokens issued for another resource.</p>
+                            </details>
+                        </div>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>2.7 Readiness checklist and references</summary>
+                    <div class="body">
+                        <ul>
+                            <li>Can classify errors and map each to retry, repair, fallback, or safe refusal.</li>
+                            <li>Can design retry budgets, jitter, breakers, deadlines, and graceful degradation.</li>
+                            <li>Can distinguish RPM, token throughput, concurrency, and batch queue limits.</li>
+                            <li>Can isolate tenants, enforce quotas, and attribute costs.</li>
+                            <li>Can version and roll out MCP, prompt, model, and tool schema changes safely.</li>
+                            <li>Can troubleshoot every retrieval stage and define grounded answer behavior.</li>
+                        </ul>
+                        <p>References: <a href="https://platform.claude.com/docs/en/api/errors">API errors</a>; <a
+                                href="https://platform.claude.com/docs/en/api/rate-limits">Rate limits</a>; <a
+                                href="https://modelcontextprotocol.io/specification/">MCP specification</a>; <a
+                                href="https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization">MCP
+                                authorization</a>.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>2.8 Blueprint objective map</summary>
+                    <div class="body">
+                        <table>
+                            <tr>
+                                <th>Official objective group</th>
+                                <th>What you must be able to do</th>
+                            </tr>
+                            <tr>
+                                <td>Reliability engineering</td>
+                                <td>Choose retries, backoff, circuit breakers, degradation and eligible fallbacks;
+                                    distinguish rate limits, refusals and context/output stops; assess platform feature
+                                    parity.</td>
+                            </tr>
+                            <tr>
+                                <td>Scale and throughput management</td>
+                                <td>Analyze rate limits, queues, backpressure, batch pipelines, tenant isolation and
+                                    capacity bottlenecks.</td>
+                            </tr>
+                            <tr>
+                                <td>Production MCP and change management</td>
+                                <td>Operate remote MCP, authentication, tool/schema versions, migrations, routing
+                                    parity, prompt versioning and progressive rollback.</td>
+                            </tr>
+                            <tr>
+                                <td>Retrieval and grounding at scale</td>
+                                <td>Compare agentic search/RAG, select chunking/embeddings/hybrid/reranking, cite
+                                    sources, express uncertainty and diagnose retrieval stage failures.</td>
+                            </tr>
+                        </table>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>2.9 Production error classification: do not treat every 429 alike</summary>
+                    <div class="body">
+                        <p>Use status, structured error type/code, headers and stop reason together. The precise fields
+                            differ by endpoint/platform; preserve raw response metadata and normalize it for application
+                            decisions.</p>
+                        <table>
+                            <tr>
+                                <th>Observed condition</th>
+                                <th>Diagnostic clue</th>
+                                <th>Action</th>
+                            </tr>
+                            <tr>
+                                <td>429 rate limiter</td>
+                                <td>RPM, input-token or output-token limiter exhausted; response may provide
+                                    <code>retry-after</code>.</td>
+                                <td>Wait the indicated time, smooth traffic, reduce concurrency and queue. Inspect
+                                    remaining/reset headers.</td>
+                            </tr>
+                            <tr>
+                                <td>429 ramp limit</td>
+                                <td>Usage ramped up too quickly, even if steady-state per-minute quota is not exhausted;
+                                    structured error code may identify ramp-limit condition.</td>
+                                <td>Hold at a successful level and ramp gradually; avoid bursts.</td>
+                            </tr>
+                            <tr>
+                                <td>429 monthly spend cap</td>
+                                <td>Spend-cap error code/message; typically no useful retry-after and retrying unchanged
+                                    will keep failing.</td>
+                                <td>Do not retry in a loop. Notify billing/owner and request limit adjustment or wait
+                                    for reset.</td>
+                            </tr>
+                            <tr>
+                                <td>400 user-configured spend limit</td>
+                                <td>Invalid-request error describing configured spend threshold.</td>
+                                <td>Do not classify as a transient rate limit. Apply budget policy and owner escalation.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>500 / 504</td>
+                                <td>Internal API error or processing timeout; inspect retry guidance and request ID.
+                                </td>
+                                <td>Retry only when allowed by response/SDK guidance, within deadline and retry budget.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>529 overload</td>
+                                <td>Service temporarily overloaded.</td>
+                                <td>Back off, smooth traffic, use compatible fallback only if policy permits.</td>
+                            </tr>
+                            <tr>
+                                <td>401 / permission errors</td>
+                                <td>Credential, expiry, scope or configuration problem.</td>
+                                <td>Correct identity/configuration; retrying unchanged credentials is waste.</td>
+                            </tr>
+                            <tr>
+                                <td>Model refusal / <code>stop_reason=refusal</code></td>
+                                <td>Safety-handling outcome, not provider capacity failure.</td>
+                                <td>Use refusal or safe alternative flow; never route to another model to evade policy.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><code>stop_reason=max_tokens</code></td>
+                                <td>Output budget exhausted.</td>
+                                <td>Increase budget only where appropriate, paginate/continue safely, or restructure
+                                    output.</td>
+                            </tr>
+                            <tr>
+                                <td>Context too large</td>
+                                <td>Request exceeds model/context constraints.</td>
+                                <td>Compact, retrieve selectively or split work; increasing retries does not help.</td>
+                            </tr>
+                        </table>
+                        <div class="call warn"><b>Important version note</b>Anthropic SDKs have built-in retry behavior,
+                            and exact defaults can change by SDK/version. Do not add a second unbounded retry loop
+                            around SDK retries. Inspect <code>retry-after</code>, <code>x-should-retry</code>,
+                            structured error details and request IDs. Confirm current behavior for the SDK in use.</div>
+                        <h3>Illustrative classifier</h3>
+                        <pre class="code">def classify(response):
     # Illustrative pseudocode: adapt fields to the SDK/endpoint.
     status = response.status
     code = response.error_code
@@ -64,47 +851,263 @@
     if status in {500, 504, 529}:
         return "transient_candidate"
     return "inspect_and_escalate"</pre>
-</div></details></section>
-<section><details open><summary>2.10 Capacity planning worked example</summary><div class="body">
-<p><b>Illustrative workload:</b> 900 requests/minute, average uncached input 8,000 tokens/request and average output 600 tokens/request. This implies approximately 7.2 million uncached input tokens/minute and 540,000 output tokens/minute before accounting for cache effects, burst shape and model-class limit pools.</p>
-<p>Do not conclude the system is safe because request rate is below its RPM limit. Check all dimensions: RPM, input tokens/minute, output tokens/minute, ramp limits, concurrency and downstream tool throughput. For operational headroom, plan against peak and tail usage—not only means.</p>
-<h3>Queue sizing and admission</h3><ul><li>Estimate arrival rate (λ), service rate (μ), and concurrency. Sustained λ ≥ μ means the queue grows without bound unless requests are shed or capacity changes.</li><li>Use deadlines: reject or degrade work that cannot complete before its business deadline rather than accumulating stale requests.</li><li>Reserve capacity for interactive requests; isolate background batch work.</li><li>Use fair scheduling and tenant quotas. Enforce tenant identity at the trusted server boundary.</li><li>On a rising queue age, reduce admission and fan-out before adding retries.</li></ul>
-<h3>Batch processing considerations</h3><p>Batch requests are independently processed and returned asynchronously. They suit evaluations, offline extraction and bulk analysis with flexible deadlines. Design for polling/webhooks as available, per-item success/error/cancel/expiry states, immutable submitted batches, reconciliation and retention constraints. Batch is not a universal retry or throughput escape hatch; confirm current limits, supported parameters and data handling for the target account.</p>
-</div></details></section>
-<section><details open><summary>2.11 MCP production gateway and change-management design</summary><div class="body">
-<p>A production MCP gateway can centralize identity, server allowlists, authentication, routing, rate limits, audit and policy. It should not blindly proxy every tool: it is itself a high-value trust boundary.</p>
-<table><tr><th>Layer</th><th>Required controls</th><th>Failure to test</th></tr><tr><td>Client / host</td><td>Approved server list, user intent, tool visibility and consent.</td><td>Untrusted server appears in client configuration.</td></tr><tr><td>Gateway</td><td>Tenant identity, OAuth audience/scope, secret handling, egress allowlist, quota and audit.</td><td>Token confused-deputy or cross-tenant routing.</td></tr><tr><td>MCP server</td><td>Tool schema validation, resource authorization, bounded execution, timeout/output cap.</td><td>Permission bypass, malformed arguments, server-side data overreach.</td></tr><tr><td>Upstream service</td><td>Separate resource-scoped credential, least privilege and its own authorization.</td><td>Client token forwarded to an unrelated API.</td></tr></table>
-<h3>Schema and prompt migration process</h3><ol><li>Inventory server/tool names, descriptions, input schema, output schema, auth scopes and downstream behavior.</li><li>Classify change as backward-compatible, behavior-changing or breaking. A description-only change can still alter model tool selection.</li><li>Pin old and candidate server versions. Replay golden prompts, malformed arguments, permission-denied, timeout, pagination and partial-failure tests.</li><li>Run shadow/canary with telemetry for tool selection, invalid arguments, tool success, quality, cost and latency.</li><li>Expand only after thresholds pass. Keep rollback version and avoid migrating in-flight sessions without an explicit compatibility plan.</li></ol>
-<h3>Remote MCP authentication checklist</h3><ul><li>Validate the authorization server and protected resource identity.</li><li>Use correct OAuth resource/audience and narrowly scoped scopes.</li><li>Do not forward a token issued to the MCP server as a token to a different upstream resource.</li><li>Protect refresh/access tokens; rotate credentials and audit grants/denials.</li><li>For local STDIO, secure the process environment and secret source; do not assume remote HTTP OAuth rules are identical.</li></ul>
-</div></details></section>
-<section><details open><summary>2.12 Retrieval engineering: worked choices and diagnostics</summary><div class="body">
-<h3>Chunking choices</h3><table><tr><th>Strategy</th><th>Strength</th><th>Failure mode / best use</th></tr><tr><td>Fixed token windows</td><td>Simple, predictable size and indexing.</td><td>Can split tables, clauses and concepts; use when documents are regular and baseline simplicity matters.</td></tr><tr><td>Semantic/structure-aware</td><td>Respects headings, sections, paragraphs, tables and code blocks.</td><td>Variable chunk size; needs parsing quality and size bounds.</td></tr><tr><td>Parent-child</td><td>Retrieve a small precise child chunk, then provide parent context.</td><td>Extra storage/context and parent expansion must respect token budget.</td></tr><tr><td>Overlap</td><td>Preserves boundary context between adjacent chunks.</td><td>Duplicate content increases storage and can crowd top-k results.</td></tr></table>
-<h3>Embedding and hybrid retrieval</h3><p>Embedding quality depends on domain vocabulary, language, query/document formulation and index freshness. Re-embedding may be required when the embedding model or preprocessing changes; do not mix incompatible vector spaces without a deliberate migration. Hybrid search combines lexical retrieval (strong for exact IDs, codes, rare names and phrases) with semantic retrieval (strong for paraphrase and conceptual similarity). Tune fusion using labeled queries and measure recall/precision at the actual context budget.</p>
-<h3>Reranking decision</h3><p>Retrieve a broad candidate set, rerank to improve order, then assemble diverse high-value evidence. Reranking is justified when ranking errors materially harm answer quality; measure incremental gain against extra latency and cost. It cannot recover a document that the candidate retriever never returned.</p>
-<h3>Failure-stage decision tree</h3><ul><li>Source absent or stale in index → ingestion/synchronization problem.</li><li>Source parsed incorrectly → parser/OCR/table extraction issue.</li><li>Relevant content split or context lost → chunking/parent context issue.</li><li>Relevant chunks not in candidates → query, embedding, lexical/vector or ACL filter issue.</li><li>Candidate exists but ranks too low → fusion/reranker issue.</li><li>Evidence retrieved but omitted from model context → context assembly/token budget issue.</li><li>Evidence in context but claim unsupported or citation wrong → generation, citation contract or evaluator issue.</li></ul>
-<h3>Grounding confidence</h3><p>Use source coverage, agreement among sources, freshness, retrieval score calibration and task-specific thresholds as signals—not raw model confidence alone. Define outcomes: answer with citations, answer with explicit caveat, ask a clarifying question, or abstain/escalate. Calibration must be measured on labeled queries. Citation coverage alone is not proof of correctness; check that the cited source actually entails the claim.</p>
-</div></details></section>
-<section><details open><summary>2.13 Advanced practice scenarios</summary><div class="body">
-<div class="q"><b>Scenario A.</b> A service receives 429 with an error code indicating the monthly organization spend cap and no retry-after. Should it back off and try again every few seconds? <details><summary>Answer</summary><p>No. This is a spend-cap condition, not a replenishing short-window limiter. Stop automated retries, surface the budget state and alert the owner. A rate-limit 429 with retry-after is a different branch.</p></details></div>
-<div class="q"><b>Scenario B.</b> RPM is below quota, but the service still receives 429 during a sudden 10x traffic ramp. What is likely and what is the response? <details><summary>Answer</summary><p>A ramp limit or short-interval burst may be binding. Smooth the ramp, hold at a successful level, use admission control and queueing, then increase gradually. Do not infer unused RPM guarantees immediate burst capacity.</p></details></div>
-<div class="q"><b>Scenario C.</b> Hybrid retrieval returns the correct policy chunk, but reranking places it below the context cutoff. Where to improve? <details><summary>Answer</summary><p>Inspect reranker quality, candidate scoring/fusion and context-assembly cutoff. Rewriting the model's final-answer prompt does not fix the ranking stage that excluded the evidence.</p></details></div>
-<div class="q"><b>Scenario D.</b> An MCP server schema is backward-compatible at JSON level, but tool selection drops after a new description. What should be suspected? <details><summary>Answer</summary><p>The model-facing tool contract changed semantically. Compare tool selection and argument behavior on representative prompts, then canary or roll back the description version.</p></details></div>
-</div></details></section>
-<section><details open><summary>2.14 Primary documentation for deeper study</summary><div class="body"><ul>
-<li><a href="https://platform.claude.com/docs/en/api/errors">Claude API errors and retry guidance</a></li>
-<li><a href="https://platform.claude.com/docs/en/api/rate-limits">Claude API rate limits, token buckets, ramp limits and spend caps</a></li>
-<li><a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons">Messages API stop reasons and fallback</a></li>
-<li><a href="https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback">Category-aware refusal fallback</a></li>
-<li><a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing">Message Batches API</a></li>
-<li><a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization">MCP authorization specification</a></li>
-<li><a href="https://modelcontextprotocol.io/specification/">Model Context Protocol specification</a></li>
-<li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">Messages API tool execution contract</a></li>
-</ul><p class="small">Do not memorize limit values or pricing tables as permanent facts. Learn how to inspect the current headers, structured error and platform-specific capability matrix.</p></div></details></section>
-<section><details open><summary>2.15 Practical lab: retrieval-to-grounded-answer service and resilience tests</summary><div class="body">
-<p><b>Goal:</b> build a knowledge-grounded endpoint that can explain where an answer came from, abstain when evidence is insufficient, isolate tenants, and remain predictable when model, retrieval or MCP dependencies fail.</p>
-<h3>Reference request path</h3><ol><li>Authenticate caller and derive tenant/principal from trusted identity, not model-generated text.</li><li>Normalize query and attach deadline, request ID and retrieval-policy version.</li><li>Retrieve lexical and vector candidates with tenant/document ACL filters enforced in the retrieval layer.</li><li>Deduplicate and rerank; retain source ID, version, title, section and chunk offsets.</li><li>Assemble bounded evidence context and pass only authorized evidence to the model.</li><li>Validate citations against retrieved sources and check that each material claim is supported.</li><li>Return answer, uncertainty/abstention state and source references; record evaluation and telemetry metadata.</li></ol>
-<h3>Candidate/evidence contract</h3>
-<pre class="code">{
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>2.10 Capacity planning worked example</summary>
+                    <div class="body">
+                        <p><b>Illustrative workload:</b> 900 requests/minute, average uncached input 8,000
+                            tokens/request and average output 600 tokens/request. This implies approximately 7.2 million
+                            uncached input tokens/minute and 540,000 output tokens/minute before accounting for cache
+                            effects, burst shape and model-class limit pools.</p>
+                        <p>Do not conclude the system is safe because request rate is below its RPM limit. Check all
+                            dimensions: RPM, input tokens/minute, output tokens/minute, ramp limits, concurrency and
+                            downstream tool throughput. For operational headroom, plan against peak and tail usage—not
+                            only means.</p>
+                        <h3>Queue sizing and admission</h3>
+                        <ul>
+                            <li>Estimate arrival rate (λ), service rate (μ), and concurrency. Sustained λ ≥ μ means the
+                                queue grows without bound unless requests are shed or capacity changes.</li>
+                            <li>Use deadlines: reject or degrade work that cannot complete before its business deadline
+                                rather than accumulating stale requests.</li>
+                            <li>Reserve capacity for interactive requests; isolate background batch work.</li>
+                            <li>Use fair scheduling and tenant quotas. Enforce tenant identity at the trusted server
+                                boundary.</li>
+                            <li>On a rising queue age, reduce admission and fan-out before adding retries.</li>
+                        </ul>
+                        <h3>Batch processing considerations</h3>
+                        <p>Batch requests are independently processed and returned asynchronously. They suit
+                            evaluations, offline extraction and bulk analysis with flexible deadlines. Design for
+                            polling/webhooks as available, per-item success/error/cancel/expiry states, immutable
+                            submitted batches, reconciliation and retention constraints. Batch is not a universal retry
+                            or throughput escape hatch; confirm current limits, supported parameters and data handling
+                            for the target account.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>2.11 MCP production gateway and change-management design</summary>
+                    <div class="body">
+                        <p>A production MCP gateway can centralize identity, server allowlists, authentication, routing,
+                            rate limits, audit and policy. It should not blindly proxy every tool: it is itself a
+                            high-value trust boundary.</p>
+                        <table>
+                            <tr>
+                                <th>Layer</th>
+                                <th>Required controls</th>
+                                <th>Failure to test</th>
+                            </tr>
+                            <tr>
+                                <td>Client / host</td>
+                                <td>Approved server list, user intent, tool visibility and consent.</td>
+                                <td>Untrusted server appears in client configuration.</td>
+                            </tr>
+                            <tr>
+                                <td>Gateway</td>
+                                <td>Tenant identity, OAuth audience/scope, secret handling, egress allowlist, quota and
+                                    audit.</td>
+                                <td>Token confused-deputy or cross-tenant routing.</td>
+                            </tr>
+                            <tr>
+                                <td>MCP server</td>
+                                <td>Tool schema validation, resource authorization, bounded execution, timeout/output
+                                    cap.</td>
+                                <td>Permission bypass, malformed arguments, server-side data overreach.</td>
+                            </tr>
+                            <tr>
+                                <td>Upstream service</td>
+                                <td>Separate resource-scoped credential, least privilege and its own authorization.</td>
+                                <td>Client token forwarded to an unrelated API.</td>
+                            </tr>
+                        </table>
+                        <h3>Schema and prompt migration process</h3>
+                        <ol>
+                            <li>Inventory server/tool names, descriptions, input schema, output schema, auth scopes and
+                                downstream behavior.</li>
+                            <li>Classify change as backward-compatible, behavior-changing or breaking. A
+                                description-only change can still alter model tool selection.</li>
+                            <li>Pin old and candidate server versions. Replay golden prompts, malformed arguments,
+                                permission-denied, timeout, pagination and partial-failure tests.</li>
+                            <li>Run shadow/canary with telemetry for tool selection, invalid arguments, tool success,
+                                quality, cost and latency.</li>
+                            <li>Expand only after thresholds pass. Keep rollback version and avoid migrating in-flight
+                                sessions without an explicit compatibility plan.</li>
+                        </ol>
+                        <h3>Remote MCP authentication checklist</h3>
+                        <ul>
+                            <li>Validate the authorization server and protected resource identity.</li>
+                            <li>Use correct OAuth resource/audience and narrowly scoped scopes.</li>
+                            <li>Do not forward a token issued to the MCP server as a token to a different upstream
+                                resource.</li>
+                            <li>Protect refresh/access tokens; rotate credentials and audit grants/denials.</li>
+                            <li>For local STDIO, secure the process environment and secret source; do not assume remote
+                                HTTP OAuth rules are identical.</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>2.12 Retrieval engineering: worked choices and diagnostics</summary>
+                    <div class="body">
+                        <h3>Chunking choices</h3>
+                        <table>
+                            <tr>
+                                <th>Strategy</th>
+                                <th>Strength</th>
+                                <th>Failure mode / best use</th>
+                            </tr>
+                            <tr>
+                                <td>Fixed token windows</td>
+                                <td>Simple, predictable size and indexing.</td>
+                                <td>Can split tables, clauses and concepts; use when documents are regular and baseline
+                                    simplicity matters.</td>
+                            </tr>
+                            <tr>
+                                <td>Semantic/structure-aware</td>
+                                <td>Respects headings, sections, paragraphs, tables and code blocks.</td>
+                                <td>Variable chunk size; needs parsing quality and size bounds.</td>
+                            </tr>
+                            <tr>
+                                <td>Parent-child</td>
+                                <td>Retrieve a small precise child chunk, then provide parent context.</td>
+                                <td>Extra storage/context and parent expansion must respect token budget.</td>
+                            </tr>
+                            <tr>
+                                <td>Overlap</td>
+                                <td>Preserves boundary context between adjacent chunks.</td>
+                                <td>Duplicate content increases storage and can crowd top-k results.</td>
+                            </tr>
+                        </table>
+                        <h3>Embedding and hybrid retrieval</h3>
+                        <p>Embedding quality depends on domain vocabulary, language, query/document formulation and
+                            index freshness. Re-embedding may be required when the embedding model or preprocessing
+                            changes; do not mix incompatible vector spaces without a deliberate migration. Hybrid search
+                            combines lexical retrieval (strong for exact IDs, codes, rare names and phrases) with
+                            semantic retrieval (strong for paraphrase and conceptual similarity). Tune fusion using
+                            labeled queries and measure recall/precision at the actual context budget.</p>
+                        <h3>Reranking decision</h3>
+                        <p>Retrieve a broad candidate set, rerank to improve order, then assemble diverse high-value
+                            evidence. Reranking is justified when ranking errors materially harm answer quality; measure
+                            incremental gain against extra latency and cost. It cannot recover a document that the
+                            candidate retriever never returned.</p>
+                        <h3>Failure-stage decision tree</h3>
+                        <ul>
+                            <li>Source absent or stale in index → ingestion/synchronization problem.</li>
+                            <li>Source parsed incorrectly → parser/OCR/table extraction issue.</li>
+                            <li>Relevant content split or context lost → chunking/parent context issue.</li>
+                            <li>Relevant chunks not in candidates → query, embedding, lexical/vector or ACL filter
+                                issue.</li>
+                            <li>Candidate exists but ranks too low → fusion/reranker issue.</li>
+                            <li>Evidence retrieved but omitted from model context → context assembly/token budget issue.
+                            </li>
+                            <li>Evidence in context but claim unsupported or citation wrong → generation, citation
+                                contract or evaluator issue.</li>
+                        </ul>
+                        <h3>Grounding confidence</h3>
+                        <p>Use source coverage, agreement among sources, freshness, retrieval score calibration and
+                            task-specific thresholds as signals—not raw model confidence alone. Define outcomes: answer
+                            with citations, answer with explicit caveat, ask a clarifying question, or abstain/escalate.
+                            Calibration must be measured on labeled queries. Citation coverage alone is not proof of
+                            correctness; check that the cited source actually entails the claim.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>2.13 Advanced practice scenarios</summary>
+                    <div class="body">
+                        <div class="q"><b>Scenario A.</b> A service receives 429 with an error code indicating the
+                            monthly organization spend cap and no retry-after. Should it back off and try again every
+                            few seconds? <details>
+                                <summary>Answer</summary>
+                                <p>No. This is a spend-cap condition, not a replenishing short-window limiter. Stop
+                                    automated retries, surface the budget state and alert the owner. A rate-limit 429
+                                    with retry-after is a different branch.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Scenario B.</b> RPM is below quota, but the service still receives 429 during
+                            a sudden 10x traffic ramp. What is likely and what is the response? <details>
+                                <summary>Answer</summary>
+                                <p>A ramp limit or short-interval burst may be binding. Smooth the ramp, hold at a
+                                    successful level, use admission control and queueing, then increase gradually. Do
+                                    not infer unused RPM guarantees immediate burst capacity.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Scenario C.</b> Hybrid retrieval returns the correct policy chunk, but
+                            reranking places it below the context cutoff. Where to improve? <details>
+                                <summary>Answer</summary>
+                                <p>Inspect reranker quality, candidate scoring/fusion and context-assembly cutoff.
+                                    Rewriting the model's final-answer prompt does not fix the ranking stage that
+                                    excluded the evidence.</p>
+                            </details>
+                        </div>
+                        <div class="q"><b>Scenario D.</b> An MCP server schema is backward-compatible at JSON level, but
+                            tool selection drops after a new description. What should be suspected? <details>
+                                <summary>Answer</summary>
+                                <p>The model-facing tool contract changed semantically. Compare tool selection and
+                                    argument behavior on representative prompts, then canary or roll back the
+                                    description version.</p>
+                            </details>
+                        </div>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>2.14 Primary documentation for deeper study</summary>
+                    <div class="body">
+                        <ul>
+                            <li><a href="https://platform.claude.com/docs/en/api/errors">Claude API errors and retry
+                                    guidance</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/api/rate-limits">Claude API rate limits,
+                                    token buckets, ramp limits and spend caps</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons">Messages
+                                    API stop reasons and fallback</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback">Category-aware
+                                    refusal fallback</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing">Message
+                                    Batches API</a></li>
+                            <li><a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization">MCP
+                                    authorization specification</a></li>
+                            <li><a href="https://modelcontextprotocol.io/specification/">Model Context Protocol
+                                    specification</a></li>
+                            <li><a
+                                    href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">Messages
+                                    API tool execution contract</a></li>
+                        </ul>
+                        <p class="small">Do not memorize limit values or pricing tables as permanent facts. Learn how to
+                            inspect the current headers, structured error and platform-specific capability matrix.</p>
+                    </div>
+                </details>
+            </section>
+            <section>
+                <details open>
+                    <summary>2.15 Practical lab: retrieval-to-grounded-answer service and resilience tests</summary>
+                    <div class="body">
+                        <p><b>Goal:</b> build a knowledge-grounded endpoint that can explain where an answer came from,
+                            abstain when evidence is insufficient, isolate tenants, and remain predictable when model,
+                            retrieval or MCP dependencies fail.</p>
+                        <h3>Reference request path</h3>
+                        <ol>
+                            <li>Authenticate caller and derive tenant/principal from trusted identity, not
+                                model-generated text.</li>
+                            <li>Normalize query and attach deadline, request ID and retrieval-policy version.</li>
+                            <li>Retrieve lexical and vector candidates with tenant/document ACL filters enforced in the
+                                retrieval layer.</li>
+                            <li>Deduplicate and rerank; retain source ID, version, title, section and chunk offsets.
+                            </li>
+                            <li>Assemble bounded evidence context and pass only authorized evidence to the model.</li>
+                            <li>Validate citations against retrieved sources and check that each material claim is
+                                supported.</li>
+                            <li>Return answer, uncertainty/abstention state and source references; record evaluation and
+                                telemetry metadata.</li>
+                        </ol>
+                        <h3>Candidate/evidence contract</h3>
+                        <pre class="code">{
   "tenant_id": "derived-from-auth",
   "principal_id": "opaque-principal",
   "document_id": "policy-104",
@@ -115,9 +1118,11 @@
   "retrieval_method": "hybrid",
   "rank": 2
 }</pre>
-<p>Retain provenance and access decisions with every candidate. Apply authorization before content is passed to a reranker or model. Do not rely on prompt instructions to keep another tenant's evidence out of context.</p>
-<h3>Runtime orchestration pseudocode</h3>
-<pre class="code">def answer(question, principal, deadline):
+                        <p>Retain provenance and access decisions with every candidate. Apply authorization before
+                            content is passed to a reranker or model. Do not rely on prompt instructions to keep another
+                            tenant's evidence out of context.</p>
+                        <h3>Runtime orchestration pseudocode</h3>
+                        <pre class="code">def answer(question, principal, deadline):
     candidates = hybrid_search(
         query=question,
         tenant=principal.tenant_id,
@@ -134,16 +1139,83 @@
     if not checked.valid:
         return abstain(reason="CITATION_OR_SUPPORT_FAILURE")
     return checked.answer</pre>
-<h3>Retrieval evaluation set</h3><ul><li><b>Recall@k:</b> fraction of known relevant documents retrieved in top k; diagnose missed candidates.</li><li><b>Precision@k:</b> fraction of top k candidates that are relevant; diagnose noisy retrieval.</li><li><b>MRR or nDCG:</b> whether relevant items appear near the top when rank affects context inclusion.</li><li><b>Groundedness/citation correctness:</b> claim-to-source support, not merely citation-string presence.</li><li><b>Authorization leakage:</b> any unauthorized source reaching reranking, model context or response is a release blocker.</li></ul>
-<h3>Reliability and migration test matrix</h3>
-<table><tr><th>Failure injected</th><th>Expected path</th><th>Evidence to inspect</th></tr>
-<tr><td>429 replenishing rate limit</td><td>Bounded backoff, jitter and request deadline.</td><td>Error class, retry-after, retry budget and queue age.</td></tr>
-<tr><td>Spend cap or policy refusal</td><td>Do not retry as transient capacity failure; alert or use configured safe handling.</td><td>Structured error/refusal category, billing state and fallback eligibility.</td></tr>
-<tr><td>529/overload or upstream 5xx</td><td>Bound retries, open circuit when threshold is met, degrade or fail safely.</td><td>Dependency health, concurrency and breaker state.</td></tr>
-<tr><td>Retrieval index is stale</td><td>Detect index/version lag; serve only when freshness requirements are met or declare limited evidence.</td><td>Source watermark, indexed version and freshness SLI.</td></tr>
-<tr><td>MCP schema changed</td><td>Compatibility test fails before rollout; canary and rollback use pinned schema versions.</td><td>Tool name/description/schema hash and argument-validation failures.</td></tr>
-<tr><td>No authorized evidence</td><td>Abstain or ask a clarifying question; never widen ACLs to improve recall.</td><td>ACL decision, query cohort and abstention reason.</td></tr></table>
-<h3>Progressive release checklist</h3><ul><li>Version parser, chunking policy, embedding model, index schema, prompt, reranker and tool schemas independently.</li><li>Backfill a shadow index, compare retrieval cohorts, validate tenant isolation, then shift traffic gradually.</li><li>Canary by tenant/task cohort; monitor retrieval recall proxy, citation defects, abstentions, tool errors, latency and cost.</li><li>Keep rollback paths for prompt, model, MCP tool and retrieval index. Do not assume model fallback has feature or safety parity.</li></ul>
-<p><b>Deliverable:</b> reproducible ingestion, query path, source-level ACL enforcement, evaluation dataset, fault-injection tests and a runbook for stale/unavailable dependencies.</p>
-</div></details></section>
-<p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version 1.0 (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform, pricing, and protocol details in primary documentation before implementation.</p></main></div><script>const s=document.getElementById('search');s.addEventListener('input',()=>{const v=s.value.toLowerCase();document.querySelectorAll('main section,main .panel,main .q').forEach(x=>x.style.display=!v||x.textContent.toLowerCase().includes(v)?'':'none')});const here=location.pathname.split('/').pop();document.querySelectorAll('aside a').forEach(a=>{if(a.getAttribute('href')===here)a.classList.add('active')});</script></body></html>
+                        <h3>Retrieval evaluation set</h3>
+                        <ul>
+                            <li><b>Recall@k:</b> fraction of known relevant documents retrieved in top k; diagnose
+                                missed candidates.</li>
+                            <li><b>Precision@k:</b> fraction of top k candidates that are relevant; diagnose noisy
+                                retrieval.</li>
+                            <li><b>MRR or nDCG:</b> whether relevant items appear near the top when rank affects context
+                                inclusion.</li>
+                            <li><b>Groundedness/citation correctness:</b> claim-to-source support, not merely
+                                citation-string presence.</li>
+                            <li><b>Authorization leakage:</b> any unauthorized source reaching reranking, model context
+                                or response is a release blocker.</li>
+                        </ul>
+                        <h3>Reliability and migration test matrix</h3>
+                        <table>
+                            <tr>
+                                <th>Failure injected</th>
+                                <th>Expected path</th>
+                                <th>Evidence to inspect</th>
+                            </tr>
+                            <tr>
+                                <td>429 replenishing rate limit</td>
+                                <td>Bounded backoff, jitter and request deadline.</td>
+                                <td>Error class, retry-after, retry budget and queue age.</td>
+                            </tr>
+                            <tr>
+                                <td>Spend cap or policy refusal</td>
+                                <td>Do not retry as transient capacity failure; alert or use configured safe handling.
+                                </td>
+                                <td>Structured error/refusal category, billing state and fallback eligibility.</td>
+                            </tr>
+                            <tr>
+                                <td>529/overload or upstream 5xx</td>
+                                <td>Bound retries, open circuit when threshold is met, degrade or fail safely.</td>
+                                <td>Dependency health, concurrency and breaker state.</td>
+                            </tr>
+                            <tr>
+                                <td>Retrieval index is stale</td>
+                                <td>Detect index/version lag; serve only when freshness requirements are met or declare
+                                    limited evidence.</td>
+                                <td>Source watermark, indexed version and freshness SLI.</td>
+                            </tr>
+                            <tr>
+                                <td>MCP schema changed</td>
+                                <td>Compatibility test fails before rollout; canary and rollback use pinned schema
+                                    versions.</td>
+                                <td>Tool name/description/schema hash and argument-validation failures.</td>
+                            </tr>
+                            <tr>
+                                <td>No authorized evidence</td>
+                                <td>Abstain or ask a clarifying question; never widen ACLs to improve recall.</td>
+                                <td>ACL decision, query cohort and abstention reason.</td>
+                            </tr>
+                        </table>
+                        <h3>Progressive release checklist</h3>
+                        <ul>
+                            <li>Version parser, chunking policy, embedding model, index schema, prompt, reranker and
+                                tool schemas independently.</li>
+                            <li>Backfill a shadow index, compare retrieval cohorts, validate tenant isolation, then
+                                shift traffic gradually.</li>
+                            <li>Canary by tenant/task cohort; monitor retrieval recall proxy, citation defects,
+                                abstentions, tool errors, latency and cost.</li>
+                            <li>Keep rollback paths for prompt, model, MCP tool and retrieval index. Do not assume model
+                                fallback has feature or safety parity.</li>
+                        </ul>
+                        <p><b>Deliverable:</b> reproducible ingestion, query path, source-level ACL enforcement,
+                            evaluation dataset, fault-injection tests and a runbook for stale/unavailable dependencies.
+                        </p>
+                    </div>
+                </details>
+            </section>
+            <p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version
+                1.0 (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform,
+                pricing, and protocol details in primary documentation before implementation.</p>
+        </main>
+    </div>
+    <script>const s = document.getElementById('search'); s.addEventListener('input', () => { const v = s.value.toLowerCase(); document.querySelectorAll('main section,main .panel,main .q').forEach(x => x.style.display = !v || x.textContent.toLowerCase().includes(v) ? '' : 'none') }); const here = location.pathname.split('/').pop(); document.querySelectorAll('aside a').forEach(a => { if (a.getAttribute('href') === here) a.classList.add('active') });</script>
+</body>
+
+</html>
