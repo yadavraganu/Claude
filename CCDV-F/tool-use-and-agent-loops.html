@@ -671,7 +671,7 @@
                         </ol>
                         <p>Repeating these steps is called the <strong>agent loop</strong>. The loop continues while Claude requests more client tools. When Claude finishes its answer, the response normally ends with <code>stop_reason: "end_turn"</code>.</p>
                         <p>There is also a second category: <strong>server tools</strong>. Anthropic runs these tools on its own infrastructure. You receive their results in the assistant response, so you do not run them or send a matching client-side <code>tool_result</code>. Server tools have a slightly different flow, which we will cover in the deep-dive section.</p>
-                        <p>One useful distinction: client tools can be <strong>user-defined</strong> (you write both the schema and the function) or <strong>Anthropic-schema tools</strong> (Anthropic provides the schema, but your application or runtime still handles execution). Server tools such as web search and web fetch are different because Anthropic runs them for you.</p>
+                        <p>One useful distinction: client tools can be <strong>user-defined</strong> (you write both the schema and the function) or <strong>Anthropic-schema tools</strong> (Anthropic provides the schema, but your application or runtime still handles execution). Examples include the Bash, text editor, computer-use, and memory tools. Server tools such as web search and web fetch are different because Anthropic runs them for you.</p>
                         <h3>When should you use a tool?</h3>
                         <p>Use a tool when Claude needs to interact with something outside the conversation: fetch live information, read from your database, call an internal API, write a file, or perform an action such as creating an order. A tool is usually unnecessary for a plain explanation, translation, or summary of information already in the prompt. Every tool call adds execution time and another step that your application must handle.</p>
                     </div>
@@ -753,40 +753,7 @@
                                 </tr>
                             </table>
                         </div>
-                        <h3>Important tool-definition options</h3>
-                        <p>These options configure the tool definition itself. Not every option is available for every tool type, so check the Tool reference before using one. They are also separate from <code>tool_choice</code>, which controls whether Claude should call a tool.</p>
-                        <div class="tw"><table>
-                            <tr><th>Option</th><th>Definition and when to use it</th></tr>
-                            <tr><td><code>strict</code></td><td>When <code>true</code>, guarantees that a generated tool call uses a valid tool name and that its <code>input</code> follows the supported subset of your JSON Schema. It does not make Claude call the tool, prove that the values are true, or authorize the action. Not supported on MCP, computer-use, or browser-use toolset entries.</td></tr>
-                            <tr><td><code>input_examples</code></td><td>Sample input objects that show Claude what a valid call looks like. Use them when a schema is nested or when the expected format is not obvious. Each example must match <code>input_schema</code>. Available on user-defined and Anthropic-schema client tools, not server tools or computer/browser toolsets.</td></tr>
-                            <tr><td><code>cache_control</code></td><td>Marks where prompt caching should begin or end for the tool-definition prefix. A common pattern is <code>{"type": "ephemeral"}</code> on the last tool definition you want included in the cached prefix.</td></tr>
-                            <tr><td><code>defer_loading</code></td><td>Keeps a tool out of the initial prompt. Claude can discover and load it later with the tool-search mechanism.</td></tr>
-                            <tr><td><code>allowed_callers</code></td><td>Controls where a tool call is allowed to originate: directly from Claude, from a supported code-execution environment, or both. This setting is central to programmatic tool calling.</td></tr>
-                            <tr><td><code>eager_input_streaming</code></td><td>For user-defined tools, lets your application receive tool input as it is generated instead of waiting for the complete input object. It changes input delivery, not execution or permissions.</td></tr>
-                        </table></div>
-                        <div class="call tip"><b>Do not confuse these controls</b><code>tool_choice</code> controls whether a tool call is requested; <code>strict</code> constrains the call's shape; <code>allowed_callers</code> controls who may invoke it; your application still controls execution and authorization.</div>
-                        <h3>Example: strict schema and input examples</h3>
-                        <div class="cb"><pre><code>tool = {
-    "name": "search_orders",
-    "description": "Find orders by customer identifier.",
-    "strict": True,
-    "input_examples": [{"customer_id": "C-1042"}],
-    "input_schema": {
-        "type": "object",
-        "properties": {
-            "customer_id": {"type": "string"}
-        },
-        "required": ["customer_id"],
-        "additionalProperties": False
-    }
-}</code></pre></div>
-                        <div class="call tip"><b>Choosing a tool mode</b><code>auto</code> lets Claude decide whether to call a tool or answer
-                            directly. <code>any</code> and named <code>tool</code> modes force a tool call and do not
-                            produce a normal explanatory sentence before the call. However, forced modes are not
-                            supported by every model: Claude Sonnet 5.5, for example, rejects <code>any</code> and
-                            <code>tool</code>. On that model, use <code>auto</code>, a clear instruction, and
-                            <code>strict: true</code> when you need schema-valid inputs.
-                        </div>
+                        <p>The table above covers the pieces you need to understand a basic tool round trip. Optional configuration settings such as strict schemas, deferred loading, and programmatic callers are introduced after the core loop, once the basic flow is clear.</p>
                     </div>
                 </details>
             </section>
@@ -924,6 +891,40 @@ print(agent("Where is order A-1042?"))</code></pre>
                 <details open>
                     <summary>5. Deep dive: execution, errors, and special cases</summary>
                     <div class="body">
+                        <h3>Important tool-definition options</h3>
+                        <p>These options configure the tool definition itself. Not every option is available for every tool type, so check the Tool reference before using one. They are also separate from <code>tool_choice</code>, which controls whether Claude should call a tool.</p>
+                        <div class="tw"><table>
+                            <tr><th>Option</th><th>Definition and when to use it</th></tr>
+                            <tr><td><code>strict</code></td><td>When <code>true</code>, guarantees that a generated tool call uses a valid tool name and that its <code>input</code> follows the supported subset of your JSON Schema. It does not make Claude call the tool, prove that the values are true, or authorize the action. Not supported on MCP, computer-use, or browser-use toolset entries.</td></tr>
+                            <tr><td><code>input_examples</code></td><td>Sample input objects that show Claude what a valid call looks like. Use them when a schema is nested or when the expected format is not obvious. Each example must match <code>input_schema</code>. Available on user-defined and Anthropic-schema client tools, not server tools or computer/browser toolsets.</td></tr>
+                            <tr><td><code>cache_control</code></td><td>Marks where prompt caching should begin or end for the tool-definition prefix. A common pattern is <code>{"type": "ephemeral"}</code> on the last tool definition you want included in the cached prefix.</td></tr>
+                            <tr><td><code>defer_loading</code></td><td>Keeps a tool out of the initial prompt. Claude can discover and load it later with the tool-search mechanism.</td></tr>
+                            <tr><td><code>allowed_callers</code></td><td>Controls where a tool call is allowed to originate: directly from Claude, from a supported code-execution environment, or both. This setting is central to programmatic tool calling.</td></tr>
+                            <tr><td><code>eager_input_streaming</code></td><td>For user-defined tools, lets your application receive tool input as it is generated instead of waiting for the complete input object. It changes input delivery, not execution or permissions.</td></tr>
+                        </table></div>
+                        <div class="call tip"><b>Do not confuse these controls</b><code>tool_choice</code> controls whether a tool call is requested; <code>strict</code> constrains the call's shape; <code>allowed_callers</code> controls who may invoke it; your application still controls execution and authorization.</div>
+                        <h3>Example: strict schema and input examples</h3>
+                        <div class="cb"><pre><code>tool = {
+    "name": "search_orders",
+    "description": "Find orders by customer identifier.",
+    "strict": True,
+    "input_examples": [{"customer_id": "C-1042"}],
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "customer_id": {"type": "string"}
+        },
+        "required": ["customer_id"],
+        "additionalProperties": False
+    }
+}</code></pre></div>
+                        <div class="call tip"><b>Choosing a tool mode</b><code>auto</code> lets Claude decide whether to call a tool or answer
+                            directly. <code>any</code> and named <code>tool</code> modes force a tool call and do not
+                            produce a normal explanatory sentence before the call. However, forced modes are not
+                            supported by every model: Claude Sonnet 5.5, for example, rejects <code>any</code> and
+                            <code>tool</code>. On that model, use <code>auto</code>, a clear instruction, and
+                            <code>strict: true</code> when you need schema-valid inputs.
+                        </div>
                         <h3>Parallel calls</h3>
                         <p>One response can contain several <code>tool_use</code> blocks. Return <em>all</em> their
                             results together in a single user message, each matching its <code>tool_use_id</code>.
@@ -1224,7 +1225,7 @@ while True:
             <section id="practice">
                 <details open>
                     <summary>10. Practice</summary>
-                    <div class="body wide"><span id="score">0 / 0</span>
+                    <div class="body wide"><span id="score">0 correct / 0 answered</span>
                         <p>Answer the twelve questions below. After each choice, read the explanation before moving on. The larger question
                             set is in the mock exam.</p>
                         <div id="quiz"></div>
@@ -1346,7 +1347,7 @@ while True:
         let sc = 0, ans = 0; const qz = $("#quiz");
         if (qz && typeof Q !== "undefined") Q.forEach((q, i) => {
             const d = document.createElement("div"); d.className = "q"; const h = document.createElement("strong"); h.textContent = "Q" + (i + 1) + ". " + q[0]; d.appendChild(h); const right = q[1][q[2]];
-            shuffle(q[1]).forEach(o => { const b = document.createElement("button"); b.className = "opt"; b.textContent = o; b.onclick = () => { if (d.classList.contains("done")) return; d.classList.add("done"); ans++; if (o === right) { sc++; b.classList.add("ok") } else { b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x => x.textContent === right).classList.add("ok") } $("#score").textContent = sc + " / " + ans }; d.appendChild(b) });
+            shuffle(q[1]).forEach(o => { const b = document.createElement("button"); b.className = "opt"; b.textContent = o; b.onclick = () => { if (d.classList.contains("done")) return; d.classList.add("done"); ans++; if (o === right) { sc++; b.classList.add("ok") } else { b.classList.add("bad");[...d.querySelectorAll(".opt")].find(x => x.textContent === right).classList.add("ok") } $("#score").textContent = sc + " correct / " + ans + " answered" }; d.appendChild(b) });
             const e = document.createElement("div"); e.className = "ex"; e.textContent = "Why: " + q[3]; d.appendChild(e); qz.appendChild(d)
         });
     </script>
