@@ -852,6 +852,7 @@
         <details open>
           <summary>4. Walk through an example</summary>
           <div class="body wide">
+                        <div class="call tip"><b>What this example is doing</b>This is the smallest complete Messages API request. Follow the code in order: create the client, send one user message, read the text block from the response, then inspect <code>stop_reason</code> and token usage. The response's <code>content</code> field is a list of blocks, not a single string.</div>
             <p>The minimal call. Note that <code>content</code> is a list, so you read the text block, not the response
               itself.</p>
             <div class="cb">
