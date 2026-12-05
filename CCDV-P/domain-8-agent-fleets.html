@@ -81,4 +81,13 @@ claude -r "release-investigation" "Continue the verification"</pre>
   --output-format json</pre>
 <p>Validate the exact command flags and output schema against the installed CLI version. Store raw output as an artifact, parse JSON with schema validation, preserve exit status and request/session identifiers, and fail the pipeline closed if output is malformed or required verification is missing. Never let a natural-language “approved” string authorize deployment.</p>
 </div></details></section>
+<section><details open><summary>8.16 Primary documentation for deeper study</summary><div class="body"><ul>
+<li><a href="https://code.claude.com/docs/en/cli-reference">Claude Code CLI reference</a></li>
+<li><a href="https://code.claude.com/docs/en/hooks">Claude Code hooks reference</a></li>
+<li><a href="https://code.claude.com/docs/en/skills">Claude Code Skills</a></li>
+<li><a href="https://code.claude.com/docs/en/settings">Claude Code settings and precedence</a></li>
+<li><a href="https://code.claude.com/docs/en/plugins">Claude Code plugins</a></li>
+<li><a href="https://code.claude.com/docs/en/agent-sdk/overview">Claude Agent SDK overview</a></li>
+<li><a href="https://platform.claude.com/docs/en/managed-agents/overview">Claude Managed Agents</a></li>
+</ul><p class="small">Claude Code CLI commands, hook events and settings evolve. Confirm CLI version and current reference when implementing automation.</p></div></details></section>
 <p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version 1.0 (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform, pricing, and protocol details in primary documentation before implementation.</p></main></div><script>const s=document.getElementById('search');s.addEventListener('input',()=>{const v=s.value.toLowerCase();document.querySelectorAll('main section,main .panel,main .q').forEach(x=>x.style.display=!v||x.textContent.toLowerCase().includes(v)?'':'none')});const here=location.pathname.split('/').pop();document.querySelectorAll('aside a').forEach(a=>{if(a.getAttribute('href')===here)a.classList.add('active')});</script></body></html>
