@@ -1068,6 +1068,51 @@ if r.stop_reason == "end_turn":
   },
 }]</code></pre>
             </div>
+            <p><strong>Complete strict-tool request.</strong> Here, <code>strict</code> belongs inside the
+              individual tool object, alongside <code>name</code>, <code>description</code>, and
+              <code>input_schema</code>. It does not belong at the request root. By contrast,
+              <code>tool_choice</code> is a top-level sibling of <code>tools</code>.</p>
+            <div class="cb"><pre><code>{
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 512,
+  "tools": [
+    {
+      "name": "search_flights",
+      "description": "Search flights by destination and date.",
+      "strict": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "destination": {"type": "string"},
+          "date": {"type": "string", "format": "date"}
+        },
+        "required": ["destination", "date"],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "tool_choice": {
+    "type": "auto"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": "Find flights to Singapore on 2027-01-15."
+    }
+  ]
+}</code></pre></div>
+            <p>When the tool is called, the generated arguments are inside a <code>tool_use</code> content block.
+              Strict mode guarantees that the input follows the supported schema; your application still executes
+              the function and applies its own permission checks.</p>
+            <div class="cb"><pre><code>{
+  "type": "tool_use",
+  "id": "toolu_01FLIGHTEXAMPLE",
+  "name": "search_flights",
+  "input": {
+    "destination": "Singapore",
+    "date": "2027-01-15"
+  }
+}</code></pre></div>
             <h3>Pattern C: injection-resistant prompt</h3>
             <p>Put rules in <code>system</code>, wrap untrusted text in tags, and state that tagged content is data.
               This lowers the risk but is not a guarantee: pair it with output validation and least-privilege tools.</p>
