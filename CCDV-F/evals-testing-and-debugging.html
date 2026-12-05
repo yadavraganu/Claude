@@ -795,6 +795,20 @@ if __name__ == "__main__":
 calibrate(pairs)
 -> {"agree": 0.9, "kappa": 0.78, "precision": 0.92, "recall": 0.88}</code></pre>
                         </div>
+                        <p><strong>Structured summary you might store from a run.</strong> This is an application-level
+                            report, not a Messages API response. It records how many attempts passed and whether the
+                            threshold was met:</p>
+                        <div class="cb"><pre><code>{
+  "eval_name": "support-ticket-classifier",
+  "cases": 30,
+  "runs_per_case": 3,
+  "total_runs": 90,
+  "passed": 87,
+  "failed": 3,
+  "pass_rate": 0.9667,
+  "threshold": 0.95,
+  "passed_threshold": true
+}</code></pre></div>
                     </div>
                 </details>
             </section>
