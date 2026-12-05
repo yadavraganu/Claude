@@ -769,8 +769,22 @@
           <summary>4. Walk through an example: shared configuration</summary>
           <div class="body wide">
                         <div class="call tip"><b>What this example is doing</b>This example separates three jobs: shared project settings, a skill that describes a repeatable workflow, and a read-only subagent. Notice how team policy, reusable instructions, and task isolation use different files.</div>
-            <p>A committed project <code>settings.json</code>: pre-approved safe commands, denied secrets, a hook that
-              enforces linting.</p>
+            <p><strong>Where these files live.</strong> The shared settings file is
+              <code>.claude/settings.json</code> at the repository root. Skills and subagents each live in their own
+              files; they are not nested inside the settings JSON.</p>
+            <div class="cb"><pre><code>repository/
+├── .claude/
+│   ├── settings.json
+│   ├── skills/
+│   │   └── release-notes/
+│   │       └── SKILL.md
+│   └── agents/
+│       └── reviewer.md
+└── .github/
+    └── workflows/
+        └── review.yml</code></pre></div>
+            <p>A committed project <code>.claude/settings.json</code>: pre-approved safe commands, denied secrets, a
+              hook that enforces linting. The full JSON object starts at the file's root:</p>
             <div class="cb">
               <pre><code>{
   "permissions": {
@@ -786,7 +800,9 @@
   }
 }</code></pre>
             </div>
-            <p>A skill: the description tells Claude when to load it.</p>
+            <p><strong>Skill file structure.</strong> The opening <code>---</code> lines delimit YAML
+              frontmatter. The fields before the closing delimiter are metadata; the numbered instructions after it
+              are the skill body. This file is Markdown with YAML frontmatter, not JSON.</p>            <p>A skill: the description tells Claude when to load it.</p>
             <div class="cb">
               <pre><code>---
 name: release-notes
