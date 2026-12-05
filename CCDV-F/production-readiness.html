@@ -642,9 +642,8 @@
             <div class="eyebrow">Guide 7 · Claude Certified Developer – Foundations</div>
             <h1>Production Readiness</h1>
             <div class="chips"><span>D2 · D4 · D7</span></div>
-            <p>Rate limits, error handling, evals, safety and observability: everything that separates a demo from a
-                system you can leave running. The exam rewards candidates who classify failures correctly, because the
-                right response to a 429, a 529 and a spend-cap error are three different actions.</p>
+            <p>A demo can work when everything goes right. A production system must also handle timeouts, rate limits, unexpected outputs, unsafe requests, and changing prompts. This guide walks through the controls that make a Claude application reliable, measurable, secure, and observable.</p>
+            <div class="call tip"><b>How to work through this guide</b>Read the sections in order. First understand the idea and the mental model; then learn the building blocks and walk through the example. The deeper section explains advanced behavior after the basic flow is clear. Finish with the patterns, common mistakes, production checklist, and practice questions. You do not need to memorize every field on your first read.</div>
             <div class="call warn"><b>Verify before you rely on it</b>Error semantics below were checked against current
                 documentation and Anthropic’s SDK behavior (two automatic retries by default, with backoff, honoring
                 <code>retry-after</code>). Rate-limit header names, tier numbers and data-retention options change:
@@ -653,7 +652,7 @@
 
             <section id="overview">
                 <details open>
-                    <summary>1. Overview</summary>
+                    <summary>1. Start with the idea</summary>
                     <div class="body">
                         <p>Production work on the Messages API comes down to five questions. What happens when the call
                             fails? What happens when you are throttled? How do you know a change made things better? How
@@ -665,7 +664,7 @@
 
             <section id="model">
                 <details open>
-                    <summary>2. Mental model</summary>
+                    <summary>2. Build the mental model</summary>
                     <div class="body wide">
                         <svg viewBox="0 0 760 160" role="img" aria-label="Failure triage" width="100%">
                             <rect x="10" y="10" width="170" height="44" rx="8" /><text x="22" y="37">Error
@@ -682,13 +681,14 @@
                             <text x="20" y="150">429: inspect error.details.error_code; follow x-should-retry and
                                 retry-after</text>
                         </svg>
+                    <div class="call tip"><b>Plain-language takeaway</b>Production readiness is not one feature. It is the combination of failure handling, rate limits, evaluation, safety controls, and observability. Each layer answers a different question: what can fail, how do we limit damage, and how will we know?</div>
                     </div>
                 </details>
             </section>
 
             <section id="anatomy">
                 <details open>
-                    <summary>3. Anatomy: errors and limits</summary>
+                    <summary>3. Understand the building blocks: errors and limits</summary>
                     <div class="body wide">
                         <div class="tw">
                             <table>
@@ -749,7 +749,7 @@
 
             <section id="usage">
                 <details open>
-                    <summary>4. Core usage: a classifying wrapper</summary>
+                    <summary>4. Walk through an example: a classifying wrapper</summary>
                     <div class="body wide">
                         <div class="cb">
 
@@ -809,7 +809,7 @@ client error 400 id=req_011CSHoEeqs5C35K2UUqR7Fy</code></pre>
 
             <section id="deep">
                 <details open>
-                    <summary>5. Deep dive</summary>
+                    <summary>5. Deeper concepts and edge cases</summary>
                     <div class="body">
                         <h3>Rate limits</h3>
                         <p>Limits are measured per organization and model class in requests per minute, input tokens per
@@ -851,7 +851,7 @@ client error 400 id=req_011CSHoEeqs5C35K2UUqR7Fy</code></pre>
 
             <section id="patterns">
                 <details open>
-                    <summary>6. Patterns</summary>
+                    <summary>6. Common patterns</summary>
                     <div class="body wide">
                         <h3>Pattern A: eval harness</h3>
                         <div class="cb">
@@ -883,7 +883,7 @@ assert score("v2") &gt;= score("v1"), "regression: do not ship v2"</code></pre>
 
             <section id="anti">
                 <details open>
-                    <summary>7. Anti-patterns</summary>
+                    <summary>7. Common mistakes</summary>
                     <div class="body">
                         <div class="tw">
                             <table>
@@ -947,7 +947,7 @@ assert score("v2") &gt;= score("v1"), "regression: do not ship v2"</code></pre>
 
             <section id="exam">
                 <details open>
-                    <summary>9. Exam focus</summary>
+                    <summary>9. What to remember for the exam</summary>
                     <div class="body">
                         <p>Know which errors are retryable and with what policy; that 529 is overload (not your limit);
                             that a 429 with <code>error.details.error_code = enforced_spend_limit_reached</code> is a
@@ -980,7 +980,7 @@ assert score("v2") &gt;= score("v1"), "regression: do not ship v2"</code></pre>
 
             <section id="cheat">
                 <details open>
-                    <summary>11. Cheat sheet</summary>
+                    <summary>11. Quick reference</summary>
                     <div class="body wide">
                         <div class="tw">
                             <table>
