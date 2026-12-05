@@ -823,6 +823,77 @@ handle({"invoice_id": "Acme Ltd"}, db)
                             supported (not resources or prompts), the server must be reachable over public HTTP (a local
                             stdio server cannot be connected directly), and your application handles the OAuth flow and
                             token refresh.</p>
+                        <p><strong>Complete Messages API request body.</strong> These two arrays are top-level siblings:
+                            <code>mcp_servers</code> defines the connection, while <code>tools</code> contains an
+                            <code>mcp_toolset</code> that references the server by name. The beta version is sent as an
+                            HTTP header, not inside this JSON body.</p>
+                        <div class="cb"><pre><code>{
+  "model": "claude-opus-5-5",
+  "max_tokens": 1000,
+  "mcp_servers": [
+    {
+      "type": "url",
+      "url": "https://orders.example.com/mcp",
+      "name": "orders",
+      "authorization_token": "YOUR_OAUTH_ACCESS_TOKEN"
+    }
+  ],
+  "tools": [
+    {
+      "type": "mcp_toolset",
+      "mcp_server_name": "orders"
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": "Where is order A-1042?"
+    }
+  ]
+}</code></pre></div>
+                        <p>For the connector version used by the example, send the beta header separately:</p>
+                        <div class="cb"><pre><code>anthropic-beta: mcp-client-2025-11-20</code></pre></div>
+                        <p><strong>Example response structure.</strong> The model's MCP tool request and the server's result
+                            appear as typed blocks in the assistant message's <code>content</code> array. The
+                            <code>mcp_tool_use</code> ID is matched by <code>tool_use_id</code> in the result block.</p>
+                        <div class="cb"><pre><code>{
+  "id": "msg_01MCPDEMO",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+    {
+      "type": "mcp_tool_use",
+      "id": "mcptoolu_01ORDERLOOKUP",
+      "name": "get_order_status",
+      "server_name": "orders",
+      "input": {
+        "order_id": "A-1042"
+      }
+    },
+    {
+      "type": "mcp_tool_result",
+      "tool_use_id": "mcptoolu_01ORDERLOOKUP",
+      "is_error": false,
+      "content": [
+        {
+          "type": "text",
+          "text": "Order A-1042 has shipped."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "Order A-1042 has shipped."
+    }
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 220,
+    "output_tokens": 35
+  }
+}</code></pre></div>
                         <div class="call pro"><b>Pro level</b>Treat the descriptions and results of third-party MCP
                             tools as untrusted input. An unvetted server can carry instructions in a tool description or
                             result. Allowlist only the tools you need.</div>
