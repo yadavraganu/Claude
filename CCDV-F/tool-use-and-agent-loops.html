@@ -641,31 +641,37 @@
             <div class="eyebrow">Guide 4 · Claude Certified Developer – Foundations</div>
             <h1>Tool Use and Agent Loops</h1>
             <div class="chips"><span>D1 · D2 · D8</span></div>
-            <p>How Claude calls functions, how you hand results back, and how a loop of those exchanges becomes an
-                agent. This is the most heavily tested topic in practice, because every mistake in it is a protocol
-                mistake.</p>
-            <div class="call warn"><b>Verify before you rely on it</b>Behavior below was checked against Anthropic’s
-                tool-use and server-tools documentation. Versioned tool type strings (for example
-                <code>web_search_20250305</code>, <code>web_fetch_20250910</code>) change over time: copy the current
-                ones from the Tool reference.
+            <p>This guide teaches you how Claude uses tools and how your application turns a tool request into a completed task.
+                By the end, you should be able to answer three questions: <strong>Who chooses the tool?</strong>
+                <strong>Who runs it?</strong> <strong>How does the result get back to Claude?</strong>
+                We will follow one simple tool call first, then build up to a repeating agent loop and the production
+                details that make it reliable.</p>
+            <div class="call warn"><b>Keep tool versions current</b>Anthropic versions its built-in tools. For example,
+                the current Tool reference lists <code>web_search_20260318</code> and
+                <code>web_fetch_20260318</code>, alongside earlier versions that may still be supported.
+                The right version depends on the capability and model you use. Check the live
+                <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference" target="_blank" rel="noopener">Tool reference</a>
+                before copying a server-tool type string.
             </div>
 
             <section id="overview">
                 <details open>
                     <summary>1. Overview</summary>
                     <div class="body">
-                        <p>Claude never executes your code. With tools, it <em>asks</em> for a call by emitting a
-                            <code>tool_use</code> block with a name and JSON input, then stops with
-                            <code>stop_reason: "tool_use"</code>. Your application runs the function and sends back a
-                            <code>tool_result</code> block in the next user message. Claude then continues, possibly
-                            asking for more tools. Repeating this until Claude stops with <code>end_turn</code> is the
-                            agent loop.
-                        </p>
-                        <p>There are two kinds of tools. <strong>Client tools</strong> are yours: you define the schema
-                            and run the code. <strong>Server tools</strong> such as web search and web fetch run on
-                            Anthropic’s infrastructure, so you receive the result without sending a
-                            <code>tool_result</code>.
-                        </p>
+                        <p>Think of a tool as a function your application makes available to Claude. For example, your application might
+                            provide a function named <code>get_order_status</code>. Claude can decide when that function
+                            is useful and what information to pass to it, but Claude does not run your function itself.
+                            Your application does that work.</p>
+                        <p>For a <strong>client tool</strong>, the conversation follows this sequence:</p>
+                        <ol>
+                            <li>Your application sends Claude the user's message and a description of the available tools.</li>
+                            <li>Claude decides a tool is useful and returns a <code>tool_use</code> block containing the tool name, a unique ID, and its input.</li>
+                            <li>The response ends with <code>stop_reason: "tool_use"</code>. This means Claude is waiting for your application to run the tool.</li>
+                            <li>Your application runs the function and sends its output back in a new <code>user</code> message, inside a <code>tool_result</code> block with the matching ID.</li>
+                            <li>Claude reads the result and either answers the user or asks for another tool.</li>
+                        </ol>
+                        <p>Repeating these steps is called the <strong>agent loop</strong>. The loop continues while Claude requests more client tools. When Claude finishes its answer, the response normally ends with <code>stop_reason: "end_turn"</code>.</p>
+                        <p>There is also a second category: <strong>server tools</strong>. Anthropic runs these tools on its own infrastructure. You receive their results in the assistant response, so you do not run them or send a matching client-side <code>tool_result</code>. Server tools have a slightly different flow, which we will cover in the deep-dive section.</p>
                     </div>
                 </details>
             </section>
@@ -686,8 +692,10 @@
                             <path d="M180 45H300M470 45H590M670 70V145H470M385 120V70" />
                             <text x="20" y="150">stop when stop_reason</text><text x="20" y="170">is end_turn</text>
                         </svg>
-                        <p>Every pass appends two messages to history: the assistant’s <code>tool_use</code> turn and
-                            your <code>tool_result</code> turn. The loop state is just that list.</p>
+                        <p>For a <strong>client-tool</strong> call, read the diagram from left to right: send the request and tool definitions;
+                            Claude asks for a tool; your application runs it; then you send the result back. The next
+                            model request includes the growing conversation history. This two-message round trip
+                            describes client tools; server tools follow a different path.</p>
                     </div>
                 </details>
             </section>
@@ -742,15 +750,15 @@
                             </table>
                         </div>
                         <h3>Important tool-definition options</h3>
-                        <p>These options configure the tool definition itself; availability depends on the tool type. They are separate from <code>tool_choice</code>.</p>
+                        <p>These options configure the tool definition itself. Not every option is available for every tool type, so check the Tool reference before using one. They are also separate from <code>tool_choice</code>, which controls whether Claude should call a tool.</p>
                         <div class="tw"><table>
                             <tr><th>Option</th><th>Definition and when to use it</th></tr>
-                            <tr><td><code>strict</code></td><td>When <code>true</code>, constrains tool names and generated inputs to the supported JSON Schema. It does not force Claude to call the tool or execute it. Not supported on MCP, computer-use, or browser-use toolset entries.</td></tr>
-                            <tr><td><code>input_examples</code></td><td>An array of example input objects, each valid against <code>input_schema</code>. Useful for nested, optional, or format-sensitive arguments. Available on user-defined and Anthropic-schema client tools, not server tools or computer/browser toolsets.</td></tr>
-                            <tr><td><code>cache_control</code></td><td>Places a prompt-cache breakpoint on a tool definition. For example, <code>{"type": "ephemeral"}</code> on the last tool whose definitions you want cached.</td></tr>
-                            <tr><td><code>defer_loading</code></td><td>Excludes a tool from the initial prompt so it can be discovered and loaded on demand through tool search.</td></tr>
-                            <tr><td><code>allowed_callers</code></td><td>Controls who may call a tool: <code>direct</code> or a supported code-execution caller. Central to programmatic tool calling.</td></tr>
-                            <tr><td><code>eager_input_streaming</code></td><td>For user-defined tools, enables fine-grained streaming of tool input when supported. It changes input delivery, not execution or permissions.</td></tr>
+                            <tr><td><code>strict</code></td><td>When <code>true</code>, guarantees that a generated tool call uses a valid tool name and that its <code>input</code> follows the supported subset of your JSON Schema. It does not make Claude call the tool, prove that the values are true, or authorize the action. Not supported on MCP, computer-use, or browser-use toolset entries.</td></tr>
+                            <tr><td><code>input_examples</code></td><td>Sample input objects that show Claude what a valid call looks like. Use them when a schema is nested or when the expected format is not obvious. Each example must match <code>input_schema</code>. Available on user-defined and Anthropic-schema client tools, not server tools or computer/browser toolsets.</td></tr>
+                            <tr><td><code>cache_control</code></td><td>Marks where prompt caching should begin or end for the tool-definition prefix. A common pattern is <code>{"type": "ephemeral"}</code> on the last tool definition you want included in the cached prefix.</td></tr>
+                            <tr><td><code>defer_loading</code></td><td>Keeps a tool out of the initial prompt. Claude can discover and load it later with the tool-search mechanism.</td></tr>
+                            <tr><td><code>allowed_callers</code></td><td>Controls where a tool call is allowed to originate: directly from Claude, from a supported code-execution environment, or both. This setting is central to programmatic tool calling.</td></tr>
+                            <tr><td><code>eager_input_streaming</code></td><td>For user-defined tools, lets your application receive tool input as it is generated instead of waiting for the complete input object. It changes input delivery, not execution or permissions.</td></tr>
                         </table></div>
                         <div class="call tip"><b>Do not confuse these controls</b><code>tool_choice</code> controls whether a tool call is requested; <code>strict</code> constrains the call's shape; <code>allowed_callers</code> controls who may invoke it; your application still controls execution and authorization.</div>
                         <h3>Example: strict schema and input examples</h3>
@@ -768,9 +776,12 @@
         "additionalProperties": False
     }
 }</code></pre></div>
-                        <div class="call tip"><b>Tip</b>Forcing a tool with <code>any</code> or <code>tool</code>
-                            pre-fills the response, so Claude will not write reasoning text before the call. Use
-                            <code>auto</code> when you want it to explain first.
+                        <div class="call tip"><b>Choosing a tool mode</b><code>auto</code> lets Claude decide whether to call a tool or answer
+                            directly. <code>any</code> and named <code>tool</code> modes force a tool call and do not
+                            produce a normal explanatory sentence before the call. However, forced modes are not
+                            supported by every model: Claude Sonnet 5.5, for example, rejects <code>any</code> and
+                            <code>tool</code>. On that model, use <code>auto</code>, a clear instruction, and
+                            <code>strict: true</code> when you need schema-valid inputs.
                         </div>
                     </div>
                 </details>
@@ -780,6 +791,14 @@
                 <details open>
                     <summary>4. Core usage: the agent loop</summary>
                     <div class="body wide">
+                        <p>Now let's turn the five-step story into code. This example uses one custom client tool:
+                            <code>get_order_status</code>. Read the program in four parts:</p>
+                        <ol>
+                            <li><code>tools</code> tells Claude what the function does and what input it expects.</li>
+                            <li><code>run_tool</code> is your application's implementation. In a real system it would call a database, service, or API.</li>
+                            <li><code>messages</code> stores the conversation. After every model response, the assistant message is added to this history.</li>
+                            <li>When the response asks for a tool, the application runs it and adds a user message containing the result and the matching tool-call ID. The loop then calls Claude again.</li>
+                        </ol>
                         <div class="cb">
 
                             <pre data-l="py"><code>import anthropic, json
@@ -851,8 +870,14 @@ def agent(user_text, max_tool_rounds=8):
 print(agent("Where is order A-1042?"))</code></pre>
 
                         </div>
-                        <p><strong>Sample exchange.</strong> Three messages make one loop pass (ids illustrative).
-                            First, Claude’s response asks for the tool. Note <code>stop_reason: "tool_use"</code>.</p>
+                        <div class="call warn"><b>What this example covers</b>This is a deliberately small manual loop for
+                            user-defined client tools. It demonstrates the message protocol, not every production
+                            feature. Streaming, human approval, server tools, retries, and conversation compaction
+                            are discussed later or in the linked guides.</div>
+                        <p><strong>Sample exchange.</strong> Now trace the same flow in the messages themselves. The IDs
+                            below are illustrative. Claude's assistant response can contain both ordinary text and a
+                            <code>tool_use</code> block. Keep the complete assistant response in the conversation
+                            history; do not keep only the tool block.</p>
                         <div class="cb">
                             <pre><code>{
   "id": "msg_01Wf3k9",
@@ -871,7 +896,7 @@ print(agent("Where is order A-1042?"))</code></pre>
   "role": "user",
   "content": [
     {"type": "tool_result", "tool_use_id": "toolu_01D7FLrfh4GYq7yT1ULFeyMV",
-     "content": "{\"order_id\": \"A-1042\", \"status\": \"shipped\"}", "is_error": false}
+     "content": "{\"order_id\": \"A-1042\", \"status\": \"shipped\"}"}
   ]
 }</code></pre>
                         </div>
@@ -892,16 +917,20 @@ print(agent("Where is order A-1042?"))</code></pre>
 
             <section id="deep">
                 <details open>
-                    <summary>5. Deep dive</summary>
+                    <summary>5. Deep dive: execution, errors, and special cases</summary>
                     <div class="body">
                         <h3>Parallel calls</h3>
                         <p>One response can contain several <code>tool_use</code> blocks. Return <em>all</em> their
                             results together in a single user message, each matching its <code>tool_use_id</code>.
-                            Sending them in separate messages teaches the model to stop calling tools in parallel.</p>
-                        <p><strong>Important distinction:</strong> Claude proposes a batch of calls; your application chooses how to execute that batch. The API does not automatically run your client tools concurrently. You may run calls concurrently, sequentially, or use a mixture.</p>
+                            Send all matching results together in the next user message. This keeps the tool-call round trip complete and unambiguous.</p>
+                        <p><strong>Important distinction:</strong> Claude can request several tools in one assistant response, but that does not mean the API runs your client functions for you. Your application receives the requests and chooses the execution strategy. You can run independent calls at the same time, run dependent calls one after another, or combine both approaches.</p>
                         <div class="call tip"><b>Recommended decision rule</b>Run independent, read-only operations concurrently to reduce latency. Run operations sequentially when they have dependencies, shared mutable state, ordering requirements, or side effects that need coordination. Computer-use and browser-use batch member calls have stricter sequential execution rules: follow their tool-specific instructions and stop at the first failure.</div>
                         <h3>Controlling parallel tool calls</h3>
-                        <p>Parallel tool use is enabled by default. Set <code>disable_parallel_tool_use</code> inside the <code>tool_choice</code> object—not at the top level. Forced modes (<code>any</code> and named <code>tool</code>) are model-dependent; some newer models reject them. Check the current model compatibility documentation before relying on them.</p>
+                        <p>Claude may request multiple tools in one response by default. To limit a response to one tool call, set
+                            <code>disable_parallel_tool_use: true</code> inside the <code>tool_choice</code> object.
+                            Do not put it at the top level. Separately, the forced modes <code>any</code> and named
+                            <code>tool</code> are model-dependent; current models such as Claude Sonnet 5.5 reject
+                            them. Check the compatibility page for the model you actually send in your API request.</p>
                         <div class="tw"><table>
                             <tr><th>tool_choice</th><th>Without disable flag</th><th>With <code>disable_parallel_tool_use: true</code></th></tr>
                             <tr><td><code>auto</code></td><td>Claude may make multiple calls or no call.</td><td>At most one call in that response; Claude may still make no call.</td></tr>
@@ -980,19 +1009,36 @@ that depend on earlier results or mutate shared state.</code></pre></div>
                             and a useful message. Claude will often correct its input and retry. Do not crash the loop:
                             a failed tool is a normal event.</p>
                         <h3>Truncated tool calls</h3>
-                        <p>If <code>stop_reason</code> is <code>max_tokens</code> and the last block is an incomplete
-                            <code>tool_use</code>, discard it and retry with a larger <code>max_tokens</code>.
-                        </p>
+                        <p>If <code>stop_reason</code> is <code>max_tokens</code>, the response reached the output-token limit. Treat the
+                            response as incomplete. In particular, never execute a tool call whose input is incomplete
+                            or whose JSON cannot be parsed. Increase <code>max_tokens</code> or use the documented
+                            continuation approach; only dispatch a tool call after you have a complete, valid
+                            <code>tool_use</code> block.</p>
                         <h3>Server tools and <code>pause_turn</code></h3>
-                        <p>Server tools run in a server-side loop. A long turn can end with <code>pause_turn</code>:
-                            continue by sending the assistant content back as-is, with the <em>same tools</em> included,
-                            or you get a validation error. If one turn mixes a server tool and a client tool, it ends
-                            with <code>tool_use</code> (not <code>pause_turn</code>): run your client tools and send
-                            only their <code>tool_result</code> blocks.</p>
+                        <p>Server tools run inside an Anthropic-managed loop. If that work takes several steps, the response may end with
+                            <code>pause_turn</code>. This does <strong>not</strong> mean that you should run a client
+                            function. Instead, add the complete paused assistant response to the conversation
+                            unchanged, include the <strong>same tool definitions</strong> in the next API request, and
+                            let the server-side work continue. Keep every earlier paused response in the message
+                            history and cap the number of continuations. If the response includes a code-execution
+                            <code>container</code> ID, send that ID back too so the same container and its files are
+                            reused.</p>
+                        <p>A mixed turn needs special care. Claude can request a server tool and one of your client
+                            tools in the same response. In that case, the server tool may appear as
+                            <code>server_tool_use</code> without its result, while the client request appears as
+                            <code>tool_use</code>; the response ends with <code>stop_reason: "tool_use"</code>.
+                            Run the client tool, then send a user message containing <strong>only the matching client
+                            <code>tool_result</code> blocks</strong>. Do not add ordinary text to that message. The API
+                            can then complete the pending server tool. A server tool that already has a result block
+                            in the assistant response is already complete, so do not send it a second result.</p>
 
                         <h3>Preserving thinking blocks</h3>
-                        <p>When a response contains <code>thinking</code> or <code>redacted_thinking</code> blocks alongside a tool call, preserve and resend those blocks unchanged with the complete assistant content. Do not extract only the <code>tool_use</code> block or inspect opaque signature/data fields. This maintains a valid continuation of the same response.</p>
-                        <div class="call warn"><b>Thinking compatibility</b>Manual extended thinking (<code>thinking: {"type": "enabled"}</code>) supports <code>tool_choice: auto</code> or <code>none</code>; forced modes <code>any</code> and <code>tool</code> are incompatible. Adaptive thinking is different and can support forced tool use on compatible models. Model-specific restrictions still apply, so check the current compatibility table.</div>
+                        <p>When a response contains <code>thinking</code> or <code>redacted_thinking</code> blocks alongside a tool call, preserve and resend those blocks unchanged with the complete assistant content. Do not extract only the <code>tool_use</code> block, edit a thinking block, or inspect opaque signature/data fields. The safest rule is simple: append the assistant response exactly as returned, then add the required tool results in the next message.</p>
+                        <div class="call warn"><b>Thinking and tool choice are separate compatibility checks</b>Manual extended thinking can restrict which
+                            <code>tool_choice</code> modes are accepted. Adaptive thinking has different rules. In addition,
+                            some models reject forced tool use even without thinking enabled. Do not memorize one rule
+                            for every model: check both the thinking documentation and the model's tool-choice
+                            compatibility before combining these features.</div>
                         <h3>Stop reasons: do not treat every non-tool response as success</h3>
                         <div class="tw"><table>
                             <tr><th>stop_reason</th><th>Meaning</th><th>Application handling</th></tr>
@@ -1006,30 +1052,25 @@ that depend on earlier results or mutate shared state.</code></pre></div>
                         </table></div>
                         <p>The ordinary client-tool loop repeats while <code>stop_reason == "tool_use"</code>. Other stop reasons leave that loop, but they do not all mean a successful final answer. Handle each reason explicitly.</p>
                         <h3>SDK Tool Runner versus a manual loop</h3>
-                        <p>The Anthropic SDK Tool Runner manages repeated API calls, tool dispatch, and tool-result formatting for supported custom tools. It is the recommended starting point for most custom-tool agents. It yields each assistant message before executing tools, so you can inspect calls, gate side effects, modify results, or take over message history when needed. Use a manual loop when you need a fundamentally different scheduler or execution architecture. Tool Runner is beta; check language- and version-specific behavior and its documented handling of server-tool pauses.</p>
+                        <p>The Anthropic SDK Tool Runner can manage the repeated API calls, tool dispatch, conversation state, and tool-result formatting for supported custom tools. It is a convenient starting point when you want the SDK to handle the ordinary loop for you. You can still inspect each assistant message before the runner continues, and you can take control of message history or tool results when your workflow requires it. Choose a manual loop when you need custom approval gates, scheduling, logging, or execution rules. The Tool Runner is currently <strong>beta</strong>; check the support and behavior of the SDK language and version you use. Do not assume that a basic client-tool runner example automatically covers server-tool pauses.
                         <h3>Programmatic tool calling</h3>
-                        <p>Programmatic tool calling is different from ordinary parallel direct calls. It lets Claude call tools from code running in Anthropic's code-execution environment, so it can orchestrate multiple calls, loops, and conditional logic without a separate model turn for every intermediate operation. Tool definitions use <code>allowed_callers</code>; the response identifies the caller. This feature has compatibility constraints: for example, programmatic calling cannot be combined with <code>strict: true</code>, forced <code>tool_choice</code>, or <code>disable_parallel_tool_use: true</code>. Consult its dedicated documentation before using it.</p>
+                        <p>Programmatic tool calling is more than asking for several tools in one response. Claude writes code that runs in Anthropic's code-execution environment; that code can call your tools, repeat calls in a loop, make decisions from intermediate results, and filter the results before returning the final output. This can reduce separate model round trips and keep large intermediate results out of the model's context. To enable it, the tool definition uses <code>allowed_callers</code> with a supported code-execution tool version. The response identifies the caller, so your application knows the request came from the code-execution environment.</p>
+                        <p>There are important limits: tools using <code>strict: true</code> cannot be called programmatically; you cannot force a programmatic call with <code>tool_choice</code>; and <code>disable_parallel_tool_use: true</code> is not supported with this feature. MCP tools and the computer/browser toolsets also cannot be called programmatically. Read the dedicated documentation before designing a workflow around it.
                         <h3>Tool-result content types</h3>
                         <p>A <code>tool_result.content</code> value can be a string or an array of content blocks. Depending on the tool and supported content type, results can include text, images, documents, or search-result blocks. Computer/browser toolset results have narrower rules.</p>
                         <h3>Caching interaction</h3>
                         <p>Changing <code>tool_choice</code> invalidates cached message blocks, though cached tool
                             definitions and system prompt survive. Keep <code>tool_choice</code> stable across a session
                             where you can.</p>
-                        <h3>Thinking interaction</h3>
-                        <p>With extended thinking, only <code>auto</code> and <code>none</code> are supported for
-                            <code>tool_choice</code>: <code>any</code> and <code>tool</code> return an error.
-                        </p>
-                        <div class="call warn"><b>Model-specific compatibility</b>Forced tool use
-                            (<code>tool_choice: any</code> or a named tool) is not supported on Claude Sonnet 5.5,
-                            Claude Opus 5.5, Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1 and Claude Mythos
-                            5.1;
-                            these requests return HTTP 400. This is separate from <code>strict: true</code>, which
-                            validates
-                            arguments when a tool is called but does not force a call. On unsupported models, use
-                            <code>tool_choice: auto</code> with explicit selection guidance. For structured extraction
-                            that does not need an action, prefer JSON-schema output (Guide 3). Check the current model
-                            page before relying on a forced-tool pattern.
-                        </div>
+                        <div class="call warn"><b>Current model restriction</b>As of this guide's review on 5 December 2026,
+                            Claude Sonnet 5.5, Claude Opus 5.5, Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1,
+                            and Claude Mythos 5.1 reject forced tool use. Requests using
+                            <code>tool_choice: any</code> or a named <code>tool</code> return HTTP 400.
+                            <code>strict: true</code> is different: it validates the shape of a tool input if Claude
+                            chooses to call the tool; it does not force a call. On models that reject forced modes,
+                            use <code>auto</code> with clear instructions and strict schemas. If you need structured
+                            data rather than an action, use JSON-schema structured output (Guide 3). Recheck the live
+                            compatibility page when you upgrade models.</div>
                         <div class="call pro"><b>Pro level</b>Treat tool outputs as untrusted input. A fetched web page
                             or a database row can contain instructions aimed at the model. Validate arguments
                             server-side, run tools with least privilege, and require human approval for destructive
@@ -1150,12 +1191,14 @@ while True:
                 <details open>
                     <summary>9. Exam focus</summary>
                     <div class="body">
-                        <p>Know the protocol cold: who executes what, which stop reason means “run my tools”, where
-                            results go (a user message), and how ids pair. Know the four <code>tool_choice</code> modes
-                            and what each forces. Know that server tools need no <code>tool_result</code> and that
-                            <code>pause_turn</code> is continued by resending content with the same tools.
-                        <p>Also know the difference between <code>tool_choice</code> and <code>strict</code>; the purpose and availability of <code>input_examples</code>, <code>allowed_callers</code>, <code>defer_loading</code>, and <code>cache_control</code>; the effect of <code>disable_parallel_tool_use</code>; and when to execute a batch concurrently versus sequentially. Be able to explain partial failures, skipped calls, thinking-block preservation, Tool Runner, and programmatic tool calling.</p>
-                        </p>
+                        <p>Start with the basic protocol: Claude requests a client tool, your application executes it, and the result returns in a
+                            <code>user</code> message with the same tool-call ID. Know what each
+                            <code>stop_reason</code> tells your application to do.</p>
+                        <p>Then review the controls: the four <code>tool_choice</code> modes, how
+                            <code>disable_parallel_tool_use</code> works, and how <code>strict</code> differs from tool
+                            selection. Finally, understand the difference between client and server tools, parallel
+                            versus dependent calls, <code>pause_turn</code>, partial failures, thinking-block
+                            preservation, Tool Runner, and programmatic tool calling.</p>
                         <div class="call trap"><b>Exam trap</b>“Claude executes the tool.” It never does for client
                             tools: your code does. Claude only requests the call.</div>
                         <div class="call trap"><b>Exam trap</b>“<code>tool_choice: any</code> with extended thinking.”
@@ -1168,13 +1211,14 @@ while True:
                 <details open>
                     <summary>10. Practice</summary>
                     <div class="body wide"><span id="score">0 / 0</span>
-                        <p>Click an answer. Six questions here; the larger set is in the mock exam.</p>
+                        <p>Answer the twelve questions below. After each choice, read the explanation before moving on. The larger question
+                            set is in the mock exam.</p>
                         <div id="quiz"></div>
-                        <p><strong>Build exercises:</strong> (1) The loop above with two tools. (2) Add
-                            <code>is_error</code> handling and watch Claude self-correct. (3) Forced-tool extraction.
-                            (4) A web-search agent that handles <code>pause_turn</code>. (5) An approval gate for a
-                            destructive tool with a full audit log.
-                        </p>
+                        <p><strong>Build exercises:</strong> (1) Extend the loop with a second client tool. (2) Return an
+                            <code>is_error: true</code> result and observe how Claude responds. (3) Build a structured
+                            extraction example using structured outputs, or a forced tool call on a model that
+                            supports it. (4) Add a server web-search tool and handle <code>pause_turn</code>. (5) Add
+                            an approval gate and audit log before a destructive action.</p>
                     </div>
                 </details>
             </section>
@@ -1191,19 +1235,23 @@ while True:
                                 </tr>
                                 <tr>
                                     <td>Loop exit</td>
-                                    <td>stop_reason is not tool_use</td>
+                                    <td>Handle each stop reason explicitly; only end_turn is a normal completed answer</td>
                                 </tr>
                                 <tr>
                                     <td>Results</td>
-                                    <td>User message, tool_result first, id matches</td>
+                                    <td>Next user message; include every matching result and its ID</td>
                                 </tr>
                                 <tr>
                                     <td>tool_choice</td>
                                     <td>auto, any, tool (named), none</td>
                                 </tr>
                                 <tr>
+                                    <td>Strict</td>
+                                    <td>Validates tool-input shape; does not force a call or authorize it</td>
+                                </tr>
+                                <tr>
                                     <td>Parallel</td>
-                                    <td>All results in one message</td>
+                                    <td>Your application chooses execution; return all results together</td>
                                 </tr>
                                 <tr>
                                     <td>Errors</td>
@@ -1229,6 +1277,7 @@ while True:
                     <div class="body">
                         <ul>
                             <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">Anthropic platform docs: Tool use overview</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/build-a-tool-using-agent" target="_blank" rel="noopener">Step-by-step tutorial: Build a tool-using agent</a></li>
                             <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls" target="_blank" rel="noopener">Anthropic platform docs: Handle tool calls</a></li>
                             <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools" target="_blank" rel="noopener">Anthropic platform docs: Server tools</a></li>
                             <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use" target="_blank" rel="noopener">Anthropic platform docs: Strict tool use</a></li>
@@ -1236,7 +1285,7 @@ while True:
                             <li><a href="https://code.claude.com/docs/en/agent-sdk/overview" target="_blank" rel="noopener">Claude Agent SDK documentation</a></li>
                             <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use" target="_blank" rel="noopener">Parallel tool use</a></li>
                             <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools" target="_blank" rel="noopener">Define tools and tool-definition options</a></li>
-                            <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls" target="_blank" rel="noopener">Handle tool calls and results</a></li>
+                            
                             <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner" target="_blank" rel="noopener">SDK Tool Runner</a></li>
                             <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling" target="_blank" rel="noopener">Programmatic tool calling</a></li>
                             <li><a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons" target="_blank" rel="noopener">Handling stop reasons</a></li>
