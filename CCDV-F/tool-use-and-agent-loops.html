@@ -1046,6 +1046,32 @@ print(agent("Where is order A-1042?"))</code></pre>
                             Do not put it at the top level. Separately, the forced modes <code>any</code> and named
                             <code>tool</code> are model-dependent; current models such as Claude Sonnet 5.5 reject
                             them. Check the compatibility page for the model you actually send in your API request.</p>
+                        <p><strong>Exact JSON shapes for <code>tool_choice</code>.</strong> This setting is a
+                            top-level request field. Choose one of these objects; do not put it inside
+                            <code>tools</code>, inside <code>messages</code>, or inside an individual tool definition:</p>
+                        <div class="cb"><pre><code>{
+  "tool_choice": {"type": "auto"}
+}</code></pre></div>
+                        <div class="cb"><pre><code>{
+  "tool_choice": {"type": "any"}
+}</code></pre></div>
+                        <div class="cb"><pre><code>{
+  "tool_choice": {
+    "type": "tool",
+    "name": "get_order_status"
+  }
+}</code></pre></div>
+                        <div class="cb"><pre><code>{
+  "tool_choice": {"type": "none"}
+}</code></pre></div>
+                        <p>To limit parallel calls, add <code>disable_parallel_tool_use</code> inside that same
+                            <code>tool_choice</code> object:</p>
+                        <div class="cb"><pre><code>{
+  "tool_choice": {
+    "type": "auto",
+    "disable_parallel_tool_use": true
+  }
+}</code></pre></div>
                         <div class="tw"><table>
                             <tr><th>tool_choice</th><th>Without disable flag</th><th>With <code>disable_parallel_tool_use: true</code></th></tr>
                             <tr><td><code>auto</code></td><td>Claude may make multiple calls or no call.</td><td>At most one call in that response; Claude may still make no call.</td></tr>
