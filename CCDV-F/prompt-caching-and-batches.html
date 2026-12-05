@@ -802,6 +802,7 @@ write: 0 read: 18250 fresh: 38</code></pre>
                 <details open>
                     <summary>5. Deeper concepts and edge cases</summary>
                     <div class="body">
+                        <p><strong>How to read this section:</strong> The example in the previous section showed the normal path. The topics below explain what changes when you need a different option, face an edge case, or have to make a trade-off. Read each subsection as a separate decision; you do not need to memorize every advanced setting at once.</p>
                         <h3>Break-even</h3>
                         <p>A 5-minute write costs 1.25× and each read 0.1×. Two uses already beat no caching: 1.25 + 0.1
                             = 1.35 versus 2.0. A 1-hour write costs 2×, so it pays off when the gaps between requests
