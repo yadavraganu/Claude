@@ -792,6 +792,7 @@
                 <details open>
                     <summary>4. Walk through an example: adaptive thinking with effort</summary>
                     <div class="body wide">
+                        <div class="call tip"><b>What this example is doing</b>This example asks a model to design a retry policy using adaptive thinking and an effort level. Notice that <code>max_tokens</code> is a hard ceiling, while <code>effort</code> is guidance. Check the usage object because thinking tokens are included in output-token usage.</div>
                         <div class="cb">
 
                             <pre data-l="py"><code>import anthropic
