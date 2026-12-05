@@ -759,28 +759,69 @@ for b in r.content:
             print("  source page:", getattr(c, "start_page_number", None), "|", c.cited_text[:80])</code></pre>
 
             </div>
+            <p><strong>The same Messages API request as JSON.</strong> The <code>document</code> block is inside
+              <code>messages[0].content</code>. The uploaded file ID belongs inside
+              <code>source.file_id</code>, and <code>citations</code> belongs on the document block itself.</p>
+            <div class="cb"><pre><code>{
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 800,
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "document",
+          "source": {
+            "type": "file",
+            "file_id": "file_01EXAMPLE"
+          },
+          "title": "Leave policy",
+          "citations": {
+            "enabled": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "How many days of parental leave are allowed?"
+        }
+      ]
+    }
+  ]
+}</code></pre></div>
             <p>Expected: an answer in text blocks, each followed or accompanied by citation objects that include the
               quoted passage and a page number.</p>
             <p><strong>Sample response content</strong> (text, page and tokens illustrative). The answer arrives as a
               text block carrying structured citations.</p>
-            <div class="cb">
-              <pre><code>"content": [
-  {
-    "type": "text",
-    "text": "Parental leave is 16 weeks.",
-    "citations": [
-      {
-        "type": "page_location",
-        "cited_text": "Employees are entitled to 16 weeks of parental leave.",
-        "document_index": 0,
-        "document_title": "Leave policy",
-        "start_page_number": 3,
-        "end_page_number": 4
-      }
-    ]
+            <p>The citation is nested inside the text block in the response's <code>content</code> array. Here is
+              the same content with the surrounding Message fields included:</p>
+            <div class="cb"><pre><code>{
+  "id": "msg_01CITATIONEXAMPLE",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-sonnet-5-5",
+  "content": [
+    {
+      "type": "text",
+      "text": "Parental leave is 16 weeks.",
+      "citations": [
+        {
+          "type": "page_location",
+          "cited_text": "Employees are entitled to 16 weeks of parental leave.",
+          "document_index": 0,
+          "document_title": "Leave policy",
+          "start_page_number": 3,
+          "end_page_number": 4
+        }
+      ]
+    }
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 2400,
+    "output_tokens": 40
   }
-]</code></pre>
-            </div>
+}</code></pre></div>
           </div>
         </details>
       </section>
@@ -1007,7 +1048,31 @@ print(r.usage.output_tokens)   # includes thinking tokens</code></pre>
             </div>
             <h3>Pattern B: image extraction</h3>
             <p>Send the image first, ask for a fixed format, and use a schema (Guide 3) when the output is machine-read.
-            </p>
+              The <code>image</code> block belongs in the user message's <code>content</code> array. Its
+              <code>source</code> object describes where the image bytes come from.</p>
+            <div class="cb"><pre><code>{
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 600,
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "image",
+          "source": {
+            "type": "base64",
+            "media_type": "image/png",
+            "data": "BASE64_IMAGE_DATA"
+          }
+        },
+        {
+          "type": "text",
+          "text": "List every line item as JSON: name, quantity, and price."
+        }
+      ]
+    }
+  ]
+}</code></pre></div>
             <div class="cb">
               <pre><code>content = [
   {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": b64}},
