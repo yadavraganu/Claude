@@ -872,6 +872,21 @@ text = "".join(b.text for b in resp.content if b.type == "text")
 print(text)
 print(resp.stop_reason, resp.usage.input_tokens, resp.usage.output_tokens)</code></pre>
             </div>
+            <p><strong>The same request as raw JSON.</strong> This is the body sent to <code>POST /v1/messages</code>.
+              Notice the placement: <code>model</code>, <code>max_tokens</code>, <code>system</code>, and
+              <code>messages</code> are top-level fields. The system prompt is not a message with
+              <code>"role": "system"</code>.</p>
+            <div class="cb"><pre><code>{
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 512,
+  "system": "You are a concise senior data engineer.",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Explain idempotent loads in two sentences."
+    }
+  ]
+}</code></pre></div>
             <p><strong>Sample output of the script</strong> (wording and token counts vary by model and run):</p>
             <div class="cb">
               <pre><code>An idempotent load can be re-run with the same input and still leave the target in the same final state, with no duplicate rows or side effects. That makes retries and backfills safe.
