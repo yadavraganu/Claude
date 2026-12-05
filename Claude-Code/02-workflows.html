@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engineering workflows and prompting · Claude Code Handbook</title><meta name="description" content="The engineering skill is not writing elaborate prompts. It is expressing the desired outcome, repository context, boundaries and acceptance tests so the ag">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"></head><body>
+<header><a class="brandmark" href="index.html">C</a><a class="brand" href="index.html">Claude Code Handbook</a><span class="crumb">/ Chapter 02</span><span class="spacer"></span><button class="btn" id="theme-toggle" type="button">Theme</button></header>
+<div class="layout"><aside><input id="guide-search" type="search" placeholder="Search this page…" aria-label="Search this page"><h4>Handbook</h4><nav id="site-nav"></nav><h4>On this page</h4><nav id="toc"></nav><div class="side-note">A practical engineering handbook. Examples are teaching patterns: verify commands, settings and integrations against your installed Claude Code version before adopting them.</div></aside>
+<main><div class="eyebrow">Chapter 02 · Deep theory + practical engineering</div><h1>Engineering workflows and prompting</h1><div class="chips"><span>Task design</span><span>Plan mode</span><span>Implementation</span><span>Debugging</span></div><p class="lede">The engineering skill is not writing elaborate prompts. It is expressing the desired outcome, repository context, boundaries and acceptance tests so the agent can choose good actions and you can judge the result.</p>
+<section id="mental"><details open><summary>1. Prompts are task specifications, not magic phrases</summary><div class="body"><p>A useful engineering request reduces uncertainty across five dimensions: intended outcome, relevant context, scope, constraints and evidence of completion. If those are vague, Claude must infer them. The most expensive failures often come from a plausible inference that was never intended.</p><div class="table-wrap"><table><tr><th>Specification element</th><th>Question it answers</th><th>Weak example</th><th>Stronger example</th></tr><tr><td>Outcome</td><td>What should change?</td><td>Improve auth</td><td>Reject expired access tokens before loading a user profile</td></tr><tr><td>Context</td><td>Where does it belong?</td><td>Fix the API</td><td>Trace the route, token verifier and existing auth tests</td></tr><tr><td>Scope</td><td>What is in/out?</td><td>Clean things up</td><td>Change the verifier and tests; do not change token format</td></tr><tr><td>Constraints</td><td>What must remain true?</td><td>Keep it compatible</td><td>Preserve response schema and support current key rotation</td></tr><tr><td>Verification</td><td>How will we know?</td><td>Make sure it works</td><td>Add expired, valid, malformed and rotated-key tests; run targeted suite</td></tr></table></div><p>Good prompts are specific where specificity reduces risk, but they do not dictate every keystroke. Give the objective and boundaries, then let Claude inspect the repository and choose an implementation that fits the existing design.</p></div></details></section>
+<section id="framework"><details open><summary>2. A reusable engineering request template</summary><div class="body"><div class="codebox"><pre><code>OBJECTIVE
+[Observable outcome; describe behavior, not just a file edit.]
+
+CONTEXT
+[Relevant modules, current behavior, constraints already known.
+Ask Claude to inspect the repository rather than assume.]
+
+SCOPE
+In scope:
+- [specific behavior or module]
+Out of scope:
+- [explicitly protected behavior or systems]
+
+CONSTRAINTS
+- Preserve [API/schema/compatibility/security invariant].
+- Follow existing [architecture/testing/style] conventions.
+- Do not access or print credentials.
+- Do not deploy, push, or modify external systems.
+
+ACCEPTANCE CRITERIA
+1. [Expected behavior]
+2. [Expected edge case]
+3. [Regression behavior that must remain unchanged]
+
+VERIFICATION
+- Run [targeted tests].
+- Run [type/lint/build checks] if relevant.
+- Inspect git diff and report any unverified assumption.
+
+PROCESS
+Explore first. State a concise plan and risks.
+For high-impact changes, wait for approval before editing.
+Implement incrementally, verify, then summarize the evidence.</code></pre></div><p>Not every task needs all headings. A one-line request may be enough for a trivial formatting task. Use the complete structure when the task is ambiguous, cross-cutting, risky or likely to touch public contracts.</p></div></details></section>
+<section id="plan"><details open><summary>3. Plan mode and proportional planning</summary><div class="body"><p>Plan mode is a permission/workflow choice that allows repository exploration and proposal without editing source files. In the terminal UI, cycle permission modes with <code>Shift+Tab</code> and choose the plan mode available in your installed version. You can also explicitly ask for a plan in the prompt, but that wording is not itself a security boundary: select the actual mode when read-only behavior matters.</p><h3>What a useful plan contains</h3><ol><li>Observed current behavior and evidence.</li><li>Files and interfaces likely to change.</li><li>Proposed design and why it fits local conventions.</li><li>Compatibility, migration and security implications.</li><li>Tests that prove behavior and catch regressions.</li><li>Unknowns or decisions that require a human answer.</li></ol><p>Planning should reduce expensive rework. It becomes overhead when used for a typo or a self-contained low-risk change. A good engineer chooses the smallest process that controls the risk.</p><div class="call tip"><b>Practical control</b>For a multi-module change, ask Claude to inspect first, return a plan with files, test strategy and risks, then approve or correct the plan before implementation. For an obvious one-line change, ask for the change and a focused test directly.</div></div></details></section>
+<section id="decompose"><details open><summary>4. Decompose tasks by dependency and risk</summary><div class="body"><p>A large task should be split into chunks that have clear inputs, outputs and verification. Do not split only by arbitrary file count. Split along architectural boundaries and dependencies.</p><div class="table-wrap"><table><tr><th>Task shape</th><th>Better decomposition</th><th>Why</th></tr><tr><td>New API endpoint</td><td>Contract/design → handler and domain logic → tests → docs</td><td>Contract decisions constrain implementation and tests</td></tr><tr><td>Performance fix</td><td>Baseline measurement → profile → targeted change → compare</td><td>Without a baseline, optimization claims are guesses</td></tr><tr><td>Data migration</td><td>Inspect schema/data → reversible migration → compatibility path → validation</td><td>Migration safety depends on rollout order</td></tr><tr><td>Broad refactor</td><td>Characterization tests → one module at a time → regression suite</td><td>Preserves observable behavior while internals change</td></tr></table></div><p>Keep the main task coherent. Too many substeps can fragment context; too few make a task hard to review. A subtask is ready when a person can tell whether it succeeded without asking what “done” means.</p></div></details></section>
+<section id="bug"><details open><summary>5. Bug-fixing workflow: reproduce before changing</summary><div class="body"><p>Bug fixing is hypothesis testing. A symptom is not a root cause. Ask Claude to reproduce the failure and trace the code path before proposing a patch.</p><div class="codebox"><pre><code>Investigate this defect before changing code.
+
+Symptom:
+[Exact error, wrong output or reproduction steps]
+
+Expected:
+[Correct behavior]
+
+Actual:
+[Observed behavior]
+
+First:
+1. Find the relevant entry point and trace the data/control flow.
+2. Identify the smallest reproducible case.
+3. Run the relevant existing test or command.
+4. Explain the root cause and distinguish evidence from hypotheses.
+
+Then propose:
+- minimal code change
+- regression test
+- adjacent risks
+Do not broaden the scope into unrelated refactoring.</code></pre></div><p>After approval, implement the smallest corrective change. Run the new regression test first, then relevant adjacent tests, then broader checks. Inspect whether the test would fail against the old implementation; otherwise it may not protect the defect.</p></div></details></section>
+<section id="feature"><details open><summary>6. Feature and refactoring workflow</summary><div class="body"><h3>Feature implementation</h3><ol><li>Clarify the user-visible contract, edge cases and compatibility requirements.</li><li>Trace similar features and reuse local patterns.</li><li>Identify persistence, API, error handling, logging and authorization effects.</li><li>Implement in small coherent steps, with tests close to the behavior.</li><li>Run targeted and integration tests; inspect generated or migration files separately.</li></ol><h3>Refactoring</h3><p>Refactoring is a change in internal structure with intended behavior preservation. Ask for characterization tests when the behavior is poorly documented. Make one structural change at a time, compare outputs where possible and avoid combining cleanup with new functionality.</p><div class="call trap"><b>Common failure</b>“Refactor this module and improve it” can cause the agent to change behavior, names, contracts and design simultaneously. Separate behavior changes from structural changes and keep a clear diff boundary.</div></div></details></section>
+<section id="review"><details open><summary>7. Code review and change summaries</summary><div class="body"><p>Ask Claude to review a diff as a critic, not as the author defending its own implementation. A high-value review looks for correctness, security, compatibility, data loss, race conditions, missing tests and operational impact. It should cite exact files and lines and distinguish a confirmed defect from a risk to investigate.</p><div class="codebox"><pre><code>Review the current diff as an independent senior reviewer.
+
+Prioritize:
+1. Correctness and behavior regressions
+2. Security, authorization and data exposure
+3. Error handling, retries and idempotency
+4. Concurrency and resource lifecycle
+5. API/schema compatibility
+6. Missing or weak tests
+
+Do not rewrite code. Return only actionable findings with:
+severity, file/line, scenario, impact, and evidence.
+If there are no findings, state what you reviewed and
+which checks were not run.</code></pre></div><p>Review the actual diff yourself. A “no findings” response is not proof that the implementation is safe. For high-risk systems, involve a human reviewer who is not the author and has appropriate domain context.</p></div></details></section>
+<section id="quality"><details open><summary>8. Manage uncertainty explicitly</summary><div class="body"><p>Claude may produce confident language where the evidence is incomplete. Make uncertainty visible by asking it to classify statements:</p><ul><li><strong>Observed:</strong> directly supported by source, test output or command result.</li><li><strong>Inferred:</strong> likely based on code patterns but not directly tested.</li><li><strong>Assumed:</strong> supplied by the prompt or required to proceed.</li><li><strong>Unknown:</strong> cannot be established from available context.</li></ul><p>Use this distinction in architecture, migration and incident work. Ask Claude what would falsify its hypothesis and which test or observation would reduce the uncertainty most efficiently.</p></div></details></section>
+<section id="lab"><details open><summary>9. Lab: ship a change with a reviewable trail</summary><div class="body"><ol><li>Choose one small feature or bug in a practice repository.</li><li>Write an objective, scope, non-goals, acceptance criteria and verification plan.</li><li>Use Plan mode if changes cross modules or public interfaces.</li><li>Ask Claude to implement in small steps; pause when assumptions change.</li><li>Run tests and checks; ask for an independent diff review.</li><li>Inspect every changed file, then commit only the intended files.</li></ol><p><strong>Deliverable:</strong> the original task spec, approved plan, test output, final diff summary and a short note on one assumption Claude got wrong or could not prove.</p></div></details></section>
+<section id="quiz"><details open><summary>10. Knowledge check</summary><div class="body"><span class="score" id="quiz-score">0 / 0</span><div class="q" data-answer="2"><strong>Q1. Which prompt detail most improves a risky API change?</strong><button class="opt">Use more emphatic wording</button><button class="opt">Ask Claude to be very careful</button><button class="opt">State compatibility invariants and observable acceptance criteria</button><button class="opt">Ask it to modify every related file</button><div class="ex">Specific contracts and acceptance criteria reduce ambiguity and make verification possible.</div></div><div class="q" data-answer="1"><strong>Q2. What is the primary value of Plan mode?</strong><button class="opt">It guarantees the implementation will be correct</button><button class="opt">It lets Claude inspect and propose without editing source files</button><button class="opt">It automatically runs every test</button><button class="opt">It removes the need for permission rules</button><div class="ex">Plan mode is useful for read-only analysis and planning; it does not prove a plan is correct.</div></div><div class="q" data-answer="0"><strong>Q3. What should happen before patching a bug?</strong><button class="opt">Reproduce or inspect evidence and identify the root cause</button><button class="opt">Rewrite the module</button><button class="opt">Delete the failing test</button><button class="opt">Update all dependencies</button><div class="ex">Reproduction and root-cause analysis prevent speculative patches.</div></div></div></details></section>
+<section id="resources"><details open><summary>11. Official references</summary><div class="body"><ul><li><a href="https://code.claude.com/docs/en/common-workflows" target="_blank" rel="noopener">Common workflows</a></li><li><a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">Best practices</a></li><li><a href="https://code.claude.com/docs/en/how-claude-code-works" target="_blank" rel="noopener">How Claude Code works</a></li></ul></div></details></section>
+<footer>Claude Code Handbook · Learning material, not product documentation. Check the linked official documentation for current behavior.</footer></main></div><script src="app.js"></script></body></html>
