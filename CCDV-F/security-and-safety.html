@@ -764,6 +764,7 @@
                 <details open>
                     <summary>4. Walk through an example: a server-side proxy</summary>
                     <div class="body wide">
+                        <div class="call tip"><b>What this example is doing</b>The example keeps the API key on a trusted server instead of exposing it in a browser or mobile app. The server authenticates the user, applies a rate limit and input-size cap, and only then calls Claude. This is an application boundary: the client asks for a service, but the trusted server controls access to the API.</div>
                         <p>Browsers and mobile apps never hold the key. They call your server, which authenticates the
                             user, rate limits, caps input and calls Claude.</p>
                         <div class="cb">
