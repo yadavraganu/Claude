@@ -46,4 +46,10 @@ Next update: explicit time and owner</pre>
 <div class="q"><b>Scenario B.</b> A tool timeout occurs after the downstream transaction may have committed. Should the orchestration retry immediately? <details><summary>Answer</summary><p>Not until it reconciles the transaction using an idempotency key or authoritative status lookup. The outcome is ambiguous; blind retry risks duplicate side effects.</p></details></div>
 <div class="q"><b>Scenario C.</b> A single replay passes after an intermittent failure. Can the incident close? <details><summary>Answer</summary><p>No. Repeat across the affected cohort and relevant conditions, compare failure distributions, then verify the mitigation and monitoring. One successful replay does not disprove a nondeterministic defect.</p></details></div>
 </div></details></section>
+<section><details open><summary>4.12 Primary documentation for deeper study</summary><div class="body"><ul>
+<li><a href="https://platform.claude.com/docs/en/api/errors">Claude API errors, request IDs and retry behavior</a></li>
+<li><a href="https://code.claude.com/docs/en/hooks">Claude Code hooks and event lifecycle</a></li>
+<li><a href="https://platform.claude.com/docs/en/managed-agents/events-and-streaming">Managed Agents event stream and session state</a></li>
+<li><a href="https://opentelemetry.io/docs/">OpenTelemetry traces and context propagation</a></li>
+</ul></div></details></section>
 <p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version 1.0 (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform, pricing, and protocol details in primary documentation before implementation.</p></main></div><script>const s=document.getElementById('search');s.addEventListener('input',()=>{const v=s.value.toLowerCase();document.querySelectorAll('main section,main .panel,main .q').forEach(x=>x.style.display=!v||x.textContent.toLowerCase().includes(v)?'':'none')});const here=location.pathname.split('/').pop();document.querySelectorAll('aside a').forEach(a=>{if(a.getAttribute('href')===here)a.classList.add('active')});</script></body></html>
