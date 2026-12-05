@@ -641,9 +641,8 @@
             <div class="eyebrow">Guide 5 · Claude Certified Developer – Foundations</div>
             <h1>Prompt Caching and the Batch API</h1>
             <div class="chips"><span>D5</span></div>
-            <p>The two biggest cost levers on the platform, and they stack. Caching cuts the price of re-reading the
-                same prefix; batching cuts the price of work that can wait. Both appear on the exam as “choose the right
-                optimization” scenarios.</p>
+            <p>Prompt caching and the Message Batches API solve two different cost problems. Caching helps when you send the same prompt prefix repeatedly. Batches help when work does not need an immediate answer. This guide explains how each works, when it saves money, and when it is the wrong choice.</p>
+            <div class="call tip"><b>How to work through this guide</b>Read the sections in order. First understand the idea and the mental model; then learn the building blocks and walk through the example. The deeper section explains advanced behavior after the basic flow is clear. Finish with the patterns, common mistakes, production checklist, and practice questions. You do not need to memorize every field on your first read.</div>
             <div class="call warn"><b>Verify before you rely on it</b>Verified against the prompt caching and batch docs
                 (Dec 2026): writes cost 1.25× (5 minutes) or 2× (1 hour) of the base input price, and reads cost 0.1×,
                 or 0.05× on Opus 5.5 and Sonnet 5.5. Check the model’s row in the pricing table before quoting a figure.
@@ -651,7 +650,7 @@
 
             <section id="overview">
                 <details open>
-                    <summary>1. Overview</summary>
+                    <summary>1. Start with the idea</summary>
                     <div class="body">
                         <p><strong>Prompt caching</strong> lets the API resume from a stored prefix of your prompt
                             instead of re-processing it. If every request starts with the same 20,000-token system
@@ -667,7 +666,7 @@
 
             <section id="model">
                 <details open>
-                    <summary>2. Mental model</summary>
+                    <summary>2. Build the mental model</summary>
                     <div class="body wide">
                         <svg viewBox="0 0 760 150" role="img" aria-label="Cache prefix order" width="100%">
                             <rect x="10" y="20" width="150" height="50" rx="8" /><text x="24" y="50">tools</text>
@@ -683,13 +682,14 @@
                         </svg>
                         <p>The cache is keyed on an exact prefix. Static content must come first, volatile content last.
                             That one rule explains almost every caching bug.</p>
+                    <div class="call tip"><b>Plain-language takeaway</b>Caching reuses a matching prefix in later requests. Batching groups requests that can finish asynchronously. Use caching for repeated context in interactive work; use batches for large jobs that can wait. They can be combined, but they are not interchangeable.</div>
                     </div>
                 </details>
             </section>
 
             <section id="anatomy">
                 <details open>
-                    <summary>3. Anatomy: controls, counters and prices</summary>
+                    <summary>3. Understand the building blocks: controls, counters and prices</summary>
                     <div class="body wide">
                         <div class="tw">
                             <table>
@@ -749,7 +749,7 @@
 
             <section id="usage">
                 <details open>
-                    <summary>4. Core usage</summary>
+                    <summary>4. Walk through an example</summary>
                     <div class="body wide">
                         <p>A large reference document cached once, then queried repeatedly.</p>
                         <div class="cb">
@@ -799,7 +799,7 @@ write: 0 read: 18250 fresh: 38</code></pre>
 
             <section id="deep">
                 <details open>
-                    <summary>5. Deep dive</summary>
+                    <summary>5. Deeper concepts and edge cases</summary>
                     <div class="body">
                         <h3>Break-even</h3>
                         <p>A 5-minute write costs 1.25× and each read 0.1×. Two uses already beat no caching: 1.25 + 0.1
@@ -1002,7 +1002,7 @@ write: 0 read: 18250 fresh: 38</code></pre>
 
             <section id="patterns">
                 <details open>
-                    <summary>6. Patterns</summary>
+                    <summary>6. Common patterns</summary>
                     <div class="body wide">
                         <h3>Pattern A: multi-turn chat with automatic caching</h3>
                         <p>One top-level field, and history caches itself.</p>
@@ -1055,7 +1055,7 @@ for res in client.messages.batches.results(batch.id):
 
             <section id="anti">
                 <details open>
-                    <summary>7. Anti-patterns</summary>
+                    <summary>7. Common mistakes</summary>
                     <div class="body">
                         <div class="tw">
                             <table>
@@ -1116,7 +1116,7 @@ for res in client.messages.batches.results(batch.id):
 
             <section id="exam">
                 <details open>
-                    <summary>9. Exam focus</summary>
+                    <summary>9. What to remember for the exam</summary>
                     <div class="body">
                         <p>Typical scenarios:</p>
                         <div class="tw">
@@ -1168,7 +1168,7 @@ for res in client.messages.batches.results(batch.id):
 
             <section id="cheat">
                 <details open>
-                    <summary>11. Cheat sheet</summary>
+                    <summary>11. Quick reference</summary>
                     <div class="body wide">
                         <div class="tw">
                             <table>
