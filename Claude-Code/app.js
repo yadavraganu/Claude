@@ -23,20 +23,13 @@
     if(href===current) a.className="active";
     nav.appendChild(a);
   });
-  const toc=$("#toc");
   const sections=$$("main section");
-  if(toc) sections.forEach(s=>{
-    const a=document.createElement("a");a.href="#"+s.id;
-    const summary=$("summary",s);a.textContent=summary?summary.textContent:s.id;
-    toc.appendChild(a);
-  });
   const search=$("#guide-search");
   if(search) search.addEventListener("input",e=>{
     const term=e.target.value.toLowerCase();
-    sections.forEach((s,i)=>{
+    sections.forEach(s=>{
       const hit=!term||s.textContent.toLowerCase().includes(term);
       s.classList.toggle("hidden",!hit);
-      const link=toc?.children[i];if(link)link.classList.toggle("hidden",!hit);
     });
   });
   const theme=$("#theme-toggle");
