@@ -743,9 +743,10 @@
                                 </tr>
                                 <tr>
                                     <td>Server tool blocks</td>
-                                    <td><code>server_tool_use</code> followed by a result block (for example
-                                        <code>web_search_tool_result</code>), paired by <code>tool_use_id</code>.
-                                    </td>
+                                    <td>A <code>server_tool_use</code> block identifies an Anthropic-run operation.
+                                        Its result usually appears in the same response, paired by
+                                        <code>tool_use_id</code>. A result may be deferred when the server-side loop
+                                        pauses or when the same turn also requests a client tool.</td>
                                 </tr>
                             </table>
                         </div>
@@ -900,8 +901,9 @@ print(agent("Where is order A-1042?"))</code></pre>
   ]
 }</code></pre>
                         </div>
-                        <p>Claude then answers, and the loop ends because <code>stop_reason</code> is not
-                            <code>tool_use</code>:
+                        <p>Claude then answers. In this example, the loop ends with <code>stop_reason: "end_turn"</code>.
+                            Do not treat every other stop reason as a successful final answer; handle it according
+                            to the stop-reason table in the deep dive.
                         </p>
                         <div class="cb">
                             <pre><code>{
@@ -1006,8 +1008,13 @@ in the same assistant turn. Do not parallelize operations
 that depend on earlier results or mutate shared state.</code></pre></div>
                         <h3>Errors are data</h3>
                         <p>If your function fails, return a <code>tool_result</code> with <code>is_error: true</code>
-                            and a useful message. Claude will often correct its input and retry. Do not crash the loop:
-                            a failed tool is a normal event.</p>
+                            and a useful message. Claude may correct its input or choose another approach. Do not crash
+                            the loop just because a tool failed: a failed tool is a normal event that your application
+                            must report accurately.</p>
+                        <div class="call warn"><b>Do not leak internals</b>The example code converts exceptions to text
+                            to keep the demonstration short. In production, catch known exceptions and return a
+                            safe, actionable message. Do not expose API keys, credentials, stack traces, private
+                            database details, or other sensitive information in a tool result.</div>
                         <h3>Truncated tool calls</h3>
                         <p>If <code>stop_reason</code> is <code>max_tokens</code>, the response reached the output-token limit. Treat the
                             response as incomplete. In particular, never execute a tool call whose input is incomplete
@@ -1020,9 +1027,10 @@ that depend on earlier results or mutate shared state.</code></pre></div>
                             function. Instead, add the complete paused assistant response to the conversation
                             unchanged, include the <strong>same tool definitions</strong> in the next API request, and
                             let the server-side work continue. Keep every earlier paused response in the message
-                            history and cap the number of continuations. If the response includes a code-execution
-                            <code>container</code> ID, send that ID back too so the same container and its files are
-                            reused.</p>
+                            history and cap the number of continuations. Only when you are using <strong>programmatic tool calling</strong> with the code-execution tool do you also need
+                            to send back the ID from the response's <code>container</code> field, so the same
+                            execution environment is reused. Ordinary server-tool pauses do not require this
+                            programmatic-calling step.</p>
                         <p>A mixed turn needs special care. Claude can request a server tool and one of your client
                             tools in the same response. In that case, the server tool may appear as
                             <code>server_tool_use</code> without its result, while the client request appears as
@@ -1179,6 +1187,9 @@ while True:
                             <li>Bounded concurrency, per-tool timeouts, and rate limits.</li>
                             <li>Idempotency keys and safe retry rules for side-effecting tools.</li>
                             <li>Every client <code>tool_use</code> receives one matching result, including failures and skipped calls.</li>
+                            <li>Tool errors are useful but sanitized; never expose secrets or internal stack traces.</li>
+                            <li>Validate tool inputs and outputs at the application boundary, even when using strict schemas.</li>
+                            <li>Keep conversation history within the model's context budget; summarize or compact old turns when needed.</li>
                             <li>Preserve <code>thinking</code> and <code>redacted_thinking</code> blocks unchanged when required.</li>
                             <li>Explicit handling for <code>end_turn</code>, <code>tool_use</code>, <code>pause_turn</code>, <code>max_tokens</code>, <code>stop_sequence</code>, <code>refusal</code>, and <code>model_context_window_exceeded</code>.</li>
                             <li>Approval state, expiry, and audit trail for sensitive actions.</li>
@@ -1280,6 +1291,7 @@ while True:
                             <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/build-a-tool-using-agent" target="_blank" rel="noopener">Step-by-step tutorial: Build a tool-using agent</a></li>
                             <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls" target="_blank" rel="noopener">Anthropic platform docs: Handle tool calls</a></li>
                             <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools" target="_blank" rel="noopener">Anthropic platform docs: Server tools</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use" target="_blank" rel="noopener">Troubleshooting common tool-use mistakes</a></li>
                             <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use" target="_blank" rel="noopener">Anthropic platform docs: Strict tool use</a></li>
                             <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference" target="_blank" rel="noopener">Anthropic platform docs: Tool reference</a></li>
                             <li><a href="https://code.claude.com/docs/en/agent-sdk/overview" target="_blank" rel="noopener">Claude Agent SDK documentation</a></li>
