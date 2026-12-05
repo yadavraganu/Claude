@@ -639,9 +639,8 @@
       <div class="eyebrow">Guide 13 · Claude Certified Developer – Foundations</div>
       <h1>Claude Code and Configuration</h1>
       <div class="chips"><span>Domain 3 · 8%</span><span>Domain 2 · configuration and SDLC</span></div>
-      <p>Operating Claude Code correctly, choosing the right extension mechanism for a team workflow, and reasoning
-        about configuration across environments. The exam gives you configuration artifacts (a settings file, a
-        CLAUDE.md, a plugin layout, a CI step) and asks what will happen, or which mechanism fits.</p>
+      <p>Claude Code can be shaped by instruction files, settings, permissions, hooks, and extensions. These controls do different jobs. This guide explains what each one does, where it applies, and how to choose the right place for a team or personal configuration.</p>
+            <div class="call tip"><b>How to work through this guide</b>Read the sections in order. First understand the idea and the mental model; then learn the building blocks and walk through the example. The deeper section explains advanced behavior after the basic flow is clear. Finish with the patterns, common mistakes, production checklist, and practice questions. You do not need to memorize every field on your first read.</div>
       <div class="call warn"><b>Verify before you rely on it</b>Claude Code changes quickly. Precedence order, file
         locations and permission modes below follow the current settings and IAM docs (Dec 2026). Exact permission-mode
         names, hook event names and plugin dependency behavior were partly confirmed from secondary sources: check
@@ -650,7 +649,7 @@
 
       <section id="overview">
         <details open>
-          <summary>1. Overview</summary>
+          <summary>1. Start with the idea</summary>
           <div class="body">
             <p>Claude Code is an agentic coding tool that runs across the terminal, desktop app, IDE extensions, web and
               mobile. It uses the same agent loop and filesystem-based features as the Agent SDK (Guide 9): project
@@ -666,7 +665,7 @@
 
       <section id="model">
         <details open>
-          <summary>2. Mental model</summary>
+          <summary>2. Build the mental model</summary>
           <div class="body wide">
             <svg viewBox="0 0 760 170" role="img" aria-label="Settings precedence" width="100%">
               <rect x="10" y="10" width="740" height="28" rx="6" /><text x="22" y="29">1 managed policy (admin-deployed,
@@ -682,13 +681,14 @@
             </svg>
             <p>Higher beats lower for ordinary values. Permission rules behave differently: they merge across scopes,
               and a deny is not something a lower scope can undo.</p>
-          </div>
+          <div class="call tip"><b>Plain-language takeaway</b>Instruction files explain what Claude should do; settings configure how Claude Code behaves; permissions and hooks can enforce what the host allows. A sentence in an instruction file is not the same as a rule enforced by the application.</div>
+                    </div>
         </details>
       </section>
 
       <section id="anatomy">
         <details open>
-          <summary>3. Anatomy: files, modes and mechanisms</summary>
+          <summary>3. Understand the building blocks: files, modes and mechanisms</summary>
           <div class="body wide">
             <div class="tw">
               <table>
@@ -766,7 +766,7 @@
 
       <section id="usage">
         <details open>
-          <summary>4. Core usage: shared configuration</summary>
+          <summary>4. Walk through an example: shared configuration</summary>
           <div class="body wide">
             <p>A committed project <code>settings.json</code>: pre-approved safe commands, denied secrets, a hook that
               enforces linting.</p>
@@ -817,7 +817,7 @@ You are a strict reviewer. Report findings only. Never edit files.</code></pre>
 
       <section id="deep">
         <details open>
-          <summary>5. Deep dive</summary>
+          <summary>5. Deeper concepts and edge cases</summary>
           <div class="body">
             <h3>Instructions are context, not enforcement</h3>
             <p><code>CLAUDE.md</code> and rules load into context, so Claude weighs them like any instructions. Unscoped
@@ -907,7 +907,7 @@ You are a strict reviewer. Report findings only. Never edit files.</code></pre>
 
       <section id="patterns">
         <details open>
-          <summary>6. Patterns</summary>
+          <summary>6. Common patterns</summary>
           <div class="body wide">
             <h3>A. Team baseline</h3>
             <p>Commit <code>CLAUDE.md</code>, a shared <code>settings.json</code> with allow and deny rules, and a lint
@@ -930,7 +930,7 @@ You are a strict reviewer. Report findings only. Never edit files.</code></pre>
 
       <section id="anti">
         <details open>
-          <summary>7. Anti-patterns</summary>
+          <summary>7. Common mistakes</summary>
           <div class="body">
             <div class="tw">
               <table>
@@ -998,7 +998,7 @@ You are a strict reviewer. Report findings only. Never edit files.</code></pre>
 
       <section id="exam">
         <details open>
-          <summary>9. Exam focus</summary>
+          <summary>9. What to remember for the exam</summary>
           <div class="body">
             <p>Expect: read a settings or plugin layout and predict the effective behavior; pick among Skill, plugin,
               rules file, hook, subagent and slash command for a stated workflow; and judge how a configuration change
@@ -1069,7 +1069,7 @@ You are a strict reviewer. Report findings only. Never edit files.</code></pre>
 
       <section id="cheat">
         <details open>
-          <summary>11. Cheat sheet</summary>
+          <summary>11. Quick reference</summary>
           <div class="body wide">
             <div class="tw">
               <table>
