@@ -822,6 +822,7 @@ asyncio.run(main())</code></pre>
                 <details open>
                     <summary>5. Deeper concepts and edge cases</summary>
                     <div class="body">
+                        <p><strong>How to read this section:</strong> The example in the previous section showed the normal path. The topics below explain what changes when you need a different option, face an edge case, or have to make a trade-off. Read each subsection as a separate decision; you do not need to memorize every advanced setting at once.</p>
                         <h3>Hooks are deterministic, instructions are not</h3>
                         <p>A line in a prompt or <code>CLAUDE.md</code> is advice the model may weigh against other
                             context. A hook is code the harness runs, so “always run the linter after an edit” or “never
