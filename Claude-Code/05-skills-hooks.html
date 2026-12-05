@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Skills, hooks and reusable automation · Claude Code Handbook</title><meta name="description" content="Skills package specialist knowledge and repeatable procedures. Hooks attach deterministic behavior to lifecycle events. Both extend Claude Code, but they s"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head><body><header><a class="brandmark" href="index.html">C</a><a class="brand" href="index.html">Claude Code Handbook</a><span class="crumb">/ Chapter 05</span><span class="spacer"></span><button class="btn" id="theme-toggle" type="button">Theme</button></header><div class="layout"><aside><input id="guide-search" type="search" placeholder="Search this page…" aria-label="Search this page"><h4>Handbook</h4><nav id="site-nav"></nav><h4>On this page</h4><nav id="toc"></nav><div class="side-note">A practical engineering handbook. Verify commands, settings and integrations against your installed Claude Code version before adopting them.</div></aside><main><div class="eyebrow">Chapter 05 · Deep theory + practical engineering</div><h1>Skills, hooks and reusable automation</h1><div class="chips"><span>Reusable workflows</span><span>SKILL.md</span><span>Lifecycle hooks</span><span>Deterministic controls</span></div><p class="lede">Skills package specialist knowledge and repeatable procedures. Hooks attach deterministic behavior to lifecycle events. Both extend Claude Code, but they solve different problems and should be designed with explicit scope, clear contracts and safe failure behavior.</p>
+<section id="choose"><details open><summary>1. Choose the right extension mechanism</summary><div class="body"><div class="table-wrap"><table><tr><th>Mechanism</th><th>Question it answers</th><th>Typical use</th></tr><tr><td>CLAUDE.md</td><td>What should Claude generally know about this project?</td><td>Architecture, conventions, test commands and invariants</td></tr><tr><td>Rule</td><td>What guidance applies to a subset of files?</td><td>API, SQL, frontend or infrastructure conventions</td></tr><tr><td>Skill</td><td>How should Claude perform a reusable workflow?</td><td>Review a PR, add a migration, prepare release notes</td></tr><tr><td>Hook</td><td>What must run or be checked at a lifecycle event?</td><td>Format files, block unsafe commands, validate outputs</td></tr><tr><td>Subagent</td><td>Who should perform an isolated specialist task?</td><td>Read-only review, security analysis, test discovery</td></tr><tr><td>MCP</td><td>Which external system or tool should Claude access?</td><td>Issue tracker, database metadata, design docs</td></tr><tr><td>Plugin</td><td>How should extensions be distributed?</td><td>Package skills, agents, hooks and MCP configuration</td></tr></table></div><p>Use the smallest mechanism that satisfies the requirement. A skill is not an enforcement boundary; a hook is not a substitute for a thoughtful workflow; a plugin is packaging, not a new reasoning model.</p></div></details></section>
+<section id="skills"><details open><summary>2. Skills: reusable knowledge plus a procedure</summary><div class="body"><p>A skill is a directory centered on <code>SKILL.md</code>. YAML frontmatter gives metadata such as a name and description; the Markdown body explains the workflow. A skill can include scripts, reference documents, templates and examples that are read only when needed.</p><p>In a regular session, skill descriptions are available so Claude can discover relevant skills; the full skill instructions load when the skill is invoked. This just-in-time context pattern keeps detailed material out of every session.</p><div class="codebox"><pre><code>.claude/
+  skills/
+    review-change/
+      SKILL.md
+      review-checklist.md
+      examples/
+        good-finding.md</code></pre></div><h3>Example SKILL.md</h3><div class="codebox"><pre><code>---
+name: review-change
+description: Review a code change for correctness, security,
+  compatibility and test gaps. Use when asked to review a diff
+  or prepare a pull-request review.
+---
+
+# Review a change
+
+1. Inspect git status and the complete target diff.
+2. Read relevant callers, interfaces and tests.
+3. Prioritize correctness, security and compatibility.
+4. Do not modify files unless the user asks for a fix.
+5. Report actionable findings with severity, file, line,
+   scenario, impact and supporting evidence.
+6. Separate confirmed defects from questions and risks.
+7. State tests and areas you did not inspect.
+
+Read review-checklist.md for the detailed checklist.</code></pre></div><p>Common frontmatter fields include <code>name</code>, <code>description</code>, <code>allowed-tools</code>, <code>disable-model-invocation</code>, <code>user-invocable</code>, <code>context</code> and <code>agent</code>. Only use fields supported by the current skills reference. A malformed YAML header can cause metadata to be ignored.</p></div></details></section>
+<section id="invoke"><details open><summary>3. Skill discovery and invocation design</summary><div class="body"><p>A good description says what the workflow does and when it should be used. “Helps with code” is too vague. “Reviews a pull request for authorization, data-loss and compatibility defects” is specific and testable.</p><div class="table-wrap"><table><tr><th>Invocation setting</th><th>Human can call</th><th>Claude can choose automatically</th><th>Use case</th></tr><tr><td>Default behavior</td><td>Yes</td><td>Yes</td><td>Helpful workflow that can be selected when relevant</td></tr><tr><td><code>disable-model-invocation: true</code></td><td>Yes</td><td>No, not on its own</td><td>High-impact workflow that must be explicitly requested</td></tr><tr><td><code>user-invocable: false</code></td><td>No direct menu command</td><td>Yes</td><td>Background reference knowledge rather than a user action</td></tr></table></div><p>For deployment, data migration or release operations, require explicit human invocation and still use permission rules and environment controls. Include preconditions, dry-run, approval, execution, verification and rollback steps.</p><h3>Skill design quality</h3><ul><li>One skill should have one recognizable job.</li><li>Put compact navigation in SKILL.md and detailed material in linked files.</li><li>Use arguments only when the workflow needs a concrete input.</li><li>Prefer read-only tool permissions for analysis skills.</li><li>Test with positive and negative prompts to check trigger precision.</li></ul></div></details></section>
+<section id="hooks"><details open><summary>4. Hooks: lifecycle automation and deterministic guardrails</summary><div class="body"><p>Hooks run when Claude Code reaches a defined lifecycle event. Depending on event and version, a hook can run a command, call an HTTP endpoint or use another supported handler. Common events include session start, before/after tool use, stop and compaction-related events.</p><p>Hooks are useful when an action should happen independently of whether Claude remembers to ask for it. Examples include formatting after a file edit, validating a generated artifact, injecting approved environment context or blocking a forbidden operation before execution.</p><div class="table-wrap"><table><tr><th>Event family</th><th>Typical use</th><th>Design question</th></tr><tr><td>Session start</td><td>Load project context or run setup</td><td>Is it fast, safe and idempotent?</td></tr><tr><td>Pre-tool use</td><td>Inspect or block a proposed action</td><td>Can the check decide from tool input?</td></tr><tr><td>Post-tool use</td><td>Format, validate or feed back a result</td><td>What happens when the tool failed?</td></tr><tr><td>Stop / turn end</td><td>Run a final consistency check</td><td>Could it create an infinite retry loop?</td></tr><tr><td>Compaction</td><td>Preserve or augment context</td><td>Does added context remain concise?</td></tr></table></div><p>Command hooks receive structured JSON on standard input. The exact fields depend on event and tool. Hooks have timeouts and exit-code semantics; use the current hooks reference to decide whether a handler should allow, deny, provide feedback or block an action.</p></div></details></section>
+<section id="example"><details open><summary>5. Example: format a changed Python file safely</summary><div class="body"><p>Use a script rather than interpolating an agent-generated path into a shell string. The script reads event JSON, validates that the path is inside the repository and invokes the formatter with an argument array.</p><div class="codebox"><pre><code># .claude/settings.json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/format_changed_file.py"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre></div><div class="codebox"><pre><code># .claude/hooks/format_changed_file.py
+import json
+import pathlib
+import subprocess
+import sys
+
+payload = json.load(sys.stdin)
+tool_input = payload.get("tool_input") or {}
+raw_path = tool_input.get("file_path")
+
+if not raw_path:
+    raise SystemExit(0)
+
+root = pathlib.Path.cwd().resolve()
+path = pathlib.Path(raw_path).resolve()
+
+# Never format a path outside the repository root.
+if root not in path.parents and path != root:
+    raise SystemExit(2)
+
+if path.suffix != ".py" or not path.is_file():
+    raise SystemExit(0)
+
+result = subprocess.run(
+    ["ruff", "format", str(path)],
+    check=False,
+)
+raise SystemExit(result.returncode)</code></pre></div><p>This is illustrative. Verify the current event matcher, tool input field and hook exit behavior for your installed version. Test in a disposable repository. A hook should not silently mutate unrelated files or convert formatter failure into success.</p></div></details></section>
+<section id="reliability"><details open><summary>6. Hook reliability: make effects safe to repeat</summary><div class="body"><p>Hooks are executable code. Review them like build scripts and CI steps. Prefer idempotent operations: running the hook twice should lead to the same acceptable state. Keep hooks fast, deterministic and observable. Use narrow matchers to avoid spawning processes for every tool call.</p><ul><li>Set explicit timeouts for operations that may hang.</li><li>Write to stderr or structured outputs intentionally; do not dump secrets into transcripts.</li><li>Use safe process argument arrays rather than string concatenation.</li><li>Validate paths, environment variables and event inputs.</li><li>Make failure behavior explicit: block, warn or continue based on risk.</li><li>Do not run deployments or destructive actions as a side effect of a broad file hook.</li></ul><div class="call warn"><b>Important distinction</b>A hook that runs after an edit cannot prevent that edit. If the requirement is “this action must not occur”, use a pre-action control such as a deny rule or suitable PreToolUse hook, then validate the entire execution boundary.</div></div></details></section>
+<section id="plugins"><details open><summary>7. From local workflow to shared team capability</summary><div class="body"><p>Start with a local skill. Once proven, move it into project-level <code>.claude/skills/</code> and commit it. Add only the supporting files the workflow requires. Keep shared configuration separate from personal overrides.</p><p>When teams or repositories need the same capabilities, package skills, agents, hooks and MCP configuration in a plugin. A marketplace can distribute plugin versions. Pin or deliberately upgrade versions and test changes like dependencies; a plugin update can change tools or execution behavior.</p><div class="table-wrap"><table><tr><th>Stage</th><th>Question before promoting</th></tr><tr><td>Personal prototype</td><td>Does it solve a repeated task on my machine?</td></tr><tr><td>Project shared</td><td>Can another contributor reproduce it from the repository?</td></tr><tr><td>Organization plugin</td><td>Are versions, permissions, support and security ownership defined?</td></tr></table></div></div></details></section>
+<section id="lab"><details open><summary>8. Lab: build a code-review workflow</summary><div class="body"><ol><li>Create a <code>review-change</code> skill that reads a diff and reports findings only.</li><li>Add a supporting checklist: correctness, security, compatibility, operations and tests.</li><li>Test it against a clean diff, a known-bug diff and a dummy secret leak.</li><li>Add a narrow hook that runs a formatter after Python file writes.</li><li>Record hook execution time and verify repeated runs are idempotent.</li><li>Move the skill and hook configuration into project scope; ask another contributor to reproduce them from a fresh clone.</li></ol><p><strong>Deliverable:</strong> skill directory, hook script, project settings, positive/negative trigger cases and a short security review.</p></div></details></section>
+<section id="quiz"><details open><summary>9. Knowledge check</summary><div class="body"><span class="score" id="quiz-score">0 / 0</span><div class="q" data-answer="0"><strong>Q1. Which mechanism is best for a reusable step-by-step review process?</strong><button class="opt">Skill</button><button class="opt">Root CLAUDE.md containing every possible procedure</button><button class="opt">PostToolUse hook</button><button class="opt">MCP resource</button><div class="ex">A skill packages reusable knowledge and a workflow.</div></div><div class="q" data-answer="2"><strong>Q2. Which requirement is suited to a pre-action hook or deny rule?</strong><button class="opt">Explain the domain architecture</button><button class="opt">Write a detailed review</button><button class="opt">Prevent a forbidden command from running</button><button class="opt">Teach a deployment process</button><div class="ex">Pre-action controls can inspect or block an action; post-action hooks cannot undo a completed command.</div></div><div class="q" data-answer="1"><strong>Q3. Why should hooks be idempotent?</strong><button class="opt">To increase context size</button><button class="opt">Repeated invocation should not cause accumulating side effects</button><button class="opt">To bypass permission prompts</button><button class="opt">To make model selection deterministic</button><div class="ex">Hooks may run more than once; idempotence makes retries safer.</div></div></div></details></section>
+<section id="resources"><details open><summary>10. Official references</summary><div class="body"><ul><li><a href="https://code.claude.com/docs/en/skills" target="_blank" rel="noopener">Skills</a></li><li><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Hooks reference</a></li><li><a href="https://code.claude.com/docs/en/plugins" target="_blank" rel="noopener">Plugins and marketplaces</a></li></ul></div></details></section><footer>Claude Code Handbook · Learning material, not product documentation. Check official documentation for current behavior.</footer></main></div><script src="app.js"></script></body></html>
