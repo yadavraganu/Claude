@@ -1135,7 +1135,10 @@ sys.exit(0)                                       # exit 0 with no output = no d
             <p>The agent definition is the JSON body sent to <code>POST /v1/agents</code>. The
               <code>model</code>, <code>name</code>, <code>description</code>, <code>system</code>, and
               <code>tools</code> fields are top-level siblings. The built-in agent toolset is one item inside
-              <code>tools</code>; it is not a top-level field.</p>
+              <code>tools</code>; it is not a top-level field. The example sets
+              <code>default_config.permission_policy</code> to <code>always_ask</code> inside the agent toolset, so a
+              person must approve its tool calls. If you omit this setting, the built-in agent toolset defaults to
+              <code>always_allow</code>; choose the policy deliberately rather than relying on the default.</p>
             <div class="cb"><pre><code>POST /v1/agents HTTP/1.1
 Host: api.anthropic.com
 x-api-key: YOUR_ANTHROPIC_API_KEY
@@ -1150,7 +1153,12 @@ content-type: application/json
   "system": "You are an order support agent. Use the available tools to check order information. Do not guess an order status.",
   "tools": [
     {
-      "type": "agent_toolset_20260401"
+      "type": "agent_toolset_20260401",
+      "default_config": {
+        "permission_policy": {
+          "type": "always_ask"
+        }
+      }
     }
   ]
 }</code></pre></div>
