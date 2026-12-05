@@ -641,9 +641,8 @@
             <div class="eyebrow">Guide 14 · Claude Certified Developer – Foundations</div>
             <h1>Security and Safety</h1>
             <div class="chips"><span>Domain 7 · 8%</span><span>Supports D1 · D8</span></div>
-            <p>Defending an agent that reads untrusted content, enforcing limits in code rather than in prose, and
-                handling API keys correctly. Exam items show an agent design or a credential setup and ask which
-                exposure exists and which layered fix closes it without breaking the function.</p>
+            <p>A model may encounter malicious instructions inside a user message, document, web page, or tool result. You cannot rely on wording alone to stop every attack. This guide shows how to reduce the damage through limited access, validation, approval checks, and careful handling of credentials.</p>
+            <div class="call tip"><b>How to work through this guide</b>Read the sections in order. First understand the idea and the mental model; then learn the building blocks and walk through the example. The deeper section explains advanced behavior after the basic flow is clear. Finish with the patterns, common mistakes, production checklist, and practice questions. You do not need to memorize every field on your first read.</div>
             <div class="call warn"><b>Verify before you rely on it</b>Key handling follows Anthropic’s authentication
                 and API-key best-practice pages (Dec 2026): key types, expiration choices and the workspace header are
                 details that change. The injection guidance is design principle, not a guarantee: no single control
@@ -651,7 +650,7 @@
 
             <section id="overview">
                 <details open>
-                    <summary>1. Overview</summary>
+                    <summary>1. Start with the idea</summary>
                     <div class="body">
                         <p>Language models follow instructions found anywhere in their context, including inside
                             documents, web pages, emails and tool results. <strong>Prompt injection</strong> is
@@ -668,7 +667,7 @@
 
             <section id="model">
                 <details open>
-                    <summary>2. Mental model</summary>
+                    <summary>2. Build the mental model</summary>
                     <div class="body wide">
                         <svg viewBox="0 0 760 130" role="img" aria-label="Layered guardrails" width="100%">
                             <rect x="10" y="20" width="140" height="50" rx="8" /><text x="22" y="50">input guard</text>
@@ -682,13 +681,14 @@
                             <text x="10" y="105">the action guard is code: it holds even if every earlier layer was
                                 fooled</text>
                         </svg>
+                    <div class="call tip"><b>Plain-language takeaway</b>Assume untrusted content may influence the model. Then limit what the model can read, which tools it can call, what those tools can change, and where data can be sent. The strongest safeguards are enforced by your application, not just written in a prompt.</div>
                     </div>
                 </details>
             </section>
 
             <section id="anatomy">
                 <details open>
-                    <summary>3. Anatomy: layers and credentials</summary>
+                    <summary>3. Understand the building blocks: layers and credentials</summary>
                     <div class="body wide">
                         <div class="tw">
                             <table>
@@ -762,7 +762,7 @@
 
             <section id="usage">
                 <details open>
-                    <summary>4. Core usage: a server-side proxy</summary>
+                    <summary>4. Walk through an example: a server-side proxy</summary>
                     <div class="body wide">
                         <p>Browsers and mobile apps never hold the key. They call your server, which authenticates the
                             user, rate limits, caps input and calls Claude.</p>
@@ -810,7 +810,7 @@ HTTP 429  {"detail": "Too many requests"}</code></pre>
 
             <section id="deep">
                 <details open>
-                    <summary>5. Deep dive</summary>
+                    <summary>5. Deeper concepts and edge cases</summary>
                     <div class="body">
                         <h3>Analyze exposure first</h3>
                         <p>For any agent ask three questions: what private data can it reach, what untrusted content
@@ -857,7 +857,7 @@ HTTP 429  {"detail": "Too many requests"}</code></pre>
 
             <section id="patterns">
                 <details open>
-                    <summary>6. Patterns</summary>
+                    <summary>6. Common patterns</summary>
                     <div class="body wide">
                         <h3>A. Action guard in code</h3>
                         <div class="cb">
@@ -893,7 +893,7 @@ def guard(tool, args):
 
             <section id="anti">
                 <details open>
-                    <summary>7. Anti-patterns</summary>
+                    <summary>7. Common mistakes</summary>
                     <div class="body">
                         <div class="tw">
                             <table>
@@ -963,7 +963,7 @@ def guard(tool, args):
 
             <section id="exam">
                 <details open>
-                    <summary>9. Exam focus</summary>
+                    <summary>9. What to remember for the exam</summary>
                     <div class="body">
                         <p>Expect an agent that processes untrusted content and a list of proposed mitigations: pick the
                             layered set where destructive or exfiltrating actions are blocked deterministically while
@@ -1022,7 +1022,7 @@ def guard(tool, args):
 
             <section id="cheat">
                 <details open>
-                    <summary>11. Cheat sheet</summary>
+                    <summary>11. Quick reference</summary>
                     <div class="body wide">
                         <div class="tw">
                             <table>
