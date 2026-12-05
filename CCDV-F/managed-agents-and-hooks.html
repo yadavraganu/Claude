@@ -1119,6 +1119,283 @@ sys.exit(0)                                       # exit 0 with no output = no d
             <p>On Managed Agents: define the agent and environment once, store credentials in the vault, restrict egress
               to the hosts the job needs, schedule the run, and let memory carry what it learned into the next session.
             </p>
+            <h3>G. Managed Agents API: create an agent, environment, and session</h3>
+            <p><strong>Do not confuse this API with the hook settings above.</strong> A Claude Code hook is configured in
+              <code>.claude/settings.json</code>. Managed Agents uses three separate API resources:</p>
+            <ol>
+              <li><strong>Agent:</strong> stores the model, system instructions, and available tools.</li>
+              <li><strong>Environment:</strong> stores the sandbox and networking configuration.</li>
+              <li><strong>Session:</strong> combines one agent with one environment and stores the running conversation.</li>
+            </ol>
+            <p>All requests in this lifecycle use the <code>managed-agents-2026-04-01</code> beta header. The examples
+              below use API version <code>2026-10-21</code>. The ID returned by each create call is used in the next
+              request.</p>
+
+            <h4>Step 1: create the agent</h4>
+            <p>The agent definition is the JSON body sent to <code>POST /v1/agents</code>. The
+              <code>model</code>, <code>name</code>, <code>description</code>, <code>system</code>, and
+              <code>tools</code> fields are top-level siblings. The built-in agent toolset is one item inside
+              <code>tools</code>; it is not a top-level field.</p>
+            <div class="cb"><pre><code>POST /v1/agents HTTP/1.1
+Host: api.anthropic.com
+x-api-key: YOUR_ANTHROPIC_API_KEY
+anthropic-version: 2026-10-21
+anthropic-beta: managed-agents-2026-04-01
+content-type: application/json
+
+{
+  "model": "claude-sonnet-5-5",
+  "name": "Order Support Agent",
+  "description": "Looks up order status and explains delivery progress.",
+  "system": "You are an order support agent. Use the available tools to check order information. Do not guess an order status.",
+  "tools": [
+    {
+      "type": "agent_toolset_20260401"
+    }
+  ]
+}</code></pre></div>
+            <p>The create response contains an <code>agent_...</code> ID. Save it: the session-creation request
+              references this ID rather than copying the full agent definition again.</p>
+            <div class="cb"><pre><code>{
+  "id": "agent_011CZkYpogX7uDKUyvBTophP",
+  "archived_at": null,
+  "created_at": "2026-12-05T10:00:00Z",
+  "description": "Looks up order status and explains delivery progress.",
+  "execution_identity": {
+    "type": "service_account"
+  },
+  "mcp_servers": [],
+  "metadata": {},
+  "model": {
+    "id": "claude-sonnet-5-5",
+    "speed": "standard"
+  },
+  "multiagent": null,
+  "name": "Order Support Agent",
+  "skills": [],
+  "system": "You are an order support agent. Use the available tools to check order information. Do not guess an order status.",
+  "tools": [
+    {
+      "configs": [],
+      "default_config": {
+        "enabled": true,
+        "permission_policy": {
+          "type": "always_ask"
+        }
+      },
+      "type": "agent_toolset_20260401"
+    }
+  ],
+  "type": "agent",
+  "updated_at": "2026-12-05T10:00:00Z",
+  "version": 1
+}</code></pre></div>
+
+            <h4>Step 2: create the environment</h4>
+            <p>The environment is a separate resource. Its <code>config</code> object describes where the agent runs.
+              Here, <code>type: "cloud"</code> selects an Anthropic-managed cloud sandbox and
+              <code>networking.type: "limited"</code> restricts outbound access to the named hosts. For a real
+              workload, replace the example host with only the services the agent actually needs.</p>
+            <div class="cb"><pre><code>POST /v1/environments HTTP/1.1
+Host: api.anthropic.com
+x-api-key: YOUR_ANTHROPIC_API_KEY
+anthropic-version: 2026-10-21
+anthropic-beta: managed-agents-2026-04-01
+content-type: application/json
+
+{
+  "name": "order-support-cloud",
+  "description": "Cloud sandbox for the order support agent.",
+  "config": {
+    "type": "cloud",
+    "networking": {
+      "type": "limited",
+      "allowed_hosts": [
+        "orders.example.com"
+      ],
+      "allow_mcp_servers": false,
+      "allow_package_managers": false
+    }
+  }
+}</code></pre></div>
+            <p>The environment response contains an <code>env_...</code> ID. Multiple sessions can reference the
+              same environment, but each session gets its own isolated sandbox; sessions do not share filesystems.</p>
+            <div class="cb"><pre><code>{
+  "id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
+  "archived_at": null,
+  "config": {
+    "networking": {
+      "allow_mcp_servers": false,
+      "allow_package_managers": false,
+      "allowed_hosts": [
+        "orders.example.com"
+      ],
+      "type": "limited"
+    },
+    "packages": {
+      "apt": [],
+      "cargo": [],
+      "gem": [],
+      "go": [],
+      "npm": [],
+      "pip": [],
+      "type": "packages"
+    },
+    "type": "cloud"
+  },
+  "created_at": "2026-12-05T10:00:00Z",
+  "description": "Cloud sandbox for the order support agent.",
+  "metadata": {},
+  "name": "order-support-cloud",
+  "type": "environment",
+  "updated_at": "2026-12-05T10:00:00Z",
+  "scope": "organization"
+}</code></pre></div>
+
+            <h4>Step 3: create a session and give it its first task</h4>
+            <p>The session request links the two resources. The <code>agent</code> field is the agent ID returned
+              in Step 1; <code>environment_id</code> is the environment ID returned in Step 2. The
+              <code>initial_events</code> array contains the first user message, so the session starts running as
+              part of this create request.</p>
+            <div class="cb"><pre><code>POST /v1/sessions HTTP/1.1
+Host: api.anthropic.com
+x-api-key: YOUR_ANTHROPIC_API_KEY
+anthropic-version: 2026-10-21
+anthropic-beta: managed-agents-2026-04-01
+content-type: application/json
+
+{
+  "agent": "agent_011CZkYpogX7uDKUyvBTophP",
+  "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
+  "initial_events": [
+    {
+      "type": "user.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "Where is order A-1042?"
+        }
+      ]
+    }
+  ],
+  "title": "Order A-1042 inquiry"
+}</code></pre></div>
+            <p>The create response gives you a <code>sesn_...</code> ID. Keep this ID: you use it in later event,
+              stream, retrieve, and delete requests. Since an initial event was included, the new session starts in
+              <code>running</code> rather than waiting for another user event.</p>
+            <div class="cb"><pre><code>{
+  "id": "sesn_011CZkZAtmR3yMPDzynEDxu7",
+  "type": "session",
+  "status": "running",
+  "created_at": "2026-12-05T10:00:00Z",
+  "updated_at": "2026-12-05T10:00:00Z",
+  "archived_at": null,
+  "budget": null,
+  "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
+  "title": "Order A-1042 inquiry",
+  "metadata": {},
+  "agent": {
+    "type": "agent",
+    "id": "agent_011CZkYpogX7uDKUyvBTophP",
+    "version": 1,
+    "name": "Order Support Agent",
+    "description": "Looks up order status and explains delivery progress.",
+    "model": {
+      "id": "claude-sonnet-5-5",
+      "speed": "standard"
+    },
+    "system": "You are an order support agent. Use the available tools to check order information. Do not guess an order status.",
+    "tools": [
+      {
+        "type": "agent_toolset_20260401",
+        "default_config": {
+          "enabled": true,
+          "permission_policy": {
+            "type": "always_ask"
+          }
+        },
+        "configs": []
+      }
+    ],
+    "mcp_servers": [],
+    "skills": [],
+    "multiagent": null
+  },
+  "resources": [],
+  "stats": {
+    "active_seconds": 0,
+    "duration_seconds": 0
+  },
+  "usage": {
+    "active_seconds": 0,
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_read_input_tokens": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "list_cost": {
+      "amount": "0",
+      "currency": "USD"
+    },
+    "server_tool_use": {
+      "web_fetch_requests": 0,
+      "web_search_requests": 0
+    }
+  },
+  "vault_ids": [],
+  "outcome_evaluations": []
+}</code></pre></div>
+
+            <h4>Step 4: send a later message to an existing session</h4>
+            <p>You can also create the session without <code>initial_events</code>, which leaves it idle, then
+              start work by sending a user event. To continue an existing session, call
+              <code>POST /v1/sessions/{session_id}/events</code>. The session ID belongs in the URL path; the
+              new messages go inside the top-level <code>events</code> array in the request body.</p>
+            <div class="cb"><pre><code>POST /v1/sessions/sesn_011CZkZAtmR3yMPDzynEDxu7/events HTTP/1.1
+Host: api.anthropic.com
+x-api-key: YOUR_ANTHROPIC_API_KEY
+anthropic-version: 2026-10-21
+anthropic-beta: managed-agents-2026-04-01
+content-type: application/json
+
+{
+  "events": [
+    {
+      "type": "user.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "Also tell me the estimated delivery date."
+        }
+      ]
+    }
+  ]
+}</code></pre></div>
+            <p>The send-events endpoint returns the events it accepted, wrapped inside a top-level
+              <code>data</code> array. This is an acknowledgement of the submitted event; it is not the completed
+              agent answer. Read the agent's progress and final output from the session event stream.</p>
+            <div class="cb"><pre><code>{
+  "data": [
+    {
+      "id": "sevt_011CZkGPp1iBcp4kaQSihUm",
+      "content": [
+        {
+          "text": "Also tell me the estimated delivery date.",
+          "type": "text"
+        }
+      ],
+      "type": "user.message",
+      "processed_at": "2026-12-05T10:03:00Z"
+    }
+  ]
+}</code></pre></div>
+            <div class="call tip"><b>Keep the resource IDs straight</b><code>agent_...</code> identifies the reusable
+              agent definition; <code>env_...</code> identifies the sandbox configuration; <code>sesn_...</code>
+              identifies one running conversation; <code>sevt_...</code> identifies one persisted event. They are
+              different resources and are not interchangeable.</div>
+
           </div>
         </details>
       </section>
