@@ -627,13 +627,12 @@
                 Exam v1 (Messages API)</a><a href="agents-and-workflows.html">9. Agents and Workflows</a><a
                 href="context-models-and-cost.html">10. Context, Models and Cost</a><a href="tools-and-mcp.html">11.
                 Tools and MCP</a><a href="evals-testing-and-debugging.html">12. Evals, Testing and Debugging</a><a
-                href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a
-                href="security-and-safety.html">14. Security and Safety</a><a
+                href="claude-code-and-configuration.html">13. Claude Code and Configuration</a><a href="security-and-safety.html">14. Security and Safety</a><a href="full-mock-exam.html">15. Full
+                Mock Exam (CCDV-F)</a><a
                 href="application-boundaries-and-sessions.html">16. Application Boundaries and Sessions</a><a
                 href="managed-agents-and-hooks.html">17. Managed Agents and Hooks</a><a
                 href="mcp-server-development.html">18. MCP Server Development</a><a
-                href="claude-code-reference.html">19. Claude Code Reference</a><a href="full-mock-exam.html">15. Full
-                Mock Exam (CCDV-F)</a>
+                href="claude-code-reference.html">19. Claude Code Reference</a>
             <h4>On this page</h4>
             <div id="toc"></div>
         </aside>
@@ -672,6 +671,9 @@
                         </ol>
                         <p>Repeating these steps is called the <strong>agent loop</strong>. The loop continues while Claude requests more client tools. When Claude finishes its answer, the response normally ends with <code>stop_reason: "end_turn"</code>.</p>
                         <p>There is also a second category: <strong>server tools</strong>. Anthropic runs these tools on its own infrastructure. You receive their results in the assistant response, so you do not run them or send a matching client-side <code>tool_result</code>. Server tools have a slightly different flow, which we will cover in the deep-dive section.</p>
+                        <p>One useful distinction: client tools can be <strong>user-defined</strong> (you write both the schema and the function) or <strong>Anthropic-schema tools</strong> (Anthropic provides the schema, but your application or runtime still handles execution). Server tools such as web search and web fetch are different because Anthropic runs them for you.</p>
+                        <h3>When should you use a tool?</h3>
+                        <p>Use a tool when Claude needs to interact with something outside the conversation: fetch live information, read from your database, call an internal API, write a file, or perform an action such as creating an order. A tool is usually unnecessary for a plain explanation, translation, or summary of information already in the prompt. Every tool call adds execution time and another step that your application must handle.</p>
                     </div>
                 </details>
             </section>
@@ -714,7 +716,8 @@
                                     <td>Tool definition</td>
                                     <td><code>name</code>, <code>description</code>, <code>input_schema</code> (JSON
                                         Schema). Descriptions are the main lever: say what it does, when to use it, what
-                                        each parameter means.</td>
+                                        each parameter means. Send the tool definition again on later requests where
+                                        Claude may need it, including client-tool continuations.</td>
                                 </tr>
                                 <tr>
                                     <td><code>tool_use</code> block</td>
