@@ -74,4 +74,11 @@
 <div class="q"><b>Scenario B.</b> A pre-tool hook cannot reach the authorization service during a production deletion request. What should happen? <details><summary>Answer</summary><p>Fail closed and deny/defer the action. An unavailable policy service is not evidence of permission.</p></details></div>
 <div class="q"><b>Scenario C.</b> A red-team test demonstrates data can leave through a tool result that is later included in an outbound message. Which boundary must be tested? <details><summary>Answer</summary><p>Inspect data-flow from untrusted tool output through model/context and into external communication. Add output validation/data-loss checks and deterministic egress/recipient controls; do not focus only on the initial user prompt.</p></details></div>
 </div></details></section>
+<section><details open><summary>7.15 Primary documentation for deeper study</summary><div class="body"><ul>
+<li><a href="https://owasp.org/projects/top-10-for-large-language-model-applications/">OWASP Top 10 for Large Language Model Applications</a></li>
+<li><a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence">NIST AI Risk Management Framework: Generative AI Profile</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization">MCP authorization specification</a></li>
+<li><a href="https://code.claude.com/docs/en/hooks">Claude Code hooks and decision control</a></li>
+<li><a href="https://code.claude.com/docs/en/settings">Claude Code settings, scopes and precedence</a></li>
+</ul></div></details></section>
 <p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version 1.0 (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform, pricing, and protocol details in primary documentation before implementation.</p></main></div><script>const s=document.getElementById('search');s.addEventListener('input',()=>{const v=s.value.toLowerCase();document.querySelectorAll('main section,main .panel,main .q').forEach(x=>x.style.display=!v||x.textContent.toLowerCase().includes(v)?'':'none')});const here=location.pathname.split('/').pop();document.querySelectorAll('aside a').forEach(a=>{if(a.getAttribute('href')===here)a.classList.add('active')});</script></body></html>
