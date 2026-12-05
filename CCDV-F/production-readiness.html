@@ -752,6 +752,23 @@
                     <summary>4. Walk through an example: a classifying wrapper</summary>
                     <div class="body wide">
                         <div class="call tip"><b>What this example is doing</b>This wrapper takes responsibility for retrying so the application can handle rate limits, spend caps, overloads, and other failures deliberately. It also records request IDs, usage, and latency. Notice that retries are bounded; retrying forever can make an outage worse.</div>
+                        <p><strong>Example request passed to the wrapper.</strong> The wrapper accepts the same
+                            top-level fields as a normal Messages API call. In the Python example below, these JSON
+                            fields become keyword arguments to <code>client.messages.create()</code>.</p>
+                        <div class="cb"><pre><code>{
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 300,
+  "system": "Classify the support request. Be concise.",
+  "messages": [
+    {
+      "role": "user",
+      "content": "The export button crashes the application."
+    }
+  ]
+}</code></pre></div>
+                        <p>The call to <code>call()</code> passes this request as keyword arguments. The retry wrapper
+                            does not change the JSON structure; it decides whether a failed HTTP request should be
+                            attempted again.</p>
                         <div class="cb">
 
                             <pre data-l="py"><code>import time, random, logging, anthropic
@@ -804,6 +821,29 @@ def call(**kw):
 429 enforced_spend_limit_reached: alert admin
 client error 400 id=req_011CSHoEeqs5C35K2UUqR7Fy</code></pre>
                         </div>
+                        <p><strong>Actual API error body: spend-cap example.</strong> A 429 can mean a temporary
+                            rate limit or a spend cap. The API identifies the monthly spend-cap case with
+                            <code>error.details.error_code</code>. This is the JSON body your wrapper reads from
+                            <code>e.response.json()</code>:</p>
+                        <div class="cb"><pre><code>{
+  "type": "error",
+  "error": {
+    "type": "rate_limit_error",
+    "message": "You have reached your API usage limits.",
+    "details": {
+      "error_code": "enforced_spend_limit_reached"
+    }
+  },
+  "request_id": "req_018EeWyXxfu5pfWkrYcMdjWG"
+}</code></pre></div>
+                        <p>For a retryable rate limit, inspect the response headers too. Follow
+                            <code>retry-after</code> when present and do not retry when
+                            <code>x-should-retry: false</code>. A spend-cap response should be escalated rather than
+                            retried in a loop.</p>
+                        <div class="cb"><pre><code>HTTP/1.1 429 Too Many Requests
+retry-after: 2
+x-should-retry: true
+request-id: req_01RETRYEXAMPLE</code></pre></div>
                     </div>
                 </details>
             </section>
