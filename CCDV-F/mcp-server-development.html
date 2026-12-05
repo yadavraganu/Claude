@@ -811,9 +811,85 @@ if __name__ == "__main__":
     mcp.run()                                         # stdio by default: local clients
     # mcp.run(transport="http", host="127.0.0.1", port=8000)   # Streamable HTTP; use 0.0.0.0 only behind TLS and auth for remote clients</code></pre>
                         </div>
-                        <p><strong>Sample protocol messages</strong> (illustrative). The client first discovers the
-                            tool. This is its entry in the <code>tools/list</code> result, generated from the function
-                            above:</p>
+                        <p><strong>Sample protocol messages</strong> (illustrative, using MCP revision
+                            <code>2026-07-28</code>). MCP messages use JSON-RPC 2.0. Every request in this revision
+                            carries protocol version, client identity, and client capabilities inside
+                            <code>params._meta</code>. These are messages between the MCP client and server, not
+                            Messages API request bodies.</p>
+                        <p>The client can first discover the server's supported version and capabilities:</p>
+                        <div class="cb"><pre><code>{
+  "jsonrpc": "2.0",
+  "id": "discover-1",
+  "method": "server/discover",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "orders-client",
+        "version": "1.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}</code></pre></div>
+                        <p>The server describes its supported protocol version and capabilities:</p>
+                        <div class="cb"><pre><code>{
+  "jsonrpc": "2.0",
+  "id": "discover-1",
+  "result": {
+    "resultType": "complete",
+    "supportedVersions": ["2026-07-28"],
+    "capabilities": {
+      "tools": {},
+      "resources": {},
+      "prompts": {}
+    },
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "orders",
+        "version": "1.0.0"
+      }
+    }
+  }
+}</code></pre></div>
+                        <p>Next, the client requests the tool list. The tool definition is returned inside
+                            <code>result.tools</code>:</p>
+                        <div class="cb"><pre><code>{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/list",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "orders-client",
+        "version": "1.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}</code></pre></div>
+                        <div class="cb"><pre><code>{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "resultType": "complete",
+    "tools": [
+      {
+        "name": "get_order_status",
+        "title": "Order status",
+        "description": "Look up an order by id like A-1042 (not a customer name). Returns status and eta.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "order_id": {"type": "string"}
+          },
+          "required": ["order_id"]
+        }
+      }
+    ]
+  }
+}</code></pre></div>
                         <div class="cb">
                             <pre><code>{
   "name": "get_order_status",
@@ -825,24 +901,61 @@ if __name__ == "__main__":
   }
 }</code></pre>
                         </div>
-                        <p>Then Claude’s call, as the client sends it:</p>
-                        <div class="cb">
-                            <pre><code>{ "jsonrpc": "2.0", "id": 7, "method": "tools/call",
-  "params": { "name": "get_order_status", "arguments": { "order_id": "A-1042" } } }</code></pre>
-                        </div>
-                        <p>A successful result:</p>
-                        <div class="cb">
-                            <pre><code>{ "jsonrpc": "2.0", "id": 7,
-  "result": { "content": [ { "type": "text",
-      "text": "{\"order_id\": \"A-1042\", \"status\": \"shipped\", \"eta\": \"2026-12-12\"}" } ],
-    "isError": false } }</code></pre>
-                        </div>
-                        <p>And what a bad id produces. The failure is data inside a normal result
-                            (<code>isError: true</code>), so Claude can read the message and retry with a valid id:</p>
-                        <div class="cb">
-                            <pre><code>{ "jsonrpc": "2.0", "id": 8,
-  "result": { "content": [ { "type": "text", "text": "order_id must look like A-1042" } ],
-    "isError": true } }</code></pre>
+                        <p>When Claude chooses this tool, your application passes the selected name and arguments to the MCP
+                            client. The client sends a <code>tools/call</code> request to the server. The JSON-RPC
+                            request ID is used to match the response, and <code>_meta</code> is still required:</p>
+                        <div class="cb"><pre><code>{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "method": "tools/call",
+  "params": {
+    "name": "get_order_status",
+    "arguments": {
+      "order_id": "A-1042"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "orders-client",
+        "version": "1.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}</code></pre></div>
+                        <p>A successful tool result. The <code>resultType</code> distinguishes a complete result from an
+                            input-required continuation; <code>isError: false</code> means the operation succeeded:</p>
+                        <div class="cb"><pre><code>{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"order_id\": \"A-1042\", \"status\": \"shipped\", \"eta\": \"2026-12-12\"}"
+      }
+    ],
+    "isError": false
+  }
+}</code></pre></div>
+                        <p>And what a bad id produces. A tool-execution failure is still a normal JSON-RPC result,
+                            but it sets <code>isError: true</code>. The model can read the message and decide whether
+                            to retry with a valid id:</p>
+                        <div class="cb"><pre><code>{
+  "jsonrpc": "2.0",
+  "id": 8,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "order_id must look like A-1042"
+      }
+    ],
+    "isError": true
+  }
+}</code></pre></div>
                         </div>
                     </div>
                 </details>
