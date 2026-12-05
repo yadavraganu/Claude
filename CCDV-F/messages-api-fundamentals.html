@@ -887,6 +887,26 @@ print(resp.stop_reason, resp.usage.input_tokens, resp.usage.output_tokens)</code
     }
   ]
 }</code></pre></div>
+            <p><strong>Where the JSON body sits in HTTP.</strong> The API key and API version are HTTP headers;
+              they are not fields in the JSON body. The JSON object above is the body sent to
+              <code>POST /v1/messages</code>.</p>
+            <div class="cb"><pre><code>POST /v1/messages HTTP/1.1
+Host: api.anthropic.com
+x-api-key: YOUR_ANTHROPIC_API_KEY
+anthropic-version: 2023-06-01
+content-type: application/json
+
+{
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 512,
+  "system": "You are a concise senior data engineer.",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Explain idempotent loads in two sentences."
+    }
+  ]
+}</code></pre></div>
             <p><strong>Sample output of the script</strong> (wording and token counts vary by model and run):</p>
             <div class="cb">
               <pre><code>An idempotent load can be re-run with the same input and still leave the target in the same final state, with no duplicate rows or side effects. That makes retries and backfills safe.
