@@ -19,5 +19,5 @@ document.getElementById("result").textContent="Score: "+score+" / 70 ("+Math.rou
 document.getElementById("start").onclick=()=>{if(timer)clearInterval(timer);answers={};submitted=false;remaining=7200;shuffleOrders();document.getElementById("result").textContent="";document.getElementById("domainResults").innerHTML="";updateProgress();render();tick();timer=setInterval(tick,1000);window.scrollTo(0,0);};
 document.getElementById("submit").onclick=submit;
 document.getElementById("search").oninput=e=>{const v=e.target.value.toLowerCase();document.querySelectorAll(".q").forEach(x=>x.style.display=x.textContent.toLowerCase().includes(v)?"":"none");};
-render();updateProgress();
+shuffleOrders();render();updateProgress();
 </script></body></html>
