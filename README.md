@@ -64,3 +64,12 @@ A separate Professional-level study path is available under [`CCDV-P/`](./CCDV-P
 The CCDV-P material is original preparation content aligned to the **Claude Certified Developer – Professional Exam Guide, Version 1.0 (November 2026)**. It covers all eight domains: agent architecture (17%), production integration and grounding (20%), observability (12%), debugging and incidents (10%), evaluation engineering (12%), cost and latency (8%), runtime security (11%), and agent fleet operations (10%).
 
 The practice exam is a learning aid, not official exam content or an official scaled-score predictor. Confirm current API, SDK, platform, model, pricing, retention, and MCP details in primary documentation before production use.
+
+
+### CCDV-P study guide revision
+
+The CCDV-P guides have been expanded beyond concise concept summaries. Each domain page now includes an explicit mapping to the official objective groups, deeper Claude-specific and production-operational explanations, architecture/design decision tables, worked examples, failure diagnosis, advanced scenarios, readiness checks, and primary documentation links.
+
+The [CCDV-P practice exam](./CCDV-P/mock-exam.html) now contains 70 blueprint-weighted questions (D1 12, D2 14, D3 8, D4 7, D5 8, D6 6, D7 8, D8 7), including 29 multiple-response items. It has a 120-minute timer, exact-set scoring for multiple-response items, answer rationales, and domain-level results. This is an original practice assessment; its scoring is not the official scaled score and does not predict a pass.
+
+The expanded material includes current primary-documentation links. Claude API/SDK/CLI behavior, Managed Agents availability and data handling, model features, pricing, prompt-cache semantics, rate limits, MCP versions and settings may change. Re-check primary documentation for the exact endpoint, platform and installed version before production implementation.
