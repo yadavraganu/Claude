@@ -807,6 +807,7 @@
         <details open>
           <summary>4. Walk through an example: a blocking hook</summary>
           <div class="body wide">
+                        <div class="call tip"><b>What this example is doing</b>The settings file registers one hook before a Bash command and another after file edits. The guard script reads the event JSON from standard input and returns a deny decision; the test hook runs after an Edit or Write operation.</div>
             <p>Hooks live in a JSON settings file in three nested levels: the event, a matcher group that filters when
               it fires, and the handlers that run. Here, one hook guards shell commands and one runs tests after every
               edit.</p>
