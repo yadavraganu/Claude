@@ -785,6 +785,25 @@
                     <summary>4. Walk through an example: a hook and a subagent</summary>
                     <div class="body wide">
                         <div class="call tip"><b>What this example is doing</b>This example builds a small coding agent with a deterministic pre-tool hook and a read-only reviewer subagent. First notice what the hook blocks; then notice how the reviewer has fewer tools than the parent. Those constraints shape behavior more reliably than a prompt alone.</div>
+                        <p><strong>This example uses the Agent SDK, not a raw Messages API JSON body.</strong>
+                            The SDK turns the Python <code>ClaudeAgentOptions</code> object into the requests it needs.
+                            In this example, <code>allowed_tools</code>, <code>hooks</code>, <code>agents</code>, and
+                            <code>setting_sources</code> are fields on the options object. The reviewer is nested
+                            inside the <code>agents</code> mapping as an <code>AgentDefinition</code>; its own
+                            <code>tools</code> list limits what that subagent may use.</p>
+                        <p>Read the shape from the outside in:</p>
+                        <div class="cb"><pre><code>ClaudeAgentOptions(
+    allowed_tools=[...],
+    hooks={...},
+    agents={
+        "reviewer": AgentDefinition(
+            description="...",
+            prompt="...",
+            tools=["Read", "Grep"],
+        )
+    },
+    setting_sources=["project"],
+)</code></pre></div>
                         <div class="cb">
 
                             <pre data-l="py"><code>import asyncio
