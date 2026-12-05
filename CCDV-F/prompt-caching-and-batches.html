@@ -818,13 +818,29 @@ write: 0 read: 18250 fresh: 38</code></pre>
                         </div>
                         <p>The <code>usage</code> object behind the second line:</p>
                         <div class="cb">
-                            <pre><code>"usage": {
-  "input_tokens": 38,
-  "cache_creation_input_tokens": 0,
-  "cache_read_input_tokens": 18250,
-  "output_tokens": 71
+                            <pre><code>{
+  "id": "msg_01CACHEEXAMPLE",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-sonnet-5-5",
+  "content": [
+    {
+      "type": "text",
+      "text": "The expense limit is 2,000 per employee per year."
+    }
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 38,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 18250,
+    "output_tokens": 71
+  }
 }</code></pre>
                         </div>
+                        <p>Here <code>usage</code> is a top-level field on the returned Message. The cache-read count
+                            is not part of <code>content</code>, and it is not returned as a separate HTTP header.</p>
                     </div>
                 </details>
             </section>
