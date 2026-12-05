@@ -639,9 +639,8 @@
       <div class="eyebrow">Guide 6 · Claude Certified Developer – Foundations</div>
       <h1>Thinking, Vision, PDFs, Files and Citations</h1>
       <div class="chips"><span>D2 · D6</span></div>
-      <p>The content-block features that go beyond plain text: letting Claude reason before answering, reading images
-        and documents, uploading a file once, and grounding answers in quoted sources. All of them ride on the same
-        Messages call, so the key skill is knowing what each adds to the request and the response.</p>
+      <p>Claude can return thinking and text blocks, read images and documents, work with uploaded files, and cite source passages. These features all use the Messages API, but each adds different content to a request or response. This guide explains what each feature contributes and when to use it.</p>
+            <div class="call tip"><b>How to work through this guide</b>Read the sections in order. First understand the idea and the mental model; then learn the building blocks and walk through the example. The deeper section explains advanced behavior after the basic flow is clear. Finish with the patterns, common mistakes, production checklist, and practice questions. You do not need to memorize every field on your first read.</div>
       <div class="call warn"><b>Verify before you rely on it</b>Thinking configuration is the fastest-moving part of
         this guide. Current docs say <code>budget_tokens</code> (manual thinking) is deprecated on some recent models in
         favor of adaptive thinking controlled by an <code>effort</code> parameter, and that how thinking is enabled
@@ -650,7 +649,7 @@
 
       <section id="overview">
         <details open>
-          <summary>1. Overview</summary>
+          <summary>1. Start with the idea</summary>
           <div class="body">
             <p><strong>Extended thinking</strong> gives Claude room to reason in <code>thinking</code> blocks before the
               final answer, which improves multi-step math, analysis and planning. <strong>Vision and PDFs</strong> add
@@ -664,7 +663,7 @@
 
       <section id="model">
         <details open>
-          <summary>2. Mental model</summary>
+          <summary>2. Build the mental model</summary>
           <div class="body wide">
             <svg viewBox="0 0 760 150" role="img" aria-label="Content blocks in and out" width="100%">
               <rect x="10" y="20" width="330" height="60" rx="8" /><text x="24" y="45">user content in:</text><text
@@ -675,13 +674,14 @@
               <text x="20" y="115">Everything is a typed block: features change which blocks appear, not the
                 endpoint.</text>
             </svg>
-          </div>
+          <div class="call tip"><b>Plain-language takeaway</b>The main idea is that content is typed. Text, images, documents, thinking, and citations are not all plain strings. Knowing which block belongs in the request and which block can appear in the response makes it easier to build the right API call.</div>
+                    </div>
         </details>
       </section>
 
       <section id="anatomy">
         <details open>
-          <summary>3. Anatomy: what each feature adds</summary>
+          <summary>3. Understand the building blocks: what each feature adds</summary>
           <div class="body wide">
             <div class="tw">
               <table>
@@ -731,7 +731,7 @@
 
       <section id="usage">
         <details open>
-          <summary>4. Core usage</summary>
+          <summary>4. Walk through an example</summary>
           <div class="body wide">
             <p>Upload a PDF once, ask a question with citations on.</p>
             <div class="cb">
@@ -786,7 +786,7 @@ for b in r.content:
 
       <section id="deep">
         <details open>
-          <summary>5. Deep dive</summary>
+          <summary>5. Deeper concepts and edge cases</summary>
           <div class="body">
             <h3>Thinking budgets</h3>
             <p>Start near the 1,024-token minimum and raise it only when evals show gains: more budget costs money and
@@ -992,7 +992,7 @@ for b in r.content:
 
       <section id="patterns">
         <details open>
-          <summary>6. Patterns</summary>
+          <summary>6. Common patterns</summary>
           <div class="body wide">
             <h3>Pattern A: extended thinking for a hard problem</h3>
             <div class="cb">
@@ -1024,7 +1024,7 @@ print(r.usage.output_tokens)   # includes thinking tokens</code></pre>
 
       <section id="anti">
         <details open>
-          <summary>7. Anti-patterns</summary>
+          <summary>7. Common mistakes</summary>
           <div class="body">
             <div class="tw">
               <table>
@@ -1083,7 +1083,7 @@ print(r.usage.output_tokens)   # includes thinking tokens</code></pre>
 
       <section id="exam">
         <details open>
-          <summary>9. Exam focus</summary>
+          <summary>9. What to remember for the exam</summary>
           <div class="body">
             <p>Expect “which feature” questions:</p>
             <div class="tw">
@@ -1136,7 +1136,7 @@ print(r.usage.output_tokens)   # includes thinking tokens</code></pre>
 
       <section id="cheat">
         <details open>
-          <summary>11. Cheat sheet</summary>
+          <summary>11. Quick reference</summary>
           <div class="body wide">
             <div class="tw">
               <table>
