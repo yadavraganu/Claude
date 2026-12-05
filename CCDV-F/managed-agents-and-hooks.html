@@ -811,16 +811,33 @@
             <p>Hooks live in a JSON settings file in three nested levels: the event, a matcher group that filters when
               it fires, and the handlers that run. Here, one hook guards shell commands and one runs tests after every
               edit.</p>
+            <p>Save this complete JSON object as <code>.claude/settings.json</code> in the project root.
+              <code>hooks</code> is a top-level settings key. Under it, each event maps to an array of matcher
+              groups; each matcher group contains a <code>hooks</code> array of handlers.</p>
             <div class="cb">
               <pre><code>{
   "hooks": {
     "PreToolUse": [
-      { "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-rm.py" }] }
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-rm.py"
+          }
+        ]
+      }
     ],
     "PostToolUse": [
-      { "matcher": "Edit|Write",
-        "hooks": [{ "type": "command", "command": "npm test --silent" }] }
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npm test --silent"
+          }
+        ]
+      }
     ]
   }
 }</code></pre>
@@ -841,6 +858,15 @@ if "rm -rf" in cmd:                               # deterministic: no prompt can
         "permissionDecisionReason": "Destructive command blocked by policy"}}))
 sys.exit(0)                                       # exit 0 with no output = no decision, normal flow</code></pre>
             </div>
+            <p>When the script blocks the command, it prints this JSON object to standard output. It is a hook
+              decision, not a Messages API response and not the same shape as the event JSON it received:</p>
+            <div class="cb"><pre><code>{
+  "hookSpecificOutput": {
+    "hookEventName": "PreToolUse",
+    "permissionDecision": "deny",
+    "permissionDecisionReason": "Destructive command blocked by policy"
+  }
+}</code></pre></div>
             <p><strong>Sample event input</strong> (fields illustrative) that the script receives for
               <code>rm -rf build/</code>:
             </p>
