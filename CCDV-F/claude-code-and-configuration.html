@@ -820,6 +820,7 @@ You are a strict reviewer. Report findings only. Never edit files.</code></pre>
         <details open>
           <summary>5. Deeper concepts and edge cases</summary>
           <div class="body">
+                        <p><strong>How to read this section:</strong> The example in the previous section showed the normal path. The topics below explain what changes when you need a different option, face an edge case, or have to make a trade-off. Read each subsection as a separate decision; you do not need to memorize every advanced setting at once.</p>
             <h3>Instructions are context, not enforcement</h3>
             <p><code>CLAUDE.md</code> and rules load into context, so Claude weighs them like any instructions. Unscoped
               rules behave like <code>CLAUDE.md</code>: always loaded at session start and re-injected after compaction,
