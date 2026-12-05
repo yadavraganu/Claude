@@ -141,4 +141,55 @@ with tracer.start_span("agent.run") as run:
 <tr><td>Zero-data-retention or restricted endpoint</td><td>Verify endpoint/platform eligibility and approved telemetry configuration; application logging is a separate boundary.</td></tr></table>
 <p><b>Acceptance test:</b> inject a slow retrieval call and a retrying tool. Trace identifies the latency span while metrics remain bounded and sensitive content is not exposed by default.</p>
 </div></details></section>
+<section><details open><summary>3.17 Structured logging: event contracts and trace correlation</summary><div class="body">
+<p>Traces explain causal relationships and timing; metrics show aggregate health; structured logs/events preserve discrete state transitions and decisions. Use a stable, versioned event contract so incident responders can query the same fields across model, tool, retrieval, worker and approval paths.</p>
+<h3>Common event envelope</h3>
+<pre class="code">{
+  "timestamp": "2026-12-05T10:14:22.184Z",
+  "schema_version": "agent-event-v2",
+  "event_name": "agent.tool.authorization",
+  "severity": "WARN",
+  "trace_id": "opaque-trace-id",
+  "span_id": "opaque-span-id",
+  "request_id": "opaque-request-id",
+  "run_id": "durable-run-id",
+  "tenant_ref": "opaque-tenant",
+  "task_class": "support_case",
+  "model_id": "pinned-model-id",
+  "prompt_version": "support-prompt-v12",
+  "tool_schema_version": "crm-tools-v5",
+  "policy_version": "policy-19",
+  "outcome": "DENY",
+  "reason_code": "RESOURCE_OUT_OF_SCOPE",
+  "duration_ms": 8
+}</pre>
+<p>Use opaque identifiers and stable reason codes. The event envelope should describe what happened and which versions/policies governed it; it should not contain hidden model reasoning, raw secrets, bearer tokens or unrestricted customer content.</p>
+<h3>Event types to standardize</h3>
+<table><tr><th>Event name</th><th>When emitted</th><th>Useful fields</th></tr>
+<tr><td><code>agent.run.transition</code></td><td>Run enters or leaves a durable state, including pause, resume, cancel and terminal completion.</td><td>Previous/new state, step ID, checkpoint ID, lease/fencing reference, reason code and deadline state.</td></tr>
+<tr><td><code>agent.model.call</code></td><td>Model request starts/completes or fails.</td><td>Model/endpoint, prompt version, stop/refusal class, token categories, retry attempt, duration and normalized error.</td></tr>
+<tr><td><code>agent.tool.decision</code></td><td>Tool is proposed, allowed, denied, approved or executed.</td><td>Tool/schema, principal reference, resource reference, policy version, approval reference, decision and reason code.</td></tr>
+<tr><td><code>agent.retrieval.result</code></td><td>Retrieval stage completes.</td><td>Corpus/index version, retrieval method, candidate count, selected source IDs, freshness and ACL decision references.</td></tr>
+<tr><td><code>agent.error</code></td><td>Run, model, worker, tool or dependency fails.</td><td>Failure domain, retryable flag, normalized error class, attempt, timeout, dependency and correlation IDs.</td></tr>
+<tr><td><code>agent.evaluation.result</code></td><td>Offline or sampled online evaluation completes.</td><td>Dataset/rubric/judge version, task/risk cohort, metric name, score, reference-label provenance and gate outcome.</td></tr></table>
+<h3>Example: authorization denial event</h3>
+<pre class="code">{
+  "timestamp": "2026-12-05T10:14:22.184Z",
+  "schema_version": "agent-event-v2",
+  "event_name": "agent.tool.decision",
+  "severity": "WARN",
+  "trace_id": "tr_opaque_01",
+  "span_id": "sp_opaque_09",
+  "run_id": "run_opaque_01",
+  "tool_name": "crm.read_customer",
+  "resource_ref": "customer_opaque_92",
+  "decision": "DENY",
+  "reason_code": "RESOURCE_OUT_OF_SCOPE",
+  "policy_version": "policy-19"
+}</pre>
+<h3>Logging pipeline controls</h3>
+<ul><li>Validate events against a schema at the application boundary; version schema changes and reject malformed records or route them to a controlled dead-letter path.</li><li>Use structured JSON fields, UTC timestamps, stable event names and bounded severity/reason-code vocabularies. Avoid high-cardinality identifiers as metric labels.</li><li>Redact or minimize content before it enters the logging pipeline, then apply export-boundary controls where downstream systems have different access/retention policies.</li><li>Correlate logs to traces through trace/span IDs. Use metric exemplars or trace links to move from an aggregate alert to representative request evidence.</li><li>Define retention, access, deletion, audit and legal-hold rules separately for operational metadata and any approved content sample.</li></ul>
+<div class="call warn"><b>Privacy boundary:</b> do not log private internal reasoning as a debugging requirement. Capture structured decision summaries, tool outcomes, source references, stop reasons and policy decisions. Capture raw input/output only when explicitly permitted, minimized, access-controlled and time-limited.</div>
+<p><b>Acceptance test:</b> emit a run transition, model error, tool denial and retrieval result; join each event to the same trace; reject an invalid event schema; and verify that no token, secret or raw prompt is present in the standard log stream.</p>
+</div></details></section>
 <p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version 1.0 (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform, pricing, and protocol details in primary documentation before implementation.</p></main></div><script>const s=document.getElementById('search');s.addEventListener('input',()=>{const v=s.value.toLowerCase();document.querySelectorAll('main section,main .panel,main .q').forEach(x=>x.style.display=!v||x.textContent.toLowerCase().includes(v)?'':'none')});const here=location.pathname.split('/').pop();document.querySelectorAll('aside a').forEach(a=>{if(a.getAttribute('href')===here)a.classList.add('active')});</script></body></html>
