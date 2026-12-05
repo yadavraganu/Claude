@@ -1428,6 +1428,14 @@ Accept: text/event-stream</code></pre></div>
     "type": "end_turn"
   }
 }</code></pre></div>
+            <p><strong>How the same events appear on the SSE wire.</strong> The HTTP response is not one JSON object.
+              It is a sequence of SSE frames. Each <code>data:</code> line contains one JSON event object like the
+              examples above:</p>
+            <div class="cb"><pre><code>event: agent.message
+data: {"type":"agent.message","id":"sevt_011CZkMESSAGE123","content":[{"type":"text","text":"Order A-1042 has shipped."}],"processed_at":"2026-12-05T10:04:12Z"}
+
+event: session.status_idle
+data: {"type":"session.status_idle","id":"sevt_011CZkIDLE123","processed_at":"2026-12-05T10:04:13Z","stop_reason":{"type":"end_turn"}}</code></pre></div>
             <p>Only after the session reaches the appropriate idle state should your application treat the turn as
               finished or send the next user message. If the stop reason is <code>requires_action</code>, resolve
               every event ID listed in <code>stop_reason.event_ids</code> before expecting the agent to continue.</p>
