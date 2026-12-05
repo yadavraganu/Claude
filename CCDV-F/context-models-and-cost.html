@@ -641,9 +641,8 @@
             <div class="eyebrow">Guide 10 · Claude Certified Developer – Foundations</div>
             <h1>Context, Models and Cost</h1>
             <div class="chips"><span>Domain 5 · 12%</span><span>Domain 6 · 15%</span></div>
-            <p>How to control what Claude sees, how much it thinks, which model runs, and what it costs. Exam items in
-                these two domains hand you a symptom or a usage report and ask for the technique that fixes the cause,
-                not the symptom.</p>
+            <p>A Claude request uses context, output tokens, a model, and sometimes extra thinking. Each choice affects the answer, response time, and cost. This guide shows how those pieces work together and how to make a system more efficient without weakening its results.</p>
+            <div class="call tip"><b>How to work through this guide</b>Read the sections in order. First understand the idea and the mental model; then learn the building blocks and walk through the example. The deeper section explains advanced behavior after the basic flow is clear. Finish with the patterns, common mistakes, production checklist, and practice questions. You do not need to memorize every field on your first read.</div>
             <div class="call warn"><b>Verify before you rely on it</b>Thinking behavior and sampling support are
                 model-specific. Claude Fable 5.2 uses adaptive thinking with effort; it does not accept the legacy
                 <code>thinking.type: "enabled"</code> plus <code>budget_tokens</code>, or
@@ -655,7 +654,7 @@
 
             <section id="overview">
                 <details open>
-                    <summary>1. Overview</summary>
+                    <summary>1. Start with the idea</summary>
                     <div class="body">
                         <p>Four things decide the behavior and bill of a Claude application: the <strong>tokens</strong>
                             you send and receive, the <strong>model tier</strong> and its thinking settings, the
@@ -669,7 +668,7 @@
 
             <section id="model">
                 <details open>
-                    <summary>2. Mental model</summary>
+                    <summary>2. Build the mental model</summary>
                     <div class="body wide">
                         <svg viewBox="0 0 760 150" role="img" aria-label="Context window budget" width="100%">
                             <rect x="10" y="20" width="190" height="44" rx="6" /><text x="22" y="47">static prefix
@@ -684,13 +683,14 @@
                             <text x="10" y="136">levers: cache the prefix, trim or compact the middle, cap the
                                 output</text>
                         </svg>
+                    <div class="call tip"><b>Plain-language takeaway</b>The prompt, conversation history, tool results, thinking, and answer all use the model's context window. Tokens also affect cost and latency. To improve efficiency, first reduce unnecessary repeated context, then choose an appropriate model and output budget.</div>
                     </div>
                 </details>
             </section>
 
             <section id="anatomy">
                 <details open>
-                    <summary>3. Anatomy: the levers</summary>
+                    <summary>3. Understand the building blocks: the levers</summary>
                     <div class="body wide">
                         <div class="tw">
                             <table>
@@ -790,7 +790,7 @@
 
             <section id="usage">
                 <details open>
-                    <summary>4. Core usage: adaptive thinking with effort</summary>
+                    <summary>4. Walk through an example: adaptive thinking with effort</summary>
                     <div class="body wide">
                         <div class="cb">
 
@@ -826,7 +826,7 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
 
             <section id="deep">
                 <details open>
-                    <summary>5. Deep dive</summary>
+                    <summary>5. Deeper concepts and edge cases</summary>
                     <div class="body">
                         <h3>Choosing a model</h3>
                         <p>Name the binding constraint first (latency budget, cost ceiling, or minimum quality), then
@@ -1003,7 +1003,7 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
 
             <section id="patterns">
                 <details open>
-                    <summary>6. Patterns</summary>
+                    <summary>6. Common patterns</summary>
                     <div class="body wide">
                         <h3>A. Cost ledger</h3>
                         <p>Bill each counter at its own rate, in one place.</p>
@@ -1055,7 +1055,7 @@ def parse_or_retry(call, Model, retries=1):
 
             <section id="anti">
                 <details open>
-                    <summary>7. Anti-patterns</summary>
+                    <summary>7. Common mistakes</summary>
                     <div class="body">
                         <div class="tw">
                             <table>
@@ -1120,7 +1120,7 @@ def parse_or_retry(call, Model, retries=1):
 
             <section id="exam">
                 <details open>
-                    <summary>9. Exam focus</summary>
+                    <summary>9. What to remember for the exam</summary>
                     <div class="body">
                         <p>Questions give you a usage report or a symptom. Identify the dominant cost driver (repeated
                             input, long output, non-urgent volume) or the context failure (stale tool results, long
@@ -1153,7 +1153,7 @@ def parse_or_retry(call, Model, retries=1):
 
             <section id="cheat">
                 <details open>
-                    <summary>11. Cheat sheet</summary>
+                    <summary>11. Quick reference</summary>
                     <div class="body wide">
                         <div class="tw">
                             <table>
