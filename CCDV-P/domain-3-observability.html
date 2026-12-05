@@ -85,4 +85,11 @@ span.set_attribute("app.outcome", "success")</pre>
 <p>Production traceability means being able to reconstruct the observable decision path: which user/task intent was processed, which policy/model/prompt versions were active, what evidence was retrieved, which tools were proposed and executed, which approvals or denials occurred, and why the system accepted or rejected the final result.</p>
 <p>Do not treat hidden model reasoning as a required logging artifact. Capture structured decision summaries, tool arguments after minimization, source IDs, validation outcomes, stop reasons, policy decisions and output checks. The objective is accountable and reproducible operations while respecting privacy and model/system boundaries—not unrestricted capture of private internal reasoning.</p>
 </div></details></section>
+<section><details open><summary>3.15 Primary documentation for deeper study</summary><div class="body"><ul>
+<li><a href="https://opentelemetry.io/docs/">OpenTelemetry documentation</a></li>
+<li><a href="https://opentelemetry.io/docs/concepts/signals/traces/">OpenTelemetry traces</a></li>
+<li><a href="https://opentelemetry.io/docs/concepts/signals/metrics/">OpenTelemetry metrics</a></li>
+<li><a href="https://code.claude.com/docs/en/agent-sdk/overview">Agent SDK overview, including OpenTelemetry observability</a></li>
+<li><a href="https://platform.claude.com/docs/en/api/rate-limits">Claude API usage and rate-limit headers</a></li>
+</ul></div></details></section>
 <p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version 1.0 (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform, pricing, and protocol details in primary documentation before implementation.</p></main></div><script>const s=document.getElementById('search');s.addEventListener('input',()=>{const v=s.value.toLowerCase();document.querySelectorAll('main section,main .panel,main .q').forEach(x=>x.style.display=!v||x.textContent.toLowerCase().includes(v)?'':'none')});const here=location.pathname.split('/').pop();document.querySelectorAll('aside a').forEach(a=>{if(a.getAttribute('href')===here)a.classList.add('active')});</script></body></html>
