@@ -641,9 +641,8 @@
             <div class="eyebrow">Guide 18 · Claude Certified Developer – Foundations</div>
             <h1>Building and Integrating MCP Servers</h1>
             <div class="chips"><span>Domain 8 · 10%</span><span>Domain 7 · authorization</span></div>
-            <p>The blueprint asks you to build, deploy and integrate an MCP server: its tools, resources and prompts,
-                the transport, and authentication. Guide 11 covered when MCP is the right mechanism and how the Messages
-                API connector works. This guide covers building the server itself.</p>
+            <p>An MCP server makes tools, resources, and prompts available to compatible applications through a standard protocol. This guide takes you from a small server to transport, authentication, testing, and deployment, so you understand both how to build the server and how a client connects to it.</p>
+            <div class="call tip"><b>How to work through this guide</b>Read the sections in order. First understand the idea and the mental model; then learn the building blocks and walk through the example. The deeper section explains advanced behavior after the basic flow is clear. Finish with the patterns, common mistakes, production checklist, and practice questions. You do not need to memorize every field on your first read.</div>
             <div class="call warn"><b>Verify before you rely on it</b>Protocol and authorization points follow the MCP
                 specification pages on modelcontextprotocol.io, which are revised often (the authorization section is
                 still being tightened). FastMCP decorators, Claude Code CLI commands and the
@@ -652,7 +651,7 @@
             </div>
             <section id="overview">
                 <details open>
-                    <summary>1. Overview</summary>
+                    <summary>1. Start with the idea</summary>
                     <div class="body wide">
                         <p>An MCP server is a program that exposes capabilities to any compatible client over a standard
                             protocol. The client lists what the server offers, then calls it. Claude reaches your server
@@ -687,7 +686,7 @@
             </section>
             <section id="model">
                 <details open>
-                    <summary>2. Mental model</summary>
+                    <summary>2. Build the mental model</summary>
                     <div class="body wide"><svg viewBox="0 0 760 150" role="img" aria-label="MCP architecture"
                             width="100%">
                             <rect x="10" y="30" width="170" height="70" rx="8" /><text x="24" y="58">host +
@@ -701,12 +700,13 @@
                                 y="94">then your backend</text>
                             <path d="M180 65H260M430 65H510" /><text x="10" y="130">HTTP adds authorization: a bearer
                                 token on every request</text>
-                        </svg></div>
+                        </svg><div class="call tip"><b>Plain-language takeaway</b>The server publishes capabilities; the client discovers and calls them. The transport carries the messages between them, and authorization decides who is allowed to connect and do what. Keep these responsibilities separate when you design and debug an MCP server.</div>
+                    </div>
                 </details>
             </section>
             <section id="anatomy">
                 <details open>
-                    <summary>3. Anatomy: primitives, transports and authorization</summary>
+                    <summary>3. Understand the building blocks: primitives, transports and authorization</summary>
                     <div class="body wide">
                         <p><strong>The three server primitives</strong></p>
                         <div class="tw">
@@ -780,7 +780,7 @@
             </section>
             <section id="usage">
                 <details open>
-                    <summary>4. Core usage: one server, three primitives</summary>
+                    <summary>4. Walk through an example: one server, three primitives</summary>
                     <div class="body wide">
                         <p>Type hints become the input schema and the docstring becomes the description Claude reads.
                         </p>
@@ -848,7 +848,7 @@ if __name__ == "__main__":
             </section>
             <section id="deep">
                 <details open>
-                    <summary>5. Deep dive</summary>
+                    <summary>5. Deeper concepts and edge cases</summary>
                     <div class="body wide">
                         <h3>5.1 Choosing the primitive</h3>
                         <div class="tw">
@@ -1088,7 +1088,7 @@ if __name__ == "__main__":
             </section>
             <section id="patterns">
                 <details open>
-                    <summary>6. Patterns</summary>
+                    <summary>6. Common patterns</summary>
                     <div class="body wide">
                         <h3>A. Read-only data server</h3>
                         <p>Resources for browsable data, read tools for clients that only call tools,
@@ -1128,7 +1128,7 @@ def require(scopes, needed):
             </section>
             <section id="anti">
                 <details open>
-                    <summary>7. Anti-patterns</summary>
+                    <summary>7. Common mistakes</summary>
                     <div class="body wide">
                         <div class="tw">
                             <table>
@@ -1206,7 +1206,7 @@ def require(scopes, needed):
             </section>
             <section id="exam">
                 <details open>
-                    <summary>9. Exam focus</summary>
+                    <summary>9. What to remember for the exam</summary>
                     <div class="body wide">
                         <p>Expect a design brief (who connects, what is exposed, where it runs) or a broken server (bad
                             logs, wrong audience, missing scopes). Keywords:</p>
@@ -1281,7 +1281,7 @@ def require(scopes, needed):
             </section>
             <section id="cheat">
                 <details open>
-                    <summary>11. Cheat sheet</summary>
+                    <summary>11. Quick reference</summary>
                     <div class="body wide">
                         <div class="tw">
                             <table>
