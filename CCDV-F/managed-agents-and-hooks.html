@@ -1391,6 +1391,46 @@ content-type: application/json
     }
   ]
 }</code></pre></div>
+            <h4>Step 5: stream the agent's response</h4>
+            <p>The send-events response above is only an acknowledgement. To receive the agent's answer and know when
+              its turn is finished, open the session event stream at
+              <code>GET /v1/sessions/{session_id}/events/stream</code>. Open the stream <strong>before</strong>
+              sending a new message; a stream delivers only events emitted after it connects, so opening it afterwards
+              can miss early events.</p>
+            <div class="cb"><pre><code>GET /v1/sessions/sesn_011CZkZAtmR3yMPDzynEDxu7/events/stream HTTP/1.1
+Host: api.anthropic.com
+x-api-key: YOUR_ANTHROPIC_API_KEY
+anthropic-version: 2026-10-21
+anthropic-beta: managed-agents-2026-04-01
+Accept: text/event-stream</code></pre></div>
+            <p>The stream carries individual event objects. An <code>agent.message</code> event contains the answer
+              as content blocks. This is the authoritative, buffered answer for that model request:</p>
+            <div class="cb"><pre><code>{
+  "type": "agent.message",
+  "id": "sevt_011CZkMESSAGE123",
+  "content": [
+    {
+      "type": "text",
+      "text": "Order A-1042 has shipped. The current estimated delivery date is December 12, 2026."
+    }
+  ],
+  "processed_at": "2026-12-05T10:04:12Z"
+}</code></pre></div>
+            <p>When the agent has finished and is waiting for more input, the stream emits
+              <code>session.status_idle</code>. Read <code>stop_reason.type</code> to understand why it stopped.
+              <code>end_turn</code> means this turn completed normally; <code>requires_action</code> means you
+              still need to answer a tool or confirmation request.</p>
+            <div class="cb"><pre><code>{
+  "type": "session.status_idle",
+  "id": "sevt_011CZkIDLE123",
+  "processed_at": "2026-12-05T10:04:13Z",
+  "stop_reason": {
+    "type": "end_turn"
+  }
+}</code></pre></div>
+            <p>Only after the session reaches the appropriate idle state should your application treat the turn as
+              finished or send the next user message. If the stop reason is <code>requires_action</code>, resolve
+              every event ID listed in <code>stop_reason.event_ids</code> before expecting the agent to continue.</p>
             <div class="call tip"><b>Keep the resource IDs straight</b><code>agent_...</code> identifies the reusable
               agent definition; <code>env_...</code> identifies the sandbox configuration; <code>sesn_...</code>
               identifies one running conversation; <code>sevt_...</code> identifies one persisted event. They are
