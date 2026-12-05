@@ -741,6 +741,33 @@
                                 </tr>
                             </table>
                         </div>
+                        <h3>Important tool-definition options</h3>
+                        <p>These options configure the tool definition itself; availability depends on the tool type. They are separate from <code>tool_choice</code>.</p>
+                        <div class="tw"><table>
+                            <tr><th>Option</th><th>Definition and when to use it</th></tr>
+                            <tr><td><code>strict</code></td><td>When <code>true</code>, constrains tool names and generated inputs to the supported JSON Schema. It does not force Claude to call the tool or execute it. Not supported on MCP, computer-use, or browser-use toolset entries.</td></tr>
+                            <tr><td><code>input_examples</code></td><td>An array of example input objects, each valid against <code>input_schema</code>. Useful for nested, optional, or format-sensitive arguments. Available on user-defined and Anthropic-schema client tools, not server tools or computer/browser toolsets.</td></tr>
+                            <tr><td><code>cache_control</code></td><td>Places a prompt-cache breakpoint on a tool definition. For example, <code>{"type": "ephemeral"}</code> on the last tool whose definitions you want cached.</td></tr>
+                            <tr><td><code>defer_loading</code></td><td>Excludes a tool from the initial prompt so it can be discovered and loaded on demand through tool search.</td></tr>
+                            <tr><td><code>allowed_callers</code></td><td>Controls who may call a tool: <code>direct</code> or a supported code-execution caller. Central to programmatic tool calling.</td></tr>
+                            <tr><td><code>eager_input_streaming</code></td><td>For user-defined tools, enables fine-grained streaming of tool input when supported. It changes input delivery, not execution or permissions.</td></tr>
+                        </table></div>
+                        <div class="call tip"><b>Do not confuse these controls</b><code>tool_choice</code> controls whether a tool call is requested; <code>strict</code> constrains the call's shape; <code>allowed_callers</code> controls who may invoke it; your application still controls execution and authorization.</div>
+                        <h3>Example: strict schema and input examples</h3>
+                        <div class="cb"><pre><code>tool = {
+    "name": "search_orders",
+    "description": "Find orders by customer identifier.",
+    "strict": True,
+    "input_examples": [{"customer_id": "C-1042"}],
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "customer_id": {"type": "string"}
+        },
+        "required": ["customer_id"],
+        "additionalProperties": False
+    }
+}</code></pre></div>
                         <div class="call tip"><b>Tip</b>Forcing a tool with <code>any</code> or <code>tool</code>
                             pre-fills the response, so Claude will not write reasoning text before the call. Use
                             <code>auto</code> when you want it to explain first.
@@ -771,25 +798,55 @@ def run_tool(name, args):
         return {"order_id": args["order_id"], "status": "shipped"}
     raise ValueError(f"unknown tool {name}")
 
-def agent(user_text, max_steps=8):
+def agent(user_text, max_tool_rounds=8):
     messages = [{"role": "user", "content": user_text}]
-    for _ in range(max_steps):                       # hard cap: never loop forever
-        r = client.messages.create(model="claude-sonnet-5-5", max_tokens=1024,
-                                   tools=tools, messages=messages)
+    tool_rounds = 0
+
+    # Allow one final model response after the last permitted tool round.
+    for _ in range(max_tool_rounds + 1):
+        r = client.messages.create(
+            model="claude-sonnet-5-5",
+            max_tokens=1024,
+            tools=tools,
+            messages=messages
+        )
         messages.append({"role": "assistant", "content": r.content})
-        if r.stop_reason != "tool_use":
-            return "".join(b.text for b in r.content if b.type == "text")
-        results = []
-        for b in r.content:
-            if b.type == "tool_use":                 # may be several (parallel)
-                try:
-                    out, err = json.dumps(run_tool(b.name, b.input)), False
-                except Exception as e:
-                    out, err = str(e), True
-                results.append({"type": "tool_result", "tool_use_id": b.id,
-                                "content": out, "is_error": err})
-        messages.append({"role": "user", "content": results})   # all results, one message
-    raise RuntimeError("step limit reached")
+
+        if r.stop_reason == "end_turn":
+            return "".join(
+                b.text for b in r.content if b.type == "text"
+            )
+
+        if r.stop_reason == "tool_use":
+            if tool_rounds >= max_tool_rounds:
+                raise RuntimeError("Tool-call budget exhausted")
+
+            results = []
+            for b in r.content:
+                if b.type == "tool_use":
+                    try:
+                        out = json.dumps(run_tool(b.name, b.input))
+                        err = False
+                    except Exception as exc:
+                        out, err = str(exc), True
+
+                    results.append({
+                        "type": "tool_result",
+                        "tool_use_id": b.id,
+                        "content": out,
+                        "is_error": err
+                    })
+
+            messages.append({"role": "user", "content": results})
+            tool_rounds += 1
+            continue
+
+        # Do not mistake pause, truncation, or refusal for success.
+        raise RuntimeError(
+            f"Handle stop_reason explicitly: {r.stop_reason}"
+        )
+
+    raise RuntimeError("Agent iteration budget exhausted")
 
 print(agent("Where is order A-1042?"))</code></pre>
 
@@ -841,6 +898,83 @@ print(agent("Where is order A-1042?"))</code></pre>
                         <p>One response can contain several <code>tool_use</code> blocks. Return <em>all</em> their
                             results together in a single user message, each matching its <code>tool_use_id</code>.
                             Sending them in separate messages teaches the model to stop calling tools in parallel.</p>
+                        <p><strong>Important distinction:</strong> Claude proposes a batch of calls; your application chooses how to execute that batch. The API does not automatically run your client tools concurrently. You may run calls concurrently, sequentially, or use a mixture.</p>
+                        <div class="call tip"><b>Recommended decision rule</b>Run independent, read-only operations concurrently to reduce latency. Run operations sequentially when they have dependencies, shared mutable state, ordering requirements, or side effects that need coordination. Computer-use and browser-use batch member calls have stricter sequential execution rules: follow their tool-specific instructions and stop at the first failure.</div>
+                        <h3>Controlling parallel tool calls</h3>
+                        <p>Parallel tool use is enabled by default. Set <code>disable_parallel_tool_use</code> inside the <code>tool_choice</code> object—not at the top level.</p>
+                        <div class="tw"><table>
+                            <tr><th>tool_choice</th><th>Without disable flag</th><th>With <code>disable_parallel_tool_use: true</code></th></tr>
+                            <tr><td><code>auto</code></td><td>Claude may make multiple calls or no call.</td><td>At most one call in that response; Claude may still make no call.</td></tr>
+                            <tr><td><code>any</code></td><td>At least one tool call; multiple calls may be made.</td><td>Exactly one tool call.</td></tr>
+                            <tr><td><code>tool</code> with a name</td><td>Must call the named tool; multiple calls may be made where supported.</td><td>Exactly one call to the named tool.</td></tr>
+                            <tr><td><code>none</code></td><td>No tool calls.</td><td>Not useful; tool calls are already disabled.</td></tr>
+                        </table></div>
+                        <div class="cb"><pre><code>response = client.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=1024,
+    tools=tools,
+    tool_choice={
+        "type": "auto",
+        "disable_parallel_tool_use": True
+    },
+    messages=messages
+)</code></pre></div>
+                        <h3>Concurrent execution with Python</h3>
+                        <p>This example uses <code>asyncio.to_thread</code> to run an existing synchronous <code>run_tool</code> function concurrently. For native async tools, await the async function directly instead.</p>
+                        <div class="cb"><pre><code>import asyncio
+import json
+
+async def execute_tool(block):
+    try:
+        result = await asyncio.to_thread(
+            run_tool, block.name, block.input
+        )
+        return {
+            "type": "tool_result",
+            "tool_use_id": block.id,
+            "content": json.dumps(result)
+        }
+    except Exception as exc:
+        return {
+            "type": "tool_result",
+            "tool_use_id": block.id,
+            "content": f"Tool failed: {exc}",
+            "is_error": True
+        }
+
+tool_calls = [
+    block for block in response.content
+    if block.type == "tool_use"
+]
+
+# gather runs independent calls concurrently and preserves result order
+tool_results = await asyncio.gather(
+    *(execute_tool(block) for block in tool_calls)
+)
+
+# Send every result together in one user message
+messages.extend([
+    {"role": "assistant", "content": response.content},
+    {"role": "user", "content": tool_results}
+])</code></pre></div>
+                        <p><code>asyncio.gather</code> is an application-side concurrency mechanism, not an Anthropic API parameter. Add a semaphore or worker pool when you need a concurrency limit. Do not parallelize calls merely because they arrived in one response.</p>
+                        <h3>Independent versus dependent operations</h3>
+                        <div class="tw"><table>
+                            <tr><th>Operations</th><th>Execution</th><th>Reason</th></tr>
+                            <tr><td>Fetch weather for London, Paris, and Tokyo</td><td>Parallel</td><td>Independent lookups.</td></tr>
+                            <tr><td>Read several unrelated files</td><td>Parallel</td><td>No ordering dependency.</td></tr>
+                            <tr><td>Create a customer, then create an order for that customer</td><td>Sequential</td><td>The second operation needs the first result.</td></tr>
+                            <tr><td>Update the same record twice</td><td>Usually sequential</td><td>Avoid races and lost updates.</td></tr>
+                            <tr><td>Delete a resource, then verify deletion</td><td>Sequential</td><td>Verification depends on the mutation.</td></tr>
+                        </table></div>
+                        <h3>Partial failures and skipped calls</h3>
+                        <p>Return exactly one <code>tool_result</code> for every client <code>tool_use</code> block, even if a call fails, times out, is rejected by an approval gate, or is intentionally skipped. Use <code>is_error: true</code> and a useful explanation for failures or skipped calls. A failed call does not automatically cancel successful sibling calls; your application defines that policy.</p>
+                        <p>Use bounded concurrency, per-tool timeouts, rate limits, and idempotency keys for side-effecting operations. Retrying a timed-out write can duplicate the action if the first attempt actually succeeded.</p>
+                        <h3>Encouraging useful parallelism</h3>
+                        <p>Tool descriptions should make independent capabilities clear. Prompts can explicitly request simultaneous independent lookups, but prompting does not guarantee a particular number of calls. Measure actual behavior rather than assuming parallelism occurred.</p>
+                        <div class="cb"><pre><code>When multiple independent lookups are needed, request them
+in the same assistant turn. Do not parallelize operations
+that depend on earlier results or mutate shared state.</code></pre></div>
                         <h3>Errors are data</h3>
                         <p>If your function fails, return a <code>tool_result</code> with <code>is_error: true</code>
                             and a useful message. Claude will often correct its input and retry. Do not crash the loop:
@@ -855,6 +989,27 @@ print(agent("Where is order A-1042?"))</code></pre>
                             or you get a validation error. If one turn mixes a server tool and a client tool, it ends
                             with <code>tool_use</code> (not <code>pause_turn</code>): run your client tools and send
                             only their <code>tool_result</code> blocks.</p>
+
+                        <h3>Preserving thinking blocks</h3>
+                        <p>When a response contains <code>thinking</code> or <code>redacted_thinking</code> blocks alongside a tool call, preserve and resend those blocks unchanged with the complete assistant content. Do not extract only the <code>tool_use</code> block or inspect opaque signature/data fields. This maintains a valid continuation of the same response.</p>
+                        <div class="call warn"><b>Thinking compatibility</b>Manual extended thinking (<code>thinking: {"type": "enabled"}</code>) supports <code>tool_choice: auto</code> or <code>none</code>; forced modes <code>any</code> and <code>tool</code> are incompatible. Adaptive thinking is different and can support forced tool use on compatible models. Model-specific restrictions still apply, so check the current compatibility table.</div>
+                        <h3>Stop reasons: do not treat every non-tool response as success</h3>
+                        <div class="tw"><table>
+                            <tr><th>stop_reason</th><th>Meaning</th><th>Application handling</th></tr>
+                            <tr><td><code>end_turn</code></td><td>Claude completed its turn.</td><td>Return the final response.</td></tr>
+                            <tr><td><code>tool_use</code></td><td>Claude requested one or more client tools.</td><td>Execute/authorize the calls and return matching results.</td></tr>
+                            <tr><td><code>pause_turn</code></td><td>A server-side tool loop paused.</td><td>Continue by resending the assistant content unchanged with the same tools; apply a continuation budget.</td></tr>
+                            <tr><td><code>max_tokens</code></td><td>Generation reached its output-token limit.</td><td>Inspect for truncation; do not assume the response is complete or execute incomplete JSON.</td></tr>
+                            <tr><td><code>stop_sequence</code></td><td>A configured stop sequence ended generation.</td><td>Handle according to the application's stop-sequence contract.</td></tr>
+                            <tr><td><code>refusal</code></td><td>Claude refused the request.</td><td>Surface the refusal appropriately; do not treat it as a successful tool result.</td></tr>
+                        </table></div>
+                        <p>The ordinary client-tool loop repeats while <code>stop_reason == "tool_use"</code>. Other stop reasons leave that loop, but they do not all mean a successful final answer. Handle each reason explicitly.</p>
+                        <h3>SDK Tool Runner versus a manual loop</h3>
+                        <p>The Anthropic SDK Tool Runner can manage repeated API calls, tool dispatch, and tool-result formatting for supported custom tools. Prefer it for common tool-agent workflows. Use a manual loop when you need custom scheduling, concurrency policies, audit controls, approval gates, or special stop-reason handling. Tool Runner is beta; check language- and version-specific behavior, including whether it resumes <code>pause_turn</code>.</p>
+                        <h3>Programmatic tool calling</h3>
+                        <p>Programmatic tool calling is different from ordinary parallel direct calls. It lets Claude call tools from code running in Anthropic's code-execution environment, so it can orchestrate multiple calls, loops, and conditional logic without a separate model turn for every intermediate operation. Tool definitions use <code>allowed_callers</code>; the response identifies the caller. This feature has compatibility constraints: for example, programmatic calling cannot be combined with <code>strict: true</code>, forced <code>tool_choice</code>, or <code>disable_parallel_tool_use: true</code>. Consult its dedicated documentation before using it.</p>
+                        <h3>Tool-result content types</h3>
+                        <p>A <code>tool_result.content</code> value can be a string or an array of content blocks. Depending on the tool and supported content type, results can include text, images, documents, or search-result blocks. Computer/browser toolset results have narrower rules.</p>
                         <h3>Caching interaction</h3>
                         <p>Changing <code>tool_choice</code> invalidates cached message blocks, though cached tool
                             definitions and system prompt survive. Keep <code>tool_choice</code> stable across a session
@@ -911,8 +1066,7 @@ while True:
     messages.append({"role": "assistant", "content": r.content})  # resend as-is</code></pre>
                         </div>
                         <h3>Pattern C: human-in-the-loop gate</h3>
-                        <p>For tools with side effects, return a <code>tool_result</code> saying “awaiting approval”, or
-                            pause your loop and ask the user, then resume with the real result.</p>
+                        <p>For tools with side effects, do not execute the operation until approval is granted. Keep the original tool-call ID and pending arguments in application state. After approval, execute the operation and return its actual result using the matching <code>tool_use_id</code>. If the user declines, return a clear <code>tool_result</code> with <code>is_error: true</code> explaining that the action was not performed. Do not send a fabricated success result such as “awaiting approval”. Protect pending actions with expiry, authorization checks, and idempotency.</p>
                         <h3>Pattern D: tool budget</h3>
                         <p>Cap steps, cap total tokens, and cap per-tool call counts. Log every call with arguments and
                             duration.</p>
@@ -980,6 +1134,12 @@ while True:
                             <li>Structured logs of every call.</li>
                             <li>Tool outputs treated as untrusted input.</li>
                             <li>A stable <code>tool_choice</code> for cache efficiency.</li>
+                            <li>Bounded concurrency, per-tool timeouts, and rate limits.</li>
+                            <li>Idempotency keys and safe retry rules for side-effecting tools.</li>
+                            <li>Every client <code>tool_use</code> receives one matching result, including failures and skipped calls.</li>
+                            <li>Preserve <code>thinking</code> and <code>redacted_thinking</code> blocks unchanged when required.</li>
+                            <li>Explicit handling for <code>end_turn</code>, <code>tool_use</code>, <code>pause_turn</code>, <code>max_tokens</code>, <code>stop_sequence</code>, and <code>refusal</code>.</li>
+                            <li>Approval state, expiry, and audit trail for sensitive actions.</li>
                         </ul>
                     </div>
                 </details>
@@ -993,6 +1153,7 @@ while True:
                             results go (a user message), and how ids pair. Know the four <code>tool_choice</code> modes
                             and what each forces. Know that server tools need no <code>tool_result</code> and that
                             <code>pause_turn</code> is continued by resending content with the same tools.
+                        <p>Also know the difference between <code>tool_choice</code> and <code>strict</code>; the purpose and availability of <code>input_examples</code>, <code>allowed_callers</code>, <code>defer_loading</code>, and <code>cache_control</code>; the effect of <code>disable_parallel_tool_use</code>; and when to execute a batch concurrently versus sequentially. Be able to explain partial failures, skipped calls, thinking-block preservation, Tool Runner, and programmatic tool calling.</p>
                         </p>
                         <div class="call trap"><b>Exam trap</b>“Claude executes the tool.” It never does for client
                             tools: your code does. Claude only requests the call.</div>
@@ -1072,6 +1233,12 @@ while True:
                             <li>Anthropic platform docs: Strict tool use</li>
                             <li>Anthropic platform docs: Tool reference</li>
                             <li>Claude Agent SDK documentation</li>
+                            <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use" target="_blank" rel="noopener">Parallel tool use</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools" target="_blank" rel="noopener">Define tools and tool-definition options</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls" target="_blank" rel="noopener">Handle tool calls and results</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner" target="_blank" rel="noopener">SDK Tool Runner</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling" target="_blank" rel="noopener">Programmatic tool calling</a></li>
+                            <li><a href="https://platform.claude.com/docs/en/build-with-claude/thinking" target="_blank" rel="noopener">Thinking with tool use</a></li>
                         </ul>
                     </div>
                 </details>
@@ -1094,6 +1261,14 @@ while True:
             w.querySelectorAll(".bar .btn").forEach(t => t.onclick = () => { w.querySelectorAll(".bar .btn").forEach(x => x.setAttribute("aria-pressed", x === t)); w.querySelectorAll("pre").forEach(p => p.classList.toggle("hide", p.dataset.l !== t.dataset.l)) })
         });
         const Q = [
+            ["What does disable_parallel_tool_use: true do with tool_choice auto?", ["Forces exactly one tool call", "Allows at most one tool call; Claude may still call none", "Disables all tools", "Runs tools concurrently"], 1, "With auto, the model may still answer without calling a tool."],
+            ["Who decides whether client tools execute concurrently?", ["The Anthropic API", "Claude by emitting multiple blocks", "Your application", "The SDK always runs them sequentially"], 2, "The API can return multiple tool_use blocks; your application chooses the execution strategy."],
+            ["Three independent read-only calls are returned in one assistant response. What is a valid strategy?", ["They must be sequential", "Run concurrently and return all results in one user message", "Return only the fastest result", "Send each result in a separate user message"], 1, "Independent calls can run concurrently, but all matching results are returned together."],
+            ["One requested tool call is skipped because approval was denied. What should the application do?", ["Omit its result", "Return a matching tool_result explaining it was not performed, marked as an error", "Return a fabricated success", "Delete the assistant message"], 1, "Every client tool_use needs a matching tool_result, including denied or skipped calls."],
+            ["What does strict: true do?", ["Forces Claude to call the tool", "Runs the tool on Anthropic servers", "Constrains tool names and inputs to the supported schema", "Disables parallel calls"], 2, "Strict schema conformance and tool selection are separate controls."],
+            ["What should happen to thinking and redacted_thinking blocks in a tool-use round trip?", ["Drop them", "Rewrite their contents", "Preserve and resend them unchanged", "Convert them to text"], 2, "They are part of the continuation and must not be modified."],
+            ["What is the safest default for two calls where the second depends on the first result?", ["Run both concurrently", "Run sequentially", "Drop the second call", "Use disable_parallel_tool_use only"], 1, "A dependency means the second operation cannot safely start before the first result."],
+
             ["Claude returns stop_reason tool_use. What do you do next?", ["Return the message to the user", "Run the requested tool(s) and send tool_result blocks in a user message", "Call the API again unchanged", "Switch models"], 1, "tool_use means Claude is waiting for your results."],
             ["Claude requests three tools in one response. How should results be returned?", ["Three separate user messages", "One user message with three tool_result blocks", "Only the first result", "One assistant message"], 1, "Return all results together so parallel calling keeps working."],
             ["Your function throws an exception. Best handling?", ["Crash the loop", "Return a tool_result with is_error true and a useful message", "Drop the tool_use block", "Retry silently forever"], 1, "Errors are data Claude can reason about and often recover from."],
