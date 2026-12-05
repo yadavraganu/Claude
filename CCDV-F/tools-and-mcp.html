@@ -644,7 +644,7 @@
             <p>Claude can use built-in tools, functions that your application runs, or capabilities exposed by an MCP server. Skills provide reusable instructions rather than a new execution service. This guide explains the difference, shows how to design a good tool, and helps you choose the right mechanism.</p>
             <div class="call tip"><b>How to work through this guide</b>Read the sections in order. First understand the idea and the mental model; then learn the building blocks and walk through the example. The deeper section explains advanced behavior after the basic flow is clear. Finish with the patterns, common mistakes, production checklist, and practice questions. You do not need to memorize every field on your first read.</div>
             <div class="call warn"><b>Verify before you rely on it</b>The MCP connector is a beta feature: the beta flag
-                (<code>mcp-client-2025-11-20</code>, replacing the deprecated <code>mcp-client-2025-04-04</code>), the
+                (<code>mcp-client-2026-09-15</code>, replacing the deprecated <code>mcp-client-2025-04-04</code>), the
                 <code>mcp_toolset</code> shape and per-tool config options were checked against the connector docs (Dec
                 2026) but not run. FastMCP and SDK APIs also evolve: check their current docs.
             </div>
@@ -857,7 +857,7 @@ handle({"invoice_id": "Acme Ltd"}, db)
 Host: api.anthropic.com
 x-api-key: YOUR_ANTHROPIC_API_KEY
 anthropic-version: 2023-06-01
-anthropic-beta: mcp-client-2025-11-20
+anthropic-beta: mcp-client-2026-09-15
 content-type: application/json
 
 {
@@ -884,15 +884,38 @@ content-type: application/json
     }
   ]
 }</code></pre></div>
-                        <p><strong>Example response structure.</strong> The model's MCP tool request and the server's result
-                            appear as typed blocks in the assistant message's <code>content</code> array. The
-                            <code>mcp_tool_use</code> ID is matched by <code>tool_use_id</code> in the result block.</p>
+                        <p><strong>Example response structure.</strong> With the current
+                            <code>mcp-client-2026-09-15</code> header, the response can begin with an
+                            <code>mcp_tool_listing</code> block containing the server's discovered tool definitions.
+                            Claude's <code>mcp_tool_use</code> request and the matching <code>mcp_tool_result</code>
+                            then appear as later blocks in the same <code>content</code> array. Do not assume
+                            <code>content[0]</code> is a text block. The <code>mcp_tool_use.id</code> must match the
+                            result block's <code>tool_use_id</code>.</p>
                         <div class="cb"><pre><code>{
   "id": "msg_01MCPDEMO",
   "type": "message",
   "role": "assistant",
   "model": "claude-opus-5-5",
   "content": [
+    {
+      "type": "mcp_tool_listing",
+      "mcp_server_name": "orders",
+      "tools": [
+        {
+          "name": "get_order_status",
+          "description": "Look up an order by id like A-1042.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string"
+              }
+            },
+            "required": ["order_id"]
+          }
+        }
+      ]
+    },
     {
       "type": "mcp_tool_use",
       "id": "mcptoolu_01ORDERLOOKUP",
@@ -925,6 +948,9 @@ content-type: application/json
     "output_tokens": 35
   }
 }</code></pre></div>
+                        <p>The listing is metadata about the server's available tools; it is not the answer to the
+                            user. Preserve the full assistant message in conversation history. Send the current beta
+                            header again on continuation requests that carry this MCP tool list.</p>
                         <div class="call pro"><b>Pro level</b>Treat the descriptions and results of third-party MCP
                             tools as untrusted input. An unvetted server can carry instructions in a tool description or
                             result. Allowlist only the tools you need.</div>
@@ -954,7 +980,7 @@ if __name__ == "__main__":
                         <div class="cb">
                             <pre><code>resp = client.beta.messages.create(
     model="claude-sonnet-5-5", max_tokens=1000,
-    betas=["mcp-client-2025-11-20"],                       # verify: beta flag may change
+    betas=["mcp-client-2026-09-15"],                       # verify: beta flag may change
     mcp_servers=[{"type": "url", "url": "https://orders.example.com/mcp",
                   "name": "orders", "authorization_token": token}],
     tools=[{"type": "mcp_toolset", "mcp_server_name": "orders"}],
