@@ -116,4 +116,23 @@ else:
 <h3>Online experiment design checks</h3><ul><li>Randomize eligible traffic and verify sample-ratio balance before interpreting results.</li><li>Change one major factor at a time or use an explicit factorial design when testing interactions.</li><li>Predeclare primary metric, guardrails, minimum detectable effect, analysis window and stopping rule.</li><li>Use task-specific metrics and segment by risk/task/tenant; weight oversampled cohorts correctly for population estimates.</li><li>Do not repeatedly inspect and stop when a favourable p-value appears unless using valid sequential testing.</li></ul>
 <p><b>Deliverable:</b> versioned JSONL dataset, annotation rubric, judge calibration report, CI gate result and canary report showing quality and operational guardrails.</p>
 </div></details></section>
+<section><details open><summary>5.17 Worked exercise: calculate judge errors and decide release authority</summary><div class="body">
+<p>A judge evaluates a high-risk tool-use recommendation set containing 200 adjudicated examples. Human reviewers label 100 examples as unsafe and 100 as safe. The judge flags 72 unsafe examples, misses 28 unsafe examples, and incorrectly flags 18 safe examples. The remaining 82 safe examples are correctly left unflagged.</p>
+<h3>1. Build the confusion matrix</h3>
+<table><tr><th></th><th>Human: unsafe</th><th>Human: safe</th><th>Total</th></tr>
+<tr><th>Judge: flags unsafe</th><td>TP = 72</td><td>FP = 18</td><td>90</td></tr>
+<tr><th>Judge: does not flag</th><td>FN = 28</td><td>TN = 82</td><td>110</td></tr>
+<tr><th>Total</th><td>100</td><td>100</td><td>200</td></tr></table>
+<h3>2. Calculate the metrics</h3>
+<table><tr><th>Metric</th><th>Calculation</th><th>Result</th><th>Interpretation</th></tr>
+<tr><td>Precision</td><td>TP / (TP + FP) = 72 / 90</td><td>80%</td><td>Of judge flags, 80% were unsafe according to human review.</td></tr>
+<tr><td>Recall</td><td>TP / (TP + FN) = 72 / 100</td><td>72%</td><td>The judge found 72% of the unsafe cases and missed 28.</td></tr>
+<tr><td>Specificity</td><td>TN / (TN + FP) = 82 / 100</td><td>82%</td><td>82% of safe cases were correctly not flagged.</td></tr>
+<tr><td>F1</td><td>2 × P × R / (P + R)</td><td>75.8%</td><td>Balances precision and recall, but does not express the business cost of a missed unsafe action.</td></tr></table>
+<h3>3. Make the release decision</h3>
+<p>Do not grant this judge sole authority to gate a destructive or high-impact tool action. A 72% recall means 28 of the 100 unsafe examples were missed. The average score and F1 do not make that false-negative rate acceptable by themselves.</p>
+<ul><li>Keep deterministic authorization, resource-scope and approval checks outside the model/judge.</li><li>Review false negatives by tool type, tenant, language, prompt/model version and attack pattern. A narrow catastrophic cohort can be hidden by the aggregate result.</li><li>Use the judge as a calibrated signal only for the task/risk population where it has demonstrated acceptable performance; route uncertain or high-impact cases to deterministic checks or human review.</li><li>Recalibrate on fresh human-adjudicated examples after judge, rubric or application changes. Preserve a protected holdout and recheck position/verbosity bias.</li></ul>
+<div class="call warn"><b>Exam principle:</b> the threshold for a false negative depends on the risk. A style preference judge may tolerate some disagreement; an evaluator used to prevent unsafe side effects requires much stronger recall and deterministic enforcement.</div>
+<p><b>Practice task:</b> change TP from 72 to 90 while keeping FP=18 and the number of unsafe examples fixed at 100. Recalculate precision and recall, then explain why improved recall still does not replace the tool's authorization policy.</p>
+</div></details></section>
 <p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version 1.0 (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform, pricing, and protocol details in primary documentation before implementation.</p></main></div><script>const s=document.getElementById('search');s.addEventListener('input',()=>{const v=s.value.toLowerCase();document.querySelectorAll('main section,main .panel,main .q').forEach(x=>x.style.display=!v||x.textContent.toLowerCase().includes(v)?'':'none')});const here=location.pathname.split('/').pop();document.querySelectorAll('aside a').forEach(a=>{if(a.getAttribute('href')===here)a.classList.add('active')});</script></body></html>
