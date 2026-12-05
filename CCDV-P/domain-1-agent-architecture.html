@@ -38,10 +38,10 @@
 <section><details open><summary>1.7 Readiness checklist and further reading</summary><div class="body"><ul><li>Can explain workflow vs agent using measured trade-offs.</li><li>Can design supervisor/worker, parallel fan-out, context isolation, and approval.</li><li>Can explain checkpoint/retry/idempotency and the exactly-once trap.</li><li>Can choose compaction, memory, retrieval, cache layout, and staged tool discovery.</li><li>Can explain failure containment and migration of long-running state.</li></ul><p>References: <a href="https://platform.claude.com/docs/">Claude Platform documentation</a>; <a href="https://platform.claude.com/docs/en/agents-and-tools/agent-sdk/overview">Agent SDK documentation</a>; <a href="https://platform.claude.com/docs/en/agents-and-tools/managed-agents/overview">Managed Agents documentation</a>.</p></div></details></section>
 <section><details open><summary>1.8 Blueprint objective map</summary><div class="body">
 <table><tr><th>Official objective group</th><th>Where it is taught</th><th>What you must be able to do</th></tr>
-<tr><td>Multi-agent orchestration</td><td>1.2, 1.8</td><td>Compare supervisor/worker, fan-out/fan-in, sequential delegation, isolated contexts, inter-agent contracts, failure containment and approval.</td></tr>
-<tr><td>Durable execution and state management</td><td>1.3, 1.9</td><td>Design persistence, checkpoints, resumability, sessions, idempotency and compatibility through model/tool changes.</td></tr>
+<tr><td>Multi-agent orchestration</td><td>1.2, 1.10, 1.13, 1.16</td><td>Compare supervisor/worker, fan-out/fan-in, sequential delegation, isolated contexts, inter-agent contracts, failure containment, approval and Managed Agents agent/tool boundaries.</td></tr>
+<tr><td>Durable execution and state management</td><td>1.3, 1.10, 1.15</td><td>Design persistence, checkpoints, resumability, sessions, idempotency and compatibility through model/tool changes.</td></tr>
 <tr><td>Architecture selection at scale</td><td>1.1, 1.5, 1.10</td><td>Choose workflow versus agent, harness/framework and reusable standards from production cost, reliability and quality evidence.</td></tr>
-<tr><td>Context and memory architecture</td><td>1.4, 1.11</td><td>Select compaction, memory, cache-safe instruction placement and staged tool loading under context/cost limits.</td></tr></table>
+<tr><td>Context and memory architecture</td><td>1.4, 1.11, 1.16</td><td>Select compaction, memory, cache-safe instruction placement and staged tool loading under context/cost limits.</td></tr></table>
 <p class="call tip">Readiness test: explain not only what each pattern is, but which observed workload or failure would make you choose it over the alternatives.</p>
 </div></details></section>
 <section><details open><summary>1.9 Choosing the Claude execution model</summary><div class="body">
@@ -116,6 +116,8 @@
 <li><a href="https://code.claude.com/docs/en/agent-sdk/overview">Claude Agent SDK overview</a> — agent loop, sessions, subagents, hooks, permissions and tools</li>
 <li><a href="https://platform.claude.com/docs/en/managed-agents/overview">Claude Managed Agents overview</a> — agent, environment, session and event concepts</li>
 <li><a href="https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration">Managed Agents multi-agent orchestration</a></li>
+<li><a href="https://platform.claude.com/docs/en/managed-agents/mcp-connector">Managed Agents MCP connector and vault authentication</a></li>
+<li><a href="https://platform.claude.com/docs/en/managed-agents/secure-deployment-risks">Managed Agents security risks and sandbox boundaries</a></li>
 <li><a href="https://platform.claude.com/docs/en/managed-agents/events-and-streaming">Managed Agents session events and resumability</a></li>
 </ul><p class="small">Feature status, data handling and API behavior are version-sensitive. Check the documentation for the target platform and release.</p></div></details></section>
 <section><details open><summary>1.15 Practical lab: durable supervisor/worker execution</summary><div class="body">
@@ -182,5 +184,35 @@ commit_result_with_fencing_check(
 <tr><td>Prompt or tool schema changes mid-run</td><td>Pin a compatible version or perform a tested migration; never silently reinterpret an old checkpoint.</td></tr></table>
 <p><b>Acceptance criteria:</b> demonstrate a restart at every failure point; prove no duplicate side effect; show auditable state history; demonstrate cancellation/deadline handling; and prove a changed action payload requires fresh approval.</p>
 <h3>Operational signals</h3><ul><li>Track run age, checkpoint age, lease expirations, step retries, ambiguous side effects, duplicate-delivery suppression, approval wait, terminal failure and cost per successful run.</li><li>Alert on old RUNNING runs without progress, repeated lease stealing, rising ambiguous external outcomes, or a growing queue of approval-blocked runs.</li><li>Keep worker context, sandbox access and credentials scoped independently; conversation isolation does not imply filesystem or secret isolation.</li></ul>
+</div></details></section>
+<section><details open><summary>1.16 Managed Agents: predefined agents, inline agents and MCP scope</summary><div class="body">
+<p>Multi-agent context separation does not define the full capability or credential boundary. In Managed Agents, understand which agent configuration supplies tools and MCP servers, and which credentials apply to the session.</p>
+<table><tr><th>Agent or resource</th><th>Configuration behaviour</th><th>Security consequence</th></tr>
+<tr><td>Predefined agent</td><td>An agent you created and list in the multi-agent configuration. It uses its own model, system prompt, tools, MCP servers and Skills.</td><td>Use distinct predefined agents to give specialist roles different tool/MCP capability sets.</td></tr>
+<tr><td>Inline agent</td><td>An agent defined dynamically at delegation time rather than saved as its own agent resource. It uses the initiating agent's model, tools, MCP servers and Skills.</td><td>Do not assume inline delegation narrows access. An inline worker can inherit the parent's MCP/tool surface.</td></tr>
+<tr><td>MCP credentials</td><td><code>vault_ids</code> are supplied at session creation and are session-scoped across the threads in that session.</td><td>Do not treat vault IDs as per-thread credential isolation. Include credentials needed by all configured MCP servers, but use separate sessions/vault scopes for stronger separation.</td></tr>
+<tr><td>Session sandbox</td><td>Agents in one multi-agent session share the session sandbox/filesystem and vault credentials, even though their conversation histories are separate.</td><td>Use separate sessions/environments where separate filesystem or credential boundaries are required.</td></tr></table>
+<h3>Restrict delegation to approved agent definitions</h3>
+<p>When inline agents are not acceptable for the risk profile, disable <code>inline_agents</code> in both <code>subagents</code> and <code>workflows</code>, and list the predefined agents the coordinator is allowed to call. Configure each predefined agent with only its required tools and MCP servers. For MCP toolsets, prefer an explicit tool allowlist: set the default to disabled and enable only named tools the agent needs.</p>
+<pre class="code"># Conceptual Managed Agents configuration sketch (field names are API-specific)
+multiagent:
+  subagents:
+    inline_agents: false
+    predefined_agents:
+      - security_reader
+      - release_auditor
+  workflows:
+    inline_agents: false
+    predefined_agents:
+      - security_reader
+      - release_auditor
+
+# On each predefined agent, declare only required MCP servers/tools.
+# At session creation, supply the vault references required by the
+# MCP servers used by the participating agents.</pre>
+<div class="call warn"><b>Important:</b> session-level vault credentials are available across the session's agent threads. A predefined agent's MCP server declaration scopes which server/tool surface it uses; it does not create a separate vault boundary. If one worker must not share credentials or filesystem state with another, separate the sessions/environments and pass only the minimum structured data between them.</div>
+<h3>Change-management implications</h3>
+<ul><li>Version the coordinator and predefined agent configurations, MCP server declarations, tool allowlists, environment network policy and vault references.</li><li>Test both delegation paths: a permitted predefined agent and an attempted inline agent that should be rejected when disabled.</li><li>Review session-level configuration overrides carefully; an override can replace MCP server configuration for the session's agent and its self copies.</li><li>Validate the exact Managed Agents beta/API version and platform documentation before deployment. Feature status and configuration semantics are version-sensitive.</li></ul>
+<p><b>Acceptance test:</b> show that each predefined agent can call only its declared MCP tools; an inline agent cannot be created when disabled; session vault scope is understood; and a sensitive worker uses a separate session/environment when resource isolation is required.</p>
 </div></details></section>
 <p class="small">Study note: This is original preparation material aligned to the CCDV-P Exam Guide Version 1.0 (effective November 2026), not official Anthropic exam content. Verify current API, SDK, platform, pricing, and protocol details in primary documentation before implementation.</p></main></div><script>const s=document.getElementById('search');s.addEventListener('input',()=>{const v=s.value.toLowerCase();document.querySelectorAll('main section,main .panel,main .q').forEach(x=>x.style.display=!v||x.textContent.toLowerCase().includes(v)?'':'none')});const here=location.pathname.split('/').pop();document.querySelectorAll('aside a').forEach(a=>{if(a.getAttribute('href')===here)a.classList.add('active')});</script></body></html>
