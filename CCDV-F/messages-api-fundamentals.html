@@ -639,9 +639,8 @@
       <div class="eyebrow">Guide 1 · Claude Certified Developer – Foundations</div>
       <h1>Messages API Fundamentals</h1>
       <div class="chips"><span>D2</span></div>
-      <p>The request and response contract everything else in the Anthropic platform builds on. Read this guide before
-        tool use, caching, batches or agents: each of those is a variation on the same <code>POST /v1/messages</code>
-        call.</p>
+      <p>The Messages API is the basic request-and-response interface used by the rest of the Claude platform. You send a request with conversation messages and settings; Claude returns an assistant message containing typed content blocks. This guide explains that exchange before you move on to tools, streaming, caching, and agents.</p>
+            <div class="call tip"><b>How to work through this guide</b>Read the sections in order. First understand the idea and the mental model; then learn the building blocks and walk through the example. The deeper section explains advanced behavior after the basic flow is clear. Finish with the patterns, common mistakes, production checklist, and practice questions. You do not need to memorize every field on your first read.</div>
       <div class="call warn"><b>Verify before you rely on it</b>Model IDs, beta flags and sampling-parameter rules
         change quickly. This guide was checked against the stop-reason documentation on platform.claude.com (Nov 2026),
         which uses <code>claude-opus-5-5</code> in its examples. Items marked <em>verify</em> were not confirmed against
@@ -649,7 +648,7 @@
 
       <section id="overview">
         <details open>
-          <summary>1. Overview</summary>
+          <summary>1. Start with the idea</summary>
           <div class="body wide">
             <p>The Messages API is a single stateless HTTP endpoint. You send a list of conversation turns plus
               configuration, and you receive one assistant message made of typed content blocks. It exists as one
@@ -694,7 +693,7 @@
 
       <section id="model">
         <details open>
-          <summary>2. Mental model</summary>
+          <summary>2. Build the mental model</summary>
           <div class="body wide">
             <p>Think of each call as a pure function: <code>(model, system, messages, settings) → message</code>.
               Nothing lives server-side except what you cache deliberately.</p>
@@ -707,13 +706,14 @@
               <text x="190" y="42">request</text><text x="500" y="42">response</text><text x="250" y="110">append reply,
                 send full history next turn</text>
             </svg>
-          </div>
+          <div class="call tip"><b>Plain-language takeaway</b>The Messages API does not remember earlier requests for you. Your application keeps the conversation history and sends the relevant messages again each time. Claude returns one assistant message, which may contain text or other typed blocks.</div>
+                    </div>
         </details>
       </section>
 
       <section id="anatomy">
         <details open>
-          <summary>3. Anatomy: every field that matters</summary>
+          <summary>3. Understand the building blocks: every field that matters</summary>
           <div class="body wide">
             <p>Three fields are required: <code>model</code>, <code>max_tokens</code> and <code>messages</code>.
               Everything else is optional.</p>
@@ -850,7 +850,7 @@
 
       <section id="usage">
         <details open>
-          <summary>4. Core usage</summary>
+          <summary>4. Walk through an example</summary>
           <div class="body wide">
             <p>The minimal call. Note that <code>content</code> is a list, so you read the text block, not the response
               itself.</p>
@@ -938,7 +938,7 @@ end_turn 28 54</code></pre>
 
       <section id="deep">
         <details open>
-          <summary>5. Deep dive</summary>
+          <summary>5. Deeper concepts and edge cases</summary>
           <div class="body wide">
             <h3>5.1 The request lifecycle</h3>
             <div class="tw">
@@ -1235,7 +1235,7 @@ end_turn 28 54</code></pre>
 
       <section id="patterns">
         <details open>
-          <summary>6. Patterns</summary>
+          <summary>6. Common patterns</summary>
           <div class="body wide">
             <div class="tw">
               <table>
@@ -1295,7 +1295,7 @@ def call_with_retry(**kw):
 
       <section id="anti">
         <details open>
-          <summary>7. Anti-patterns</summary>
+          <summary>7. Common mistakes</summary>
           <div class="body wide">
             <div class="tw">
               <table>
@@ -1389,7 +1389,7 @@ def call_with_retry(**kw):
 
       <section id="exam">
         <details open>
-          <summary>9. Exam focus</summary>
+          <summary>9. What to remember for the exam</summary>
           <div class="body wide">
             <p>Expect scenario questions that test the contract, not memorization. Know these cold:</p>
             <div class="tw">
@@ -1457,7 +1457,7 @@ def call_with_retry(**kw):
 
       <section id="cheat">
         <details open>
-          <summary>11. Cheat sheet</summary>
+          <summary>11. Quick reference</summary>
           <div class="body wide">
             <div class="tw">
               <table>
