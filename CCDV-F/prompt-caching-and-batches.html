@@ -777,6 +777,37 @@ ask("What is the leave policy?")    # first call: write &gt; 0, read = 0
 ask("What is the expense limit?")   # within TTL: read &gt; 0, write = 0</code></pre>
 
                         </div>
+                        <p><strong>The same explicit-breakpoint request as JSON.</strong> In this example,
+                            <code>cache_control</code> is inside the second block of the top-level
+                            <code>system</code> array. It marks the end of the stable handbook prefix. This is
+                            different from automatic caching, where <code>cache_control</code> is a top-level field.</p>
+                        <div class="cb"><pre><code>{
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 400,
+  "system": [
+    {
+      "type": "text",
+      "text": "Answer only from the handbook."
+    },
+    {
+      "type": "text",
+      "text": "HANDBOOK CONTENT GOES HERE",
+      "cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": "What is the leave policy?"
+    }
+  ]
+}</code></pre></div>
+                        <p><strong>Automatic caching uses a different location:</strong> the same request can use a
+                            top-level field such as <code>"cache_control": {"type": "ephemeral"}</code>. The API then
+                            chooses the last cacheable block. Use an explicit block-level marker when you need to
+                            control exactly where the reusable prefix ends.</p>
                         <p>Expected: the first call shows a large write count, the second a large read count, and a
                             small <code>input_tokens</code> that covers only the question.</p>
                         <p><strong>Sample output.</strong> The script prints one line per call. First call (cache
@@ -826,7 +857,66 @@ write: 0 read: 18250 fresh: 38</code></pre>
                             or 256 MB per batch, whichever comes first. Most batches finish within an hour, unfinished
                             ones expire after 24 hours, and results stay available for 29 days. Validation errors are
                             reported asynchronously, at the end.
-                        </p>
+                        </p> 
+                        <p><strong>Complete batch-create request body.</strong> Each item in <code>requests</code> has
+                            two parts: your own unique <code>custom_id</code>, and a <code>params</code> object
+                            containing the normal Messages API fields. The Messages fields go inside
+                            <code>params</code>, not beside <code>custom_id</code>.</p>
+                        <div class="cb"><pre><code>{
+  "requests": [
+    {
+      "custom_id": "ticket-001",
+      "params": {
+        "model": "claude-haiku-5-5",
+        "max_tokens": 128,
+        "system": "Classify the support ticket.",
+        "messages": [
+          {
+            "role": "user",
+            "content": "The export screen crashes when I click Download."
+          }
+        ]
+      }
+    },
+    {
+      "custom_id": "ticket-002",
+      "params": {
+        "model": "claude-haiku-5-5",
+        "max_tokens": 128,
+        "system": "Classify the support ticket.",
+        "messages": [
+          {
+            "role": "user",
+            "content": "I was charged twice for my subscription."
+          }
+        ]
+      }
+    }
+  ]
+}</code></pre></div>
+                        <p>The create endpoint returns a batch object, not the individual answers. Initially,
+                            <code>processing_status</code> is <code>in_progress</code>; after the batch ends, fetch the
+                            JSONL results and match each line by <code>custom_id</code>.</p>
+                        <div class="cb"><pre><code>{
+  "id": "msgbatch_01ABCDEF123456",
+  "type": "message_batch",
+  "processing_status": "in_progress",
+  "request_counts": {
+    "processing": 2,
+    "succeeded": 0,
+    "errored": 0,
+    "canceled": 0,
+    "expired": 0
+  },
+  "ended_at": null,
+  "created_at": "2026-12-05T10:00:00Z",
+  "expires_at": "2026-12-06T10:00:00Z",
+  "cancel_initiated_at": null,
+  "results_url": null
+}</code></pre></div>
+                        <p>A completed JSONL result file contains one JSON object per line. Results may arrive in a
+                            different order from the requests, so join on <code>custom_id</code>:</p>
+                        <div class="cb"><pre><code>{"custom_id":"ticket-001","result":{"type":"succeeded","message":{"id":"msg_01EXAMPLE","type":"message","role":"assistant","model":"claude-haiku-5-5","content":[{"type":"text","text":"bug"}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":32,"output_tokens":3}}}}</code></pre></div>
                         <h3>Stacking</h3>
                         <p>The batch discount and caching multipliers stack, so a batch of requests sharing a cached
                             prefix is the cheapest way to process large volumes. Because batches run asynchronously,
