@@ -759,6 +759,23 @@
                     <summary>4. Walk through an example</summary>
                     <div class="body wide">
                         <div class="call tip"><b>What this example is doing</b>The example streams text to the user as it arrives, then retrieves the complete final message and its usage. Use the text stream for the live display; use the final message for the completed response, stop reason, and authoritative usage values.</div>
+                        <p><strong>The raw JSON request body.</strong> Streaming is enabled by the top-level
+                            <code>stream</code> field. It is a sibling of <code>model</code>, <code>max_tokens</code>,
+                            and <code>messages</code>; it does not go inside the user message or its content.</p>
+                        <div class="cb"><pre><code>{
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 1024,
+  "stream": true,
+  "messages": [
+    {
+      "role": "user",
+      "content": "Explain server-sent events in one paragraph."
+    }
+  ]
+}</code></pre></div>
+                        <p>Because <code>stream</code> is <code>true</code>, the HTTP response is a sequence of
+                            server-sent events rather than one JSON response body. Each event's <code>data</code>
+                            value contains a JSON event object. The next example shows that event sequence.</p>
                         <p>Use the SDK stream helper, which accumulates events for you and gives the final Message.</p>
                         <div class="cb">
 
