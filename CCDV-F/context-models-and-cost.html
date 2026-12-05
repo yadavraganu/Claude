@@ -641,16 +641,9 @@
             <div class="eyebrow">Guide 10 · Claude Certified Developer – Foundations</div>
             <h1>Context, Models and Cost</h1>
             <div class="chips"><span>Domain 5 · 12%</span><span>Domain 6 · 15%</span></div>
-            <p>A Claude request uses context, output tokens, a model, and sometimes extra thinking. Each choice affects the answer, response time, and cost. This guide shows how those pieces work together and how to make a system more efficient without weakening its results.</p>
-            <div class="call tip"><b>How to work through this guide</b>Read the sections in order. First understand the idea and the mental model; then learn the building blocks and walk through the example. The deeper section explains advanced behavior after the basic flow is clear. Finish with the patterns, common mistakes, production checklist, and practice questions. You do not need to memorize every field on your first read.</div>
-            <div class="call warn"><b>Verify before you rely on it</b>Thinking behavior and sampling support are
-                model-specific. Claude Fable 5.2 uses adaptive thinking with effort; it does not accept the legacy
-                <code>thinking.type: "enabled"</code> plus <code>budget_tokens</code>, or
-                <code>thinking.type: "disabled</code>. Claude 4.7 and later reject that legacy manual mode with HTTP
-                400. Claude Sonnet 5.5 is the only current model in this group that supports
-                <code>thinking.type: "between_tools"</code>. Confirm model behavior, defaults and effort levels against
-                the live model-specific reference. Context editing and compaction can be beta features; confirm their
-                headers and strategy names before implementation.</div>
+            
+            
+            
 
             <section id="overview">
                 <details open>
