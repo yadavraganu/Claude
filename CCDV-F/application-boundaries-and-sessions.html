@@ -815,6 +815,54 @@ print(asyncio.run(ask("user-42", "Now list its public functions")))   # same ses
                         </div>
                         <p>On the raw Messages API there are no sessions: your store is the memory. Persist plain JSON
                             so history survives restarts.</p>
+                        <p><strong>Complete stateless Messages API request.</strong> The second request includes the
+                            conversation history you want Claude to remember. The two user turns and the earlier
+                            assistant response all sit inside the top-level <code>messages</code> array. There is no
+                            Messages API <code>session_id</code> field to make the server remember them for you.</p>
+                        <div class="cb"><pre><code>{
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 800,
+  "system": "You are a codebase assistant. Answer using the repository context provided by the user.",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Summarize the auth module."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "The auth module validates credentials, creates sessions, and checks permissions."
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Now list its public functions."
+    }
+  ]
+}</code></pre></div>
+                        <p>Claude returns a new assistant Message. Your application stores its content and appends it to
+                            the same user's history before sending the next turn:</p>
+                        <div class="cb"><pre><code>{
+  "id": "msg_01SESSIONEXAMPLE",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-sonnet-5-5",
+  "content": [
+    {
+      "type": "text",
+      "text": "The public functions are login(), logout(), refresh_session(), and has_permission()."
+    }
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 180,
+    "output_tokens": 32
+  }
+}</code></pre></div>
                         <div class="cb">
                             <pre><code>import json
 history_store = {}   # user_id -> list of messages (use a database in production)
