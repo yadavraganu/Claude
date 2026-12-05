@@ -751,6 +751,7 @@
                 <details open>
                     <summary>4. Walk through an example: a classifying wrapper</summary>
                     <div class="body wide">
+                        <div class="call tip"><b>What this example is doing</b>This wrapper takes responsibility for retrying so the application can handle rate limits, spend caps, overloads, and other failures deliberately. It also records request IDs, usage, and latency. Notice that retries are bounded; retrying forever can make an outage worse.</div>
                         <div class="cb">
 
                             <pre data-l="py"><code>import time, random, logging, anthropic
