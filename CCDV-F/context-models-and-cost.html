@@ -832,14 +832,33 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                             precedes the answer, and <code>output_tokens</code> counts the thinking too.</p>
                         <div class="cb">
                             <pre><code>{
+  "id": "msg_01THINKINGEXAMPLE",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5",
   "content": [
-    {"type": "thinking", "thinking": "Payments webhooks must be idempotent; retries need backoff with jitter...", "signature": "EuYBCkQYAiJA..."},
-    {"type": "text", "text": "Use exponential backoff with jitter, a retry cap, and an idempotency key on every delivery..."}
+    {
+      "type": "thinking",
+      "thinking": "Payments webhooks must be idempotent; retries need backoff with jitter...",
+      "signature": "OPAQUE_SIGNATURE_FROM_THE_API"
+    },
+    {
+      "type": "text",
+      "text": "Use exponential backoff with jitter, a retry cap, and an idempotency key on every delivery..."
+    }
   ],
   "stop_reason": "end_turn",
-  "usage": {"input_tokens": 24, "output_tokens": 1480}
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 24,
+    "output_tokens": 1480
+  }
 }</code></pre>
                         </div>
+                        <p>Notice that <code>content</code> is an array of typed blocks, while
+                            <code>stop_reason</code> and <code>usage</code> sit beside it at the Message level. The
+                            thinking signature is opaque: store and replay it exactly when a tool round trip requires it;
+                            do not edit or generate one yourself.</p>
                     </div>
                 </details>
             </section>
