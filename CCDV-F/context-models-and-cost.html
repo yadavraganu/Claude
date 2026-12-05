@@ -809,6 +809,25 @@ text = "".join(b.text for b in resp.content if b.type == "text")
 print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking</code></pre>
 
                         </div>
+                        <p><strong>The same request as raw JSON.</strong> <code>thinking</code> and
+                            <code>output_config</code> are top-level request fields. <code>effort</code> belongs inside
+                            <code>output_config</code>; it is not a child of <code>thinking</code>.</p>
+                        <div class="cb"><pre><code>{
+  "model": "claude-opus-5",
+  "max_tokens": 16000,
+  "thinking": {
+    "type": "adaptive"
+  },
+  "output_config": {
+    "effort": "medium"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": "Design a retry policy for a payments webhook."
+    }
+  ]
+}</code></pre></div>
                         <p><strong>Sample response content</strong> (abbreviated, values illustrative). A thinking block
                             precedes the answer, and <code>output_tokens</code> counts the thinking too.</p>
                         <div class="cb">
