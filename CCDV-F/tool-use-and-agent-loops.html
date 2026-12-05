@@ -1047,8 +1047,10 @@ that depend on earlier results or mutate shared state.</code></pre></div>
                         <h3>Preserving thinking blocks</h3>
                         <p>When a response contains <code>thinking</code> or <code>redacted_thinking</code> blocks alongside a tool call, preserve and resend those blocks unchanged with the complete assistant content. Do not extract only the <code>tool_use</code> block, edit a thinking block, or inspect opaque signature/data fields. The safest rule is simple: append the assistant response exactly as returned, then add the required tool results in the next message.</p>
                         <div class="call warn"><b>Thinking and forced tool use</b>When you explicitly enable manual extended thinking with
-                            <code>thinking: {"type": "enabled"}</code>, use <code>tool_choice: "auto"</code> or
-                            <code>"none"</code>; the forced modes <code>"any"</code> and <code>"tool"</code> are not
+                            <code>thinking: {"type": "enabled"}</code>, use
+                            <code>tool_choice: {"type": "auto"}</code> or
+                            <code>tool_choice: {"type": "none"}</code>; the forced modes
+                            <code>{"type": "any"}</code> and <code>{"type": "tool", "name": "..."}</code> are not
                             compatible with that manual thinking mode. Adaptive thinking follows different rules and
                             can support forced calls on compatible models. However, the models listed in the next note
                             reject forced tool use regardless of thinking configuration. Check both settings before
