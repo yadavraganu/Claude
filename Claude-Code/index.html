@@ -23,8 +23,7 @@
             <nav id="site-nav"></nav>
             <h4>On this page</h4>
             <nav id="toc"></nav>
-            <div class="side-note">Start with the mental model. Then work through each topic in order and complete the
-                labs in your own repository.</div>
+            
         </aside>
         <main>
             <div class="eyebrow">Complete learning path · Theory, implementation and engineering judgement</div>
@@ -90,106 +89,6 @@
                                 href="11-capstone.html"><b>11 · Practical labs and capstone</b><small>Build an
                                     end-to-end agent-assisted engineering workflow with measurable gates.</small></a>
                         </div>
-                    </div>
-                </details>
-            </section>
-            <section id="schedule">
-                <details open>
-                    <summary>Suggested six-week sequence</summary>
-                    <div class="body">
-                        <div class="table-wrap">
-                            <table>
-                                <tr>
-                                    <th>Week</th>
-                                    <th>Study focus</th>
-                                    <th>Evidence to produce</th>
-                                </tr>
-                                <tr>
-                                    <td>1</td>
-                                    <td>Chapters 1–2: fundamentals and workflows</td>
-                                    <td>Explore a repo, fix one bug, add tests, inspect diff and commit safely</td>
-                                </tr>
-                                <tr>
-                                    <td>2</td>
-                                    <td>Chapter 3: context and memory</td>
-                                    <td>A lean, useful CLAUDE.md and a session/context playbook</td>
-                                </tr>
-                                <tr>
-                                    <td>3</td>
-                                    <td>Chapters 4–5: security, skills and hooks</td>
-                                    <td>Least-privilege project settings, one skill and one tested hook</td>
-                                </tr>
-                                <tr>
-                                    <td>4</td>
-                                    <td>Chapters 6–7: agents and MCP</td>
-                                    <td>Two specialist subagents and one trusted MCP integration</td>
-                                </tr>
-                                <tr>
-                                    <td>5</td>
-                                    <td>Chapters 8–10: quality and operations</td>
-                                    <td>Repeatable verification workflow and bounded CI automation</td>
-                                </tr>
-                                <tr>
-                                    <td>6</td>
-                                    <td>Chapter 11: capstone</td>
-                                    <td>Working end-to-end workflow, evidence, review and retrospective</td>
-                                </tr>
-                            </table>
-                        </div>
-                        <p>Use one learning repository across the whole journey. A small Python API or ETL application
-                            is a good choice because it exercises source code, tests, command-line tools, documentation,
-                            configuration and CI without requiring an enormous system.</p>
-                    </div>
-                </details>
-            </section>
-            <section id="outcomes">
-                <details open>
-                    <summary>What mastery looks like</summary>
-                    <div class="body">
-                        <ul>
-                            <li>You can explain the agentic loop and predict what context and tools a task requires.
-                            </li>
-                            <li>You can turn a vague request into bounded scope, acceptance criteria and verification
-                                commands.</li>
-                            <li>You know when to use a plan, a skill, a hook, a subagent or MCP—and when not to add
-                                complexity.</li>
-                            <li>You can configure permission boundaries and recognize unsafe requests or untrusted
-                                repository instructions.</li>
-                            <li>You can supervise multi-file changes, parallel work and CI automation without treating
-                                model output as proof.</li>
-                            <li>You can diagnose context drift, tool failures, test gaps, integration errors and
-                                cost/latency regressions.</li>
-                        </ul>
-                        <div class="call warn"><b>Version awareness</b>Claude Code evolves rapidly. CLI flags,
-                            permission modes, settings keys, hook events, model names and feature availability can
-                            change. The guide links to current official docs; run <code>claude --help</code>,
-                            <code>claude --version</code> and the in-product help on your installed version before
-                            relying on a specific detail.</div>
-                    </div>
-                </details>
-            </section>
-            <section id="principles">
-                <details open>
-                    <summary>Eight principles to remember</summary>
-                    <div class="body">
-                        <ol>
-                            <li><strong>Repository context before code changes.</strong> Inspect conventions,
-                                architecture and tests first.</li>
-                            <li><strong>Plan proportionally.</strong> Use a lightweight direct task for small changes
-                                and explicit plans for risky or cross-cutting work.</li>
-                            <li><strong>Instructions are not controls.</strong> CLAUDE.md steers behavior; permission
-                                rules and sandbox boundaries constrain authority.</li>
-                            <li><strong>Small diffs are easier to trust.</strong> Prefer incremental changes with
-                                checkpoints and tests.</li>
-                            <li><strong>Delegate bounded work.</strong> Independent research and review parallelize
-                                well; conflicting writes do not.</li>
-                            <li><strong>External tools expand the threat surface.</strong> Treat MCP servers, issue
-                                text, web pages and generated commands as untrusted inputs.</li>
-                            <li><strong>Verification must be independent.</strong> A generated test suite can encode the
-                                same mistaken assumption as the implementation.</li>
-                            <li><strong>Optimize for outcomes, not token volume.</strong> Keep context useful, skills
-                                focused and automation observable.</li>
-                        </ol>
                     </div>
                 </details>
             </section>
