@@ -645,6 +645,7 @@
                 <strong>Who runs it?</strong> <strong>How does the result get back to Claude?</strong>
                 We will follow one simple tool call first, then build up to a repeating agent loop and the production
                 details that make it reliable.</p>
+            <div class="call tip"><b>How to work through this guide</b>First follow one client-tool call from request to result. Then read the complete Python loop. Once that flow makes sense, move to parallel calls, server tools, thinking, and programmatic tool calling. Finish with common mistakes, the checklist, and the practice questions.</div>
             <div class="call warn"><b>Keep tool versions current</b>Anthropic versions its built-in tools. For example,
                 the current Tool reference lists <code>web_search_20260318</code> and
                 <code>web_fetch_20260318</code>, alongside earlier versions that may still be supported.
@@ -655,7 +656,7 @@
 
             <section id="overview">
                 <details open>
-                    <summary>1. Overview</summary>
+                    <summary>1. Start with the idea</summary>
                     <div class="body">
                         <p>Think of a tool as a function your application makes available to Claude. For example, your application might
                             provide a function named <code>get_order_status</code>. Claude can decide when that function
@@ -680,7 +681,7 @@
 
             <section id="model">
                 <details open>
-                    <summary>2. Mental model</summary>
+                    <summary>2. Build the mental model</summary>
                     <div class="body wide">
                         <svg viewBox="0 0 760 190" role="img" aria-label="Agent loop" width="100%">
                             <rect x="10" y="20" width="170" height="50" rx="8" /><text x="24" y="50">1. send
@@ -704,7 +705,7 @@
 
             <section id="anatomy">
                 <details open>
-                    <summary>3. Anatomy: definitions, blocks and controls</summary>
+                    <summary>3. Understand the building blocks: definitions, blocks and controls</summary>
                     <div class="body wide">
                         <div class="tw">
                             <table>
@@ -760,7 +761,7 @@
 
             <section id="usage">
                 <details open>
-                    <summary>4. Core usage: the agent loop</summary>
+                    <summary>4. Walk through an example: the agent loop</summary>
                     <div class="body wide">
                         <p>Now let's turn the five-step story into code. This example uses one custom client tool:
                             <code>get_order_status</code>. Read the program in four parts:</p>
@@ -889,7 +890,7 @@ print(agent("Where is order A-1042?"))</code></pre>
 
             <section id="deep">
                 <details open>
-                    <summary>5. Deep dive: execution, errors, and special cases</summary>
+                    <summary>5. Deeper concepts and edge cases: execution, errors, and special cases</summary>
                     <div class="body">
                         <h3>Important tool-definition options</h3>
                         <p>These options configure the tool definition itself. Not every option is available for every tool type, so check the Tool reference before using one. They are also separate from <code>tool_choice</code>, which controls whether Claude should call a tool.</p>
@@ -1134,7 +1135,7 @@ for block in final_message.content:
 
             <section id="patterns">
                 <details open>
-                    <summary>6. Patterns</summary>
+                    <summary>6. Common patterns</summary>
                     <div class="body wide">
                         <h3>Pattern A: schema-constrained tool proposal (only on supported models)</h3>
                         <p>This pattern is not valid on Claude Fable 5.2, Claude Mythos 5.2, Claude Opus 5.5,
@@ -1172,7 +1173,7 @@ while True:
 
             <section id="anti">
                 <details open>
-                    <summary>7. Anti-patterns</summary>
+                    <summary>7. Common mistakes</summary>
                     <div class="body">
                         <div class="tw">
                             <table>
@@ -1246,7 +1247,7 @@ while True:
 
             <section id="exam">
                 <details open>
-                    <summary>9. Exam focus</summary>
+                    <summary>9. What to remember for the exam</summary>
                     <div class="body">
                         <p>Start with the basic protocol: Claude requests a client tool, your application executes it, and the result returns in a
                             <code>user</code> message with the same tool-call ID. Know what each
@@ -1282,7 +1283,7 @@ while True:
 
             <section id="cheat">
                 <details open>
-                    <summary>11. Cheat sheet</summary>
+                    <summary>11. Quick reference</summary>
                     <div class="body wide">
                         <div class="tw">
                             <table>
