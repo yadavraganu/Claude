@@ -601,6 +601,28 @@
                 color: #000
             }
         }
+    
+        #further-reading h3 {
+            margin: 22px 0 8px;
+            font: 600 1rem Inter, sans-serif;
+            color: var(--ink)
+        }
+        #further-reading ul {
+            margin: 0 0 16px;
+            padding-left: 22px
+        }
+        #further-reading li {
+            margin: 4px 0
+        }
+        #further-reading a {
+            color: var(--accd);
+            text-decoration: underline;
+            text-underline-offset: 2px
+        }
+        #further-reading a:hover {
+            color: var(--ink)
+        }
+
     </style>
 </head>
 
@@ -675,6 +697,216 @@
                         Development</b></a><a class="card" href="claude-code-reference.html"><small>Guide 19 · D3 ·
                         D2</small><b>Claude Code Reference</b></a>
             </div>
+        
+        <section id="further-reading">
+            <details open>
+                <summary>Further reading</summary>
+                <div class="body">
+                    <p>Official documentation, SDK references, protocol specifications, and engineering articles for the topics covered in the CCDV-F guides. Links are grouped by the guide they originally appeared in.</p>
+            <h3>Guide 1 · Messages API Fundamentals</h3>
+            <ul>
+                <li><a href="https://platform.claude.com/docs/en/api/messages/create" target="_blank" rel="noopener">Messages API reference</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons" target="_blank" rel="noopener">Handling stop reasons</a></li>
+                <li><a href="https://platform.claude.com/docs/en/api/errors" target="_blank" rel="noopener">Errors</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/streaming" target="_blank" rel="noopener">Streaming Messages</a></li>
+                <li><a href="https://github.com/anthropics/anthropic-sdk-python" target="_blank" rel="noopener">Anthropic Python SDK repository</a></li>
+            </ul>
+
+            <h3>Guide 2 · Streaming and Token Management</h3>
+            <ul>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/streaming" target="_blank" rel="noopener">Streaming Messages</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/token-counting" target="_blank" rel="noopener">Token counting</a></li>
+                <li><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Pricing</a></li>
+                <li><a href="https://platform.claude.com/docs/en/api/rate-limits" target="_blank" rel="noopener">Rate limits</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons" target="_blank" rel="noopener">Handling stop reasons</a></li>
+            </ul>
+
+            <h3>Guide 3 · Prompting for the API</h3>
+            <ul>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview" target="_blank" rel="noopener">Prompt engineering overview</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/use-xml-tags" target="_blank" rel="noopener">Use XML tags</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs" target="_blank" rel="noopener">Structured outputs</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use" target="_blank" rel="noopener">Strict tool use</a></li>
+                <li><a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks" target="_blank" rel="noopener">Mitigate jailbreaks and prompt injections</a></li>
+            </ul>
+
+            <h3>Guide 4 · Tool Use and Agent Loops</h3>
+            <ul>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">Tool use overview</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/build-a-tool-using-agent" target="_blank" rel="noopener">Build a tool-using agent</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls" target="_blank" rel="noopener">Handle tool calls</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools" target="_blank" rel="noopener">Server tools</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use" target="_blank" rel="noopener">Troubleshooting tool-use mistakes</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use" target="_blank" rel="noopener">Strict tool use</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference" target="_blank" rel="noopener">Tool reference</a></li>
+                <li><a href="https://code.claude.com/docs/en/agent-sdk/overview" target="_blank" rel="noopener">Claude Agent SDK overview</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use" target="_blank" rel="noopener">Parallel tool use</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools" target="_blank" rel="noopener">Define tools and tool-definition options</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/fine-grained-tool-streaming" target="_blank" rel="noopener">Fine-grained tool-input streaming</a></li>
+                <li><a href="tools-and-mcp.html">Related CCDV-F guide: Tools and MCP</a></li>
+                <li><a href="mcp-server-development.html">Related CCDV-F guide: MCP Server Development</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner" target="_blank" rel="noopener">SDK Tool Runner</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling" target="_blank" rel="noopener">Programmatic tool calling</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons" target="_blank" rel="noopener">Handling stop reasons</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/thinking" target="_blank" rel="noopener">Thinking with tool use</a></li>
+            </ul>
+
+            <h3>Guide 5 · Prompt Caching and the Batch API</h3>
+            <ul>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">Prompt caching</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing" target="_blank" rel="noopener">Batch processing</a></li>
+                <li><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Pricing</a></li>
+                <li><a href="https://platform.claude.com/docs/en/api/rate-limits" target="_blank" rel="noopener">Rate limits</a></li>
+            </ul>
+
+            <h3>Guide 6 · Thinking, Vision, PDFs, Files and Citations</h3>
+            <ul>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/extended-thinking" target="_blank" rel="noopener">Extended thinking</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/vision" target="_blank" rel="noopener">Vision</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/pdf-support" target="_blank" rel="noopener">PDF support</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/files" target="_blank" rel="noopener">Files API</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/citations" target="_blank" rel="noopener">Citations</a></li>
+            </ul>
+
+            <h3>Guide 7 · Production Readiness</h3>
+            <ul>
+                <li><a href="https://platform.claude.com/docs/en/api/errors" target="_blank" rel="noopener">Errors</a></li>
+                <li><a href="https://platform.claude.com/docs/en/api/rate-limits" target="_blank" rel="noopener">Rate limits</a></li>
+                <li><a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks" target="_blank" rel="noopener">Mitigate jailbreaks and prompt injections</a></li>
+                <li><a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests" target="_blank" rel="noopener">Develop tests and evaluations</a></li>
+                <li><a href="https://platform.claude.com/docs/en/manage-claude/api-and-data-retention" target="_blank" rel="noopener">Privacy and data retention</a></li>
+                <li><a href="https://github.com/anthropics/anthropic-sdk-python" target="_blank" rel="noopener">Anthropic Python SDK repository</a></li>
+                <li><a href="https://github.com/anthropics/anthropic-sdk-typescript" target="_blank" rel="noopener">Anthropic TypeScript SDK repository</a></li>
+            </ul>
+
+            <h3>Guide 8 · Mock Exam v1 (Messages API)</h3>
+            <ul>
+                <li><a href="https://platform.claude.com/docs/en/api/messages/create" target="_blank" rel="noopener">Messages API reference</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">Tool use</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">Prompt caching</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing" target="_blank" rel="noopener">Batch processing</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/extended-thinking" target="_blank" rel="noopener">Extended thinking</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs" target="_blank" rel="noopener">Structured outputs</a></li>
+                <li><a href="https://platform.claude.com/docs/en/api/errors" target="_blank" rel="noopener">Errors</a></li>
+                <li><a href="https://platform.claude.com/docs/en/api/rate-limits" target="_blank" rel="noopener">Rate limits</a></li>
+            </ul>
+
+            <h3>Guide 9 · Agents and Workflows</h3>
+            <ul>
+                <li><a href="https://code.claude.com/docs/en/agent-sdk/overview" target="_blank" rel="noopener">Claude Agent SDK overview</a></li>
+                <li><a href="https://code.claude.com/docs/en/agent-sdk/hooks" target="_blank" rel="noopener">Claude Agent SDK hooks</a></li>
+                <li><a href="https://code.claude.com/docs/en/agent-sdk/subagents" target="_blank" rel="noopener">Claude Agent SDK subagents</a></li>
+                <li><a href="https://code.claude.com/docs/en/agent-sdk/permissions" target="_blank" rel="noopener">Claude Agent SDK permissions</a></li>
+                <li><a href="https://code.claude.com/docs/en/agent-sdk/claude-code-features" target="_blank" rel="noopener">Claude Code features in the Agent SDK</a></li>
+                <li><a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building effective agents</a></li>
+            </ul>
+
+            <h3>Guide 10 · Context, Models and Cost</h3>
+            <ul>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost" target="_blank" rel="noopener">Adaptive thinking and thinking controls</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/effort" target="_blank" rel="noopener">Effort</a></li>
+                <li><a href="https://platform.claude.com/docs/en/about-claude/models/overview" target="_blank" rel="noopener">Models overview</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">Prompt caching</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing" target="_blank" rel="noopener">Batch processing</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/context-editing" target="_blank" rel="noopener">Context editing</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/compaction" target="_blank" rel="noopener">Compaction</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/citations" target="_blank" rel="noopener">Citations</a></li>
+                <li><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Pricing</a></li>
+            </ul>
+
+            <h3>Guide 11 · Tools and MCP</h3>
+            <ul>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">Tool use</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference" target="_blank" rel="noopener">Tool reference</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector" target="_blank" rel="noopener">MCP connector</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview" target="_blank" rel="noopener">Agent Skills overview</a></li>
+                <li><a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener">Model Context Protocol specification</a></li>
+                <li><a href="https://gofastmcp.com/getting-started/welcome" target="_blank" rel="noopener">FastMCP documentation</a></li>
+                <li><a href="https://github.com/modelcontextprotocol/python-sdk" target="_blank" rel="noopener">Official MCP Python SDK</a></li>
+                <li><a href="https://github.com/modelcontextprotocol/typescript-sdk" target="_blank" rel="noopener">Official MCP TypeScript SDK</a></li>
+            </ul>
+
+            <h3>Guide 12 · Evals, Testing and Debugging</h3>
+            <ul>
+                <li><a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests" target="_blank" rel="noopener">Define success criteria and build evaluations</a></li>
+                <li><a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests" target="_blank" rel="noopener">Develop tests</a></li>
+                <li><a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations" target="_blank" rel="noopener">Reduce hallucinations</a></li>
+                <li><a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency" target="_blank" rel="noopener">Increase output consistency</a></li>
+                <li><a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency" target="_blank" rel="noopener">Reduce latency</a></li>
+            </ul>
+
+            <h3>Guide 13 · Claude Code and Configuration</h3>
+            <ul>
+                <li><a href="https://code.claude.com/docs/en/settings" target="_blank" rel="noopener">Claude Code settings</a></li>
+                <li><a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">Permissions and IAM</a></li>
+                <li><a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener">Memory and CLAUDE.md</a></li>
+                <li><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Hooks</a></li>
+                <li><a href="https://code.claude.com/docs/en/sub-agents" target="_blank" rel="noopener">Subagents</a></li>
+                <li><a href="https://code.claude.com/docs/en/skills" target="_blank" rel="noopener">Skills</a></li>
+                <li><a href="https://code.claude.com/docs/en/plugins" target="_blank" rel="noopener">Plugins and marketplaces</a></li>
+                <li><a href="https://code.claude.com/docs/en/headless" target="_blank" rel="noopener">Headless mode</a></li>
+                <li><a href="https://code.claude.com/docs/en/github-actions" target="_blank" rel="noopener">GitHub Actions</a></li>
+                <li><a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">Best practices for Claude Code</a></li>
+            </ul>
+
+            <h3>Guide 14 · Security and Safety</h3>
+            <ul>
+                <li><a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks" target="_blank" rel="noopener">Mitigate jailbreaks and prompt injections</a></li>
+                <li><a href="https://platform.claude.com/docs/en/manage-claude/authentication" target="_blank" rel="noopener">Authentication and API keys</a></li>
+                <li><a href="https://platform.claude.com/docs/en/get-api-key" target="_blank" rel="noopener">Create and manage Developer API keys</a></li>
+                <li><a href="https://platform.claude.com/docs/en/manage-claude/workspaces" target="_blank" rel="noopener">Workspaces</a></li>
+                <li><a href="https://platform.claude.com/docs/en/manage-claude/admin-api" target="_blank" rel="noopener">Admin API</a></li>
+                <li><a href="https://code.claude.com/docs/en/agent-sdk/permissions" target="_blank" rel="noopener">Claude Agent SDK permissions</a></li>
+                <li><a href="https://code.claude.com/docs/en/agent-sdk/hooks" target="_blank" rel="noopener">Claude Agent SDK hooks</a></li>
+            </ul>
+
+            <h3>Guide 16 · Application Boundaries, Surfaces and Sessions</h3>
+            <ul>
+                <li><a href="https://code.claude.com/docs/en/agent-sdk/sessions" target="_blank" rel="noopener">Claude Agent SDK sessions</a></li>
+                <li><a href="https://code.claude.com/docs/en/agent-sdk/file-checkpointing" target="_blank" rel="noopener">File checkpointing</a></li>
+                <li><a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener">Claude Code memory and CLAUDE.md</a></li>
+                <li><a href="https://code.claude.com/docs/en/glossary" target="_blank" rel="noopener">Claude Code glossary</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/files" target="_blank" rel="noopener">Files API</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/pdf-support" target="_blank" rel="noopener">PDF support</a></li>
+            </ul>
+
+            <h3>Guide 17 · Managed Agents and Hook Configuration</h3>
+            <ul>
+                <li><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Claude Code hooks reference</a></li>
+                <li><a href="https://code.claude.com/docs/en/hooks-guide" target="_blank" rel="noopener">Automate actions with hooks</a></li>
+                <li><a href="https://code.claude.com/docs/en/agent-sdk/hooks" target="_blank" rel="noopener">Claude Agent SDK hooks</a></li>
+                <li><a href="https://platform.claude.com/docs/en/managed-agents/overview" target="_blank" rel="noopener">Claude Managed Agents overview</a></li>
+                <li><a href="https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes" target="_blank" rel="noopener">Managed Agents self-hosted sandbox guide</a></li>
+                <li><a href="https://www.anthropic.com/research/managed-agents" target="_blank" rel="noopener">Scaling Managed Agents: Decoupling the brain from the hands</a></li>
+            </ul>
+
+            <h3>Guide 18 · Building and Integrating MCP Servers</h3>
+            <ul>
+                <li><a href="https://modelcontextprotocol.io/docs/develop/build-server" target="_blank" rel="noopener">Build an MCP server</a></li>
+                <li><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization" target="_blank" rel="noopener">MCP specification: Authorization</a></li>
+                <li><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports" target="_blank" rel="noopener">MCP specification: Transports</a></li>
+                <li><a href="https://gofastmcp.com/getting-started/welcome" target="_blank" rel="noopener">FastMCP documentation</a></li>
+                <li><a href="https://github.com/modelcontextprotocol/inspector" target="_blank" rel="noopener">MCP Inspector</a></li>
+                <li><a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">Claude Code: Connect to tools with MCP</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector" target="_blank" rel="noopener">Anthropic MCP connector</a></li>
+            </ul>
+
+            <h3>Guide 19 · Claude Code Reference</h3>
+            <ul>
+                <li><a href="https://code.claude.com/docs/en/commands" target="_blank" rel="noopener">Commands</a></li>
+                <li><a href="https://code.claude.com/docs/en/skills" target="_blank" rel="noopener">Skills</a></li>
+                <li><a href="https://code.claude.com/docs/en/sub-agents" target="_blank" rel="noopener">Subagents</a></li>
+                <li><a href="https://code.claude.com/docs/en/plugins-reference" target="_blank" rel="noopener">Plugins reference</a></li>
+                <li><a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">Permissions and modes</a></li>
+                <li><a href="https://code.claude.com/docs/en/headless" target="_blank" rel="noopener">Headless mode</a></li>
+                <li><a href="https://code.claude.com/docs/en/cli-reference" target="_blank" rel="noopener">CLI reference</a></li>
+                <li><a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener">Memory and CLAUDE.md</a></li>
+                <li><a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">Best practices for Claude Code</a></li>
+            </ul>
+                </div>
+            </details>
+        </section>
+
         </main>
     </div>
     <script>try {
