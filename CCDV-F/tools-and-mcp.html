@@ -851,8 +851,12 @@ handle({"invoice_id": "Acme Ltd"}, db)
     }
   ]
 }</code></pre></div>
-                        <p>For the connector version used by the example, the beta header is part of the HTTP
-                            request headers—not the JSON body. Here is the complete request envelope:</p>
+                        <p>The base MCP connector header is <code>mcp-client-2025-11-20</code>. The newer
+                            <code>mcp-client-2026-09-15</code> header used in this example also records freshly fetched
+                            server tool definitions in an <code>mcp_tool_listing</code> block, so your application can
+                            preserve or pin that list on later turns. Use this newer header when you need that
+                            behavior. The beta header is part of the HTTP request headers—not the JSON body. Here is
+                            the complete request envelope:</p>
                         <div class="cb"><pre><code>POST /v1/messages HTTP/1.1
 Host: api.anthropic.com
 x-api-key: YOUR_ANTHROPIC_API_KEY
