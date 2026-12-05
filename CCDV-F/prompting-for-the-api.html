@@ -812,6 +812,62 @@ print(classify("App crashes when I tap export"))  # expected: bug</code></pre>
               considered,
               or use <code>output_config.format</code> with a JSON schema when the task is extraction rather than an
               action.</p>
+            <h3>Complete JSON-output request and response</h3>
+            <p>When you need a predictable JSON answer, put <code>output_config</code> at the top level of the
+              Messages API request. The <code>format</code> object sits inside it, and the JSON Schema sits inside
+              <code>format</code>. The schema is not placed inside <code>messages</code> or inside the system prompt.</p>
+            <div class="cb"><pre><code>{
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 256,
+  "output_config": {
+    "format": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "enum": ["billing", "bug", "other"]
+          },
+          "confidence": {
+            "type": "number"
+          }
+        },
+        "required": ["label", "confidence"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": "Classify this ticket: The export screen crashes."
+    }
+  ]
+}</code></pre></div>
+            <p>The response is still a normal Messages API response. The JSON value is carried as text inside
+              <code>content[0].text</code>; it is not a new top-level response field.</p>
+            <div class="cb"><pre><code>{
+  "id": "msg_01JSONEXAMPLE",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-sonnet-5-5",
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"label\":\"bug\",\"confidence\":0.98}"
+    }
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 42,
+    "output_tokens": 18
+  }
+}</code></pre></div>
+            <div class="call tip"><b>How to parse it</b>Read the text from the response's text content block, then parse
+              that string as JSON. Still check <code>stop_reason</code> and handle refusals or truncation before
+              assuming the data is complete.</div>
             <h3>Limits to remember</h3>
             <p>Schemas use a supported subset of JSON Schema: objects need <code>additionalProperties: false</code>, and
               numeric and string length constraints are not supported. Documentation on partner platforms notes a cap on
