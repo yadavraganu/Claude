@@ -901,12 +901,12 @@ print(agent("Where is order A-1042?"))</code></pre>
                         <p><strong>Important distinction:</strong> Claude proposes a batch of calls; your application chooses how to execute that batch. The API does not automatically run your client tools concurrently. You may run calls concurrently, sequentially, or use a mixture.</p>
                         <div class="call tip"><b>Recommended decision rule</b>Run independent, read-only operations concurrently to reduce latency. Run operations sequentially when they have dependencies, shared mutable state, ordering requirements, or side effects that need coordination. Computer-use and browser-use batch member calls have stricter sequential execution rules: follow their tool-specific instructions and stop at the first failure.</div>
                         <h3>Controlling parallel tool calls</h3>
-                        <p>Parallel tool use is enabled by default. Set <code>disable_parallel_tool_use</code> inside the <code>tool_choice</code> object—not at the top level.</p>
+                        <p>Parallel tool use is enabled by default. Set <code>disable_parallel_tool_use</code> inside the <code>tool_choice</code> object—not at the top level. Forced modes (<code>any</code> and named <code>tool</code>) are model-dependent; some newer models reject them. Check the current model compatibility documentation before relying on them.</p>
                         <div class="tw"><table>
                             <tr><th>tool_choice</th><th>Without disable flag</th><th>With <code>disable_parallel_tool_use: true</code></th></tr>
                             <tr><td><code>auto</code></td><td>Claude may make multiple calls or no call.</td><td>At most one call in that response; Claude may still make no call.</td></tr>
                             <tr><td><code>any</code></td><td>At least one tool call; multiple calls may be made.</td><td>Exactly one tool call.</td></tr>
-                            <tr><td><code>tool</code> with a name</td><td>Must call the named tool; multiple calls may be made where supported.</td><td>Exactly one call to the named tool.</td></tr>
+                            <tr><td><code>tool</code> with a name</td><td>Must call the named tool; multiple calls may be made where supported.</td><td>Exactly one call to the named tool, on models that support this forced mode.</td></tr>
                             <tr><td><code>none</code></td><td>No tool calls.</td><td>Not useful; tool calls are already disabled.</td></tr>
                         </table></div>
                         <div class="cb"><pre><code>response = client.messages.create(
@@ -998,10 +998,11 @@ that depend on earlier results or mutate shared state.</code></pre></div>
                             <tr><th>stop_reason</th><th>Meaning</th><th>Application handling</th></tr>
                             <tr><td><code>end_turn</code></td><td>Claude completed its turn.</td><td>Return the final response.</td></tr>
                             <tr><td><code>tool_use</code></td><td>Claude requested one or more client tools.</td><td>Execute/authorize the calls and return matching results.</td></tr>
-                            <tr><td><code>pause_turn</code></td><td>A server-side tool loop paused.</td><td>Continue by resending the assistant content unchanged with the same tools; apply a continuation budget.</td></tr>
+                            <tr><td><code>pause_turn</code></td><td>A server-side tool loop paused after reaching its iteration limit.</td><td>Resend the assistant content unchanged with the same tools and no user message after it; apply a continuation budget. Client-tool calls stop with <code>tool_use</code>, not <code>pause_turn</code>.</td></tr>
                             <tr><td><code>max_tokens</code></td><td>Generation reached its output-token limit.</td><td>Inspect for truncation; do not assume the response is complete or execute incomplete JSON.</td></tr>
                             <tr><td><code>stop_sequence</code></td><td>A configured stop sequence ended generation.</td><td>Handle according to the application's stop-sequence contract.</td></tr>
-                            <tr><td><code>refusal</code></td><td>Claude refused the request.</td><td>Surface the refusal appropriately; do not treat it as a successful tool result.</td></tr>
+                            <tr><td><code>refusal</code></td><td>A refusal classifier stopped generation.</td><td>Inspect <code>stop_details</code> and handle according to the refusal/fallback policy.</td></tr>
+                            <tr><td><code>model_context_window_exceeded</code></td><td>The response filled the model context window.</td><td>Treat the response as truncated; reduce context or use the documented recovery strategy.</td></tr>
                         </table></div>
                         <p>The ordinary client-tool loop repeats while <code>stop_reason == "tool_use"</code>. Other stop reasons leave that loop, but they do not all mean a successful final answer. Handle each reason explicitly.</p>
                         <h3>SDK Tool Runner versus a manual loop</h3>
@@ -1138,7 +1139,7 @@ while True:
                             <li>Idempotency keys and safe retry rules for side-effecting tools.</li>
                             <li>Every client <code>tool_use</code> receives one matching result, including failures and skipped calls.</li>
                             <li>Preserve <code>thinking</code> and <code>redacted_thinking</code> blocks unchanged when required.</li>
-                            <li>Explicit handling for <code>end_turn</code>, <code>tool_use</code>, <code>pause_turn</code>, <code>max_tokens</code>, <code>stop_sequence</code>, and <code>refusal</code>.</li>
+                            <li>Explicit handling for <code>end_turn</code>, <code>tool_use</code>, <code>pause_turn</code>, <code>max_tokens</code>, <code>stop_sequence</code>, <code>refusal</code>, and <code>model_context_window_exceeded</code>.</li>
                             <li>Approval state, expiry, and audit trail for sensitive actions.</li>
                         </ul>
                     </div>
