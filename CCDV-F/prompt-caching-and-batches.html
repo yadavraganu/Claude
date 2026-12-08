@@ -802,7 +802,7 @@ response = client.messages.create(
                         <h3>3.7 Understand the 20-block lookback window</h3>
                         <p>At each breakpoint, Claude searches backwards through up to <strong>20 block positions</strong> for an earlier cache entry. The breakpoint itself counts as position 1. A block is a piece of prompt content, not a token or necessarily a whole chat turn.</p>
                         <div class="cb"><pre><code>Request 1: breakpoint at 10 → writes cache at 10
-Request 2: breakpoint at 15 → searches 15 to -4; finds 10
+Request 2: breakpoint at 15 → searches 15 back to 1; finds 10
 Request 3: breakpoint at 35 → searches 35 to 16; misses 15</code></pre></div>
                         <p>Block 15 is position 21 from breakpoint 35, so it is outside that search. To reuse it, add a second breakpoint at block 15. That breakpoint starts its own search and finds the earlier cache entry; the breakpoint at 35 can then write a newer checkpoint.</p>
                         <p><strong>Remember:</strong> this limits cache lookup, not conversation length. Consecutive <code>tool_use</code> blocks count as one position, and consecutive <code>tool_result</code> blocks also count as one.</p>
