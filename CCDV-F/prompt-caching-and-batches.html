@@ -706,16 +706,24 @@
                                 <tr><td>Explicit caching</td><td>On a specific content block, such as a text block in the system prompt</td><td>You choose exactly where the cached prefix ends. This is useful for separate stable sections.</td></tr>
                             </table>
                         </div>
-                        <p><strong>Automatic caching example:</strong> notice that <code>cache_control</code> is a top-level request field.</p>
-                        <div class="cb"><pre><code>response = client.messages.create(
+                        <p><strong>Automatic caching example:</strong> notice that <code>cache_control</code> is a top-level request field. This example includes earlier turns so the API can cache the conversation prefix as it grows.</p>
+                        <div class="cb"><pre><code>conversation_history = [
+    {"role": "user", "content": "I cannot sign in to my account."},
+    {"role": "assistant", "content": "I can help. Have you tried resetting your password?"},
+    {"role": "user", "content": "Yes, but the reset link has expired."}
+]
+
+response = client.messages.create(
     model="claude-sonnet-5-5",
     max_tokens=500,
     cache_control={"type": "ephemeral"},
     system="You are a helpful support assistant.",
-    messages=[
-        {"role": "user", "content": "How do I reset my password?"}
-    ],
-)</code></pre></div>
+    messages=conversation_history
+)
+
+# For the next turn, append this assistant reply and the new user message
+# to conversation_history before sending the next request.</code></pre></div>
+                        <p>Why this matters: automatic caching moves the breakpoint to the last eligible block. If you send a brand-new, unrelated question as the only message on every call, that changing question becomes part of the prefix. Use an explicit breakpoint after the shared system or handbook content for that separate-question pattern.</p>
                         <p><strong>Explicit caching example:</strong> here the marker is inside the second system content block. That means the shared handbook is included in the cached prefix, while the user's question comes after it.</p>
                         <div class="cb"><pre><code>response = client.messages.create(
     model="claude-sonnet-5-5",
@@ -750,7 +758,7 @@
                             <table>
                                 <tr><th>Minimum prefix length</th><th>Model families on the Claude API</th></tr>
                                 <tr><td>512 tokens</td><td>Fable 5.x, Mythos 5.x, Opus 5.x, Sonnet 5.5 and Haiku 5.5 (see the live documentation for the current model list).</td></tr>
-                                <tr><td>1,024 tokens</td><td>Opus 4.8, Sonnet 5, Sonnet 4.6 and listed earlier 4.x models.</td></tr>
+                                <tr><td>1,024 tokens</td><td>Opus 4.8, Sonnet 5, Sonnet 4.6, Opus 4.1, Opus 4 and Sonnet 4.</td></tr>
                                 <tr><td>2,048 tokens</td><td>Opus 4.7 and Mythos Preview.</td></tr>
                                 <tr><td>4,096 tokens</td><td>Opus 4.6, Opus 4.5 and Haiku 4.5.</td></tr>
                             </table>
