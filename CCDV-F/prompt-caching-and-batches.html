@@ -800,12 +800,12 @@ response = client.messages.create(
                         <h3>3.6 How many breakpoints can you use?</h3>
                         <p>You can define up to four cache breakpoints in a request. Automatic caching uses one of those four slots. You can combine automatic and explicit caching, but if four explicit breakpoints already exist, adding automatic caching causes a 400 error.</p>
                         <h3>3.7 Understand the 20-block lookback window</h3>
-                        <p>At each breakpoint, Claude searches backwards through up to <strong>20 block positions</strong> for an earlier cache entry. The current block counts as position 1. A block is a piece of prompt content, not a token or necessarily a whole chat turn.</p>
-                        <div class="cb"><pre><code>Request 1: breakpoint at block 10 → cache entry written at 10
-Request 2: breakpoint at block 15 → searches 15 back to 1; finds 10
-Request 3: breakpoint at block 35 → searches 35 back to 16; misses 15</code></pre></div>
-                        <p>Why does Request 3 miss? From block 35, block 16 is the 20th position. Block 15 is the 21st, so it is outside the search window. This is a search limit, not a limit on conversation length.</p>
-                        <p>In a long conversation that grows by many blocks at once, an additional breakpoint closer to the end can create a newer checkpoint. Each breakpoint searches its own 20-position window, helping later requests find a recent cache entry.</p>
+                        <p>At each breakpoint, Claude searches backwards through up to <strong>20 block positions</strong> for an earlier cache entry. The breakpoint itself counts as position 1. A block is a piece of prompt content, not a token or necessarily a whole chat turn.</p>
+                        <div class="cb"><pre><code>Request 1: breakpoint at 10 → writes cache at 10
+Request 2: breakpoint at 15 → searches 15 to -4; finds 10
+Request 3: breakpoint at 35 → searches 35 to 16; misses 15</code></pre></div>
+                        <p>Block 15 is position 21 from breakpoint 35, so it is outside that search. To reuse it, add a second breakpoint at block 15. That breakpoint starts its own search and finds the earlier cache entry; the breakpoint at 35 can then write a newer checkpoint.</p>
+                        <p><strong>Remember:</strong> this limits cache lookup, not conversation length. Consecutive <code>tool_use</code> blocks count as one position, and consecutive <code>tool_result</code> blocks also count as one.</p>
                     </div>
                 </details>
             </section>
