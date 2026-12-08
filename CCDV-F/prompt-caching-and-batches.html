@@ -641,22 +641,25 @@
             <div class="eyebrow">Guide 5 · Claude Certified Developer – Foundations</div>
             <h1>Prompt Caching and the Batch API</h1>
             <div class="chips"><span>D5</span></div>
-            
-            
-            
 
             <section id="overview">
                 <details open>
                     <summary>1. Start with the idea</summary>
                     <div class="body">
-                        <p><strong>Prompt caching</strong> lets the API resume from a stored prefix of your prompt
-                            instead of re-processing it. If every request starts with the same 20,000-token system
-                            prompt and tool list, you pay a one-time write premium, then a small fraction of the input
-                            price on each later read, and you get lower latency too.</p>
-                        <p><strong>The Message Batches API</strong> accepts many requests at once, processes them
-                            asynchronously, and bills at a discount (50% of standard prices). The trade is time: results
-                            arrive within hours, not seconds, so it suits evaluations, bulk classification, backfills
-                            and report generation, never interactive chat.</p>
+                        <p>Imagine that every time someone asks a question, you must first read the same 100-page handbook. The handbook is useful context, but reading all of it again and again wastes time and money.</p>
+                        <p><strong>Prompt caching</strong> solves this by keeping a reusable part of the prompt available for a short period. The first matching request creates the cache entry. A later request with the same prompt prefix can read that entry instead of processing the whole prefix again.</p>
+                        <p>The important detail is that the cache stores <strong>input context</strong>, not the answer. Claude still reads the new question and generates a fresh response.</p>
+                        <div class="call tip"><b>Small example</b>Request 1 sends a 20,000-token employee handbook and asks about leave. Request 2 sends the same handbook and asks about expenses. The handbook can be read from cache; the new question and the new answer are still handled for Request 2.</div>
+                        <p><strong>The Message Batches API</strong> solves a different problem. Instead of waiting for one response before sending the next request, you submit a collection of independent Messages API requests. Anthropic processes them asynchronously and returns the results together when processing ends.</p>
+                        <div class="tw">
+                            <table>
+                                <tr><th>Feature</th><th>What it changes</th><th>Good fit</th></tr>
+                                <tr><td>Prompt caching</td><td>Reuses an identical prompt prefix across requests. Each request still runs normally.</td><td>A long system prompt, handbook, policy document or tool definition sent repeatedly.</td></tr>
+                                <tr><td>Message Batches</td><td>Changes how requests are submitted and when results arrive. Results are asynchronous.</td><td>Bulk classification, evaluations, document processing and backfills that can wait.</td></tr>
+                                <tr><td>Both together</td><td>Applies caching to shared prompt content inside batch requests. The two pricing discounts can stack.</td><td>Large jobs where many requests share the same instructions or reference material.</td></tr>
+                            </table>
+                        </div>
+                        <div class="call warn"><b>Do not mix up the two</b>Prompt caching is about reusing repeated input. Batching is about submitting independent work asynchronously. A cached request can be interactive; a batch request can use caching, but its cache hits are best-effort rather than guaranteed.</div>
                     </div>
                 </details>
             </section>
@@ -665,21 +668,27 @@
                 <details open>
                     <summary>2. Build the mental model</summary>
                     <div class="body wide">
-                        <svg viewBox="0 0 760 150" role="img" aria-label="Cache prefix order" width="100%">
-                            <rect x="10" y="20" width="150" height="50" rx="8" /><text x="24" y="50">tools</text>
-                            <rect x="180" y="20" width="150" height="50" rx="8" /><text x="194" y="50">system</text>
-                            <rect x="350" y="20" width="200" height="50" rx="8" /><text x="364" y="50">messages
-                                (history)</text>
-                            <rect x="570" y="20" width="180" height="50" rx="8" /><text x="584" y="50">new user
-                                turn</text>
-                            <path d="M550 20V8M550 8H20" />
-                            <text x="20" y="100">cached prefix: everything up to the breakpoint, in this order</text>
-                            <text x="20" y="125">a change anywhere in the prefix invalidates that part and everything
-                                after it</text>
+                        <p>Claude builds a request in a defined order. The cache can reuse a prefix: the content from the start of the request up to and including the marked breakpoint.</p>
+                        <svg viewBox="0 0 800 185" role="img" aria-label="Prompt prefix order: tools, system instructions and earlier messages are cached up to the breakpoint; the new user question comes after the breakpoint." width="100%">
+                            <rect x="10" y="20" width="135" height="48" rx="8" /><text x="28" y="49">tools</text>
+                            <rect x="165" y="20" width="145" height="48" rx="8" /><text x="184" y="49">system</text>
+                            <rect x="330" y="20" width="205" height="48" rx="8" /><text x="348" y="49">earlier messages</text>
+                            <rect x="565" y="20" width="225" height="48" rx="8" /><text x="585" y="49">new user question</text>
+                            <path d="M548 8V82" />
+                            <path d="M10 91V105H535V91" />
+                            <text x="10" y="130">Reusable prefix: tools → system → earlier messages</text>
+                            <text x="10" y="155">The new question follows the breakpoint and is processed as fresh input.</text>
+                            <text x="555" y="91">breakpoint</text>
                         </svg>
-                        <p>The cache is keyed on an exact prefix. Static content must come first, volatile content last.
-                            That one rule explains almost every caching bug.</p>
-                    <div class="call tip"><b>Plain-language takeaway</b>Caching reuses a matching prefix in later requests. Batching groups requests that can finish asynchronously. Use caching for repeated context in interactive work; use batches for large jobs that can wait. They can be combined, but they are not interchangeable.</div>
+                        <p><strong>Walk through what happens on each request:</strong></p>
+                        <ol>
+                            <li><strong>Build the prompt.</strong> Put stable information first: tool definitions, system instructions and reusable context. Put changing information, such as the current question, later.</li>
+                            <li><strong>Mark the end of the reusable part.</strong> Add <code>cache_control</code> to the block where the shared prefix ends.</li>
+                            <li><strong>Send the first request.</strong> If the prefix is eligible and large enough, Claude processes it and writes a cache entry when the response starts.</li>
+                            <li><strong>Send another request with the same prefix.</strong> If the entry is still alive and the prefix matches exactly, Claude reads the cached content and processes the new part of the prompt.</li>
+                        </ol>
+                        <div class="call tip"><b>The one rule to remember</b>Cache matching is based on an exact prefix, not on whether two prompts look similar to a person. Keep reusable content identical and place changing content after the breakpoint.</div>
+                        <p>For example, changing a comma in the cached handbook, changing a tool description, or inserting today's date before the breakpoint changes the prefix. The cache entry for the old prefix will not match that new request.</p>
                     </div>
                 </details>
             </section>
@@ -688,58 +697,101 @@
                 <details open>
                     <summary>3. Understand the building blocks: controls, counters and prices</summary>
                     <div class="body wide">
+                        <h3>3.1 Choose how to place the breakpoint</h3>
+                        <p>There are two ways to tell the API where the reusable prefix ends. Start with automatic caching for a normal growing conversation. Use an explicit breakpoint when you need to control the exact block that is reusable.</p>
                         <div class="tw">
                             <table>
-                                <tr>
-                                    <th>Piece</th>
-                                    <th>Details</th>
-                                </tr>
-                                <tr>
-                                    <td>Automatic caching</td>
-                                    <td>Add one top-level <code>cache_control: {"type": "ephemeral"}</code>. The
-                                        breakpoint moves to the last cacheable block as the conversation grows.</td>
-                                </tr>
-                                <tr>
-                                    <td>Explicit breakpoints</td>
-                                    <td><code>cache_control</code> on individual blocks. Up to 4 per request. Combine
-                                        with automatic caching, but 4 explicit breakpoints leave no slot for automatic
-                                        and return a 400.</td>
-                                </tr>
-                                <tr>
-                                    <td>TTL</td>
-                                    <td>Default 5 minutes. <code>"ttl": "1h"</code> for one hour. Reads refresh the
-                                        timer.</td>
-                                </tr>
-                                <tr>
-                                    <td>Prefix order</td>
-                                    <td>tools, then system, then messages.</td>
-                                </tr>
-                                <tr>
-                                    <td>Lookback</td>
-                                    <td>The system checks about 20 blocks back from a breakpoint for a prior hit.</td>
-                                </tr>
-                                <tr>
-                                    <td>Minimum length</td>
-                                    <td>Per model: 512 tokens on Opus 5.5, Sonnet 5.5 and Haiku 5.5; 1,024 on Sonnet 5,
-                                        Sonnet 4.6 and Opus 4.8; 2,048 on Opus 4.7; 4,096 on Opus 4.6, Opus 4.5 and
-                                        Haiku 4.5. Shorter prompts are processed uncached with no error.</td>
-                                </tr>
-                                <tr>
-                                    <td>Price multipliers</td>
-                                    <td>5-minute write 1.25× and 1-hour write 2× of base input price. Cache reads are
-                                        model-specific: 0.025× on Fable 5.2, Mythos 5.2, Fable 5.1 and Mythos 5.1;
-                                        0.05× on Opus 5.5 and Sonnet 5.5; 0.1× on other models.</td>
-                                </tr>
-                                <tr>
-                                    <td>Usage counters</td>
-                                    <td><code>cache_creation_input_tokens</code>, <code>cache_read_input_tokens</code>,
-                                        and <code>input_tokens</code> (only the part after the last breakpoint).</td>
-                                </tr>
+                                <tr><th>Method</th><th>Where the setting goes</th><th>What happens</th></tr>
+                                <tr><td>Automatic caching</td><td>At the top level of the Messages API request</td><td>The API places the breakpoint on the last eligible cacheable block and moves it forward as the conversation grows.</td></tr>
+                                <tr><td>Explicit caching</td><td>On a specific content block, such as a text block in the system prompt</td><td>You choose exactly where the cached prefix ends. This is useful for separate stable sections.</td></tr>
                             </table>
                         </div>
-                        <div class="call tip"><b>Tip</b>Total prompt size is the sum of all three counters, not
-                            <code>input_tokens</code> alone. Many dashboards under-report volume because of this.
+                        <p><strong>Automatic caching example:</strong> notice that <code>cache_control</code> is a top-level request field.</p>
+                        <div class="cb"><pre><code>response = client.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=500,
+    cache_control={"type": "ephemeral"},
+    system="You are a helpful support assistant.",
+    messages=[
+        {"role": "user", "content": "How do I reset my password?"}
+    ],
+)</code></pre></div>
+                        <p><strong>Explicit caching example:</strong> here the marker is inside the second system content block. That means the shared handbook is included in the cached prefix, while the user's question comes after it.</p>
+                        <div class="cb"><pre><code>response = client.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=500,
+    system=[
+        {"type": "text", "text": "Answer using the handbook."},
+        {
+            "type": "text",
+            "text": HANDBOOK_TEXT,
+            "cache_control": {"type": "ephemeral"}
+        }
+    ],
+    messages=[
+        {"role": "user", "content": "What is the leave policy?"}
+    ],
+)</code></pre></div>
+
+                        <h3>3.2 Understand the cache lifetime (TTL)</h3>
+                        <p><code>TTL</code> means time to live: how long a cache entry remains available. The default is 5 minutes. You can request a 1-hour lifetime by adding <code>"ttl": "1h"</code> inside <code>cache_control</code>.</p>
+                        <div class="tw">
+                            <table>
+                                <tr><th>Setting</th><th>Cache lifetime</th><th>Write price</th><th>When to choose it</th></tr>
+                                <tr><td>Default</td><td>5 minutes</td><td>1.25× base input price</td><td>Requests reuse the same prefix regularly, with gaps shorter than 5 minutes.</td></tr>
+                                <tr><td><code>ttl: "1h"</code></td><td>1 hour</td><td>2× base input price</td><td>A user or background task may return after more than 5 minutes but within an hour.</td></tr>
+                            </table>
                         </div>
+                        <p>A successful cache read refreshes the timer without another write charge. The lifetime is measured from the <strong>start</strong> of the request that writes or reads the entry. Time spent generating the response counts against the TTL.</p>
+
+                        <h3>3.3 Know the minimum cacheable length</h3>
+                        <p>Adding a breakpoint does not force a small prompt to be cached. Each model has a minimum cacheable prefix length. If the prefix is below that threshold, the request still works, but no cache entry is created and the usage counters show no cache write.</p>
+                        <div class="tw">
+                            <table>
+                                <tr><th>Minimum prefix length</th><th>Model families on the Claude API</th></tr>
+                                <tr><td>512 tokens</td><td>Fable 5.x, Mythos 5.x, Opus 5.x, Sonnet 5.5 and Haiku 5.5 (see the live documentation for the current model list).</td></tr>
+                                <tr><td>1,024 tokens</td><td>Opus 4.8, Sonnet 5, Sonnet 4.6 and listed earlier 4.x models.</td></tr>
+                                <tr><td>2,048 tokens</td><td>Opus 4.7 and Mythos Preview.</td></tr>
+                                <tr><td>4,096 tokens</td><td>Opus 4.6, Opus 4.5 and Haiku 4.5.</td></tr>
+                            </table>
+                        </div>
+                        <p>These thresholds are model- and platform-dependent. Check the current <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener noreferrer">Anthropic prompt caching documentation</a> before choosing a model or relying on a particular threshold.</p>
+
+                        <h3>3.4 Understand the price multipliers</h3>
+                        <p>Cache writes and reads are priced differently from normal input tokens. The multipliers below are relative to the model's normal input-token price.</p>
+                        <div class="tw">
+                            <table>
+                                <tr><th>Cache operation</th><th>Typical multiplier</th><th>Important detail</th></tr>
+                                <tr><td>5-minute cache write</td><td>1.25×</td><td>A 25% premium on the input tokens written.</td></tr>
+                                <tr><td>1-hour cache write</td><td>2×</td><td>A higher write premium in exchange for a longer lifetime.</td></tr>
+                                <tr><td>Cache read</td><td>0.1× on most models</td><td>Some newer model families have lower read multipliers: 0.05× or 0.025×.</td></tr>
+                                <tr><td>Uncached input</td><td>1×</td><td>Normal input-token price.</td></tr>
+                            </table>
+                        </div>
+                        <p>Do not memorize one cache-read multiplier for every model. On the current Claude API pricing, Opus 5.5 and Sonnet 5.5 use 0.05×; Fable 5.1/5.2 and Mythos 5.1/5.2 use 0.025×; other models generally use 0.1×. These values can change, so use the live <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener noreferrer">Claude pricing page</a> when calculating a real bill.</p>
+
+                        <h3>3.5 Read the three usage counters</h3>
+                        <p>After a Messages API call, look inside the response's <code>usage</code> object. The three input counters explain what happened to the prompt:</p>
+                        <div class="tw">
+                            <table>
+                                <tr><th>Counter</th><th>What it tells you</th></tr>
+                                <tr><td><code>cache_creation_input_tokens</code></td><td>Input tokens written to the cache by this request.</td></tr>
+                                <tr><td><code>cache_read_input_tokens</code></td><td>Input tokens successfully read from an existing cache entry.</td></tr>
+                                <tr><td><code>input_tokens</code></td><td>Input tokens not read from or written to cache. In a request with a breakpoint, this is generally the content after the last breakpoint.</td></tr>
+                            </table>
+                        </div>
+                        <div class="call tip"><b>Worked counter example</b>Suppose a response reports 18,250 cache-read tokens, 0 cache-creation tokens and 42 uncached input tokens. Total input represented is 18,250 + 0 + 42 = <strong>18,292 tokens</strong>. The value 42 is not the size of the full prompt.</div>
+                        <p>To calculate total input tokens, add all three counters:</p>
+                        <div class="cb"><pre><code>total_input_tokens = (
+    usage.cache_read_input_tokens
+    + usage.cache_creation_input_tokens
+    + usage.input_tokens
+)</code></pre></div>
+                        <p><code>output_tokens</code> is separate. Prompt caching does not cache the generated answer or reduce the number of output tokens Claude generates.</p>
+
+                        <h3>3.6 How many breakpoints can you use?</h3>
+                        <p>You can define up to four cache breakpoints in a request. Automatic caching uses one of those four slots. You can combine automatic and explicit caching, but if four explicit breakpoints already exist, adding automatic caching causes a 400 error.</p>
+                        <p>The API also uses a 20-block lookback window when it searches for an earlier cache entry. This matters in long conversations: if a new breakpoint is more than 20 eligible block positions past the previous write, the system may not find that earlier entry. A second breakpoint can preserve a reusable checkpoint closer to the end of a growing conversation.</p>
                     </div>
                 </details>
             </section>
@@ -748,75 +800,72 @@
                 <details open>
                     <summary>4. Walk through an example</summary>
                     <div class="body wide">
-                        <div class="call tip"><b>What this example is doing</b>The example places a large, mostly unchanged handbook in the request. The first request can create a cache entry; a later request with the same prefix can read it while the cache is valid. Compare the cache-creation and cache-read counters instead of assuming that a cache hit occurred.</div>
-                        <p>A large reference document cached once, then queried repeatedly.</p>
-                        <div class="cb">
+                        <p>Now apply the idea to a realistic task. Imagine a support team that stores its policies in a handbook. Many users ask different questions, but every request needs the same handbook.</p>
+                        <div class="call tip"><b>Goal</b>Send the handbook once as a cache write. Then send another question using the identical handbook prefix so the API can read it from cache.</div>
+                        <h3>Step 1: Prepare the client and handbook</h3>
+                        <div class="cb"><pre data-l="py"><code>from pathlib import Path
+import anthropic
 
-                            <pre data-l="py"><code>import anthropic
-client = anthropic.Anthropic()
+client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
+HANDBOOK = Path("handbook.txt").read_text(encoding="utf-8")</code></pre></div>
+                        <p>Keep your API key in an environment variable named <code>ANTHROPIC_API_KEY</code>. The handbook is loaded once by the Python program. In a real application, check its token count and make sure the part you want to cache meets the selected model's minimum length.</p>
 
-DOC = open("handbook.txt").read()   # must exceed the model's minimum cacheable length
-
-def ask(q):
-    r = client.messages.create(
-        model="claude-sonnet-5-5", max_tokens=400,
-        system=[{"type": "text", "text": "Answer only from the handbook.",},
-                {"type": "text", "text": DOC,
-                 "cache_control": {"type": "ephemeral"}}],   # breakpoint after the big static block
-        messages=[{"role": "user", "content": q}],
-    )
-    u = r.usage
-    print("write:", u.cache_creation_input_tokens, "read:", u.cache_read_input_tokens,
-          "fresh:", u.input_tokens)
-    return r.content[0].text
-
-ask("What is the leave policy?")    # first call: write &gt; 0, read = 0
-ask("What is the expense limit?")   # within TTL: read &gt; 0, write = 0</code></pre>
-
-                        </div>
-                        <p><strong>The same explicit-breakpoint request as JSON.</strong> In this example,
-                            <code>cache_control</code> is inside the second block of the top-level
-                            <code>system</code> array. It marks the end of the stable handbook prefix. This is
-                            different from automatic caching, where <code>cache_control</code> is a top-level field.</p>
-                        <div class="cb"><pre><code>{
-  "model": "claude-sonnet-5-5",
-  "max_tokens": 400,
-  "system": [
+                        <h3>Step 2: Put the reusable content before the changing question</h3>
+                        <div class="cb"><pre data-l="py"><code>SYSTEM_PROMPT = [
     {
-      "type": "text",
-      "text": "Answer only from the handbook."
+        "type": "text",
+        "text": "Answer questions using only the employee handbook."
     },
     {
-      "type": "text",
-      "text": "HANDBOOK CONTENT GOES HERE",
-      "cache_control": {
-        "type": "ephemeral"
-      }
+        "type": "text",
+        "text": HANDBOOK,
+        "cache_control": {"type": "ephemeral"}
     }
-  ],
-  "messages": [
-    {
-      "role": "user",
-      "content": "What is the leave policy?"
-    }
-  ]
-}</code></pre></div>
-                        <p><strong>Automatic caching uses a different location:</strong> the same request can use a
-                            top-level field such as <code>"cache_control": {"type": "ephemeral"}</code>. The API then
-                            chooses the last cacheable block. Use an explicit block-level marker when you need to
-                            control exactly where the reusable prefix ends.</p>
-                        <p>Expected: the first call shows a large write count, the second a large read count, and a
-                            small <code>input_tokens</code> that covers only the question.</p>
-                        <p><strong>Sample output.</strong> The script prints one line per call. First call (cache
-                            write), then a second call inside the TTL (cache read). Numbers are illustrative.</p>
-                        <div class="cb">
-                            <pre><code>write: 18250 read: 0 fresh: 42
-write: 0 read: 18250 fresh: 38</code></pre>
+]</code></pre></div>
+                        <p>The first block contains the instruction. The second contains the long handbook. The cache marker is on the second block, so the cached prefix includes both blocks. The user question is sent separately, after this prefix.</p>
+
+                        <h3>Step 3: Create a function that sends one question</h3>
+                        <div class="cb"><pre data-l="py"><code>def ask(question):
+    response = client.messages.create(
+        model="claude-sonnet-5-5",
+        max_tokens=400,
+        system=SYSTEM_PROMPT,
+        messages=[
+            {"role": "user", "content": question}
+        ]
+    )
+
+    usage = response.usage
+    print(
+        "write:", usage.cache_creation_input_tokens,
+        "read:", usage.cache_read_input_tokens,
+        "fresh:", usage.input_tokens
+    )
+
+    return response.content[0].text</code></pre></div>
+                        <p>Notice what stays the same between calls: the model, system prompt, handbook text and cache marker. What changes is the user's question. That is exactly the pattern caching is designed for.</p>
+
+                        <h3>Step 4: Ask two different questions</h3>
+                        <div class="cb"><pre data-l="py"><code>leave_answer = ask("What is the annual leave policy?")
+expense_answer = ask("What is the expense reimbursement limit?")
+
+print(leave_answer)
+print(expense_answer)</code></pre></div>
+                        <p>On the first eligible request, expect a cache write. On the second request, expect a cache read if it starts while the entry is still valid and the prefix matches.</p>
+                        <div class="tw">
+                            <table>
+                                <tr><th>Request</th><th>Cache write</th><th>Cache read</th><th>Fresh input</th></tr>
+                                <tr><td>First question</td><td>Large handbook prefix</td><td>0</td><td>Question and any content after the breakpoint</td></tr>
+                                <tr><td>Second question</td><td>Usually 0 for the same prefix</td><td>Large handbook prefix</td><td>The new question and any content after the breakpoint</td></tr>
+                            </table>
                         </div>
-                        <p>The <code>usage</code> object behind the second line:</p>
-                        <div class="cb">
-                            <pre><code>{
-  "id": "msg_01CACHEEXAMPLE",
+                        <p><strong>Illustrative console output:</strong> your exact token counts depend on the handbook and question.</p>
+                        <div class="cb"><pre><code>write: 18250 read: 0 fresh: 42
+write: 0 read: 18250 fresh: 38</code></pre></div>
+
+                        <h3>Step 5: Read the returned usage object</h3>
+                        <p>The usage information is part of the returned Message object. It is not a separate HTTP header and it is not part of the answer's text content.</p>
+                        <div class="cb"><pre><code>{
   "type": "message",
   "role": "assistant",
   "model": "claude-sonnet-5-5",
@@ -827,17 +876,14 @@ write: 0 read: 18250 fresh: 38</code></pre>
     }
   ],
   "stop_reason": "end_turn",
-  "stop_sequence": null,
   "usage": {
     "input_tokens": 38,
     "cache_creation_input_tokens": 0,
     "cache_read_input_tokens": 18250,
     "output_tokens": 71
   }
-}</code></pre>
-                        </div>
-                        <p>Here <code>usage</code> is a top-level field on the returned Message. The cache-read count
-                            is not part of <code>content</code>, and it is not returned as a separate HTTP header.</p>
+}</code></pre></div>
+                        <div class="call warn"><b>What if the read counter is zero?</b>Do not assume caching worked just because you added <code>cache_control</code>. Check the prefix length, exact content and block order, the cache lifetime, and whether the first request had time to create the entry. The counters are how you verify the result.</div>
                     </div>
                 </details>
             </section>
@@ -845,36 +891,89 @@ write: 0 read: 18250 fresh: 38</code></pre>
             <section id="deep">
                 <details open>
                     <summary>5. Deeper concepts and edge cases</summary>
-                    <div class="body">
-                        <p><strong>How to read this section:</strong> The example in the previous section showed the normal path. The topics below explain what changes when you need a different option, face an edge case, or have to make a trade-off. Read each subsection as a separate decision; you do not need to memorize every advanced setting at once.</p>
-                        <h3>Break-even</h3>
-                        <p>A 5-minute write costs 1.25× and each read 0.1×. Two uses already beat no caching: 1.25 + 0.1
-                            = 1.35 versus 2.0. A 1-hour write costs 2×, so it pays off when the gaps between requests
-                            are longer than five minutes but reads still come regularly.</p>
-                        <h3>What invalidates the cache</h3>
-                        <p>Any change to a prefix block, including edits to tool definitions or the system prompt,
-                            invalidates that block and everything after it. Documented side effects: toggling citations
-                            modifies the system prompt, changing <code>tool_choice</code> affects the message blocks,
-                            and adding or removing images affects message blocks. Timestamps or request ids placed early
-                            in the prompt silently defeat caching.</p>
-                        <h3>Concurrency</h3>
-                        <p>A cache entry becomes available only after the first response begins. If you fire 50 parallel
-                            requests at once with a cold cache, they can all pay the write. Send one request first, then
-                            fan out.</p>
-                        <h3>Batch API mechanics</h3>
-                        <p>You submit <code>requests</code>, each with a <code>custom_id</code> and the normal Messages
-                            <code>params</code>. The batch moves through <code>in_progress</code> to <code>ended</code>.
-                            You then download a JSONL results file. Each line is one of <code>succeeded</code>,
-                            <code>errored</code>, <code>canceled</code> or <code>expired</code>. <strong>Order is not
-                                guaranteed</strong>, so always join on <code>custom_id</code>. Limits: 100,000 requests
-                            or 256 MB per batch, whichever comes first. Most batches finish within an hour, unfinished
-                            ones expire after 24 hours, and results stay available for 29 days. Validation errors are
-                            reported asynchronously, at the end.
-                        </p> 
-                        <p><strong>Complete batch-create request body.</strong> Each item in <code>requests</code> has
-                            two parts: your own unique <code>custom_id</code>, and a <code>params</code> object
-                            containing the normal Messages API fields. The Messages fields go inside
-                            <code>params</code>, not beside <code>custom_id</code>.</p>
+                    <div class="body wide">
+                        <p>This section explains why the feature behaves the way it does, how to estimate the savings, and how to run larger jobs safely.</p>
+
+                        <h3>5.1 Calculate when caching saves money</h3>
+                        <p>A cache write costs more than a normal input token, but later reads are cheaper. You should compare the total cost of repeated uncached requests with the write-plus-read cost.</p>
+                        <p><strong>Example using the usual 0.1× cache-read multiplier:</strong> imagine the same 10,000-token prefix is sent twice.</p>
+                        <div class="tw">
+                            <table>
+                                <tr><th>Approach</th><th>Calculation</th><th>Relative input cost</th></tr>
+                                <tr><td>No cache</td><td>10,000 × 1× + 10,000 × 1×</td><td>20,000 units</td></tr>
+                                <tr><td>5-minute cache</td><td>10,000 × 1.25× write + 10,000 × 0.1× read</td><td>13,500 units</td></tr>
+                                <tr><td>1-hour cache</td><td>10,000 × 2× write + 10,000 × 0.1× read</td><td>21,000 units</td></tr>
+                            </table>
+                        </div>
+                        <p>The 5-minute option is already cheaper after one cache read in this example. With the 1-hour option, one read is not enough to recover the higher write cost; additional reads are needed. If the model has a 0.05× or 0.025× read price, reads are cheaper still. These are relative input-cost calculations; output tokens and other pricing modifiers are not included.</p>
+
+                        <h3>5.2 Understand what breaks a cache hit</h3>
+                        <p>The prefix is cumulative. If a block before or at the breakpoint changes, the hash of that prefix changes too. The API cannot reuse the old entry for the changed prefix. Earlier cache entries may still be usable when a later part changes and an earlier breakpoint exists.</p>
+                        <div class="tw">
+                            <table>
+                                <tr><th>What changes?</th><th>Which cached part is affected?</th></tr>
+                                <tr><td>A tool name, description or parameter schema</td><td>The tools prefix and everything after it: system and messages.</td></tr>
+                                <tr><td>Top-level system instructions</td><td>The system prefix and message prefix. The unchanged tools prefix can remain reusable.</td></tr>
+                                <tr><td>An earlier message or handbook block</td><td>That message and everything after it, because the later prefix depends on it.</td></tr>
+                                <tr><td><code>tool_choice</code> changes</td><td>The message portion of the cache.</td></tr>
+                                <tr><td>Images are added or removed</td><td>The message portion of the cache.</td></tr>
+                                <tr><td>Citations or web search is switched on or off</td><td>The system and message portions, because these settings modify the system prompt.</td></tr>
+                                <tr><td>Thinking configuration changes</td><td>The affected cached portion is model-specific; check the current documentation for the model being used.</td></tr>
+                                <tr><td>A new user message is appended after the breakpoint</td><td>The earlier prefix can still be reused, provided it is unchanged and still valid.</td></tr>
+                            </table>
+                        </div>
+                        <div class="call tip"><b>Practical rule</b>Do not put a timestamp, request ID, random value or user-specific detail before a breakpoint intended to be shared by many requests. Put request-specific information after the shared prefix.</div>
+
+                        <h3>5.3 Choose the right TTL for your traffic</h3>
+                        <p>Think about the time between the start of two requests that share the same prefix. Do not choose the 1-hour TTL automatically; it costs more to write.</p>
+                        <div class="tw">
+                            <table>
+                                <tr><th>Traffic pattern</th><th>Starting choice</th><th>Reason</th></tr>
+                                <tr><td>Many requests arrive seconds or a few minutes apart</td><td>5 minutes</td><td>Each read refreshes the timer, so a busy prefix can remain warm without paying the 1-hour write premium.</td></tr>
+                                <tr><td>A user may reply after 10–30 minutes</td><td>Consider 1 hour</td><td>The default cache may expire before the next request begins.</td></tr>
+                                <tr><td>Next use is likely more than an hour later</td><td>Usually accept a cold write or deliberately pre-warm later</td><td>The 1-hour entry will not cover the gap.</td></tr>
+                                <tr><td>Many requests arrive at exactly the same time</td><td>Warm the cache first, then fan out</td><td>Do not make every worker race to create the same cold entry.</td></tr>
+                            </table>
+                        </div>
+
+                        <h3>5.4 Warm a cache before a burst of parallel requests</h3>
+                        <p>A cache entry becomes available after the first request starts its response. If 50 requests hit a cold prefix at almost the same time, some may arrive before the first cache entry is ready. A warm-up request can create the entry before the parallel workload starts.</p>
+                        <div class="cb"><pre data-l="py"><code># SYSTEM_PROMPT contains the explicit cache_control marker shown earlier.
+warmup = client.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=0,
+    system=SYSTEM_PROMPT,
+    messages=[
+        {"role": "user", "content": "Prepare the shared prompt cache."}
+    ]
+)
+
+# Start the parallel requests after the warm-up call has returned.</code></pre></div>
+                        <p>A request with <code>max_tokens: 0</code> can write the cache without generating an answer. It is not a universal option: it is rejected when streaming, enabled extended thinking, structured output, or a forced tool choice is used. It is also not supported inside a Message Batch. The 5-minute or 1-hour TTL still applies.</p>
+
+                        <h3>5.5 Understand the Message Batches API lifecycle</h3>
+                        <p>Use a batch when you have many independent requests and do not need each answer immediately. Each item in the batch is still a normal Messages API request, wrapped with an ID that you provide.</p>
+                        <svg viewBox="0 0 800 150" role="img" aria-label="Batch workflow: create a batch, check processing status, retrieve JSONL results, and match each result using custom_id." width="100%">
+                            <rect x="10" y="25" width="150" height="54" rx="8" /><text x="30" y="57">1. Create</text>
+                            <rect x="220" y="25" width="150" height="54" rx="8" /><text x="241" y="57">2. Poll</text>
+                            <rect x="430" y="25" width="150" height="54" rx="8" /><text x="450" y="57">3. Download</text>
+                            <rect x="640" y="25" width="150" height="54" rx="8" /><text x="660" y="57">4. Match IDs</text>
+                            <path d="M160 52H220M370 52H430M580 52H640" />
+                            <text x="10" y="110">Submit requests</text>
+                            <text x="220" y="110">Wait for ended</text>
+                            <text x="430" y="110">Read JSONL lines</text>
+                            <text x="640" y="110">Join on custom_id</text>
+                        </svg>
+                        <ol>
+                            <li><strong>Create:</strong> submit a list of request objects to <code>client.messages.batches.create()</code>.</li>
+                            <li><strong>Poll:</strong> retrieve the batch by its ID and check <code>processing_status</code>. It begins as <code>in_progress</code> and becomes <code>ended</code> when processing is complete.</li>
+                            <li><strong>Download:</strong> read the results as JSON Lines (JSONL). Each line is a separate JSON object for one request.</li>
+                            <li><strong>Match and handle:</strong> use <code>custom_id</code> to connect each result to the input. Check the result type before reading the message content.</li>
+                        </ol>
+                        <p>Most batches finish within an hour. A batch can run for up to 24 hours before unfinished requests expire. Results can be downloaded for 29 days after batch creation.</p>
+
+                        <h3>5.6 Understand the shape of a batch request</h3>
+                        <p>The outer object contains <code>requests</code>. Every item has exactly two important parts: your unique <code>custom_id</code>, and <code>params</code>, which contains the normal Messages API parameters such as <code>model</code>, <code>max_tokens</code> and <code>messages</code>.</p>
                         <div class="cb"><pre><code>{
   "requests": [
     {
@@ -907,9 +1006,10 @@ write: 0 read: 18250 fresh: 38</code></pre>
     }
   ]
 }</code></pre></div>
-                        <p>The create endpoint returns a batch object, not the individual answers. Initially,
-                            <code>processing_status</code> is <code>in_progress</code>; after the batch ends, fetch the
-                            JSONL results and match each line by <code>custom_id</code>.</p>
+                        <p>The two requests above are independent. They have the same instructions but different ticket text and different IDs. A <code>custom_id</code> must be unique inside the batch. It can contain letters, numbers, underscores and hyphens, and must be 1–64 characters long.</p>
+
+                        <h3>5.7 Read the batch-create response</h3>
+                        <p>Creating a batch does not return all the answers. It returns a batch object with an ID and processing information. Save the ID: you need it to poll for completion and retrieve the results.</p>
                         <div class="cb"><pre><code>{
   "id": "msgbatch_01ABCDEF123456",
   "type": "message_batch",
@@ -922,185 +1022,33 @@ write: 0 read: 18250 fresh: 38</code></pre>
     "expired": 0
   },
   "ended_at": null,
-  "created_at": "2026-12-05T10:00:00Z",
-  "expires_at": "2026-12-06T10:00:00Z",
-  "cancel_initiated_at": null,
   "results_url": null
 }</code></pre></div>
-                        <p>A completed JSONL result file contains one JSON object per line. Results may arrive in a
-                            different order from the requests, so join on <code>custom_id</code>:</p>
-                        <div class="cb"><pre><code>{"custom_id":"ticket-001","result":{"type":"succeeded","message":{"id":"msg_01EXAMPLE","type":"message","role":"assistant","model":"claude-haiku-5-5","content":[{"type":"text","text":"bug"}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":32,"output_tokens":3}}}}</code></pre></div>
-                        <h3>Stacking</h3>
-                        <p>The batch discount and caching multipliers stack, so a batch of requests sharing a cached
-                            prefix is the cheapest way to process large volumes. Because batches run asynchronously,
-                            cache hits inside a batch are best-effort: use the 1-hour TTL to improve the odds.</p>
-                        <h3>What invalidates which part of the cache</h3>
-                        <p>The cache follows the prompt order (tools, then system, then messages). A change invalidates
-                            its own block and everything after it.</p>
+
+                        <h3>5.8 Read a JSONL result</h3>
+                        <p>When processing ends, each result line includes the original <code>custom_id</code> and a <code>result</code>. A successful result contains a Message object. An unsuccessful result has an error or a status explaining why it was not completed.</p>
+                        <div class="cb"><pre><code>{"custom_id":"ticket-001","result":{"type":"succeeded","message":{"id":"msg_01EXAMPLE","type":"message","role":"assistant","model":"claude-haiku-5-5","content":[{"type":"text","text":"bug"}],"stop_reason":"end_turn","usage":{"input_tokens":32,"output_tokens":3}}}}</code></pre></div>
+                        <p>Do not depend on line order. The second input may appear before the first output. Always build your results dictionary using <code>custom_id</code>.</p>
+
+                        <h3>5.9 Know the batch limits and result types</h3>
                         <div class="tw">
                             <table>
-                                <tr>
-                                    <th>Change</th>
-                                    <th>Cached content lost</th>
-                                </tr>
-                                <tr>
-                                    <td>Edit a tool definition</td>
-                                    <td>Tools, system and messages</td>
-                                </tr>
-                                <tr>
-                                    <td>Edit the system prompt</td>
-                                    <td>System and messages (tool definitions stay cached)</td>
-                                </tr>
-                                <tr>
-                                    <td>Edit an earlier message</td>
-                                    <td>That message and everything after it</td>
-                                </tr>
-                                <tr>
-                                    <td>Toggle citations</td>
-                                    <td>System prompt changes, so system and messages</td>
-                                </tr>
-                                <tr>
-                                    <td>Change <code>tool_choice</code></td>
-                                    <td>Cached message blocks (tools and system stay)</td>
-                                </tr>
-                                <tr>
-                                    <td>Add or remove images</td>
-                                    <td>Cached message blocks</td>
-                                </tr>
-                                <tr>
-                                    <td>Change thinking parameters or effort</td>
-                                    <td>Cached message blocks (<em>verify</em> exact scope per model)</td>
-                                </tr>
-                                <tr>
-                                    <td>Add a new user turn at the end</td>
-                                    <td>Nothing: the earlier prefix is still reusable</td>
-                                </tr>
+                                <tr><th>Item</th><th>Rule</th></tr>
+                                <tr><td>Maximum size</td><td>100,000 requests or 256 MB per batch, whichever limit is reached first.</td></tr>
+                                <tr><td>Processing window</td><td>Most complete within 1 hour; unfinished requests expire after 24 hours.</td></tr>
+                                <tr><td>Result retention</td><td>Results are available for 29 days after creation.</td></tr>
+                                <tr><td><code>succeeded</code></td><td>The request completed and includes a Message response.</td></tr>
+                                <tr><td><code>errored</code></td><td>The request failed, for example because its parameters were invalid or an internal error occurred.</td></tr>
+                                <tr><td><code>canceled</code></td><td>The request was not sent to the model because the batch was canceled.</td></tr>
+                                <tr><td><code>expired</code></td><td>The request was not sent to the model before the batch reached its 24-hour expiry.</td></tr>
                             </table>
                         </div>
-                        <h3>Choosing the TTL</h3>
-                        <div class="tw">
-                            <table>
-                                <tr>
-                                    <th>Request pattern</th>
-                                    <th>Choice</th>
-                                </tr>
-                                <tr>
-                                    <td>Same prefix reused every few minutes</td>
-                                    <td>5-minute TTL (1.25× write). Each read refreshes the timer</td>
-                                </tr>
-                                <tr>
-                                    <td>Regular reuse, but gaps over 5 minutes</td>
-                                    <td>1-hour TTL (2× write)</td>
-                                </tr>
-                                <tr>
-                                    <td>Rare reuse, a few times a day</td>
-                                    <td>Probably do not cache: you may pay the write premium each time</td>
-                                </tr>
-                                <tr>
-                                    <td>Burst of parallel requests</td>
-                                    <td>Warm the cache with one request first, then fan out</td>
-                                </tr>
-                            </table>
-                        </div>
-                        <h3>Batch lifecycle</h3>
-                        <div class="tw">
-                            <table>
-                                <tr>
-                                    <th>Stage</th>
-                                    <th>What you do</th>
-                                </tr>
-                                <tr>
-                                    <td>Create</td>
-                                    <td>Submit <code>requests</code>, each with a unique <code>custom_id</code> and
-                                        normal Messages <code>params</code></td>
-                                </tr>
-                                <tr>
-                                    <td>Poll</td>
-                                    <td>Check <code>processing_status</code> until it is <code>ended</code>, with
-                                        backoff</td>
-                                </tr>
-                                <tr>
-                                    <td>Download</td>
-                                    <td>Read the JSONL results. Order is not guaranteed</td>
-                                </tr>
-                                <tr>
-                                    <td><code>succeeded</code></td>
-                                    <td>Store the message by <code>custom_id</code></td>
-                                </tr>
-                                <tr>
-                                    <td><code>errored</code></td>
-                                    <td>Inspect the error: fix and resubmit, or retry if transient</td>
-                                </tr>
-                                <tr>
-                                    <td><code>expired</code> or <code>canceled</code></td>
-                                    <td>Resubmit those items in a new batch</td>
-                                </tr>
-                            </table>
-                        </div>
-                        <h3>Worked example: batch and cache stacked</h3>
-                        <p>Illustration in relative units, with base input price 1. A batch of 1,000 requests shares a
-                            10,000-token prefix, and each adds a 200-token question. At the 50% batch price with no
-                            caching, each request costs 10,200 × 0.5 = 5,100 units. If every request reads the cached
-                            prefix at 0.1 of the batch price, each costs 10,000 × 0.05 + 200 × 0.5 = 600 units, about
-                            88% less, plus a one-time write. Cache hits inside a batch are best-effort, so real savings
-                            land between the two figures: use the 1-hour TTL to improve the odds.</p>
-                        <h3>Facts from the docs that exam items use</h3>
-                        <div class="tw">
-                            <table>
-                                <tr>
-                                    <th>Fact</th>
-                                    <th>Detail (checked against the prompt caching and batch docs, Dec 2026)</th>
-                                </tr>
-                                <tr>
-                                    <td>Prices</td>
-                                    <td>Writes cost 1.25× (5 minutes) or 2× (1 hour) of the base input price. Cache
-                                        reads
-                                        are model-specific: 0.025× on Fable 5.2, Mythos 5.2, Fable 5.1 and Mythos 5.1;
-                                        0.05× on Opus 5.5 and Sonnet 5.5; and 0.1× on other models. The batch discount
-                                        stacks</td>
-                                </tr>
-                                <tr>
-                                    <td>Lifetime clock</td>
-                                    <td>Measured from the start of the request that writes or reads the entry, and each
-                                        hit refreshes it</td>
-                                </tr>
-                                <tr>
-                                    <td>Pre-warming</td>
-                                    <td>A request with <code>max_tokens: 0</code> writes the cache without generating
-                                        output. It is not available with streaming, thinking enabled, structured outputs
-                                        or forced tool choice, and it is rejected in batches</td>
-                                </tr>
-                                <tr>
-                                    <td>Mixed TTLs</td>
-                                    <td>Breakpoints with a longer TTL must come before shorter ones</td>
-                                </tr>
-                                <tr>
-                                    <td>Lookback</td>
-                                    <td>About 20 blocks before a breakpoint are checked for a hit. A run of tool_use and
-                                        tool_result blocks counts as one position</td>
-                                </tr>
-                                <tr>
-                                    <td>Usage detail</td>
-                                    <td><code>cache_creation</code> splits writes into
-                                        <code>ephemeral_5m_input_tokens</code> and
-                                        <code>ephemeral_1h_input_tokens</code>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Rate limits</td>
-                                    <td>Cache hits are not deducted against your input-token rate limit</td>
-                                </tr>
-                                <tr>
-                                    <td>Isolation and compliance</td>
-                                    <td>Caches are isolated between workspaces, and prompt caching is eligible for zero
-                                        data retention</td>
-                                </tr>
-                            </table>
-                        </div>
-                        <div class="call pro"><b>Pro level</b>Track cache hit rate as
-                            <code>cache_read / (cache_read + cache_creation + input_tokens)</code> per prompt template.
-                            A sudden drop usually means someone edited a prefix or injected a changing value early.
-                        </div>
+                        <p>Batch requests need <code>max_tokens</code> of at least 1. Streaming and cache pre-warming with <code>max_tokens: 0</code> are not supported inside a batch.</p>
+
+                        <h3>5.10 Combine batches and prompt caching carefully</h3>
+                        <p>The batch discount is 50% of standard API usage prices. Prompt-caching price multipliers can stack with that discount. However, batch requests are processed asynchronously and concurrently, so a cache hit is best-effort. Do not calculate a production budget assuming every request in the batch will read the shared cache.</p>
+                        <p>To improve the chance of reuse, give each request the same shared prefix and the same cache marker. A steady stream of requests can help keep the entry alive. A 1-hour TTL extends the time window but does not guarantee the order in which the batch is processed.</p>
+                        <div class="call warn"><b>Compliance note</b>Prompt caching and batch processing have separate data-handling properties. Prompt caching is eligible for zero data retention on supported configurations, while the Batch API is not ZDR-eligible. Do not assume that combining the two makes a batch eligible; check the current Anthropic data-handling rules for your platform and workspace.</div>
                     </div>
                 </details>
             </section>
@@ -1109,51 +1057,90 @@ write: 0 read: 18250 fresh: 38</code></pre>
                 <details open>
                     <summary>6. Common patterns</summary>
                     <div class="body wide">
-                        <h3>Pattern A: multi-turn chat with automatic caching</h3>
-                        <p>One top-level field, and history caches itself.</p>
-                        <div class="cb">
-                            <pre><code>r = client.messages.create(
-    model="claude-sonnet-5-5", max_tokens=800,
-    cache_control={"type": "ephemeral"},     # automatic: moves forward each turn
-    system="You are a support agent.", tools=tools, messages=history)</code></pre>
-                        </div>
-                        <h3>Pattern B: submit and collect a batch</h3>
-                        <div class="cb">
-                            <pre><code>import time
-batch = client.messages.batches.create(requests=[
-    {"custom_id": f"doc-{i}",
-     "params": {"model": "claude-haiku-5-5", "max_tokens": 200,
-                "messages": [{"role": "user", "content": f"Classify: {t}"}]}}
-    for i, t in enumerate(texts)])
+                        <h3>Pattern A: Multi-turn chat with automatic caching</h3>
+                        <p>For a conversation that grows over time, automatic caching moves the breakpoint forward as new turns are added. You do not need to manually move a marker after every user message.</p>
+                        <div class="cb"><pre><code>response = client.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=800,
+    cache_control={"type": "ephemeral"},
+    system="You are a support agent.",
+    tools=tools,
+    messages=conversation_history
+)</code></pre></div>
+                        <p>Keep earlier turns identical in the next request. The API can reuse the prefix it has already cached and process the newly added conversation content.</p>
 
-while (b := client.messages.batches.retrieve(batch.id)).processing_status != "ended":
-    time.sleep(60)                           # poll politely
+                        <h3>Pattern B: Different sections change at different speeds</h3>
+                        <p>Imagine a company-wide rulebook that almost never changes and a customer policy that changes more often. Give these sections separate breakpoints. Put the longer TTL before the shorter TTL.</p>
+                        <div class="cb"><pre><code>system = [
+    {
+        "type": "text",
+        "text": COMPANY_RULES,
+        "cache_control": {"type": "ephemeral", "ttl": "1h"}
+    },
+    {
+        "type": "text",
+        "text": CUSTOMER_POLICY,
+        "cache_control": {"type": "ephemeral"}
+    }
+]
+# The current user question follows these system blocks.</code></pre></div>
+                        <p>The first breakpoint can preserve the shared company rules. The second can preserve the company rules plus the customer policy. A change to the customer policy can require a new second prefix without changing the first company-wide prefix.</p>
 
-out = {}
-for res in client.messages.batches.results(batch.id):
-    if res.result.type == "succeeded":
-        out[res.custom_id] = res.result.message.content[0].text
+                        <h3>Pattern C: Submit a batch and collect results</h3>
+                        <p>This example uses an explicit loop so you can see each stage. The SDK retrieves the batch status, waits while it is running, and then streams the JSONL results.</p>
+                        <div class="cb"><pre data-l="py"><code>import time
+
+batch = client.messages.batches.create(
+    requests=[
+        {
+            "custom_id": f"doc-{i}",
+            "params": {
+                "model": "claude-haiku-5-5",
+                "max_tokens": 200,
+                "messages": [
+                    {"role": "user", "content": f"Classify: {text}"}
+                ]
+            }
+        }
+        for i, text in enumerate(documents)
+    ]
+)
+
+# Stage 1: wait until every request has finished or reached a final status.
+while True:
+    batch = client.messages.batches.retrieve(batch.id)
+    if batch.processing_status == "ended":
+        break
+    time.sleep(60)
+
+# Stage 2: store successful answers by their IDs.
+answers = {}
+for item in client.messages.batches.results(batch.id):
+    if item.result.type == "succeeded":
+        text_blocks = [
+            block.text for block in item.result.message.content
+            if block.type == "text"
+        ]
+        answers[item.custom_id] = "\n".join(text_blocks)
+    elif item.result.type == "errored":
+        print("Request failed:", item.custom_id, item.result.error)
     else:
-        print("retry later:", res.custom_id, res.result.type)</code></pre>
-                        </div>
-                        <h3>Pattern C: warm then fan out</h3>
-                        <p>Make one request to write the cache, wait for the first token (or send a pre-warm request
-                            with <code>max_tokens: 0</code>, which writes the cache without generating output), then
-                            launch the parallel workload.</p>
-                        <h3>Pattern D: cost ledger with cache awareness</h3>
-                        <p>Bill write, read and fresh tokens at their different rates, never as one input number.</p>
-                        <h3>Pattern E: layered and rolling breakpoints</h3>
-                        <p>Place breakpoints by change cadence. Put one after content that never changes (tools plus
-                            system prompt) and a second after content that changes a few times a day (a per-customer
-                            policy document). The user question stays uncached. A single breakpoint after the question
-                            makes every prefix unique, so reads stay near zero even though caching is on. In a growing
-                            conversation, use a rolling breakpoint: move it to the latest turn each request (automatic
-                            caching does this), so each turn reuses everything before it.</p>
-                        <div class="cb">
-                            <pre><code>system=[{"type": "text", "text": STATIC_RULES, "cache_control": {"type": "ephemeral"}},   # layer 1: never changes
-        {"type": "text", "text": customer_policy, "cache_control": {"type": "ephemeral"}}]  # layer 2: per customer
-# user question follows, uncached</code></pre>
-                        </div>
+        print("Request was not completed:", item.custom_id, item.result.type)</code></pre></div>
+                        <p>In this example, <code>answers["doc-3"]</code> contains the answer for the fourth input, regardless of where its result appeared in the JSONL stream.</p>
+
+                        <h3>Pattern D: Track cost and cache performance separately</h3>
+                        <p>For every request, record the model, prompt template, total input tokens, cache writes, cache reads, uncached input and output tokens. Calculate cache hit rate per template rather than combining unrelated prompts into one number.</p>
+                        <div class="cb"><pre><code>total_input = (
+    usage.cache_read_input_tokens
+    + usage.cache_creation_input_tokens
+    + usage.input_tokens
+)
+
+if total_input:
+    hit_rate = usage.cache_read_input_tokens / total_input
+else:
+    hit_rate = 0.0</code></pre></div>
+                        <p>A falling hit rate often means that a prefix changed, traffic is arriving outside the TTL, the breakpoint moved, or requests are being sent through different cache-isolation scopes.</p>
                     </div>
                 </details>
             </section>
@@ -1161,40 +1148,19 @@ for res in client.messages.batches.results(batch.id):
             <section id="anti">
                 <details open>
                     <summary>7. Common mistakes</summary>
-                    <div class="body">
+                    <div class="body wide">
                         <div class="tw">
                             <table>
-                                <tr>
-                                    <th>Anti-pattern</th>
-                                    <th>Why it fails and what to do instead</th>
-                                </tr>
-                                <tr>
-                                    <td>Dynamic data at the top</td>
-                                    <td>Wrong: a timestamp or user name in the first system line. Right: put it after
-                                        the cached breakpoint.</td>
-                                </tr>
-                                <tr>
-                                    <td>Caching tiny prompts</td>
-                                    <td>Wrong: marking a 300-token prompt. Right: it is below the minimum and will not
-                                        cache: check the counters.</td>
-                                </tr>
-                                <tr>
-                                    <td>Parallel cold start</td>
-                                    <td>Right: one warm-up request, then fan out.</td>
-                                </tr>
-                                <tr>
-                                    <td>Assuming batch results come back in order</td>
-                                    <td>Right: join by <code>custom_id</code>.</td>
-                                </tr>
-                                <tr>
-                                    <td>Batching interactive traffic</td>
-                                    <td>Right: batches are for latency-tolerant work.</td>
-                                </tr>
-                                <tr>
-                                    <td>Ignoring failures in a batch</td>
-                                    <td>Right: collect <code>errored</code> and <code>expired</code> items and resubmit
-                                        them.</td>
-                                </tr>
+                                <tr><th>Mistake</th><th>Why it causes trouble</th><th>Better approach</th></tr>
+                                <tr><td>Putting a timestamp at the start</td><td>Every request has a different prefix, so the shared cache entry cannot match.</td><td>Move request-specific values after the cache breakpoint.</td></tr>
+                                <tr><td>Caching a prompt that is too small</td><td>The prefix may be below the model's minimum cacheable length. The request still succeeds, but no cache is created.</td><td>Check the model threshold and inspect the usage counters.</td></tr>
+                                <tr><td>Assuming a marker guarantees a hit</td><td>The entry may have expired, the prefix may differ, or the first write may not have completed.</td><td>Verify the read counter and compare the prefix carefully.</td></tr>
+                                <tr><td>Launching parallel requests against a cold prefix</td><td>Some requests can arrive before the first cache entry is available.</td><td>Warm the cache with one request, then start the fan-out.</td></tr>
+                                <tr><td>Using a 1-hour TTL for every workload</td><td>The write costs 2×, even when a 5-minute entry would remain warm through regular traffic.</td><td>Choose TTL based on the real gap between requests.</td></tr>
+                                <tr><td>Assuming batch output order matches input order</td><td>Results can be returned in a different order.</td><td>Join every result to its input using <code>custom_id</code>.</td></tr>
+                                <tr><td>Putting Messages fields beside <code>custom_id</code></td><td>The batch request format expects those fields inside <code>params</code>.</td><td>Use <code>{"custom_id": "...", "params": {...}}</code> for every request.</td></tr>
+                                <tr><td>Assuming every batch item succeeded</td><td>A result can be <code>errored</code>, <code>canceled</code> or <code>expired</code>.</td><td>Handle each result type and resubmit only the items that need another attempt.</td></tr>
+                                <tr><td>Expecting deterministic cache hits inside a batch</td><td>Batch requests may run concurrently and in any order.</td><td>Treat batch cache hits as best-effort and budget conservatively.</td></tr>
                             </table>
                         </div>
                     </div>
@@ -1205,15 +1171,20 @@ for res in client.messages.batches.results(batch.id):
                 <details open>
                     <summary>8. Production checklist</summary>
                     <div class="body">
+                        <p>Before using caching or batches in a production workflow, check each of these items:</p>
                         <ul>
-                            <li>Static content first, volatile last.</li>
-                            <li>Verify cache hits through the usage counters on every template.</li>
-                            <li>Choose 5-minute or 1-hour TTL from real request gaps.</li>
-                            <li>Warm the cache before fan-out.</li>
-                            <li>Track hit rate per template.</li>
-                            <li>For batches: unique <code>custom_id</code>s, polling with backoff, a resubmit path for
-                                failures, and results stored as soon as they are downloaded.</li>
-                            <li>Alert on cost per request and on hit-rate drops.</li>
+                            <li>Stable instructions and shared reference material appear before request-specific content.</li>
+                            <li>The cache breakpoint is on the last block that should be reused.</li>
+                            <li>The cached prefix meets the selected model's minimum length.</li>
+                            <li>Cache creation and read counters are monitored for each prompt template.</li>
+                            <li>The 5-minute or 1-hour TTL is selected from actual request timing, not guesswork.</li>
+                            <li>Concurrent workloads warm the cache before fan-out when predictable reuse matters.</li>
+                            <li>Batch requests use unique, meaningful <code>custom_id</code> values and put Messages API fields inside <code>params</code>.</li>
+                            <li>Batch polling has a sensible interval, and result processing handles all four result types.</li>
+                            <li>Results are joined by <code>custom_id</code>, persisted promptly and retained in your own storage when needed.</li>
+                            <li>Retries are limited to failed or unfinished items and do not duplicate successful work.</li>
+                            <li>Cost monitoring accounts for input, output, cache writes, cache reads and the batch discount.</li>
+                            <li>Data retention and workspace-isolation requirements are checked separately for prompt caching and batch processing.</li>
                         </ul>
                     </div>
                 </details>
@@ -1223,35 +1194,20 @@ for res in client.messages.batches.results(batch.id):
                 <details open>
                     <summary>9. What to remember for the exam</summary>
                     <div class="body">
-                        <p>Typical scenarios:</p>
+                        <p>Read the scenario first. Identify whether the problem is repeated context, asynchronous volume, or both.</p>
                         <div class="tw">
                             <table>
-                                <tr>
-                                    <th>If the scenario says</th>
-                                    <th>Think</th>
-                                </tr>
-                                <tr>
-                                    <td>“a 30,000-token policy is sent with every question”</td>
-                                    <td>prompt caching</td>
-                                </tr>
-                                <tr>
-                                    <td>“nightly classification of 200,000 records, no urgency”</td>
-                                    <td>batch</td>
-                                </tr>
-                                <tr>
-                                    <td>“both”</td>
-                                    <td>batch with a cached shared prefix</td>
-                                </tr>
+                                <tr><th>Scenario</th><th>Best first thought</th></tr>
+                                <tr><td>A 30,000-token policy is sent with every question.</td><td>Prompt caching: cache the shared policy prefix.</td></tr>
+                                <tr><td>Nightly classification of 200,000 records with no immediate deadline.</td><td>Message Batches API: submit independent requests asynchronously.</td></tr>
+                                <tr><td>A large nightly job uses the same rules for every record.</td><td>Batch requests with a shared cached prefix. Cache hits are still best-effort.</td></tr>
+                                <tr><td>A chat conversation keeps growing turn by turn.</td><td>Automatic caching can move the breakpoint forward.</td></tr>
+                                <tr><td>A user may return after 20 minutes.</td><td>Consider a 1-hour TTL, and compare its higher write cost with the expected reads.</td></tr>
                             </table>
                         </div>
-                        <p>Know the three multipliers, the prefix order (tools, system, messages), the four-breakpoint
-                            limit, and which edits invalidate the cache.</p>
-                        <div class="call trap"><b>Exam trap</b>“Cache reads count toward <code>input_tokens</code>.”
-                            They are reported separately in <code>cache_read_input_tokens</code>:
-                            <code>input_tokens</code> is only the uncached remainder.
-                        </div>
-                        <div class="call trap"><b>Exam trap</b>“Batch results arrive in submission order.” They do not:
-                            use <code>custom_id</code>.</div>
+                        <p>Remember the prompt order: <strong>tools → system → messages</strong>. A changed block affects that part of the prefix and what follows it. The common write multipliers are 1.25× for 5 minutes and 2× for 1 hour; the read multiplier is model-specific. For batches, remember the 50% discount, asynchronous processing, four result types and the need to join by <code>custom_id</code>.</p>
+                        <div class="call trap"><b>Cache counter trap</b><code>input_tokens</code> is not the full input size when caching is used. Add <code>cache_read_input_tokens</code>, <code>cache_creation_input_tokens</code> and <code>input_tokens</code> to calculate total input tokens.</div>
+                        <div class="call trap"><b>Batch result trap</b>Results do not have to arrive in submission order. Always match them using <code>custom_id</code>.</div>
                     </div>
                 </details>
             </section>
@@ -1260,13 +1216,17 @@ for res in client.messages.batches.results(batch.id):
                 <details open>
                     <summary>10. Practice</summary>
                     <div class="body wide"><span id="score">0 / 0</span>
-                        <p>Click an answer. Six questions here; the larger set is in the mock exam.</p>
+                        <p>Choose one answer for each question. The explanation appears after you answer.</p>
                         <div id="quiz"></div>
-                        <p><strong>Build exercises:</strong> (1) Cache a long document and print the three counters
-                            across calls. (2) Break the cache on purpose with a timestamp, then fix it. (3)
-                            Warm-then-fan-out with 20 parallel queries. (4) Batch-classify 100 items and handle one
-                            forced failure. (5) Compute cost per 1,000 requests with and without caching and batching.
-                        </p>
+                        <p><strong>Build exercises:</strong></p>
+                        <ol>
+                            <li>Cache a handbook and print the three input counters for the first request and a later request.</li>
+                            <li>Insert a timestamp before the breakpoint and observe what happens to the cache-read counter. Move it after the breakpoint and try again.</li>
+                            <li>Compare 5-minute and 1-hour cache costs for a prefix that is reused every 2 minutes and another that is reused every 20 minutes.</li>
+                            <li>Warm a shared prefix, then send 20 independent requests that use it.</li>
+                            <li>Submit 100 records in a batch. Match results by <code>custom_id</code> and deliberately test your handling of an errored result.</li>
+                            <li>Calculate the total input cost with no cache, with caching, and with the batch discount. State any assumptions about the cache-hit rate.</li>
+                        </ol>
                     </div>
                 </details>
             </section>
@@ -1277,45 +1237,26 @@ for res in client.messages.batches.results(batch.id):
                     <div class="body wide">
                         <div class="tw">
                             <table>
-                                <tr>
-                                    <th>Topic</th>
-                                    <th>Rule</th>
-                                </tr>
-                                <tr>
-                                    <td>Write / read price</td>
-                                    <td>1.25× (5m), 2× (1h) / 0.1×</td>
-                                </tr>
-                                <tr>
-                                    <td>Prefix order</td>
-                                    <td>tools → system → messages</td>
-                                </tr>
-                                <tr>
-                                    <td>Breakpoints</td>
-                                    <td>Up to 4 explicit, or one automatic top-level</td>
-                                </tr>
-                                <tr>
-                                    <td>Counters</td>
-                                    <td>cache_creation, cache_read, input_tokens (uncached part)</td>
-                                </tr>
-                                <tr>
-                                    <td>Batch</td>
-                                    <td>50% discount, async, join by custom_id</td>
-                                </tr>
-                                <tr>
-                                    <td>Batch result types</td>
-                                    <td>succeeded, errored, canceled, expired</td>
-                                </tr>
-                                <tr>
-                                    <td>Best for bulk</td>
-                                    <td>Batch plus a shared cached prefix</td>
-                                </tr>
+                                <tr><th>Topic</th><th>Rule</th></tr>
+                                <tr><td>Prompt prefix order</td><td>tools → system → messages</td></tr>
+                                <tr><td>Automatic caching</td><td>Top-level <code>cache_control</code>; API moves the breakpoint as conversation history grows.</td></tr>
+                                <tr><td>Explicit caching</td><td>Put <code>cache_control</code> on the content block where the reusable prefix ends.</td></tr>
+                                <tr><td>Breakpoints</td><td>Up to 4 total; automatic caching uses one slot.</td></tr>
+                                <tr><td>Lookback</td><td>Up to 20 block positions per breakpoint.</td></tr>
+                                <tr><td>TTL</td><td>5 minutes by default; 1 hour with <code>"ttl": "1h"</code>.</td></tr>
+                                <tr><td>Write price</td><td>1.25× (5 minutes); 2× (1 hour).</td></tr>
+                                <tr><td>Read price</td><td>0.1× on most models; 0.05× or 0.025× for listed model exceptions.</td></tr>
+                                <tr><td>Input counters</td><td><code>cache_creation_input_tokens</code> + <code>cache_read_input_tokens</code> + <code>input_tokens</code>.</td></tr>
+                                <tr><td>Batch discount</td><td>50% of standard API usage prices.</td></tr>
+                                <tr><td>Batch limits</td><td>100,000 requests or 256 MB; 24-hour processing window; results available for 29 days.</td></tr>
+                                <tr><td>Batch result types</td><td><code>succeeded</code>, <code>errored</code>, <code>canceled</code>, <code>expired</code>.</td></tr>
+                                <tr><td>Batch matching</td><td>Always join results to inputs using <code>custom_id</code>.</td></tr>
+                                <tr><td>Combined use</td><td>Cache and batch price modifiers stack; cache hits inside a batch are best-effort.</td></tr>
                             </table>
                         </div>
                     </div>
                 </details>
             </section>
-
-            
         </main>
     </div>
     <script>
