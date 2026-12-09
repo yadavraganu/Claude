@@ -46,6 +46,7 @@
               <div class="step"><b>External system</b><small>GitHub, database, docs, ticketing or internal API</small>
               </div>
             </div>
+            <p class="diagram-note">The MCP client is part of the Claude Code host. It communicates with the server; the server then uses whatever API or data connection it is designed to use.</p>
             <p>MCP standardizes how the host discovers and invokes capabilities. It does not prescribe whether the
               underlying business operation is read-only, reversible or secure; server implementation and credentials
               determine that.</p>
@@ -164,9 +165,21 @@ claude mcp list
   }
 }</code></pre>
             </div>
-            <p>The example shows a placeholder value only. Verify whether environment substitution and the chosen
-              authentication mechanism are supported by the configuration path you use. Do not assume every client
-              expands variables identically.</p>
+            <p>Use a real environment-variable reference rather than the literal text <code>DOCS_MCP_TOKEN</code>. For example, current project configuration supports variable interpolation in supported fields:</p>
+            <div class="codebox">
+              <pre><code>{
+  "mcpServers": {
+    "internal-docs": {
+      "type": "http",
+      "url": "https://mcp.internal.example/mcp",
+      "headers": {
+        "Authorization": "Bearer ${DOCS_MCP_TOKEN}"
+      }
+    }
+  }
+}</code></pre>
+            </div>
+            <p>Set <code>DOCS_MCP_TOKEN</code> in the environment before starting Claude Code. Keep the secret out of the committed JSON file, and test with a short-lived, read-only token. Variable interpolation depends on the supported configuration field and client version; confirm the current MCP reference before rollout.</p>
           </div>
         </details>
       </section>
