@@ -49,7 +49,7 @@
             </div>
             <p>Isolation is primarily contextual and tool-oriented. Do not assume a subagent has a separate filesystem
               or transaction. Workers may interact with the same workspace; two writers changing one file can conflict
-              even if their conversations are separate.</p>
+              even if their conversations are separate. A separate context is like giving a specialist a separate notebook, not a separate copy of the workshop. Use distinct worktrees or clear file ownership when parallel workers must write code.</p>
           </div>
         </details>
       </section>
@@ -104,6 +104,16 @@
                   <td>Parallelism cannot remove true dependencies</td>
                 </tr>
               </table>
+            </div>
+            <div class="call tip"><b>Worked example: review a payment feature</b>
+              <p>Imagine the main session is implementing a small payment-status change. It can delegate separate, read-only questions:</p>
+              <ol>
+                <li><strong>Worker A — API review:</strong> trace the endpoint and report whether the public response contract changes.</li>
+                <li><strong>Worker B — test review:</strong> inspect current tests and list missing edge cases without editing them.</li>
+                <li><strong>Worker C — security review:</strong> inspect authorization and sensitive-data handling in the diff.</li>
+                <li><strong>Coordinator:</strong> compare the reports, resolve contradictions, make any approved edits, and run the combined tests.</li>
+              </ol>
+              <p>Give each worker a different question and a read-only tool set. Do not ask three workers to rewrite the same payment handler.</p>
             </div>
             <p>Parallelism is useful when tasks are independent, results can be combined and coordination cost is lower
               than the elapsed-time savings. Identify dependencies before choosing what can safely run in parallel.</p>
