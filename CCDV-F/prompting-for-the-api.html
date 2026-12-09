@@ -1002,7 +1002,7 @@ If the answer is not present, reply NOT_FOUND.
           <tr><td><code>stop_sequences</code></td><td>Ends generation when a configured sequence is emitted.</td><td>Does not validate JSON or replace a schema.</td></tr>
         </table>
       </div>
-      <p>The current Messages API reference does not expose <code>temperature</code> as a request parameter. Do not rely on “temperature 0” examples from older APIs to make current Claude API output deterministic. Prefer a clear output contract, a schema where appropriate, examples, and application-side validation.</p>
+      <p>Sampling controls have changed across API versions and models. In API version <code>2026-10-21</code> and later, <code>temperature</code>, <code>top_p</code>, and <code>top_k</code> are removed and passing them returns an HTTP 400 error. On earlier API versions, Claude 4.7 and later models and Claude Mythos Preview reject non-default values. For current models, do not rely on “temperature 0” to make output deterministic. Prefer a clear output contract, a schema where appropriate, representative examples, and application-side validation.</p>
 
       <h3>The prompt iteration loop</h3>
       <p>Do not decide that a prompt is good after testing one input. Use the same small test set before and after every important change.</p>
