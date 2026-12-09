@@ -39,13 +39,14 @@
             <p>MCP is an open protocol for connecting an AI application to external capabilities and context. Claude
               Code acts as the host/client side; an MCP server exposes supported capabilities. The server may run
               locally as a process or remotely over a network transport.</p>
-            <div class="diagram">
-              <div class="step"><b>Claude Code host</b><small>Conversation, model and user interaction</small></div>
+            <div class="diagram flow" role="list" aria-label="MCP client and server architecture">
+              <div class="step" role="listitem"><b>Claude Code host</b><small>Conversation, model and user interaction</small></div>
               <div class="step"><b>MCP client</b><small>Protocol session and capability discovery</small></div>
               <div class="step"><b>MCP server</b><small>Tools, resources and other capabilities</small></div>
               <div class="step"><b>External system</b><small>GitHub, database, docs, ticketing or internal API</small>
               </div>
             </div>
+            <p class="diagram-note">The client is part of the Claude Code host; the server connects to the external system through its own implementation.</p>
             <p class="diagram-note">The MCP client is part of the Claude Code host. It communicates with the server; the server then uses whatever API or data connection it is designed to use.</p>
             <p>MCP standardizes how the host discovers and invokes capabilities. It does not prescribe whether the
               underlying business operation is read-only, reversible or secure; server implementation and credentials
