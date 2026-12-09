@@ -641,20 +641,26 @@
             <div class="eyebrow">Guide 10 · Claude Certified Developer – Foundations</div>
             <h1>Context, Models and Cost</h1>
             <div class="chips"><span>Domain 5 · 12%</span><span>Domain 6 · 15%</span></div>
-            
-            
-            
 
             <section id="overview">
                 <details open>
                     <summary>1. Start with the idea</summary>
                     <div class="body">
-                        <p>Four things decide the behavior and bill of a Claude application: the <strong>tokens</strong>
-                            you send and receive, the <strong>model tier</strong> and its thinking settings, the
-                            <strong>caching and batching</strong> you apply, and how you <strong>manage context</strong>
-                            as sessions grow. They interact: a larger window does not remove the cost of filling it, and
-                            a cheaper model does not fix a prompt that leaves the task ambiguous.
-                        </p>
+                        <p>Imagine that you are building a support assistant for a company. Every time an employee asks a question, your application sends Claude the company rules, the employee handbook, the earlier conversation, and the new question. Claude then generates an answer.</p>
+                        <p>That request has two limits to think about. First, all the information Claude needs must fit inside the model's <strong>context window</strong>. Second, the tokens used to process the request and generate the answer contribute to the <strong>API bill</strong>. A model's capability, speed, and price also affect the result.</p>
+                        <div class="call tip"><b>A simple example</b>Your request contains 3,000 tokens of instructions, 12,000 tokens from an employee handbook, 4,000 tokens of earlier messages and tool results, and a new 200-token question. That is about 19,200 input tokens before Claude generates anything. If Claude then uses 800 tokens for thinking and 500 tokens for the visible answer, the request uses about 20,500 tokens of context in total. The numbers are illustrative; the API token counter gives the actual estimate for your request.</div>
+                        <p>Four questions help you reason about this example:</p>
+                        <div class="tw">
+                            <table>
+                                <tr><th>Question</th><th>What it means</th><th>What you control</th></tr>
+                                <tr><td>Will it fit?</td><td>How much input and generated output can the model handle in one request?</td><td>Context window, prompt size, output allowance, and context management</td></tr>
+                                <tr><td>Which model should run it?</td><td>How much capability, speed, and reliability does the task need?</td><td>Model choice and effort setting</td></tr>
+                                <tr><td>What will it cost?</td><td>How many input, output, cache-write, and cache-read tokens are used?</td><td>Prompt design, output length, caching, batching, and budgets</td></tr>
+                                <tr><td>What happens as the session grows?</td><td>How do you keep useful information without carrying every old message forever?</td><td>Compaction, context editing, subagents, or a fresh session</td></tr>
+                            </table>
+                        </div>
+                        <p><strong>Prompt caching</strong> helps when requests repeat the same prefix. <strong>Message Batches</strong> help when many independent requests do not need an immediate answer. They solve different problems and can be used together where supported.</p>
+                        <div class="call warn"><b>Do not mix up the limits</b>A larger context window gives you more room; it does not make tokens free. Prompt caching can lower the price of repeated input, but cached tokens still occupy the context window.</div>
                     </div>
                 </details>
             </section>
@@ -663,20 +669,39 @@
                 <details open>
                     <summary>2. Build the mental model</summary>
                     <div class="body wide">
-                        <svg viewBox="0 0 760 150" role="img" aria-label="Context window budget" width="100%">
-                            <rect x="10" y="20" width="190" height="44" rx="6" /><text x="22" y="47">static prefix
-                                (cached)</text>
-                            <rect x="206" y="20" width="230" height="44" rx="6" /><text x="218" y="47">history + tool
-                                results</text>
-                            <rect x="442" y="20" width="130" height="44" rx="6" /><text x="454" y="47">new turn</text>
-                            <rect x="578" y="20" width="172" height="44" rx="6" /><text x="590" y="47">output +
-                                thinking</text>
-                            <path d="M10 90H750" /><text x="10" y="112">everything must fit the context window, and
-                                every token is billed</text>
-                            <text x="10" y="136">levers: cache the prefix, trim or compact the middle, cap the
-                                output</text>
+                        <p>Think of a Messages API request as one working space. Claude receives the input, generates any thinking it needs, and then generates the visible answer. All of that must fit within the model's context window.</p>
+                        <svg viewBox="0 0 760 210" role="img" aria-label="A context window showing system instructions and tools, conversation history and tool results, the current question, and generated thinking and answer. Cached input still takes up context space." width="100%">
+                            <text x="10" y="17">ONE MESSAGES API REQUEST</text>
+                            <rect x="10" y="30" width="160" height="52" rx="6" />
+                            <text x="22" y="51">System + tools</text>
+                            <text x="22" y="69">instructions</text>
+                            <rect x="176" y="30" width="234" height="52" rx="6" />
+                            <text x="188" y="51">Earlier turns +</text>
+                            <text x="188" y="69">tool results</text>
+                            <rect x="416" y="30" width="150" height="52" rx="6" />
+                            <text x="428" y="51">New user</text>
+                            <text x="428" y="69">question</text>
+                            <rect x="572" y="30" width="178" height="52" rx="6" />
+                            <text x="584" y="51">Thinking +</text>
+                            <text x="584" y="69">final answer</text>
+                            <path d="M10 98V108H566V98" />
+                            <path d="M572 98V108H750V98" />
+                            <text x="10" y="128">INPUT: instructions, tools, history, documents, images and the new question</text>
+                            <text x="572" y="128">OUTPUT</text>
+                            <text x="10" y="158">Input tokens + generated tokens must fit the model's context window.</text>
+                            <text x="10" y="180">Cached input still takes up context space; caching changes its price, not its size.</text>
+                            <text x="10" y="200">Thinking uses output capacity too, so leave room for both thinking and the answer.</text>
                         </svg>
-                    <div class="call tip"><b>Plain-language takeaway</b>The prompt, conversation history, tool results, thinking, and answer all use the model's context window. Tokens also affect cost and latency. To improve efficiency, first reduce unnecessary repeated context, then choose an appropriate model and output budget.</div>
+                        <p><strong>Walk through the request in order:</strong></p>
+                        <ol>
+                            <li><strong>Your application builds the input.</strong> It sends the system instructions, tool definitions, earlier messages, tool results, documents or images, and the latest user message. With the Messages API, your application is responsible for sending the conversation history that Claude needs.</li>
+                            <li><strong>Claude uses the input as working context.</strong> The context window is not the model's training data and it is not permanent memory. It is the information available for this request and the response being generated.</li>
+                            <li><strong>Claude generates its response.</strong> Any thinking tokens and the visible answer consume output capacity. They also count toward the context window.</li>
+                            <li><strong>The response becomes part of the next turn.</strong> When your application sends the next request, it usually includes the earlier conversation again. The history therefore grows unless your application manages it.</li>
+                        </ol>
+                        <div class="call tip"><b>The one rule to remember</b>Input + generated output must fit the context window. A cached prefix still counts toward that limit, even though a cache read is billed at a different rate from ordinary input.</div>
+                        <p><strong>Context window and max_tokens are different:</strong> the context window is the overall working space for input plus output. The request's <code>max_tokens</code> setting limits generated output, including thinking. It does not increase the context window or reserve extra room for input.</p>
+                        <p>As a conversation grows, more context is not always better. Old logs, repeated tool output, and irrelevant discussion can make it harder for Claude to focus. This is why context management is about keeping the <em>useful</em> information, not simply keeping as much information as possible.</p>
                     </div>
                 </details>
             </section>
@@ -687,96 +712,95 @@
                     <div class="body wide">
                         <div class="tw">
                             <table>
-                                <tr>
-                                    <th>Lever</th>
-                                    <th>Controls</th>
-                                    <th>Remember</th>
-                                </tr>
+                                <tr><th>Lever</th><th>What it controls</th><th>What to remember</th></tr>
                                 <tr>
                                     <td>Context window</td>
-                                    <td>Max input plus output per request</td>
-                                    <td>Thinking and tool results count. Output tokens cost more than input.</td>
+                                    <td>The total working space for input and generated output</td>
+                                    <td>System instructions, tools, messages, tool results, images, documents, thinking, and the answer all count. Cached input still occupies space.</td>
                                 </tr>
                                 <tr>
-                                    <td>Sampling</td>
-                                    <td>Variability</td>
-                                    <td>Temperature, top_p and top_k are removed on Claude 5-generation models. Where
-                                        available, low temperature reduces but never eliminates non-determinism: never
-                                        test by exact equality.</td>
+                                    <td><code>max_tokens</code></td>
+                                    <td>The maximum number of output tokens Claude may generate</td>
+                                    <td>It is a hard ceiling for thinking plus visible response text. It is not a target answer length and it does not increase the context window.</td>
                                 </tr>
                                 <tr>
-                                    <td>Adaptive thinking + effort</td>
-                                    <td>Whether and how deeply Claude reasons</td>
-                                    <td><code>thinking: {"type":"adaptive"}</code> plus
-                                        <code>output_config.effort</code>. Supported levels and defaults vary by model.
-                                        Fable 5.2 always thinks adaptively and supports low, medium, high, xhigh and
-                                        max;
-                                        its API default is high. Effort is guidance, while <code>max_tokens</code> is a
-                                        hard cap.
-                                    </td>
+                                    <td>Thinking and effort</td>
+                                    <td>How Claude approaches a task and how much work it puts into the response</td>
+                                    <td>Thinking mode controls the thinking behavior; <code>output_config.effort</code> is a behavioral signal, not a strict token budget. Use <code>max_tokens</code> for a hard ceiling.</td>
                                 </tr>
                                 <tr>
                                     <td>Model tier</td>
-                                    <td>Quality, latency, cost</td>
-                                    <td>Haiku for high-volume latency-sensitive work; Sonnet for balanced general
-                                        workloads; Opus for demanding reasoning; Fable 5.2 for long-horizon reasoning
-                                        and agentic work when its higher cost is justified by evals.</td>
+                                    <td>Capability, latency, and price</td>
+                                    <td>Choose using representative evaluations. The most expensive model is not automatically best for every request.</td>
+                                </tr>
+                                <tr>
+                                    <td>Sampling parameters</td>
+                                    <td>How responses are sampled, where supported</td>
+                                    <td>Parameter support differs by model. Some current models reject <code>temperature</code>, <code>top_p</code>, or <code>top_k</code>; do not copy settings from an older model without checking.</td>
                                 </tr>
                                 <tr>
                                     <td>Prompt caching</td>
-                                    <td>Cost of repeated prefixes</td>
-                                    <td>Single, layered, or rolling breakpoints (Guide 5).</td>
+                                    <td>The cost of repeated input prefixes</td>
+                                    <td>Put stable content before changing content and use suitable cache breakpoints. Caching lowers the cost of repeat input; it does not shrink the context.</td>
                                 </tr>
                                 <tr>
-                                    <td>Batch</td>
-                                    <td>Cost of non-urgent work</td>
-                                    <td>50% discount, async.</td>
+                                    <td>Message Batches</td>
+                                    <td>How many independent requests are submitted and when results arrive</td>
+                                    <td>Batch requests are asynchronous and receive a 50% discount on input and output tokens. Use them for work that can wait.</td>
                                 </tr>
                                 <tr>
-                                    <td>Token budgets</td>
-                                    <td>Runaway spend</td>
-                                    <td><code>max_tokens</code>, per-user ceilings, loop caps.</td>
+                                    <td>Token counting and usage</td>
+                                    <td>How you estimate and measure consumption</td>
+                                    <td>Use <code>count_tokens</code> before a request and inspect the response's <code>usage</code> object afterward. Count using the model you plan to run.</td>
                                 </tr>
                                 <tr>
-                                    <td>Compaction, context editing</td>
-                                    <td>Long-session size</td>
-                                    <td>Summarize older turns (server-side compaction beta: header
-                                        <code>compact-2026-01-12</code>, strategy <code>compact_20260112</code>), or
-                                        clear old tool results and thinking blocks (context editing beta: header
-                                        <code>context-management-2025-06-27</code>, strategies
-                                        <code>clear_tool_uses_20250919</code> and <code>clear_thinking_20251015</code>).
-                                    </td>
+                                    <td>Compaction and context editing</td>
+                                    <td>How an application controls a growing conversation</td>
+                                    <td>Compaction summarizes older turns. Context editing can clear selected old tool results or thinking blocks. They are different from prompt caching.</td>
                                 </tr>
                             </table>
                         </div>
+
+                        <h3>3.1 Understand the model tiers</h3>
+                        <p>Model names and capabilities change over time. The following table reflects Anthropic's current featured Claude API models checked on December 9, 2026. Use the exact API model ID rather than guessing a name from the family.</p>
                         <div class="tw">
                             <table>
-                                <tr>
-                                    <th>Tier</th>
-                                    <th>Pick when</th>
-                                </tr>
-                                <tr>
-                                    <td>Haiku</td>
-                                    <td>High volume, latency-sensitive, simple tasks: classification, extraction,
-                                        routing, sub-agent workers</td>
-                                </tr>
-                                <tr>
-                                    <td>Sonnet</td>
-                                    <td>Default for most production features and coding agents: strong quality at
-                                        moderate cost</td>
-                                </tr>
-                                <tr>
-                                    <td>Opus</td>
-                                    <td>Hardest reasoning, long-horizon agents, where a wrong answer costs more than the
-                                        tokens</td>
-                                </tr>
-                                <tr>
-                                    <td>Fable 5.2</td>
-                                    <td>Demanding reasoning and long-horizon agentic work when Opus at higher effort
-                                        still does not meet the workload's evaluation requirements</td>
-                                </tr>
+                                <tr><th>Model</th><th>API model ID</th><th>Good starting point</th><th>Thinking / default effort</th></tr>
+                                <tr><td>Haiku 5.5</td><td><code>claude-haiku-5-5</code></td><td>High-volume, latency-sensitive work such as classification, extraction, and routing</td><td>Adaptive / medium</td></tr>
+                                <tr><td>Sonnet 5.5</td><td><code>claude-sonnet-5-5</code></td><td>Everyday coding, analysis, content work, and agent tasks where speed and capability both matter</td><td>Adaptive / high</td></tr>
+                                <tr><td>Opus 5.5</td><td><code>claude-opus-5-5</code></td><td>Long-running agentic coding and demanding knowledge work; a strong starting point when the task is not yet well characterized</td><td>Adaptive always on / medium</td></tr>
+                                <tr><td>Fable 5.2</td><td><code>claude-fable-5-2</code></td><td>Demanding reasoning and long-horizon agentic work when evaluations show Opus at higher effort is not enough</td><td>Adaptive always on / high</td></tr>
                             </table>
                         </div>
+                        <p><strong>How to choose in practice:</strong> Start with the model that fits your quality, latency, and cost constraints. Run the same representative tasks against candidate models. Measure correctness, tool-use success, latency, and cost. Select the least expensive model that consistently meets your required quality. If you do not yet have evaluation data, Anthropic's current model guidance suggests starting with Opus 5.5 for most workloads, then moving to Fable 5.2 for tasks that need more demanding reasoning.</p>
+                        <div class="call warn"><b>Important</b>Haiku, Sonnet, Opus, and Fable are not just four labels for the same model. Their thinking behavior, defaults, accepted parameters, prices, and limits differ. Check the selected model's page before copying an example.</div>
+
+                        <h3>3.2 Count tokens before you send a request</h3>
+                        <p>Do not estimate token count by counting characters or words. Tokenization depends on the model and the type of content. Images and documents also contribute to the request's token use.</p>
+                        <ol>
+                            <li>Build the same system prompt, tools, and messages that your application plans to send.</li>
+                            <li>Call <code>client.messages.count_tokens</code> using the same model ID. Include the system prompt and tool definitions; otherwise, your estimate will be incomplete.</li>
+                            <li>Read <code>input_tokens</code>. This is an estimate of the input size, not a promise that the full request will fit.</li>
+                            <li>Leave room for generated thinking and the answer under <code>max_tokens</code>.</li>
+                            <li>After the real request, inspect <code>response.usage</code>. Use actual usage to improve your estimates and budgets.</li>
+                        </ol>
+                        <div class="cb">
+                            <pre><code>import anthropic
+
+client = anthropic.Anthropic()
+MODEL = "claude-opus-5-5"
+
+count = client.messages.count_tokens(
+    model=MODEL,
+    system="You are a helpful support assistant.",
+    messages=[
+        {"role": "user", "content": "Explain the difference between a refund and a chargeback."}
+    ],
+)
+
+print("Estimated input tokens:", count.input_tokens)</code></pre>
+                        </div>
+                        <p>The token-count endpoint estimates input tokens. It does not generate an answer, and it does not simulate cache hits. Recount after changing model families: newer model families may use a different tokenizer, so an old token estimate may no longer be accurate.</p>
                     </div>
                 </details>
             </section>
@@ -785,31 +809,52 @@
                 <details open>
                     <summary>4. Walk through an example: adaptive thinking with effort</summary>
                     <div class="body wide">
-                        <div class="call tip"><b>What this example is doing</b>This example asks a model to design a retry policy using adaptive thinking and an effort level. Notice that <code>max_tokens</code> is a hard ceiling, while <code>effort</code> is guidance. Check the usage object because thinking tokens are included in output-token usage.</div>
+                        <div class="call tip"><b>What this example is doing</b>We ask Claude Opus 5.5 to design a retry policy for a payment webhook. Adaptive thinking lets the model decide how much thinking is useful. The effort level guides how much work it puts into the response. The <code>max_tokens</code> setting is still the hard ceiling for thinking plus the answer.</div>
+                        <h3>4.1 Send the request from Python</h3>
                         <div class="cb">
-
                             <pre data-l="py"><code>import anthropic
+
 client = anthropic.Anthropic()
 
 resp = client.messages.create(
-    model="claude-opus-5",              # pin explicitly; verify effort support for your model
-    max_tokens=16000,                     # room for thinking plus the answer
-    thinking={"type": "adaptive"},        # Claude decides when and how much to think
-    output_config={"effort": "medium"},   # soft guidance: lower = cheaper and faster
-    messages=[{"role": "user", "content": "Design a retry policy for a payments webhook."}],
+    model="claude-opus-5-5",                # explicit API model ID
+    max_tokens=8000,                         # hard ceiling for thinking + answer
+    thinking={"type": "adaptive",
+              "display": "summarized"},      # return a short thinking summary
+    output_config={"effort": "medium"},      # guidance, not a token budget
+    messages=[
+        {
+            "role": "user",
+            "content": "Design a retry policy for a payments webhook."
+        }
+    ],
 )
-text = "".join(b.text for b in resp.content if b.type == "text")
-print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking</code></pre>
 
+for block in resp.content:
+    if block.type == "thinking":
+        print("Thinking summary:", block.thinking)
+    elif block.type == "text":
+        print("Answer:", block.text)
+
+print("Input tokens:", resp.usage.input_tokens)
+print("Output tokens:", resp.usage.output_tokens)</code></pre>
                         </div>
-                        <p><strong>The same request as raw JSON.</strong> <code>thinking</code> and
-                            <code>output_config</code> are top-level request fields. <code>effort</code> belongs inside
-                            <code>output_config</code>; it is not a child of <code>thinking</code>.</p>
+                        <p><strong>Read the request one setting at a time:</strong></p>
+                        <ol>
+                            <li><code>model</code> selects the model. The API ID is <code>claude-opus-5-5</code>, not a display label such as “Opus”.</li>
+                            <li><code>max_tokens</code> sets the maximum generated output. Thinking tokens are included, so a very small limit can leave too little room for the final answer.</li>
+                            <li><code>thinking</code> selects adaptive thinking. The <code>display</code> option asks for a short summary of the thinking block. It does not expose a complete private reasoning trace.</li>
+                            <li><code>output_config.effort</code> guides how much work Claude puts into the response. Lower effort can reduce cost and latency, but it can also reduce quality on difficult tasks.</li>
+                            <li><code>messages</code> contains the conversation sent to Claude. Here it contains one user message.</li>
+                            <li>The loop checks each content block's type. Do not assume the first content block is always a text block.</li>
+                        </ol>
+                        <p><strong>The same request as raw JSON.</strong> Notice that <code>thinking</code> and <code>output_config</code> are separate top-level fields. The effort setting belongs inside <code>output_config</code>.</p>
                         <div class="cb"><pre><code>{
-  "model": "claude-opus-5",
-  "max_tokens": 16000,
+  "model": "claude-opus-5-5",
+  "max_tokens": 8000,
   "thinking": {
-    "type": "adaptive"
+    "type": "adaptive",
+    "display": "summarized"
   },
   "output_config": {
     "effort": "medium"
@@ -821,23 +866,24 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
     }
   ]
 }</code></pre></div>
-                        <p><strong>Sample response content</strong> (abbreviated, values illustrative). A thinking block
-                            precedes the answer, and <code>output_tokens</code> counts the thinking too.</p>
+
+                        <h3>4.2 Understand the shape of the response</h3>
+                        <p>The following response is abbreviated and illustrative. A real response contains generated IDs, actual usage values, and model-specific content.</p>
                         <div class="cb">
                             <pre><code>{
-  "id": "msg_01THINKINGEXAMPLE",
+  "id": "msg_01EXAMPLE",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5",
+  "model": "claude-opus-5-5",
   "content": [
     {
       "type": "thinking",
-      "thinking": "Payments webhooks must be idempotent; retries need backoff with jitter...",
+      "thinking": "The retry policy should use bounded exponential backoff and idempotency.",
       "signature": "OPAQUE_SIGNATURE_FROM_THE_API"
     },
     {
       "type": "text",
-      "text": "Use exponential backoff with jitter, a retry cap, and an idempotency key on every delivery..."
+      "text": "Use exponential backoff with jitter, a retry cap, and an idempotency key on every delivery."
     }
   ],
   "stop_reason": "end_turn",
@@ -848,10 +894,14 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
   }
 }</code></pre>
                         </div>
-                        <p>Notice that <code>content</code> is an array of typed blocks, while
-                            <code>stop_reason</code> and <code>usage</code> sit beside it at the Message level. The
-                            thinking signature is opaque: store and replay it exactly when a tool round trip requires it;
-                            do not edit or generate one yourself.</p>
+                        <p><strong>Understand where each value lives:</strong></p>
+                        <ul>
+                            <li><code>content</code> is an array. It can contain thinking, text, tool-use, and other typed blocks. Find the block you need by checking its <code>type</code>.</li>
+                            <li><code>stop_reason</code> is at the Message level, beside <code>content</code>. It tells you why generation stopped.</li>
+                            <li><code>usage</code> is also at the Message level. <code>output_tokens</code> includes thinking tokens, even when the thinking text is omitted from the response.</li>
+                            <li>The thinking <code>signature</code> is opaque API data. Do not edit or invent it. Preserve the required thinking blocks unchanged when continuing a supported multi-turn thinking or tool workflow.</li>
+                        </ul>
+                        <div class="call warn"><b>Production note</b>For current Claude 5 models, thinking text is omitted by default. This example explicitly asks for summarized thinking for learning purposes. A user-facing application normally does not need to display thinking summaries; omitting them can reduce time to the first visible answer.</div>
                     </div>
                 </details>
             </section>
@@ -860,176 +910,133 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                 <details open>
                     <summary>5. Deeper concepts and edge cases</summary>
                     <div class="body">
-                        <p><strong>How to read this section:</strong> The example in the previous section showed the normal path. The topics below explain what changes when you need a different option, face an edge case, or have to make a trade-off. Read each subsection as a separate decision; you do not need to memorize every advanced setting at once.</p>
-                        <h3>Choosing a model</h3>
-                        <p>Name the binding constraint first (latency budget, cost ceiling, or minimum quality), then
-                            pick the cheapest tier that passes your eval at that constraint. “Use the biggest model” is
-                            rarely defensible; neither is “use the smallest” without an eval. Within a tier, lower
-                            effort first, and raise it only where the eval shows a gap. For demanding reasoning and
-                            long-horizon agentic work, evaluate Fable 5.2 against Opus and Sonnet on your own workload;
-                            it is not automatically the right choice for every task. Fable 5.2's API default effort is
-                            <code>high</code>. Step up to <code>xhigh</code> only when evaluations show a benefit, and
-                            reserve <code>max</code> for ceiling tests where cost and latency are secondary.
-                        </p>
-                        <p>First-party Claude API list prices checked December 3, 2026 (verify before budgeting):
-                            Haiku 5.5 starts at $0.10 per million input tokens and $0.50 per million output tokens
-                            (higher rates apply to prompts over 100,000 tokens); Sonnet 5.5 is $2 and $10; Opus 5.5
-                            is $4 and $20; Fable 5.2 is $8 and $40. Fable 5.2 has a 1M-token context window and
-                            supports up to 128k output tokens. Its adaptive thinking is always on and supports low,
-                            medium, high, xhigh and max effort, with a default of high. At high effort and above,
-                            leave generous <code>max_tokens</code> headroom: it caps thinking plus visible response
-                            text. Partner-platform pricing and feature availability can differ.</p>
-                        <h3>Release planning</h3>
-                        <p>Behavior changes between model releases (verbosity, tone, tool-call habits, formatting). Pin
-                            explicit model IDs, keep a golden set, run the regression suite on the new model, compare
-                            scores and cost, canary a small share of traffic, then switch. Never auto-upgrade through an
-                            alias.</p>
-                        <h3>Cost diagnosis</h3>
-                        <p>Read usage data before acting. If input dominates and most of it repeats, cache (layered by
-                            change cadence). If output dominates, cut verbosity, lower effort or
-                            <code>max_tokens</code>. If volume is non-urgent, batch. If cost spikes for some users, add
-                            budgets. A worked estimate: 5,000 static plus 3,000 policy tokens plus a 200-token question
-                            costs 8,200 input units uncached. With both layers cached and warm at the standard 0.1× read
-                            price it is about 5,000×0.1 + 3,000×0.1 + 200 = 1,000 units, roughly 88% less on input.
-                            At the 0.05× read price of Opus 5.5 and Sonnet 5.5 it is 600 units, about 93% less.
-                            At Fable 5.2's 0.025× read price it is 400 units, about 95% less. These estimates ignore
-                            the one-time write premium (1.25×) per TTL.
-                        </p>
-                        <h3>Context management in long sessions</h3>
-                        <p>Symptoms: the agent ignores early constraints, repeats work, or quality sags as old tool
-                            results pile up. Match the technique to the cause:</p>
+                        <p><strong>How to read this section:</strong> The earlier examples showed the normal path. These topics explain the choices you make when a workload becomes larger, more expensive, or more complicated. Read each topic as a decision: identify the problem first, then choose the matching control.</p>
+
+                        <h3>5.1 Choosing a model: quality, latency, and cost</h3>
+                        <p>Do not choose a model only because it is the newest or cheapest. Start by writing down what the task must achieve. For example, a classification service may need very low latency and a high success rate across many simple requests. A coding agent may need to plan, edit several files, run tests, and recover from failures. These are different workloads.</p>
                         <div class="tw">
                             <table>
-                                <tr>
-                                    <th>Cause</th>
-                                    <th>Technique</th>
-                                </tr>
-                                <tr>
-                                    <td>Old tool results dominate the window</td>
-                                    <td>Tool-output pruning or context editing (clear old tool results and thinking
-                                        blocks)</td>
-                                </tr>
-                                <tr>
-                                    <td>Long history of mostly relevant turns</td>
-                                    <td>Compaction: summarize older turns, keep recent turns verbatim. Server-side
-                                        compaction (beta) does this when a token threshold is reached inside an ordinary
-                                        request, and you append the response, including its compaction block, to
-                                        continue</td>
-                                </tr>
-                                <tr>
-                                    <td>One subtask reads huge material</td>
-                                    <td>Subagent isolation: only a summary returns (Guide 9)</td>
-                                </tr>
-                                <tr>
-                                    <td>Task changed, or errors have accumulated</td>
-                                    <td>Fresh session with a short handoff summary</td>
-                                </tr>
+                                <tr><th>Model</th><th>Input / output price per million tokens</th><th>Use it when</th></tr>
+                                <tr><td>Haiku 5.5</td><td>$0.10 / $0.50 for prompts up to 100K input tokens</td><td>High-volume and latency-sensitive work such as straightforward classification, extraction, and routing</td></tr>
+                                <tr><td>Sonnet 5.5</td><td>$2 / $10</td><td>You need a strong speed-and-capability balance for everyday coding, analysis, and agent workflows</td></tr>
+                                <tr><td>Opus 5.5</td><td>$4 / $20</td><td>You need strong performance on long-running coding agents and demanding knowledge work</td></tr>
+                                <tr><td>Fable 5.2</td><td>$8 / $40</td><td>Your evaluations show that demanding reasoning or a long-horizon agent task needs more than Opus provides</td></tr>
                             </table>
                         </div>
-                        <h3>Prompt revision</h3>
-                        <p>Start from the failing cases in your regression eval. Fix the cause: make the instruction
-                            explicit, move rules into <code>system</code> and data into the user turn, add one to three
-                            varied examples where format or boundaries are the issue, add output constraints, and
-                            sanitize untrusted input. Then add every fixed case to the golden set so the gap stays
-                            closed.</p>
-                        <h3>Defensive parsing</h3>
-                        <p>Use a strict schema, then validate in your own code anyway. Check <code>stop_reason</code>
-                            before parsing (a truncated or refused response is not data). On validation failure, retry
-                            once with the validation error in the prompt, then fall back or queue. Treat any free-text
-                            fallback as untrusted and never execute it.</p>
-                        <h3>Grounding</h3>
-                        <p>Put documents in tagged blocks, enable citations, and instruct Claude to answer only from
-                            them and say “not found” otherwise. Choose full-context or retrieval from three facts:</p>
+                        <p>These are Anthropic Claude API list prices in USD, checked December 9, 2026. Haiku 5.5 input pricing is higher for prompts over 100K tokens: $0.50 input and $2.50 output per million tokens. Prices can change; check the live <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Claude API pricing page</a> before budgeting or deploying.</p>
+                        <p><strong>A practical selection process:</strong></p>
+                        <ol>
+                            <li>Collect representative real tasks, including normal cases and difficult edge cases.</li>
+                            <li>Run the same tasks against the candidate models and effort levels.</li>
+                            <li>Measure answer quality, tool success, latency, and cost. Do not judge quality from one impressive example.</li>
+                            <li>Choose the lowest-cost setup that meets the required quality and latency targets.</li>
+                            <li>Retest when you change the model ID, effort, prompt, or tools.</li>
+                        </ol>
+                        <p>Anthropic's current model guidance suggests starting with Opus 5.5 when you are unsure which model to use. Use Sonnet when the speed-and-capability balance best fits the workload, Haiku for high-volume latency-sensitive tasks, and Fable when evaluations show that the task needs more demanding reasoning than Opus delivers. See the <a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener">current models overview</a> for model IDs, context windows, and capabilities.</p>
+
+                        <h3>5.2 Understand the price counters</h3>
+                        <p>Claude API usage is not billed as one single token number at one single rate. Different counters can have different prices.</p>
                         <div class="tw">
                             <table>
-                                <tr>
-                                    <th>Situation</th>
-                                    <th>Choice</th>
-                                </tr>
-                                <tr>
-                                    <td>Corpus fits the window and is stable, queried often</td>
-                                    <td>Full document in context, cached</td>
-                                </tr>
-                                <tr>
-                                    <td>Corpus far larger than the window</td>
-                                    <td>Retrieve relevant passages</td>
-                                </tr>
-                                <tr>
-                                    <td>Content changes hourly</td>
-                                    <td>Retrieval or short-TTL cache, to stay fresh</td>
-                                </tr>
-                                <tr>
-                                    <td>Cost-sensitive, narrow questions over a big corpus</td>
-                                    <td>Retrieval: send only what is needed</td>
-                                </tr>
+                                <tr><th>Counter</th><th>What it represents</th><th>How to think about the price</th></tr>
+                                <tr><td><code>input_tokens</code></td><td>New input processed for this request, excluding separately reported cache tokens</td><td>Use the model's normal input-token rate</td></tr>
+                                <tr><td><code>output_tokens</code></td><td>Generated output, including thinking tokens</td><td>Use the model's output-token rate, which is usually higher than input</td></tr>
+                                <tr><td><code>cache_creation_input_tokens</code></td><td>Input tokens written into a prompt cache</td><td>Use the cache-write rate for the selected TTL, such as 5 minutes or 1 hour</td></tr>
+                                <tr><td><code>cache_read_input_tokens</code></td><td>Input tokens read from an existing cache entry</td><td>Use the cache-read rate for the selected model</td></tr>
                             </table>
                         </div>
-                        <h3>Thinking, sampling and tool-choice compatibility by model</h3>
-                        <p>Checked against the first-party model, thinking, effort and API error references on December
-                            3, 2026. Treat each row as model-specific, not as a blanket rule for every Claude model.</p>
+                        <p>For the current featured models, a cache read costs $0.20 per million tokens on Fable 5.2 and Opus 5.5, and $0.10 on Sonnet 5.5. Haiku 5.5 cache reads are $0.01 per million for prompts up to 100K input tokens. Cache-write rates depend on the TTL: the 5-minute write is 1.25 times the normal input rate, while the 1-hour write is 2 times the normal input rate. Check the pricing page for the selected model and request size.</p>
+                        <p>Message Batches provide a 50% discount on input and output tokens. Batching changes when the result arrives; it does not make the model do less work. Use it for independent requests such as nightly classification, evaluations, and backfills that do not need an immediate response.</p>
+
+                        <h3>5.3 Diagnose a high bill before changing anything</h3>
+                        <p>Start with the usage report. Find out which counter is responsible for the cost instead of guessing.</p>
                         <div class="tw">
                             <table>
-                                <tr>
-                                    <th>Topic</th>
-                                    <th>What is reported</th>
-                                </tr>
-                                <tr>
-                                    <td>Sampling</td>
-                                    <td>Claude Fable 5.2 requires you to omit <code>temperature</code>,
-                                        <code>top_p</code> and <code>top_k</code>. Check the selected model's reference
-                                        before assuming the same restrictions apply elsewhere.
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Assistant prefill</td>
-                                    <td>Model-specific. Do not rely on assistant-prefill prompting for Fable 5.2;
-                                        use system instructions, examples and a normal user turn.</td>
-                                </tr>
-                                <tr>
-                                    <td>Always-on adaptive models</td>
-                                    <td>Adaptive thinking is always on for Fable 5.2 and Opus 5.5. For Fable 5.2,
-                                        omit <code>thinking</code> or set <code>{"type":"adaptive"}</code>;
-                                        <code>enabled</code> with <code>budget_tokens</code> and <code>disabled</code>
-                                        both return HTTP 400. Use <code>output_config.effort</code> to control thinking
-                                        depth.
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Thinking on Sonnet 5</td>
-                                    <td>Adaptive only when on, and it can be turned off</td>
-                                </tr>
-                                <tr>
-                                    <td>Thinking on Sonnet 5.5</td>
-                                    <td>A <code>between_tools</code> mode exists, reported to work at effort high and
-                                        below (xhigh or max return 400) and not to allow effort changes mid-conversation
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Effort scale</td>
-                                    <td>Fable 5.2 supports low, medium, high, xhigh and max, with high as its default.
-                                        Opus 5.5 defaults to medium; consult the selected model's page for its supported
-                                        levels and default.</td>
-                                </tr>
-                                <tr>
-                                    <td>Forced tool choice</td>
-                                    <td>Rejected on Opus 5.5, Sonnet 5.5, Fable 5.2, Mythos 5.2, Fable 5.1 and Mythos
-                                        5.1;
-                                        use <code>auto</code> with strict tool schemas or JSON outputs instead.</td>
-                                </tr>
-                                <tr>
-                                    <td>Tokenizer</td>
-                                    <td>Token counts vary by model and input type. Re-run <code>count_tokens</code>
-                                        after changing model families; do not use a fixed cross-model conversion
-                                        percentage for budgeting.</td>
-                                </tr>
-                                <tr>
-                                    <td>Output handling</td>
-                                    <td>Thinking can consume <code>max_tokens</code>, and on a refusal
-                                        <code>content[0]</code> may not be a text block
-                                    </td>
-                                </tr>
+                                <tr><th>What the usage data shows</th><th>Likely action</th></tr>
+                                <tr><td>Input tokens dominate and most of the prompt repeats</td><td>Use prompt caching and move the cache breakpoint to the end of the stable prefix</td></tr>
+                                <tr><td>Output tokens dominate</td><td>Ask for a shorter answer, use a stricter response format, and lower effort only if the evaluation shows quality still holds</td></tr>
+                                <tr><td>Thinking consumes a large part of the output allowance</td><td>Review the effort level and task design. Keep enough output room for the final answer.</td></tr>
+                                <tr><td>Many independent, non-urgent requests</td><td>Use the Message Batches API</td></tr>
+                                <tr><td>Only a few users or workflows create large bills</td><td>Add per-user budgets, request limits, and agent-loop caps</td></tr>
+                                <tr><td>Token counts rise as sessions get longer</td><td>Prune old tool results, compact the history, or start a fresh session with a handoff summary</td></tr>
                             </table>
                         </div>
+                        <p><strong>Worked caching example:</strong> imagine that a request contains 5,000 tokens of stable instructions, 3,000 tokens of a handbook, and a new 200-token question. Without cache reads, that is 8,200 input-token units. If both stable sections are warm in the cache and the cache-read rate is 0.10 times the normal input rate, the relative bill is:</p>
+                        <div class="cb"><pre><code>5,000 × 0.10 + 3,000 × 0.10 + 200 = 1,000 units
+
+Uncached input: 8,200 units
+Cached input:   1,000 units
+Reduction:      about 87.8%</code></pre></div>
+                        <p>For Opus 5.5 or Sonnet 5.5, the cache-read ratio is 0.05, so the same example is about 600 units (roughly 92.7% lower). For Fable 5.2, the ratio is 0.025, so it is about 400 units (roughly 95.1% lower). These comparisons exclude the initial cache-write premium, output cost, and any request that does not hit the cache. Cache hits are not guaranteed simply because two prompts look similar.</p>
+
+                        <h3>5.4 Manage context during a long session</h3>
+                        <p>Picture an agent that has been working for an hour. It has read files, called tools, received large tool results, and discussed several options. The history may now contain thousands of tokens that no longer help with the current step. The correct fix depends on what you need to preserve.</p>
+                        <div class="tw">
+                            <table>
+                                <tr><th>Problem</th><th>Technique</th><th>What happens</th></tr>
+                                <tr><td>Old turns are useful, but the history is too long</td><td>Compaction</td><td>Older conversation turns are replaced with a shorter summary. Keep important decisions, facts, constraints, and open tasks.</td></tr>
+                                <tr><td>Old tool outputs are large and no longer needed</td><td>Context editing / tool-result clearing</td><td>Clear selected old tool results instead of summarizing all of them. Save important findings elsewhere before clearing.</td></tr>
+                                <tr><td>Earlier thinking blocks are adding unnecessary context</td><td>Context editing / thinking-block clearing</td><td>Clear eligible older thinking blocks according to the model and API rules. Preserve blocks when a multi-turn workflow requires them.</td></tr>
+                                <tr><td>A subtask needs to inspect a very large amount of material</td><td>Subagent isolation</td><td>Let a separate worker handle the large context and return a concise, relevant result to the main agent.</td></tr>
+                                <tr><td>The task has changed completely or the old history is confusing</td><td>Fresh session with a handoff summary</td><td>Start clean and carry over only the decisions, current state, constraints, and next steps that still matter.</td></tr>
+                            </table>
+                        </div>
+                        <p><strong>What should a good summary keep?</strong> Keep the user's goal, decisions already made, important facts and identifiers, constraints, files or resources that matter, unresolved questions, and the next concrete action. Remove repeated tool output, abandoned ideas, and detail that can be retrieved again.</p>
+                        <p><strong>Compaction and context editing are not the same:</strong> compaction replaces older turns with a summary; context editing selectively clears content. Current server-side compaction options are beta and their API configuration has changed over time. The current on-demand compaction flow uses the <code>compact-2026-09-04</code> beta header and a top-level <code>compaction</code> parameter. Read the <a href="https://platform.claude.com/docs/en/build-with-claude/compaction" target="_blank" rel="noopener">current compaction guide</a> before copying a beta request. Context editing uses the <code>context-management-2025-06-27</code> beta header with strategy-specific settings; see the <a href="https://platform.claude.com/docs/en/build-with-claude/context-editing" target="_blank" rel="noopener">context editing guide</a>.</p>
+
+                        <h3>5.5 Revise the prompt using evidence</h3>
+                        <p>When an answer is weak, do not immediately switch to a more expensive model. First inspect the examples that failed. Ask what Claude misunderstood or what information was missing.</p>
+                        <ol>
+                            <li>Make the instruction explicit. Replace vague wording such as “be careful” with the exact check Claude should perform.</li>
+                            <li>Separate rules from data. Put stable application-level instructions in the system prompt and task-specific content in the user message.</li>
+                            <li>Add a small number of varied examples when the problem is format, boundaries, or interpretation.</li>
+                            <li>State the required output format and any required fields or constraints.</li>
+                            <li>Keep untrusted input clearly separated from trusted instructions.</li>
+                            <li>Rerun the failed cases and add every fixed case to the regression set.</li>
+                        </ol>
+
+                        <h3>5.6 Handle stop reasons before parsing an answer</h3>
+                        <p>A response can contain text and still not be a complete answer. Always inspect <code>stop_reason</code> before treating the content as final application data.</p>
+                        <div class="tw">
+                            <table>
+                                <tr><th><code>stop_reason</code></th><th>Meaning</th><th>What your application should do</th></tr>
+                                <tr><td><code>end_turn</code></td><td>Claude completed its response naturally</td><td>Process the response, then validate its structure if you expect JSON or another schema.</td></tr>
+                                <tr><td><code>max_tokens</code></td><td>The generated output reached the <code>max_tokens</code> limit</td><td>Treat it as potentially truncated. Raise the limit or continue safely; do not silently parse it as complete data.</td></tr>
+                                <tr><td><code>model_context_window_exceeded</code></td><td>The response reached the model's context-window limit</td><td>Treat it as truncated and reduce or compact the input before retrying.</td></tr>
+                                <tr><td><code>tool_use</code></td><td>Claude is asking your application to run a tool</td><td>Handle the tool call and send the tool result back. Do not parse the tool request as the final answer.</td></tr>
+                                <tr><td><code>pause_turn</code></td><td>A server-tool loop paused at its iteration limit</td><td>Continue the paused turn using the response as required by the API.</td></tr>
+                                <tr><td><code>refusal</code></td><td>Claude declined the request</td><td>Handle the refusal according to your product's policy. Do not treat it as valid business data.</td></tr>
+                            </table>
+                        </div>
+                        <p>For a simple structured-output request with no tools, you will normally expect <code>end_turn</code>. A <code>tool_use</code> response is not a malformed JSON answer; it is a different step in the tool workflow. See the <a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons" target="_blank" rel="noopener">stop reasons guide</a> for current handling details.</p>
+
+                        <h3>5.7 Choose full context or retrieval</h3>
+                        <p>Suppose your application answers questions from a set of policy documents. You have two broad options: send the relevant document content in the prompt, or retrieve a few passages and send those. Choose based on the size and change rate of the information.</p>
+                        <div class="tw">
+                            <table>
+                                <tr><th>Situation</th><th>Usually a good starting choice</th><th>Reason</th></tr>
+                                <tr><td>The corpus is small, stable, and queried often</td><td>Put it in context and cache the stable prefix</td><td>Claude can compare the whole document without depending on retrieval ranking.</td></tr>
+                                <tr><td>The corpus is much larger than the context window</td><td>Retrieve relevant passages</td><td>Only the useful sections need to be sent with the question.</td></tr>
+                                <tr><td>The information changes frequently</td><td>Retrieve from the current source, or use a short cache lifetime</td><td>The answer is less likely to rely on stale information.</td></tr>
+                                <tr><td>Questions are narrow and cost-sensitive across a large corpus</td><td>Retrieve a small set of relevant passages</td><td>Sending fewer input tokens can lower cost and reduce irrelevant context.</td></tr>
+                            </table>
+                        </div>
+                        <p>For grounded answers, tell Claude to use only the supplied documents, ask for citations where supported, and define what to do when the answer is missing. Your application should still validate citations and handle a “not found” result explicitly.</p>
+
+                        <h3>5.8 Check model-specific compatibility before you deploy</h3>
+                        <p>Do not assume that every Claude model accepts the same parameters. These examples describe important differences in the current model family; verify them again when you change models.</p>
+                        <div class="tw">
+                            <table>
+                                <tr><th>Topic</th><th>What to remember</th></tr>
+                                <tr><td>Thinking on Opus 5.5 and Fable 5.2</td><td>Adaptive thinking is always on and cannot be disabled. Use <code>output_config.effort</code> to guide thinking depth and <code>max_tokens</code> as the hard output limit.</td></tr>
+                                <tr><td>Thinking on Sonnet 5.5</td><td>Adaptive thinking is on by default. To turn off up-front thinking, use <code>{"type":"between_tools"}</code> at supported effort levels; do not send <code>{"type":"disabled"}</code>.</td></tr>
+                                <tr><td>Forced tool choice</td><td>Forced tool use is not supported on Opus 5.5, Sonnet 5.5, Fable 5.2, Mythos 5.2, Fable 5.1, and Mythos 5.1. Use automatic tool choice with clear tool descriptions and schemas.</td></tr>
+                                <tr><td>Sampling parameters</td><td>Some current models reject <code>temperature</code>, <code>top_p</code>, and <code>top_k</code>. Check the selected model's reference rather than copying an older request.</td></tr>
+                                <tr><td>Tokenizer changes</td><td>Claude 4.7 and later use a newer tokenizer than earlier model families. Token counts can be roughly 30% higher for the same text, depending on the content. Recount with the exact model you plan to use.</td></tr>
+                                <tr><td>Thinking blocks in the response</td><td>Thinking blocks may appear before text blocks. Find content by its <code>type</code>; do not assume <code>content[0]</code> is text.</td></tr>
+                            </table>
+                        </div>
+                        <p>For detailed thinking configuration and effort guidance, use Anthropic's live <a href="https://platform.claude.com/docs/en/build-with-claude/thinking" target="_blank" rel="noopener">thinking documentation</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/effort" target="_blank" rel="noopener">effort documentation</a>.</p>
                     </div>
                 </details>
             </section>
@@ -1039,49 +1046,92 @@ print(text[:200], resp.usage.output_tokens)   # output_tokens includes thinking<
                     <summary>6. Common patterns</summary>
                     <div class="body wide">
                         <h3>A. Cost ledger</h3>
-                        <p>Bill each counter at its own rate, in one place.</p>
+                        <p>Use the rate table for the model you actually called. This example uses Opus 5.5's standard API rates and assumes all cache writes use the 5-minute TTL. Change the rates when you change the model, TTL, or pricing tier.</p>
                         <div class="cb">
-                            <pre><code>RATES = {"in": 1.0, "out": 5.0, "cw": 1.25, "cr": 0.1}   # illustrative ratios: use real prices
+                            <pre><code>RATES_PER_MILLION = {
+    "input": 4.00,
+    "output": 20.00,
+    "cache_write_5m": 5.00,
+    "cache_read": 0.20,
+}
 
-def cost(u):
-    return (u.input_tokens * RATES["in"] + u.output_tokens * RATES["out"]
-            + (u.cache_creation_input_tokens or 0) * RATES["cw"]
-            + (u.cache_read_input_tokens or 0) * RATES["cr"])</code></pre>
+def estimated_cost_usd(usage):
+    input_cost = usage.input_tokens * RATES_PER_MILLION["input"]
+    output_cost = usage.output_tokens * RATES_PER_MILLION["output"]
+    write_tokens = usage.cache_creation_input_tokens or 0
+    read_tokens = usage.cache_read_input_tokens or 0
+
+    write_cost = write_tokens * RATES_PER_MILLION["cache_write_5m"]
+    read_cost = read_tokens * RATES_PER_MILLION["cache_read"]
+
+    return (input_cost + output_cost + write_cost + read_cost) / 1_000_000</code></pre>
                         </div>
-                        <h3>B. Compaction trigger</h3>
+                        <p>The division by one million converts token counts into million-token pricing units. If you use a 1-hour cache TTL, use its 1-hour write rate instead. This estimate does not include other platform fees, taxes, or discounts.</p>
+
+                        <h3>B. Check whether the conversation is getting too large</h3>
                         <div class="cb">
-                            <pre><code>def maybe_compact(history, limit=150_000):
-    n = client.messages.count_tokens(model=M, messages=history).input_tokens
-    if n &lt; limit * 0.8:
-        return history
-    old, recent = history[:-6], history[-6:]   # keep tool_use/tool_result pairs together!
-    s = client.messages.create(model=M, max_tokens=1500, messages=old + [
-        {"role": "user", "content": "Summarize decisions, open tasks and key facts."}])
-    return [{"role": "user", "content": "Summary of earlier work:\n" + s.content[0].text}] + recent</code></pre>
+                            <pre><code>def input_is_near_limit(client, model, system, tools, messages,
+                        context_limit, threshold=0.80):
+    count = client.messages.count_tokens(
+        model=model,
+        system=system,
+        tools=tools,
+        messages=messages,
+    )
+    return count.input_tokens >= context_limit * threshold
+
+# Example: begin your context-management path before the window is full.
+if input_is_near_limit(client, MODEL, SYSTEM, TOOLS, history, 1_000_000):
+    # Compact, prune old tool results, or start a fresh session.
+    # Keep complete tool_use/tool_result pairs and important recent turns.
+    pass</code></pre>
                         </div>
-                        <h3>C. Defensive parse with one retry</h3>
+                        <p>This is a trigger, not a complete compaction implementation. Set <code>context_limit</code> to the capacity of the selected model. The count includes the supplied system prompt and tools; add every piece of context that your real request sends. Leave headroom for thinking and the answer.</p>
+
+                        <h3>C. Defensive structured-output parsing</h3>
                         <div class="cb">
                             <pre><code>from pydantic import ValidationError
 
 def parse_or_retry(call, Model, retries=1):
-    err = None
+    last_error = None
+
     for _ in range(retries + 1):
-        r = call(err)                          # pass the last error into the prompt
-        if r.stop_reason != "end_turn":        # truncated or refused: not data
-            err = f"stop_reason={r.stop_reason}"; continue
-        text = "".join(b.text for b in r.content if b.type == "text")
+        response = call(last_error)
+
+        if response.stop_reason == "tool_use":
+            raise RuntimeError("Handle the tool call before parsing output")
+
+        if response.stop_reason in (
+            "max_tokens",
+            "model_context_window_exceeded",
+        ):
+            raise ValueError("Response may be truncated; increase room or compact context")
+
+        if response.stop_reason == "refusal":
+            raise ValueError("Claude refused the request; follow the fallback policy")
+
+        if response.stop_reason != "end_turn":
+            raise ValueError(f"Unexpected stop reason: {response.stop_reason}")
+
+        text = "".join(
+            block.text for block in response.content
+            if block.type == "text"
+        )
+
         try:
             return Model.model_validate_json(text)
-        except ValidationError as e:
-            err = str(e)
-    raise ValueError("no valid output")</code></pre>
+        except ValidationError as exc:
+            last_error = str(exc)
+
+    raise ValueError("No valid structured output after retry")</code></pre>
                         </div>
+                        <p>Validation is still necessary even when you request JSON or use a schema. Retry a validation failure only when a retry is useful; do not retry a refusal or a truncated response as if it were a formatting problem.</p>
+
                         <h3>D. Grounded prompt</h3>
-                        <p>System: “Answer only from the documents. If they do not contain the answer, reply exactly
-                            NOT_FOUND.” Check for that sentinel in code before display.</p>
+                        <p><strong>System instruction:</strong> “Answer only from the supplied documents. Include a citation for each factual claim when citations are available. If the documents do not contain the answer, return NOT_FOUND.” Your application should detect <code>NOT_FOUND</code> before showing the result as a confirmed answer.</p>
+
                         <h3>E. Model router</h3>
-                        <p>Route by task: Haiku for classification and extraction, Sonnet by default, Opus when the eval
-                            shows it is needed. Log which tier served each request.</p>
+                        <p>Route work using task requirements and evaluation results. Haiku is a candidate for high-volume simple extraction, Sonnet for tasks where speed and capability need to be balanced, Opus for demanding coding and knowledge work, and Fable for the hardest reasoning tasks when the evaluation justifies its higher cost. Log the exact model ID, effort, token usage, latency, and outcome for every request.</p>
                     </div>
                 </details>
             </section>
@@ -1092,38 +1142,19 @@ def parse_or_retry(call, Model, retries=1):
                     <div class="body">
                         <div class="tw">
                             <table>
-                                <tr>
-                                    <th>Anti-pattern</th>
-                                    <th>Why it fails and what to do instead</th>
-                                </tr>
-                                <tr>
-                                    <td>Treating a bigger window as free</td>
-                                    <td>You still pay for every token and quality can sag with clutter.</td>
-                                </tr>
-                                <tr>
-                                    <td>Upgrading the model to fix a prompt problem</td>
-                                    <td>Diagnose first.</td>
-                                </tr>
-                                <tr>
-                                    <td>Exact-match tests on model text</td>
-                                    <td>Non-determinism makes them flaky: use rubric or schema checks.</td>
-                                </tr>
-                                <tr>
-                                    <td>Parsing without checking <code>stop_reason</code></td>
-                                    <td>Truncation looks like data.</td>
-                                </tr>
-                                <tr>
-                                    <td>Switching model versions without a regression run</td>
-                                    <td>Pin and test.</td>
-                                </tr>
-                                <tr>
-                                    <td>Silent “fixes” to bad JSON with regexes</td>
-                                    <td>Validate, retry once, then fail loudly.</td>
-                                </tr>
-                                <tr>
-                                    <td>Retrieving when the whole corpus would fit and cache cheaply</td>
-                                    <td>You add moving parts and lose recall.</td>
-                                </tr>
+                                <tr><th>Anti-pattern</th><th>Why it fails and what to do instead</th></tr>
+                                <tr><td>Assuming a bigger context window makes prompts free</td><td>Longer input and output still consume context and are billed. Send relevant information, not everything you have.</td></tr>
+                                <tr><td>Assuming cached tokens no longer count toward context</td><td>Cache reads still occupy the window. Caching changes the billing rate, not the size of the request.</td></tr>
+                                <tr><td>Upgrading the model to fix an unclear prompt</td><td>Make the task, constraints, and expected output clear first. Then use evaluations to decide whether a stronger model is needed.</td></tr>
+                                <tr><td>Treating effort as an exact token budget</td><td>Effort is guidance. Use <code>max_tokens</code> for a hard ceiling and the prompt to control answer length.</td></tr>
+                                <tr><td>Assuming every model accepts the same parameters</td><td>Thinking, sampling, and tool-choice compatibility varies. Verify the exact model before deploying a copied request.</td></tr>
+                                <tr><td>Parsing without checking <code>stop_reason</code></td><td>A truncated response or a tool call is not a completed answer. Handle the stop reason first.</td></tr>
+                                <tr><td>Assuming the first content block is text</td><td>Thinking or tool-use blocks may appear first. Iterate over the content array and check each block's type.</td></tr>
+                                <tr><td>Using exact-match tests for natural-language output</td><td>Model output is not guaranteed to be identical. Use schema checks, rubrics, and task-specific assertions.</td></tr>
+                                <tr><td>Switching model versions without a regression run</td><td>Pin an explicit model ID, run your golden set, compare cost and latency, then canary the change.</td></tr>
+                                <tr><td>Repairing invalid JSON silently with regular expressions</td><td>Validate against a schema, retry in a bounded way, and fail or queue the request when it remains invalid.</td></tr>
+                                <tr><td>Increasing cache TTL when cache reads are near zero</td><td>A longer TTL cannot fix a prefix that never matches. First place the breakpoint after stable content and before changing content.</td></tr>
+                                <tr><td>Compacting at an arbitrary message index</td><td>You can split a tool-use/tool-result pair or lose an important decision. Compact at complete turn boundaries and preserve the facts needed to continue.</td></tr>
                             </table>
                         </div>
                     </div>
@@ -1135,17 +1166,21 @@ def parse_or_retry(call, Model, retries=1):
                     <summary>8. Production checklist</summary>
                     <div class="body">
                         <ul>
-                            <li>Pinned model IDs.</li>
-                            <li>Tier chosen against a stated constraint and an eval.</li>
-                            <li>Effort set deliberately.</li>
-                            <li>A cost ledger by counter.</li>
-                            <li>Layered cache breakpoints.</li>
-                            <li>Batch for non-urgent work.</li>
-                            <li>Budgets and loop caps.</li>
-                            <li>A context strategy per session type.</li>
-                            <li>A golden set that grows with every fixed failure.</li>
-                            <li>Validation and a retry path on every structured output.</li>
-                            <li>“Not found” handling for grounded answers.</li>
+                            <li>Use an explicit, supported model ID and review model deprecation notices.</li>
+                            <li>Choose the model and effort level using a representative evaluation set.</li>
+                            <li>Count the full input, including the system prompt, tools, documents, images, and conversation history.</li>
+                            <li>Leave enough <code>max_tokens</code> room for thinking and the visible response.</li>
+                            <li>Inspect <code>stop_reason</code> before consuming the response.</li>
+                            <li>Iterate over typed content blocks; do not assume the first block is text.</li>
+                            <li>Record input, output, cache-write, and cache-read usage separately.</li>
+                            <li>Use prompt caching only for stable, repeated prefixes and measure actual cache hits.</li>
+                            <li>Use Message Batches for work that can be processed asynchronously.</li>
+                            <li>Set per-user budgets, request ceilings, and agent-loop limits.</li>
+                            <li>Define a context strategy for long-running sessions: compaction, context editing, subagents, or a fresh session.</li>
+                            <li>Preserve complete tool-use/tool-result pairs and important decisions when compacting history.</li>
+                            <li>Validate every structured output and define a bounded retry or fallback path.</li>
+                            <li>Maintain a golden set and add every fixed failure as a regression case.</li>
+                            <li>Recheck pricing, model IDs, beta headers, and feature support before each production change.</li>
                         </ul>
                     </div>
                 </details>
@@ -1155,16 +1190,24 @@ def parse_or_retry(call, Model, retries=1):
                 <details open>
                     <summary>9. What to remember for the exam</summary>
                     <div class="body">
-                        <p>Questions give you a usage report or a symptom. Identify the dominant cost driver (repeated
-                            input, long output, non-urgent volume) or the context failure (stale tool results, long
-                            history, oversized subtask, changed task), then choose the matching technique and, where
-                            asked, quantify the saving.</p>
-                        <div class="call trap"><b>Exam trap</b>“Increase the cache lifetime” when reads are near zero. A
-                            longer TTL cannot help entries that never match: fix breakpoint placement first.</div>
-                        <div class="call trap"><b>Exam trap</b>“Set temperature to 0 so tests can use exact match.”
-                            Output is still not guaranteed identical.</div>
-                        <div class="call trap"><b>Exam trap</b>“Use <code>budget_tokens</code> on the newest models.” It
-                            is deprecated on some: use adaptive thinking with effort.</div>
+                        <p>Questions often describe a usage report, a growing conversation, or a behavior change after a model upgrade. First identify the symptom. Then choose the control that directly addresses it.</p>
+                        <div class="tw">
+                            <table>
+                                <tr><th>What the scenario tells you</th><th>What to think about</th></tr>
+                                <tr><td>Most input tokens are repeated</td><td>Prompt caching and breakpoint placement</td></tr>
+                                <tr><td>Many independent requests can wait</td><td>Message Batches API</td></tr>
+                                <tr><td>Output cost is high</td><td>Answer length, output format, thinking effort, and the output cap</td></tr>
+                                <tr><td>Old tool results dominate a long session</td><td>Context editing or pruning</td></tr>
+                                <tr><td>Earlier decisions are still useful but history is too long</td><td>Compaction with a careful summary</td></tr>
+                                <tr><td>A new model behaves differently</td><td>Check model-specific parameters and run regression evaluations</td></tr>
+                                <tr><td>Structured output fails sometimes</td><td>Check stop reason, validate the schema, and use a bounded retry path</td></tr>
+                            </table>
+                        </div>
+                        <div class="call trap"><b>Common trap</b>“Increase the cache lifetime” when cache reads are near zero. A longer TTL cannot help entries that never match. Fix the stable prefix and breakpoint first.</div>
+                        <div class="call trap"><b>Common trap</b>“Set temperature to 0 so tests become deterministic.” Sampling controls differ by model, and exact output is still not guaranteed. Test meaning and structure rather than exact wording.</div>
+                        <div class="call trap"><b>Common trap</b>“Increase max_tokens to make the context window bigger.” <code>max_tokens</code> limits generated output; it does not change the model's context-window capacity.</div>
+                        <div class="call trap"><b>Common trap</b>“Parse content[0].text.” The first block may be thinking or tool use. Inspect the block type and the response's stop reason.</div>
+                        <div class="call trap"><b>Common trap</b>“Use budget_tokens on every current model.” Newer models use model-specific thinking behavior. Follow the selected model's thinking and effort documentation.</div>
                     </div>
                 </details>
             </section>
@@ -1173,9 +1216,8 @@ def parse_or_retry(call, Model, retries=1):
                 <details open>
                     <summary>10. Practice</summary>
                     <div class="body wide"><span id="score">0 / 0</span>
-                        <p>Click an answer. Exam-style scenarios.</p>
+                        <p>Choose the best answer for each scenario. Read the explanation after you answer.</p>
                         <div id="quiz"></div>
-                        
                     </div>
                 </details>
             </section>
@@ -1186,49 +1228,35 @@ def parse_or_retry(call, Model, retries=1):
                     <div class="body wide">
                         <div class="tw">
                             <table>
-                                <tr>
-                                    <th>Symptom</th>
-                                    <th>Fix</th>
-                                </tr>
-                                <tr>
-                                    <td>Input cost high, most of it repeats</td>
-                                    <td>Layered cache breakpoints</td>
-                                </tr>
-                                <tr>
-                                    <td>Output cost high</td>
-                                    <td>Shorter outputs, lower effort, <code>max_tokens</code></td>
-                                </tr>
-                                <tr>
-                                    <td>Non-urgent bulk</td>
-                                    <td>Batch</td>
-                                </tr>
-                                <tr>
-                                    <td>Stale tool results bloat context</td>
-                                    <td>Context editing or pruning</td>
-                                </tr>
-                                <tr>
-                                    <td>Long history</td>
-                                    <td>Compaction</td>
-                                </tr>
-                                <tr>
-                                    <td>Huge side task</td>
-                                    <td>Subagent</td>
-                                </tr>
-                                <tr>
-                                    <td>New model release</td>
-                                    <td>Pin, regression eval, canary</td>
-                                </tr>
-                                <tr>
-                                    <td>Small stable corpus</td>
-                                    <td>Full context, cached, citations</td>
-                                </tr>
+                                <tr><th>Symptom or requirement</th><th>First thing to try</th></tr>
+                                <tr><td>Input cost is high and most of the prompt repeats</td><td>Prompt caching with stable prefix breakpoints</td></tr>
+                                <tr><td>Output cost is high</td><td>Shorter answer instructions, structured output, and measured effort changes</td></tr>
+                                <tr><td>Non-urgent bulk work</td><td>Message Batches API</td></tr>
+                                <tr><td>Old tool results bloat the context</td><td>Context editing or tool-result pruning</td></tr>
+                                <tr><td>Long conversation with useful history</td><td>Compaction and a concise handoff summary</td></tr>
+                                <tr><td>One task needs to inspect a large corpus</td><td>Subagent isolation or retrieval</td></tr>
+                                <tr><td>Task has changed substantially</td><td>Fresh session with only the relevant state carried forward</td></tr>
+                                <tr><td>New model release</td><td>Pin the model ID, run regression evaluations, compare cost and latency, then canary</td></tr>
+                                <tr><td>Small, stable corpus queried often</td><td>Full context with prompt caching and citations</td></tr>
                             </table>
                         </div>
+                        <div class="tw">
+                            <table>
+                                <tr><th>Term</th><th>Meaning</th></tr>
+                                <tr><td>Context window</td><td>Total working space for input and generated output</td></tr>
+                                <tr><td><code>max_tokens</code></td><td>Hard maximum for generated output, including thinking</td></tr>
+                                <tr><td>Effort</td><td>Behavioral guidance for how much work Claude puts into a response</td></tr>
+                                <tr><td>Prompt caching</td><td>Lower-cost reuse of a matching input prefix</td></tr>
+                                <tr><td>Batch</td><td>Asynchronous processing with a 50% input/output token discount</td></tr>
+                                <tr><td>Compaction</td><td>Replace older conversation turns with a shorter summary</td></tr>
+                                <tr><td>Context editing</td><td>Clear selected old content, such as tool results or thinking blocks</td></tr>
+                                <tr><td>Token counting</td><td>Estimate input tokens before making the request</td></tr>
+                            </table>
+                        </div>
+                        <p>Official references linked from this guide: <a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener">models</a>, <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">pricing</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows" target="_blank" rel="noopener">context windows</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting" target="_blank" rel="noopener">token counting</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/thinking" target="_blank" rel="noopener">thinking</a>, and <a href="https://platform.claude.com/docs/en/build-with-claude/effort" target="_blank" rel="noopener">effort</a>.</p>
                     </div>
                 </details>
             </section>
-
-            
         </main>
     </div>
     <script>
@@ -1252,7 +1280,7 @@ def parse_or_retry(call, Model, retries=1):
             ["A 30-page static handbook is queried thousands of times a day. Best grounding approach?", ["Put it in context with citations and cache it", "Build a vector index first", "Fine-tune", "Omit it and rely on model knowledge"], 0, "A small, stable corpus is cheap and precise as a cached full-context document."],
             ["A new model version is released. Safest adoption path?", ["Pin versions, run the regression eval, canary, then switch", "Use an alias that auto-upgrades", "Switch everything immediately", "Only read the release notes"], 0, "Behavior shifts between releases, so evidence from your own golden set decides."],
             ["Extraction output sometimes fails schema validation. Best defense?", ["Validate in code, retry once with the error, then fail or queue", "Regex-repair silently", "Lower temperature only", "Ignore failures"], 0, "Validation plus a bounded retry protects downstream code without hiding defects."],
-            ["Which setting replaces budget_tokens on newer models where it is deprecated?", ["thinking type adaptive with an effort setting", "A larger max_tokens", "top_k", "Prefill"], 0, "Adaptive thinking with effort is the current way to steer how much Claude thinks."],
+            ["On Claude Opus 5.5, which setting controls reasoning depth when adaptive thinking is always on?", ["output_config.effort", "budget_tokens", "top_k", "temperature"], 0, "Opus 5.5 keeps adaptive thinking on. Use output_config.effort to guide reasoning depth; max_tokens remains the hard output ceiling."],
             ["Nightly classification of 200,000 simple records, cost-sensitive. Best combination?", ["A small tier through the Batch API", "Opus with max effort", "Streaming with Sonnet", "Interactive requests at low temperature"], 0, "Simple, non-urgent bulk work fits the cheapest tier at the batch discount."]];
 
         const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
