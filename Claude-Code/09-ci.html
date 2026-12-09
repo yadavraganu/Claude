@@ -134,14 +134,24 @@ claude -p "Return a review summary" \
         <details open>
           <summary>4. A safe CI architecture</summary>
           <div class="body">
-            <div class="diagram">
-              <div class="step"><b>Trigger</b><small>PR, issue or scheduled event</small></div>
-              <div class="step"><b>Checkout</b><small>Known commit in a clean workspace</small></div>
-              <div class="step"><b>Authenticate</b><small>Short-lived, least-privilege secret</small></div>
-              <div class="step"><b>Run agent</b><small>Bounded tools, turns and budget</small></div>
-              <div class="step"><b>Validate</b><small>Schema, findings and policy checks</small></div>
-              <div class="step"><b>Publish</b><small>Comment or artifact after gates</small></div>
+            <div class="diagram flow flow-six" role="list" aria-label="CI review workflow">
+              <div class="step" role="listitem"><b>1 · Trigger</b><small>PR, issue or scheduled event</small></div>
+              <div class="step" role="listitem"><b>2 · Checkout</b><small>Known commit in a clean workspace</small></div>
+              <div class="step" role="listitem"><b>3 · Authenticate</b><small>Short-lived, least-privilege secret</small></div>
+              <div class="step" role="listitem"><b>4 · Run agent</b><small>Bounded tools, turns and budget</small></div>
+              <div class="step" role="listitem"><b>5 · Validate</b><small>Schema, findings and policy checks</small></div>
+              <div class="step" role="listitem"><b>6 · Publish</b><small>Comment or artifact after gates</small></div>
             </div>
+            <div class="call tip"><b>Example: what happens on a pull request?</b>
+              <ol>
+                <li>GitHub starts the job for a specific pull-request commit.</li>
+                <li>The runner checks out that commit and gives Claude a narrowly scoped review task.</li>
+                <li>Claude can inspect the diff and relevant files but has no permission to push, merge or deploy.</li>
+                <li>The workflow validates the returned result and stores it as a log or artifact.</li>
+                <li>A human reviews findings and decides what to change. A separate, explicitly authorized workflow can publish a comment if required.</li>
+              </ol>
+            </div>
+            <p class="diagram-note">The workflow moves from a GitHub event to a bounded run, validation, and a reviewable result.</p>
             <p>Decide whether the job is advisory or blocking. A code-review job can report findings without changing
               source. A code-generation job may open a branch or PR but should not merge or deploy itself by default.
               Keep human approval at the boundary that changes shared or production state.</p>
@@ -173,24 +183,35 @@ jobs:
   review:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Prepare pull-request diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git diff --no-ext-diff "$BASE_SHA...$HEAD_SHA" > .review-diff.patch
 
       - name: Run Claude review
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           prompt: |
-            Review the pull request diff for correctness,
-            security, compatibility and missing tests.
-            Do not modify files, push commits or deploy.
-            Return actionable findings with evidence.</code></pre>
+            Read .review-diff.patch, then inspect the relevant
+            changed files, callers and tests.
+            Review for correctness, security, compatibility
+            and missing tests. Do not modify files, push
+            commits or deploy. Return actionable findings
+            with file/line references and evidence.
+          claude_args: |
+            --permission-mode dontAsk
+            --allowedTools "Read,Grep,Glob"
+            --max-turns 6</code></pre>
             </div>
-            <p>This is a teaching skeleton, not a drop-in production workflow. Validate the action's current input names
-              and release tag; many teams pin third-party actions to a full commit SHA. Add only permissions the
-              workflow needs. Avoid <code>pull_request_target</code> for untrusted source execution unless you have a
-              carefully reviewed design.</p>
+            <p>This is a teaching skeleton, not a drop-in production workflow. The workflow prepares a patch file before Claude starts. The explicit <code>dontAsk</code> mode denies calls that are not pre-approved, while the allowlist grants only <code>Read</code>, <code>Grep</code> and <code>Glob</code>; it intentionally excludes shell, file-editing and GitHub write tools. The workflow also has read-only GitHub permissions and does not publish a PR comment. Validate the action's current input names and release tag; many teams pin third-party actions to a full commit SHA. Add only permissions the workflow needs. Avoid <code>pull_request_target</code> for untrusted source execution unless you have a carefully reviewed design.</p>
             <div class="call warn"><b>Fork pull-request boundary</b>Do not expose privileged secrets to untrusted
               pull-request code. GitHub restricts secret availability in fork contexts for ordinary pull_request
               workflows. Never bypass that protection merely to make an AI review job run.</div>

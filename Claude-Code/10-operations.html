@@ -101,7 +101,7 @@
                             </table>
                         </div>
                         <p>Commands change over time. Use <code>/help</code> and the installed CLI reference for your
-                            version.</p>
+                            version. For example, if a task changes from “review this payment diff” to “design an unrelated dashboard,” start a clean session with <code>/clear</code>. If the payment review is still in progress but the conversation is long, use <code>/compact</code> and explicitly preserve the findings, tests, changed files and unresolved questions.</p>
                     </div>
                 </details>
             </section>
@@ -128,6 +128,9 @@ git worktree remove ../repo-feature</code></pre>
                         <p>Define ownership by branch and directory. Do not let two sessions commit conflicting changes
                             to the same branch. Worktrees do not isolate shared databases, credentials, local services
                             or network side effects.</p>
+                        <div class="call tip"><b>How to understand a worktree</b>
+                          <p>Think of one Git repository as a shared store of history, with two separate folders checked out at different branches. Session A can work in <code>../repo-feature</code> while Session B stays in the original folder. Their working files are separate, but both still belong to the same repository and can affect any external database or service they connect to.</p>
+                        </div>
                         <h3>Parallel work decision rule</h3>
                         <ul>
                             <li>Use one checkout when work is sequential or edits overlap.</li>

@@ -80,6 +80,15 @@
                 </tr>
               </table>
             </div>
+            <div class="call tip"><b>Simple decision example</b>
+              <p>Suppose your team wants every pull request to receive a careful review and every changed Python file to be formatted.</p>
+              <ol>
+                <li>Create a <strong>skill</strong> that explains the review steps, priorities and report format. It teaches Claude how to review.</li>
+                <li>Create a <strong>hook</strong> that runs the formatter after a Python file is written. It performs a repeatable action at a defined event.</li>
+                <li>Put shared review conventions in <strong>CLAUDE.md</strong> only when they should guide normal work as well.</li>
+              </ol>
+              <p>Use a skill for “how to do the job”; use a hook for “run this check when this event happens”.</p>
+            </div>
             <p>Use the smallest mechanism that satisfies the requirement. A skill is not an enforcement boundary; a hook
               is not a substitute for a thoughtful workflow; a plugin is packaging, not a new reasoning model.</p>
           </div>
@@ -130,6 +139,7 @@ Read review-checklist.md for the detailed checklist.</code></pre>
               <code>allowed-tools</code>, <code>disable-model-invocation</code>, <code>user-invocable</code>,
               <code>context</code> and <code>agent</code>. Only use fields supported by the current skills reference. A
               malformed YAML header can cause metadata to be ignored.</p>
+            <p><strong>How invocation works:</strong> Claude can use the description to decide that a skill is relevant. The complete instructions are then loaded when that skill is selected. A human can also invoke a user-facing skill directly. This is discovery and guidance—not a security control.</p>
           </div>
         </details>
       </section>
@@ -228,7 +238,10 @@ Read review-checklist.md for the detailed checklist.</code></pre>
             </div>
             <p>Command hooks receive structured JSON on standard input. The exact fields depend on event and tool. Hooks
               have timeouts and exit-code semantics; use the current hooks reference to decide whether a handler should
-              allow, deny, provide feedback or block an action.</p>
+              allow, deny, provide feedback or block an action. For example, a <code>PostToolUse</code> hook can inspect
+              the completed <code>Write</code> or <code>Edit</code> tool input and format that file. A
+              <code>PreToolUse</code> hook is the relevant place to inspect or block a proposed tool action before it
+              runs.</p>
           </div>
         </details>
       </section>
@@ -286,6 +299,16 @@ result = subprocess.run(
     check=False,
 )
 raise SystemExit(result.returncode)</code></pre>
+            </div>
+            <div class="call tip"><b>Follow the example step by step</b>
+              <ol>
+                <li>Claude edits <code>src/report.py</code> using the Write or Edit tool.</li>
+                <li>After that tool finishes, the <code>PostToolUse</code> event sends a JSON payload to the Python script.</li>
+                <li>The script reads the file path from the event, resolves it, and checks that it is inside the repository.</li>
+                <li>It ignores non-Python files and runs Ruff only for a Python file that exists.</li>
+                <li>If Ruff fails, the script returns Ruff's non-zero exit code so the problem is visible.</li>
+              </ol>
+              <p>Because this is a <code>PostToolUse</code> hook, it runs after the edit. It cannot prevent an unsafe edit from happening.</p>
             </div>
             <p>This is illustrative. Verify the current event matcher, tool input field and hook exit behavior for your
               installed version. Test in a disposable repository. A hook should not silently mutate unrelated files or

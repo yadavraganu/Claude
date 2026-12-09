@@ -82,6 +82,22 @@
                 </tr>
               </table>
             </div>
+            <div class="diagram flow" role="list" aria-label="A practical context workflow">
+              <div class="step" role="listitem"><b>1 · State the task</b><small>Outcome, constraints and what must not change</small></div>
+              <div class="step" role="listitem"><b>2 · Find relevant files</b><small>Search first; read only the modules and tests involved</small></div>
+              <div class="step" role="listitem"><b>3 · Gather evidence</b><small>Use focused tool output, not giant logs</small></div>
+              <div class="step" role="listitem"><b>4 · Keep useful notes</b><small>Record verified decisions; discard stale detail</small></div>
+            </div>
+            <p class="diagram-note">The goal is a small, relevant working set—not loading the whole repository into every request.</p>
+            <div class="call tip"><b>Worked example: find why a report test is slow</b>
+              <ol>
+                <li>Put the goal and constraint in the prompt: “Find the slowest part of this report test; do not change code.”</li>
+                <li>Ask Claude to inspect the test and the functions it calls, rather than reading every module.</li>
+                <li>Ask it to run one timed test or inspect a bounded profiler output.</li>
+                <li>Ask it to separate observed timings from guesses about the root cause.</li>
+                <li>Save only stable discoveries—such as a reproducible test command—in project instructions. Do not save a one-off theory as permanent truth.</li>
+              </ol>
+            </div>
             <p>Use <code>/context</code> to inspect context usage in supported versions. Prefer targeted commands—a
               specific test, bounded log tail or one module's diff—instead of dumping the whole repository or a full
               build log.</p>
@@ -130,9 +146,10 @@
                 </tr>
               </table>
             </div>
-            <p>Claude Code can also work with an existing <code>AGENTS.md</code> in supported configurations. Confirm
-              current behavior in the official memory documentation instead of maintaining conflicting instruction files
-              accidentally.</p>
+            <p>Claude Code can also read an existing <code>AGENTS.md</code>. In current versions, it is normally used when no
+              applicable <code>CLAUDE.md</code> or <code>CLAUDE.local.md</code> exists above the working directory.
+              Direct reading requires Claude Code v2.1.277 or later; settings can change whether Claude reads one file
+              family or both. Check the official memory guide when supporting older installations.</p>
             <h3>What belongs in a good project file</h3>
             <ul>
               <li>One-paragraph purpose and a small architecture map with real paths.</li>
@@ -142,6 +159,15 @@
               <li>Generated files and areas that should not be edited directly.</li>
               <li>How to verify work and what counts as an acceptable change.</li>
             </ul>
+            <div class="call tip"><b>Worked example: what goes where?</b>
+              <ol>
+                <li>A rule that applies to every contributor—such as “run <code>pytest</code> before submitting”—belongs in the shared root <code>CLAUDE.md</code>.</li>
+                <li>A rule only for SQL migrations—such as “never edit an applied migration; create a new one”—belongs in a path-scoped rule.</li>
+                <li>A note you discover while debugging—such as “the local test database needs the service started first”—may be saved in auto memory, then checked the next time it matters.</li>
+                <li>A password or API token belongs in none of these files. Store it in an approved secret manager or environment configuration.</li>
+              </ol>
+              <p>Think of <code>CLAUDE.md</code> as the team handbook, a scoped rule as a chapter for one department, and auto memory as the developer's private working notes.</p>
+            </div>
             <p>Do not put secrets, personal access tokens, giant copied documentation or generic advice like “write
               clean code” in this file.</p>
           </div>

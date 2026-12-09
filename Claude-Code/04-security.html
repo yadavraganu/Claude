@@ -44,15 +44,16 @@
               cross-directory access, unsafe deployment actions and prompt injection. A malicious README or issue
               comment can contain text that looks like an instruction; it is data to analyze, not an authority that
               overrides your task.</p>
-            <div class="diagram">
-              <div class="step"><b>Identity</b><small>Who authenticated and whose credentials are available?</small>
+            <div class="diagram concepts" role="list" aria-label="Four security dimensions to check">
+              <div class="step" role="listitem"><b>Identity</b><small>Who authenticated and whose credentials are available?</small>
               </div>
-              <div class="step"><b>Authority</b><small>Which tools, paths, commands and services can be used?</small>
+              <div class="step" role="listitem"><b>Authority</b><small>Which tools, paths, commands and services can be used?</small>
               </div>
-              <div class="step"><b>Isolation</b><small>What filesystem, process and network boundary exists?</small>
+              <div class="step" role="listitem"><b>Isolation</b><small>What filesystem, process and network boundary exists?</small>
               </div>
-              <div class="step"><b>Evidence</b><small>How are actions logged, reviewed and reversed?</small></div>
+              <div class="step" role="listitem"><b>Evidence</b><small>How are actions logged, reviewed and reversed?</small></div>
             </div>
+            <p class="diagram-note">These four questions are security dimensions, not steps that must happen in this order.</p>
             <p>Security is layered. No single prompt, allowlist or confirmation dialog is a complete defense.</p>
           </div>
         </details>
@@ -61,8 +62,9 @@
         <details open>
           <summary>2. Permission modes: control the interaction policy</summary>
           <div class="body">
-            <p>Permission modes set how Claude Code handles tool actions. Names and behavior may evolve; check the
-              current permission guide and installed CLI. Commonly documented modes include:</p>
+            <p>Permission modes set how Claude Code handles tool actions. The CLI labels <code>default</code> as Manual.
+              Exact availability and starting mode can vary by installed version, product surface and organization
+              settings, so check the active session rather than assuming every environment starts the same way.</p>
             <div class="table-wrap">
               <table>
                 <tr>
@@ -71,8 +73,8 @@
                   <th>Use case</th>
                 </tr>
                 <tr>
-                  <td>Manual / default</td>
-                  <td>Requests approval for actions that need permission</td>
+                  <td>Manual (<code>default</code>)</td>
+                  <td>Prompts for permission the first time a tool is used</td>
                   <td>Learning, unfamiliar repositories and sensitive work</td>
                 </tr>
                 <tr>
@@ -83,20 +85,35 @@
                 </tr>
                 <tr>
                   <td>Plan</td>
-                  <td>Explores and proposes without editing source files</td>
+                  <td>Reads files and runs read-only shell commands; it does not edit source files. When Auto mode is available, classifier-approved commands may also run.</td>
                   <td>Architecture review and risky task planning</td>
                 </tr>
                 <tr>
-                  <td>Auto</td>
-                  <td>Uses an automated classifier to review many actions and block risky ones</td>
-                  <td>Supported environments where the organization accepts the trade-offs</td>
+                  <td>Auto (<code>auto</code>)</td>
+                  <td>Automatically approves tool calls with background safety checks that assess whether actions match the request</td>
+                  <td>Supported environments where the organization accepts the trade-offs; still keep scope and tools narrow</td>
                 </tr>
                 <tr>
-                  <td>Bypass permissions</td>
-                  <td>Skips permission prompts</td>
+                  <td>Don't ask (<code>dontAsk</code>)</td>
+                  <td>Automatically denies tools unless they have already been allowed in <code>/permissions</code> or an <code>allow</code> rule</td>
+                  <td>Unattended tasks where unapproved actions should fail closed</td>
+                </tr>
+                <tr>
+                  <td>Bypass permissions (<code>bypassPermissions</code>)</td>
+                  <td>Skips most permission prompts; some actions may still be blocked</td>
                   <td>Only isolated environments such as disposable containers or VMs where damage is contained</td>
                 </tr>
               </table>
+            </div>
+            <div class="call tip"><b>Walkthrough: choose a mode for a change</b>
+              <ol>
+                <li><strong>First understand:</strong> for an unfamiliar repository, stay with the default permission mode while Claude reads and explains.</li>
+                <li><strong>Plan before editing:</strong> use Plan mode when you want a read-only investigation and a proposed file-by-file plan.</li>
+                <li><strong>Implement with oversight:</strong> use the default mode, or an edit-friendly mode for a trusted, low-risk task, and inspect approvals.</li>
+                <li><strong>Automate carefully:</strong> <code>dontAsk</code> is not “approve everything”; it denies calls that would otherwise request approval.</li>
+                <li><strong>Isolate exceptional runs:</strong> bypass mode is only for a disposable environment with no valuable credentials or production access.</li>
+              </ol>
+              <p>Mode names and availability depend on the installed version and environment. Confirm the active mode in the CLI before relying on it.</p>
             </div>
             <div class="call trap"><b>Do not normalize bypass</b>Bypass mode is not a productivity default. Official
               guidance recommends it only in isolated environments where Claude cannot cause damage. Do not use it on a
@@ -134,7 +151,10 @@
             </div>
             <p>This is an illustrative project configuration. Validate exact matcher syntax and path behavior with the
               current permission reference and a harmless test. Prefer precise read/test commands over blanket Bash
-              approvals. A permissive allow rule can silently expand the agent's authority.</p>
+              approvals. A permissive allow rule can silently expand the agent's authority. When rules overlap, the
+              documented evaluation order is <code>deny</code>, then <code>ask</code>, then <code>allow</code>.
+              This means a matching ask rule still prompts even if a more specific allow rule also matches; a deny
+              rule cannot be defeated by an allow rule.</p>
             <p>Do not think of settings as a single simple override chain for every key. Managed policy, command-line
               settings, project and local configuration have documented scopes; permission rules can merge and combine
               differently from ordinary scalar settings. Inspect actual behavior rather than relying on a remembered

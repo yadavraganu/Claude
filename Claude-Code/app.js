@@ -69,9 +69,9 @@
       if(score){
         const all=$$(".q").filter(x=>x.classList.contains("done"));
         const correct=all.filter(x=>$("button.opt.ok",x) && !$("button.opt.bad",x)).length;
-        score.textContent=correct+" / "+all.length;
+        score.textContent=correct+" / "+$$(".q").length+" correct ("+all.length+" answered)";
       }
     }));
   });
-  const count=$("#quiz-score");if(count)count.textContent="0 / 0";
+  const count=$("#quiz-score");if(count)count.textContent="0 / "+$$(".q").length+" correct";
 })();

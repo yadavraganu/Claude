@@ -26,3 +26,21 @@ footer{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-si
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 @media(max-width:920px){.layout{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:14px 16px}#toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}main{padding:24px 16px 60px}h1{font-size:2rem}header{padding:0 14px}}
 @media print{header,aside,.copy,.btn{display:none!important}.layout{display:block}main{max-width:none;padding:0}section{box-shadow:none;break-inside:avoid}section>details{break-inside:avoid}section>details:not([open])>div{display:block}body{background:#fff;color:#000}}
+
+
+/* Step diagrams: numbered cards remain readable even when the grid wraps. */
+.diagram.flow{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.diagram.flow .step{min-width:0;display:flex;flex-direction:column;justify-content:flex-start;gap:5px}
+.diagram.flow .step b{font-size:13px;line-height:1.35}
+.diagram.flow .step small{line-height:1.5}
+.diagram.concepts .step{display:flex;flex-direction:column;justify-content:flex-start;gap:5px}
+.diagram-note{font-size:12.5px;color:var(--mute);margin:-5px 0 12px}
+.q button.opt:disabled{cursor:default;opacity:1}
+@media(max-width:920px){.diagram.flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.diagram.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.diagram.concepts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+
+
+/* A six-stage workflow reads more clearly as two rows of three. */
+.diagram.flow.flow-six{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:560px){.diagram.flow.flow-six{grid-template-columns:repeat(2,minmax(0,1fr))}}

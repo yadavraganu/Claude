@@ -38,13 +38,14 @@
               into a normalized model and writes Parquet output. Include tests, structured logging, data-quality checks,
               incremental processing and a simple CLI. Use synthetic data so the lab runs locally without production
               credentials.</p>
-            <div class="diagram">
-              <div class="step"><b>Raw input</b><small>CSV/JSON fixtures with schema version</small></div>
-              <div class="step"><b>Validate</b><small>Required fields, types, nulls and duplicates</small></div>
-              <div class="step"><b>Transform</b><small>Normalize, deduplicate and derive columns</small></div>
-              <div class="step"><b>Persist</b><small>Partitioned Parquet output</small></div>
-              <div class="step"><b>Verify</b><small>Counts, schema, quality and idempotency</small></div>
+            <div class="diagram flow" role="list" aria-label="ETL pipeline stages">
+              <div class="step" role="listitem"><b>1 · Raw input</b><small>CSV/JSON fixtures with schema version</small></div>
+              <div class="step" role="listitem"><b>2 · Validate</b><small>Required fields, types, nulls and duplicates</small></div>
+              <div class="step" role="listitem"><b>3 · Transform</b><small>Normalize, deduplicate and derive columns</small></div>
+              <div class="step" role="listitem"><b>4 · Persist</b><small>Partitioned Parquet output</small></div>
+              <div class="step" role="listitem"><b>5 · Verify</b><small>Counts, schema, quality and idempotency</small></div>
             </div>
+            <p class="diagram-note">Each stage passes validated data to the next stage; the final checks verify both data quality and repeatability.</p>
             <p>Suggested repository shape:</p>
             <div class="codebox">
               <pre><code>etl-capstone/
@@ -70,8 +71,18 @@
   README.md
   .github/workflows/</code></pre>
             </div>
-            <p>Keep the implementation deliberately small. The project exists to exercise Claude Code's engineering
+            <div class="call tip"><b>Follow one record through the pipeline</b>
+              <p>Imagine the input row <code>{"order_id": 42, "amount": "19.99", "currency": "USD"}</code>.</p>
+              <ol>
+                <li><strong>Raw input:</strong> read the row without silently changing its original values.</li>
+                <li><strong>Validate:</strong> confirm that <code>order_id</code> exists, <code>amount</code> can be parsed as a decimal, and <code>currency</code> is supported.</li>
+                <li><strong>Transform:</strong> convert the amount into a consistent decimal representation and attach any required derived fields.</li>
+                <li><strong>Persist:</strong> write the normalized row to the correct Parquet partition.</li>
+                <li><strong>Verify:</strong> check the output schema, record count and duplicate policy. Run the same input twice to prove the chosen idempotency behavior.</li>
+              </ol>
+              <p>Keep the implementation deliberately small. The project exists to exercise Claude Code's engineering
               workflow, not to build a full data platform.</p>
+            </div>
           </div>
         </details>
       </section>
