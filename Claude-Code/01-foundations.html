@@ -86,20 +86,31 @@
                         <p>Think of each tool call as an experiment. The model has an incomplete view of the repository.
                             It chooses an action to reduce uncertainty or change state; the tool returns an observation;
                             the model updates its next decision.</p>
-                        <div class="diagram">
-                            <div class="step"><b>1 · Gather</b><small>Search files, read code, inspect git and
+                        <div class="diagram flow" role="list" aria-label="The five stages of the agentic loop">
+                            <div class="step" role="listitem"><b>1 · Gather</b><small>Search files, read code, inspect git and
                                     tests</small></div>
-                            <div class="step"><b>2 · Reason</b><small>Form a hypothesis or implementation plan</small>
+                            <div class="step" role="listitem"><b>2 · Reason</b><small>Form a hypothesis or implementation plan</small>
                             </div>
-                            <div class="step"><b>3 · Act</b><small>Read, edit, run commands or delegate</small></div>
-                            <div class="step"><b>4 · Observe</b><small>Inspect output, errors, tests and diff</small>
+                            <div class="step" role="listitem"><b>3 · Act</b><small>Read, edit, run commands or delegate</small></div>
+                            <div class="step" role="listitem"><b>4 · Observe</b><small>Inspect output, errors, tests and diff</small>
                             </div>
-                            <div class="step"><b>5 · Iterate</b><small>Correct, verify or ask a question</small></div>
+                            <div class="step" role="listitem"><b>5 · Iterate</b><small>Correct, verify or ask a question</small></div>
                         </div>
+                        <p class="diagram-note">Read the numbered cards in order. On a narrow screen, continue on the next row.</p>
                         <p>The loop is not necessarily linear. A failed test may send Claude back to inspect a caller. A
                             code change may reveal a missing migration. A security review may change the implementation
                             plan. The quality of the loop depends on observations being relevant and verification being
                             meaningful.</p>
+                        <div class="call tip"><b>Walkthrough: a health-check endpoint returns an error</b>
+                            <ol>
+                                <li><strong>Gather:</strong> ask Claude to find the route, handler and health-check tests. It reads those files before guessing.</li>
+                                <li><strong>Reason:</strong> it notices the handler calls a database check even when the app is configured to run without a database.</li>
+                                <li><strong>Act:</strong> after you approve the plan, it makes a small change and adds a test for the no-database configuration.</li>
+                                <li><strong>Observe:</strong> it runs the targeted test and reads the exact output.</li>
+                                <li><strong>Iterate:</strong> if the test fails, it inspects the failure and adjusts the fix; if it passes, it reports what was and was not verified.</li>
+                            </ol>
+                            <p><strong>Try this prompt:</strong> <code>Investigate why GET /health fails in the local test environment. Do not edit files yet. Trace the route and its dependencies, show evidence, and propose the smallest fix and regression test.</code></p>
+                        </div>
                         <h3>Tools are the action interface</h3>
                         <p>Typical tool families include file discovery and search, reading and editing files, shell
                             execution, web access, MCP tools and task delegation. Claude chooses which tools to call
