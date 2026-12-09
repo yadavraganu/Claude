@@ -128,6 +128,18 @@ Implement incrementally, verify, then summarize the evidence.</code></pre>
                         <p>Not every task needs all headings. A one-line request may be enough for a trivial formatting
                             task. Use the complete structure when the task is ambiguous, cross-cutting, risky or likely
                             to touch public contracts.</p>
+                        <div class="call tip"><b>Worked example: add a CSV export</b>
+                            <p>Imagine the request is “Add CSV export to the monthly sales report.” Make the request concrete before asking for code:</p>
+                            <ol>
+                                <li><strong>Outcome:</strong> a user can download the current monthly report as a CSV file.</li>
+                                <li><strong>Context:</strong> ask Claude to find the existing report route, report query, and download patterns already used in the project.</li>
+                                <li><strong>Scope:</strong> add the export endpoint and tests; do not change the existing PDF export.</li>
+                                <li><strong>Constraints:</strong> preserve the current permission checks, date range, column names, and timezone behavior.</li>
+                                <li><strong>Acceptance:</strong> test a normal month, no rows, commas/quotes in a customer name, and a user without report permission.</li>
+                                <li><strong>Verification:</strong> run the focused report tests, inspect the generated CSV, and review the diff.</li>
+                            </ol>
+                            <p>This is better than “add CSV export” because it explains what success means and what must stay unchanged.</p>
+                        </div>
                     </div>
                 </details>
             </section>
