@@ -70,8 +70,18 @@
   README.md
   .github/workflows/</code></pre>
             </div>
-            <p>Keep the implementation deliberately small. The project exists to exercise Claude Code's engineering
+            <div class="call tip"><b>Follow one record through the pipeline</b>
+              <p>Imagine the input row <code>{"order_id": 42, "amount": "19.99", "currency": "USD"}</code>.</p>
+              <ol>
+                <li><strong>Raw input:</strong> read the row without silently changing its original values.</li>
+                <li><strong>Validate:</strong> confirm that <code>order_id</code> exists, <code>amount</code> can be parsed as a decimal, and <code>currency</code> is supported.</li>
+                <li><strong>Transform:</strong> convert the amount into a consistent decimal representation and attach any required derived fields.</li>
+                <li><strong>Persist:</strong> write the normalized row to the correct Parquet partition.</li>
+                <li><strong>Verify:</strong> check the output schema, record count and duplicate policy. Run the same input twice to prove the chosen idempotency behavior.</li>
+              </ol>
+              <p>Keep the implementation deliberately small. The project exists to exercise Claude Code's engineering
               workflow, not to build a full data platform.</p>
+            </div>
           </div>
         </details>
       </section>
