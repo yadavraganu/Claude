@@ -62,8 +62,9 @@
         <details open>
           <summary>2. Permission modes: control the interaction policy</summary>
           <div class="body">
-            <p>Permission modes set how Claude Code handles tool actions. Names and behavior may evolve; check the
-              current permission guide and installed CLI. Commonly documented modes include:</p>
+            <p>Permission modes set how Claude Code handles tool actions. The CLI labels <code>default</code> as Manual.
+              Exact availability and starting mode can vary by installed version, product surface and organization
+              settings, so check the active session rather than assuming every environment starts the same way.</p>
             <div class="table-wrap">
               <table>
                 <tr>
@@ -72,8 +73,8 @@
                   <th>Use case</th>
                 </tr>
                 <tr>
-                  <td>Manual / default</td>
-                  <td>Requests approval for actions that need permission</td>
+                  <td>Manual (<code>default</code>)</td>
+                  <td>Prompts for permission the first time a tool is used</td>
                   <td>Learning, unfamiliar repositories and sensitive work</td>
                 </tr>
                 <tr>
@@ -88,13 +89,13 @@
                   <td>Architecture review and risky task planning</td>
                 </tr>
                 <tr>
-                  <td>Auto</td>
-                  <td>Uses an automated classifier to review many actions and block risky ones</td>
-                  <td>Supported environments where the organization accepts the trade-offs</td>
+                  <td>Auto (<code>auto</code>)</td>
+                  <td>Automatically approves tool calls with background safety checks that assess whether actions match the request</td>
+                  <td>Supported environments where the organization accepts the trade-offs; still keep scope and tools narrow</td>
                 </tr>
                 <tr>
                   <td>Don't ask (<code>dontAsk</code>)</td>
-                  <td>Automatically denies actions that would otherwise stop for a permission prompt; pre-approved actions can still run</td>
+                  <td>Automatically denies tools unless they have already been allowed in <code>/permissions</code> or an <code>allow</code> rule</td>
                   <td>Unattended tasks where unapproved actions should fail closed</td>
                 </tr>
                 <tr>
@@ -151,8 +152,9 @@
             <p>This is an illustrative project configuration. Validate exact matcher syntax and path behavior with the
               current permission reference and a harmless test. Prefer precise read/test commands over blanket Bash
               approvals. A permissive allow rule can silently expand the agent's authority. When rules overlap, the
-              documented evaluation order is <code>deny</code>, then <code>ask</code>, then <code>allow</code>; a
-              matching deny rule therefore cannot be defeated by a broader allow rule.</p>
+              documented evaluation order is <code>deny</code>, then <code>ask</code>, then <code>allow</code>.
+              This means a matching ask rule still prompts even if a more specific allow rule also matches; a deny
+              rule cannot be defeated by an allow rule.</p>
             <p>Do not think of settings as a single simple override chain for every key. Managed policy, command-line
               settings, project and local configuration have documented scopes; permission rules can merge and combine
               differently from ordinary scalar settings. Inspect actual behavior rather than relying on a remembered
