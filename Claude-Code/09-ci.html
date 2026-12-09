@@ -136,11 +136,11 @@ claude -p "Return a review summary" \
           <div class="body">
             <div class="diagram flow" role="list" aria-label="CI review workflow">
               <div class="step" role="listitem"><b>Trigger</b><small>PR, issue or scheduled event</small></div>
-              <div class="step"><b>Checkout</b><small>Known commit in a clean workspace</small></div>
-              <div class="step"><b>Authenticate</b><small>Short-lived, least-privilege secret</small></div>
-              <div class="step"><b>Run agent</b><small>Bounded tools, turns and budget</small></div>
-              <div class="step"><b>Validate</b><small>Schema, findings and policy checks</small></div>
-              <div class="step"><b>Publish</b><small>Comment or artifact after gates</small></div>
+              <div class="step" role="listitem"><b>Checkout</b><small>Known commit in a clean workspace</small></div>
+              <div class="step" role="listitem"><b>Authenticate</b><small>Short-lived, least-privilege secret</small></div>
+              <div class="step" role="listitem"><b>Run agent</b><small>Bounded tools, turns and budget</small></div>
+              <div class="step" role="listitem"><b>Validate</b><small>Schema, findings and policy checks</small></div>
+              <div class="step" role="listitem"><b>Publish</b><small>Comment or artifact after gates</small></div>
             </div>
             <div class="call tip"><b>Example: what happens on a pull request?</b>
               <ol>
