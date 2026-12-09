@@ -42,10 +42,10 @@
               result produced by the worker.</p>
             <div class="diagram flow" role="list" aria-label="Subagent delegation workflow">
               <div class="step" role="listitem"><b>Coordinator</b><small>Owns goal, interfaces and final integration</small></div>
-              <div class="step"><b>Delegate</b><small>Defines bounded task and expected output</small></div>
-              <div class="step"><b>Worker</b><small>Uses its own context and permitted tools</small></div>
-              <div class="step"><b>Report</b><small>Returns findings, evidence and open questions</small></div>
-              <div class="step"><b>Integrate</b><small>Coordinator validates and decides next step</small></div>
+              <div class="step" role="listitem"><b>Delegate</b><small>Defines bounded task and expected output</small></div>
+              <div class="step" role="listitem"><b>Worker</b><small>Uses its own context and permitted tools</small></div>
+              <div class="step" role="listitem"><b>Report</b><small>Returns findings, evidence and open questions</small></div>
+              <div class="step" role="listitem"><b>Integrate</b><small>Coordinator validates and decides next step</small></div>
             </div>
             <p class="diagram-note">The coordinator defines the task, receives the report, and remains responsible for validating the result.</p>
             <p>Isolation is primarily contextual and tool-oriented. Do not assume a subagent has a separate filesystem
