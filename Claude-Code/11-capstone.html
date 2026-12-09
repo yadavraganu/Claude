@@ -38,13 +38,14 @@
               into a normalized model and writes Parquet output. Include tests, structured logging, data-quality checks,
               incremental processing and a simple CLI. Use synthetic data so the lab runs locally without production
               credentials.</p>
-            <div class="diagram">
-              <div class="step"><b>Raw input</b><small>CSV/JSON fixtures with schema version</small></div>
+            <div class="diagram flow" role="list" aria-label="ETL pipeline stages">
+              <div class="step" role="listitem"><b>Raw input</b><small>CSV/JSON fixtures with schema version</small></div>
               <div class="step"><b>Validate</b><small>Required fields, types, nulls and duplicates</small></div>
               <div class="step"><b>Transform</b><small>Normalize, deduplicate and derive columns</small></div>
               <div class="step"><b>Persist</b><small>Partitioned Parquet output</small></div>
               <div class="step"><b>Verify</b><small>Counts, schema, quality and idempotency</small></div>
             </div>
+            <p class="diagram-note">Each stage passes validated data to the next stage; the final checks verify both data quality and repeatability.</p>
             <p>Suggested repository shape:</p>
             <div class="codebox">
               <pre><code>etl-capstone/
