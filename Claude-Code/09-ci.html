@@ -183,25 +183,35 @@ jobs:
   review:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Prepare pull-request diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git diff --no-ext-diff "$BASE_SHA...$HEAD_SHA" > .review-diff.patch
 
       - name: Run Claude review
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           prompt: |
-            Review the checked-out pull request changes for
-            correctness, security, compatibility and missing tests.
-            Do not modify files, push commits or deploy.
-            Return actionable findings with evidence.
+            Read .review-diff.patch, then inspect the relevant
+            changed files, callers and tests.
+            Review for correctness, security, compatibility
+            and missing tests. Do not modify files, push
+            commits or deploy. Return actionable findings
+            with file/line references and evidence.
           claude_args: |
             --permission-mode dontAsk
-            --allowedTools "Read,Grep,Glob,Bash(git diff *)"
+            --allowedTools "Read,Grep,Glob"
             --max-turns 6</code></pre>
             </div>
-            <p>This is a teaching skeleton, not a drop-in production workflow. The explicit <code>dontAsk</code> mode denies calls that are not pre-approved, while the allowlist grants only repository reading/search and <code>git diff</code>; it intentionally excludes file-editing tools. The workflow also has read-only GitHub permissions and does not publish a PR comment. Validate the action's current input names and release tag; many teams pin third-party actions to a full commit SHA. Add only permissions the workflow needs. Avoid <code>pull_request_target</code> for untrusted source execution unless you have a carefully reviewed design.</p>
+            <p>This is a teaching skeleton, not a drop-in production workflow. The workflow prepares a patch file before Claude starts. The explicit <code>dontAsk</code> mode denies calls that are not pre-approved, while the allowlist grants only <code>Read</code>, <code>Grep</code> and <code>Glob</code>; it intentionally excludes shell, file-editing and GitHub write tools. The workflow also has read-only GitHub permissions and does not publish a PR comment. Validate the action's current input names and release tag; many teams pin third-party actions to a full commit SHA. Add only permissions the workflow needs. Avoid <code>pull_request_target</code> for untrusted source execution unless you have a carefully reviewed design.</p>
             <div class="call warn"><b>Fork pull-request boundary</b>Do not expose privileged secrets to untrusted
               pull-request code. GitHub restricts secret availability in fork contexts for ordinary pull_request
               workflows. Never bypass that protection merely to make an AI review job run.</div>
