@@ -40,13 +40,14 @@
               operates in its own context window with a configured description, model and tool set. It returns a result
               or summary to the coordinator. The main context does not need to contain every intermediate read and tool
               result produced by the worker.</p>
-            <div class="diagram">
-              <div class="step"><b>Coordinator</b><small>Owns goal, interfaces and final integration</small></div>
+            <div class="diagram flow" role="list" aria-label="Subagent delegation workflow">
+              <div class="step" role="listitem"><b>Coordinator</b><small>Owns goal, interfaces and final integration</small></div>
               <div class="step"><b>Delegate</b><small>Defines bounded task and expected output</small></div>
               <div class="step"><b>Worker</b><small>Uses its own context and permitted tools</small></div>
               <div class="step"><b>Report</b><small>Returns findings, evidence and open questions</small></div>
               <div class="step"><b>Integrate</b><small>Coordinator validates and decides next step</small></div>
             </div>
+            <p class="diagram-note">The coordinator defines the task, receives the report, and remains responsible for validating the result.</p>
             <p>Isolation is primarily contextual and tool-oriented. Do not assume a subagent has a separate filesystem
               or transaction. Workers may interact with the same workspace; two writers changing one file can conflict
               even if their conversations are separate. A separate context is like giving a specialist a separate notebook, not a separate copy of the workshop. Use distinct worktrees or clear file ownership when parallel workers must write code.</p>
