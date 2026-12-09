@@ -509,6 +509,18 @@
             height: auto
         }
 
+        .diagram-scroll {
+            max-width: 100%;
+            overflow-x: auto;
+            margin: 14px 0;
+            padding-bottom: 4px
+        }
+
+        .diagram-scroll svg {
+            display: block;
+            min-width: 700px
+        }
+
         svg text {
             fill: var(--ink);
             font: 13px "Fira Code", monospace
@@ -641,52 +653,60 @@
             <div class="eyebrow">Guide 11 · Claude Certified Developer – Foundations</div>
             <h1>Tools and MCP</h1>
             <div class="chips"><span>Domain 8 · 10%</span><span>Domain 1 · tool loops</span></div>
-            
-            
-            
 
-            <section id="overview">
+
+                        <section id="overview">
                 <details open>
                     <summary>1. Start with the idea</summary>
                     <div class="body">
-                        <p>Claude chooses a tool and its arguments from what it reads: the tool’s <strong>name,
-                                description and schema</strong>, plus the conversation. Everything the model knows about
-                            your function is in those few lines, so the description is the main control surface. The
-                            second half of a tool is its <strong>result</strong>: what you send back becomes context for
-                            every later step, so it should be small and actionable, and errors should tell Claude how to
-                            recover.</p>
-                        <p><strong>MCP</strong> (Model Context Protocol) is an open standard for exposing tools,
-                            resources and prompts from a server so that any compatible client can use them. It answers
-                            “where does the capability live and who maintains it”.</p>
+                        <p>Imagine a user asks, <strong>“Is invoice INV-20418 paid?”</strong> Claude can understand the question, but it cannot automatically open your private billing database. Your application needs to give Claude a safe way to request that information. That doorway is a <strong>tool</strong>.</p>
+                        <p>A tool is a named operation with three important parts:</p>
+                        <ol>
+                            <li><strong>Name:</strong> tells Claude what operation is available, such as <code>get_invoice</code>.</li>
+                            <li><strong>Description and input schema:</strong> explain when to use the operation and exactly what arguments it needs.</li>
+                            <li><strong>Result:</strong> gives Claude the information returned by the operation so it can continue the conversation.</li>
+                        </ol>
+                        <p>Claude does not run your Python function by itself. It decides whether a tool is appropriate and, when it is, returns a structured request containing the tool name and arguments. Your application (or a supported server-side runtime) performs the operation and sends the result back.</p>
+                        <p><strong>MCP</strong> (Model Context Protocol) solves a related but different problem. It is an open protocol that lets an application connect to a separate server that publishes capabilities in a standard way. The server can expose tools, resources and prompts. This means one integration can be reused by multiple MCP-compatible applications instead of being rewritten separately for each one.</p>
+                        <div class="call tip"><b>Keep this distinction in mind</b>A tool describes an operation Claude may request. Your application decides how that request is executed and what permissions it has. MCP standardizes how a separate server makes capabilities available to compatible clients.</div>
                     </div>
                 </details>
             </section>
 
-            <section id="model">
+                        <section id="model">
                 <details open>
                     <summary>2. Build the mental model</summary>
                     <div class="body wide">
-                        <svg viewBox="0 0 760 130" role="img" aria-label="Where capabilities live" width="100%">
-                            <rect x="10" y="20" width="170" height="54" rx="8" /><text x="22" y="44">Built-in
-                                tool</text><text x="22" y="62">Anthropic runs it</text>
-                            <rect x="200" y="20" width="170" height="54" rx="8" /><text x="212" y="44">Custom
-                                tool</text><text x="212" y="62">your app runs it</text>
-                            <rect x="390" y="20" width="170" height="54" rx="8" /><text x="402" y="44">Skill</text><text
-                                x="402" y="62">instructions + scripts</text>
-                            <rect x="580" y="20" width="170" height="54" rx="8" /><text x="592" y="44">MCP
-                                server</text><text x="592" y="62">shared, remote or local</text>
-                            <text x="10" y="108">choose by: where it must run, who maintains it, how Claude discovers
-                                it</text>
-                        </svg>
-                    <div class="call tip"><b>Plain-language takeaway</b>Claude proposes a tool call based on the description and schema it receives. Your application or a supported runtime executes client tools; Anthropic executes server tools. MCP standardizes how a separate server can publish capabilities to compatible clients.</div>
+                        <p>There are a few related concepts in this area. They solve different problems, so do not treat them as four interchangeable tool types.</p>
+                        <div class="diagram-scroll">
+                            <svg viewBox="0 0 760 160" role="img" aria-label="Comparison of built-in tools, custom tools, MCP servers and skills" width="100%">
+                                <rect x="10" y="18" width="170" height="78" rx="8" />
+                                <text x="22" y="47">Server tool</text>
+                                <text x="22" y="70">Anthropic runs it</text>
+                                <rect x="200" y="18" width="170" height="78" rx="8" />
+                                <text x="212" y="47">Custom tool</text>
+                                <text x="212" y="70">Your app runs it</text>
+                                <rect x="390" y="18" width="170" height="78" rx="8" />
+                                <text x="402" y="47">MCP server</text>
+                                <text x="402" y="70">Server runs its tools</text>
+                                <rect x="580" y="18" width="170" height="78" rx="8" />
+                                <text x="592" y="47">Skill</text>
+                                <text x="592" y="70">Instructions + files</text>
+                                <text x="10" y="124">A Skill supplies reusable know-how; it is not itself a function call.</text>
+                                <text x="10" y="145">MCP is the protocol clients use to discover and communicate with a server.</text>
+                            </svg>
+                        </div>
+                        <p><strong>Server tools</strong> are provided by Anthropic and run on Anthropic's infrastructure. <strong>Custom client tools</strong> are defined by you and run in your application. <strong>MCP tools</strong> are operations exposed by an MCP server; that server may run locally or remotely. A <strong>Skill</strong> packages reusable instructions and supporting files that a compatible runtime can load when relevant.</p>
+                        <div class="call tip"><b>Plain-language takeaway</b>Ask two questions: “Who executes this operation?” and “How does my application connect to it?” A custom tool answers the first question at the application level. MCP standardizes the second question for a separate server. A Skill provides instructions rather than a callable operation by itself.</div>
                     </div>
                 </details>
             </section>
 
-            <section id="anatomy">
+                        <section id="anatomy">
                 <details open>
                     <summary>3. Understand the building blocks: designing a tool</summary>
                     <div class="body wide">
+                        <p>Claude cannot inspect your function's implementation before choosing it. It makes its decision from the tool information included in the request. This is why a good name, description and schema matter so much.</p>
                         <div class="tw">
                             <table>
                                 <tr>
@@ -695,164 +715,354 @@
                                 </tr>
                                 <tr>
                                     <td>Name</td>
-                                    <td>Verb plus noun, specific (<code>get_invoice</code>, not <code>data</code>).
-                                        Namespace when tools from many sources mix.</td>
+                                    <td>Use a clear verb and noun. <code>get_invoice</code> is more informative than <code>data</code>. Avoid names that overlap with another tool.</td>
                                 </tr>
                                 <tr>
                                     <td>Description</td>
-                                    <td>What it does, when to use it, when not to, what each parameter means, what it
-                                        returns. Give formats and an example for identifiers.</td>
+                                    <td>Explain what the tool does, when to use it, when not to use it, what each argument means, accepted formats and what the result contains.</td>
                                 </tr>
                                 <tr>
-                                    <td>Schema</td>
-                                    <td>Required vs optional, enums for closed sets, precise types, parameter
-                                        descriptions. Add <code>strict</code> where available (Guide 3).</td>
+                                    <td>Input schema</td>
+                                    <td>Describe the expected JSON shape: strings, numbers, objects, arrays, required fields and allowed values. Use enums for closed sets.</td>
+                                </tr>
+                                <tr>
+                                    <td>Validation</td>
+                                    <td>Validate arguments again in your application. A schema checks the shape; your code checks business rules, permissions and whether the record exists.</td>
                                 </tr>
                                 <tr>
                                     <td>Result</td>
-                                    <td>Only the fields needed for the next step, in a stable structure. Not raw
-                                        database rows or full HTML.</td>
+                                    <td>Return a small, stable structure containing only the fields needed for the next step. Avoid raw database rows and entire HTML pages.</td>
                                 </tr>
                                 <tr>
                                     <td>Errors</td>
-                                    <td>Structured and instructive: what was wrong, the expected format, whether to
-                                        retry. Send with <code>is_error: true</code>.</td>
+                                    <td>Explain what failed and what can be corrected. For a client tool, set <code>is_error: true</code> on the matching <code>tool_result</code> when the operation failed.</td>
                                 </tr>
                                 <tr>
                                     <td>Approval</td>
-                                    <td>Destructive or external actions pass a gate before running (a hook or an
-                                        approval step), not a prompt request.</td>
+                                    <td>Require a human or policy check before destructive, financial or externally visible actions. Do not rely on a prompt asking Claude to be careful.</td>
                                 </tr>
                                 <tr>
                                     <td>Tool set</td>
-                                    <td>Few tools with distinct jobs. Overlapping tools confuse selection and every
-                                        definition costs input tokens on every request.</td>
+                                    <td>Prefer a small set of tools with distinct responsibilities. Overlapping names and descriptions make selection harder and add input tokens.</td>
                                 </tr>
                             </table>
                         </div>
+
+                        <h3>Read a tool schema one piece at a time</h3>
+                        <p>Here is a small schema for looking up one invoice. The schema is JSON data sent as part of the Messages API request.</p>
+                        <div class="cb">
+                            <pre><code>{
+  "name": "get_invoice",
+  "description": "Look up one invoice using its invoice ID. Use this when the user asks about an invoice's amount, status or due date. An ID looks like INV-20418. Do not pass a customer name.",
+  "strict": true,
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "invoice_id": {
+        "type": "string",
+        "description": "Invoice ID in the format INV- followed by five digits, for example INV-20418."
+      }
+    },
+    "required": ["invoice_id"],
+    "additionalProperties": false
+  }
+}</code></pre>
+                        </div>
+                        <p><strong>How to read it:</strong> <code>name</code> identifies the operation. <code>description</code> tells Claude when the operation fits and what the ID looks like. <code>input_schema</code> says the input must be a JSON object. <code>properties</code> defines the one accepted field. <code>required</code> makes that field mandatory. <code>additionalProperties: false</code> rejects extra fields, and <code>strict: true</code> asks the API to enforce schema conformance.</p>
+                        <div class="call warn"><b>Important</b>A strict schema does not prove that an invoice exists or that the current user is allowed to view it. Always perform record lookup and authorization checks in your application.</div>
                     </div>
                 </details>
             </section>
 
-            <section id="usage">
+                        <section id="usage">
                 <details open>
                     <summary>4. Walk through an example: a well-shaped tool</summary>
                     <div class="body wide">
-                        <div class="call tip"><b>What this example is doing</b>The example defines one invoice-lookup tool. Its description explains when Claude should use it and what an invoice ID looks like. Your application then validates that ID, handles the not-found case, and returns only the fields needed for the next step.</div>
+                        <p>We will use the same invoice example from the previous section. The goal is to understand the full round trip, not just the Python function.</p>
+                        <div class="call tip"><b>Scenario</b>The user asks, “Is invoice INV-20418 paid?” Your application exposes <code>get_invoice</code>. Claude requests the lookup, your application checks the invoice database, and Claude uses the returned status to answer.</div>
+
+                        <h3>Step 1: Define the operation in your API request</h3>
+                        <p>The first request tells Claude which tools are available. The <code>tools</code> array contains the name, description and input schema. The user question is in <code>messages</code>.</p>
                         <div class="cb">
-
-                            <pre data-l="py"><code>import re
-
-TOOL = {
-  "name": "get_invoice",
-  "description": ("Fetch one invoice by invoice id. Use when the user asks about a specific "
-    "invoice's amount, status or due date. The id looks like INV-20418, never a customer name. "
-    "If the user gave only a name, ask for the invoice id first. Returns id, status, amount, due_date."),
-  "input_schema": {"type": "object",
-    "properties": {"invoice_id": {"type": "string", "description": "e.g. INV-20418"}},
-    "required": ["invoice_id"]},
-}
-
-def handle(args, db):
-    inv_id = args.get("invoice_id", "")
-    if not re.fullmatch(r"INV-\d{5}", inv_id):          # validate: never trust model arguments
-        return {"error": "invalid_invoice_id", "expected": "INV-##### e.g. INV-20418",
-                "hint": "Ask the user for the invoice id"}, True
-    row = db.get(inv_id)
-    if row is None:
-        return {"error": "not_found", "invoice_id": inv_id}, True
-    return {k: row[k] for k in ("id", "status", "amount", "due_date")}, False   # minimal result</code></pre>
-
-                        </div>
-                        <p><strong>Sample results returned to Claude</strong> by <code>handle()</code>. A shaped
-                            success, and a structured error (second element of the tuple is the <code>is_error</code>
-                            flag).</p>
-                        <div class="cb">
-                            <pre><code>handle({"invoice_id": "INV-20418"}, db)
--> ({"id": "INV-20418", "status": "paid", "amount": 1250.0, "due_date": "2026-12-15"}, False)
-
-handle({"invoice_id": "Acme Ltd"}, db)
--> ({"error": "invalid_invoice_id", "expected": "INV-##### e.g. INV-20418", "hint": "Ask the user for the invoice id"}, True)</code></pre>
-                        </div>
-                    </div>
-                </details>
-            </section>
-
-            <section id="deep">
-                <details open>
-                    <summary>5. Deeper concepts and edge cases</summary>
-                    <div class="body">
-                        <p><strong>How to read this section:</strong> The example in the previous section showed the normal path. The topics below explain what changes when you need a different option, face an edge case, or have to make a trade-off. Read each subsection as a separate decision; you do not need to memorize every advanced setting at once.</p>
-                        <h3>Fix the tool, not the prompt</h3>
-                        <p>When a trace shows wrong arguments, the strongest correction is in the tool’s own description
-                            and schema, because that is what the model reads at call time. A global system-prompt rule
-                            is weaker, forcing <code>tool_choice</code> does not change the argument, and adding a
-                            second lookup tool that accepts the wrong value expands the surface and can return the wrong
-                            record. Add an instructive error so Claude can recover instead of telling the user nothing
-                            was found.</p>
-                        <h3>Response shaping</h3>
-                        <p>Return what the next step needs. A 200-field row, a full page of HTML or a 10,000-row result
-                            floods the context window, raises cost and buries the signal. Select fields, truncate with a
-                            count (“showing 20 of 340”), and offer a way to page. This is also the first defense against
-                            context bloat (Guide 10).</p>
-                        <h3>Execution side</h3>
-                        <p>Built-in and server tools run on Anthropic’s side (web search, code execution). Custom
-                            (client) tools run in your application, which is where access to your data, credentials and
-                            side effects belongs. Where an action is irreversible or external, add an approval pattern:
-                            the tool returns “pending approval” or a hook blocks until a human confirms.</p>
-                        <h3>Tool set performance</h3>
-                        <p>Keep the set small and non-overlapping. Large definitions are re-sent every request (cache
-                            them, Guide 5), and very large catalogs can be loaded on demand with deferred loading or
-                            tool search (<em>verify</em> current feature names).</p>
-                        <h3>MCP servers</h3>
-                        <p>A server exposes three primitives: <em>tools</em> (functions Claude can call),
-                            <em>resources</em> (readable data, like files or records) and <em>prompts</em> (reusable
-                            templates). Two common transports: <strong>stdio</strong> (a local subprocess, ideal for
-                            desktop and CLI clients) and <strong>HTTP</strong> (Streamable HTTP, with SSE still
-                            supported, for remote and shared servers). Remote servers should authenticate, typically
-                            with OAuth bearer tokens, and should apply least privilege per token.
-                        </p>
-                        <h3>The Messages API MCP connector</h3>
-                        <p>You pass <code>mcp_servers</code> (URL, name, optional <code>authorization_token</code>) and
-                            a matching <code>mcp_toolset</code> entry in <code>tools</code>, which can allowlist,
-                            denylist or configure individual tools. Limits to remember: only <em>tool calls</em> are
-                            supported (not resources or prompts), the server must be reachable over public HTTP (a local
-                            stdio server cannot be connected directly), and your application handles the OAuth flow and
-                            token refresh.</p>
-                        <p><strong>Complete Messages API request body.</strong> These two arrays are top-level siblings:
-                            <code>mcp_servers</code> defines the connection, while <code>tools</code> contains an
-                            <code>mcp_toolset</code> that references the server by name. The beta version is sent as an
-                            HTTP header, not inside this JSON body.</p>
-                        <div class="cb"><pre><code>{
-  "model": "claude-opus-5-5",
-  "max_tokens": 1000,
-  "mcp_servers": [
-    {
-      "type": "url",
-      "url": "https://orders.example.com/mcp",
-      "name": "orders",
-      "authorization_token": "YOUR_OAUTH_ACCESS_TOKEN"
-    }
-  ],
+                            <pre><code>{
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 800,
   "tools": [
     {
-      "type": "mcp_toolset",
-      "mcp_server_name": "orders"
+      "name": "get_invoice",
+      "description": "Look up one invoice using its ID, such as INV-20418. Use this for questions about invoice amount, status or due date. Do not pass a customer name.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "invoice_id": {
+            "type": "string",
+            "description": "Invoice ID, for example INV-20418"
+          }
+        },
+        "required": ["invoice_id"]
+      }
     }
   ],
   "messages": [
     {
       "role": "user",
-      "content": "Where is order A-1042?"
+      "content": "Is invoice INV-20418 paid?"
     }
   ]
-}</code></pre></div>
-                        <p>The base MCP connector header is <code>mcp-client-2025-11-20</code>. The newer
-                            <code>mcp-client-2026-09-15</code> header used in this example also records freshly fetched
-                            server tool definitions in an <code>mcp_tool_listing</code> block, so your application can
-                            preserve or pin that list on later turns. Use this newer header when you need that
-                            behavior. The beta header is part of the HTTP request headers—not the JSON body. Here is
-                            the complete request envelope:</p>
+}</code></pre>
+                        </div>
+                        <p>This request <strong>defines</strong> the tool. It does not execute the database query. Your application still needs code that knows how to run <code>get_invoice</code>.</p>
+
+                        <h3>Step 2: Claude returns a tool request</h3>
+                        <p>Claude reads the question and the tool description. Since the request asks about a specific invoice and provides an ID, Claude can choose <code>get_invoice</code>.</p>
+                        <div class="cb">
+                            <pre><code>{
+  "id": "msg_example_01",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+    {
+      "type": "tool_use",
+      "id": "toolu_invoice_01",
+      "name": "get_invoice",
+      "input": {
+        "invoice_id": "INV-20418"
+      }
+    }
+  ],
+  "stop_reason": "tool_use"
+}</code></pre>
+                        </div>
+                        <p>Focus on four fields:</p>
+                        <ul>
+                            <li><code>type: "tool_use"</code> means this content block is a tool request.</li>
+                            <li><code>id</code> is the unique ID for this particular tool call.</li>
+                            <li><code>name</code> tells your application which handler to run.</li>
+                            <li><code>input</code> contains the arguments Claude selected.</li>
+                        </ul>
+                        <p><code>stop_reason: "tool_use"</code> tells you that Claude has handed control to your tool handler. It is not the final user-facing answer yet.</p>
+
+                        <h3>Step 3: Your application validates and executes the request</h3>
+                        <p>Your application receives the arguments and calls its own function. Treat model-provided arguments as untrusted input. Validate the format, check the user's authorization, handle missing records and return only the fields that are needed.</p>
+                        <div class="cb">
+                            <pre data-l="py"><code>import re
+
+invoices = {
+    "INV-20418": {
+        "id": "INV-20418",
+        "status": "paid",
+        "amount": 1250.0,
+        "due_date": "2026-12-15"
+    }
+}
+
+def get_invoice(args, db):
+    invoice_id = args.get("invoice_id", "")
+
+    if not isinstance(invoice_id, str) or not re.fullmatch(r"INV-\d{5}", invoice_id):
+        return {
+            "error": "invalid_invoice_id",
+            "expected": "INV- followed by five digits",
+            "hint": "Ask the user for an invoice ID such as INV-20418"
+        }, True
+
+    row = db.get(invoice_id)
+    if row is None:
+        return {
+            "error": "invoice_not_found",
+            "invoice_id": invoice_id
+        }, True
+
+    # Return only what the next step needs.
+    result = {
+        "id": row["id"],
+        "status": row["status"],
+        "amount": row["amount"],
+        "due_date": row["due_date"]
+    }
+    return result, False</code></pre>
+                        </div>
+                        <p>The example returns a pair: <code>(result, is_error)</code>. That pair is just our application's helper convention. The Messages API does not expect this Python tuple directly; your application converts it into a <code>tool_result</code> block in the next step.</p>
+
+                        <h3>Step 4: Send the result back with the same tool-use ID</h3>
+                        <p>Suppose the database returns a paid invoice. Your application sends the result in a new user message. The <code>tool_use_id</code> must match the <code>id</code> from the original tool request.</p>
+                        <div class="cb">
+                            <pre><code>{
+  "role": "user",
+  "content": [
+    {
+      "type": "tool_result",
+      "tool_use_id": "toolu_invoice_01",
+      "content": "{\"id\":\"INV-20418\",\"status\":\"paid\",\"amount\":1250.0,\"due_date\":\"2026-12-15\"}",
+      "is_error": false
+    }
+  ]
+}</code></pre>
+                        </div>
+                        <p>For a failed lookup, return a clear error message and set <code>is_error: true</code>. This tells Claude the operation failed, so it can explain the issue or ask the user for corrected information. Do not return stack traces, secrets or internal database details.</p>
+
+                        <h3>Step 5: Claude reads the result and continues</h3>
+                        <p>Your next Messages API request includes the conversation history: the original user message, Claude's assistant message containing the <code>tool_use</code> block, and your new user message containing the <code>tool_result</code>. Claude can then produce its answer.</p>
+                        <div class="cb">
+                            <pre><code>{
+  "type": "message",
+  "role": "assistant",
+  "content": [
+    {
+      "type": "text",
+      "text": "Invoice INV-20418 is paid. The invoice amount was 1,250.00 and its due date was December 15, 2026."
+    }
+  ],
+  "stop_reason": "end_turn"
+}</code></pre>
+                        </div>
+                        <div class="diagram-scroll">
+                            <svg viewBox="0 0 760 165" role="img" aria-label="Five step custom tool execution loop" width="100%">
+                                <rect x="10" y="28" width="165" height="82" rx="8" />
+                                <text x="22" y="58">Claude</text>
+                                <text x="22" y="82">returns tool_use</text>
+                                <path d="M178 69 H194 M188 62 L194 69 L188 76" />
+                                <rect x="205" y="28" width="165" height="82" rx="8" />
+                                <text x="217" y="58">Your app</text>
+                                <text x="217" y="82">validates + runs</text>
+                                <path d="M373 69 H389 M383 62 L389 69 L383 76" />
+                                <rect x="400" y="28" width="165" height="82" rx="8" />
+                                <text x="412" y="58">tool_result</text>
+                                <text x="412" y="82">same call ID</text>
+                                <path d="M568 69 H584 M578 62 L584 69 L578 76" />
+                                <rect x="595" y="28" width="155" height="82" rx="8" />
+                                <text x="607" y="58">Claude</text>
+                                <text x="607" y="82">answers user</text>
+                                <text x="10" y="140">The application owns execution and must return a result for each tool-use ID.</text>
+                            </svg>
+                        </div>
+                        <div class="call warn"><b>Do not mix these up</b>Claude proposes the call. Your application executes a custom client tool. The Messages API receives the result and lets Claude continue. A tool definition alone never gives Claude direct access to your database.</div>
+                    </div>
+                </details>
+            </section>
+
+                        <section id="deep">
+                <details open>
+                    <summary>5. Deeper concepts and edge cases</summary>
+                    <div class="body wide">
+                        <p>This section explains the decisions you make after the basic tool loop works. Start with the behavior you need, then choose the smallest control that provides it.</p>
+
+                        <h3>A. Decide when Claude may call a tool: tool_choice</h3>
+                        <p><code>tool_choice</code> controls whether Claude is allowed or required to make a tool call. It does not execute the tool and it does not guarantee that the arguments are correct.</p>
+                        <div class="tw">
+                            <table>
+                                <tr><th>Value</th><th>What it means</th><th>When to use it</th></tr>
+                                <tr><td><code>auto</code></td><td>Claude decides whether to call a tool or answer directly.</td><td>Normal applications. This is the default behavior.</td></tr>
+                                <tr><td><code>any</code></td><td>Claude must call at least one available tool.</td><td>Use only when the current step must be handled by a tool.</td></tr>
+                                <tr><td><code>tool</code></td><td>Claude must call the specific tool you name.</td><td>Use when the workflow has already selected one operation.</td></tr>
+                                <tr><td><code>none</code></td><td>Claude must not call a tool in this request.</td><td>Use when you want a text-only response.</td></tr>
+                            </table>
+                        </div>
+                        <p>For example, <code>auto</code> lets Claude answer “What is an invoice?” from its knowledge, but call <code>get_invoice</code> for “Is invoice INV-20418 paid?” A forced choice can make a call happen, but it cannot repair a poor description or turn a customer name into a valid invoice ID.</p>
+                        <div class="cb"><pre><code>tool_choice = {"type": "auto"}
+
+# Require one of the available tools.
+tool_choice = {"type": "any"}
+
+# Require one specific tool.
+tool_choice = {"type": "tool", "name": "get_invoice"}
+
+# Do not allow tool calls for this request.
+tool_choice = {"type": "none"}</code></pre></div>
+
+                        <h3>B. Strict schemas versus business validation</h3>
+                        <p>Use a precise JSON schema to constrain the structure of a tool call. Where supported, <code>strict: true</code> makes the generated arguments conform to that schema. It does not check facts outside the schema. For example, the string <code>INV-99999</code> can match the pattern and still be absent from your database.</p>
+                        <p>Keep three checks separate:</p>
+                        <ol>
+                            <li><strong>Schema check:</strong> Is the input the correct JSON shape and type?</li>
+                            <li><strong>Business check:</strong> Does the invoice exist, and is its status valid for this operation?</li>
+                            <li><strong>Permission check:</strong> Is this user allowed to read or change this invoice?</li>
+                        </ol>
+                        <p>All three matter. Never treat a schema-valid argument as authorization.</p>
+
+                        <h3>C. Handle more than one tool call</h3>
+                        <p>Claude can return multiple <code>tool_use</code> blocks in one assistant response. This is useful when the operations are independent—for example, checking two unrelated order IDs. Your application should inspect every block, execute the matching handler and return one <code>tool_result</code> for every call ID.</p>
+                        <p>Independent read-only calls can often run in parallel. Do not run dependent or conflicting operations in parallel. For example, create an order first, then fetch its status; the second operation depends on the first one completing.</p>
+                        <div class="call tip"><b>Matching rule</b>Every <code>tool_result.tool_use_id</code> must match one <code>tool_use.id</code>. If Claude asks for three tools, do not return only one result and leave the other calls unmatched.</div>
+
+                        <h3>D. Shape results to protect context</h3>
+                        <p>Do not return an entire database row just because it is available. Return the few fields Claude needs for the next step. For a list, include a sensible page size and a count such as “showing 20 of 340,” then provide a cursor or page token for the next request.</p>
+                        <p>A smaller result is easier to understand, reduces input-token usage on later turns and avoids accidentally exposing unrelated customer data. Keep the response structure stable so your application and model can handle it consistently.</p>
+
+                        <h3>E. Design errors that help Claude recover</h3>
+                        <p>An error should answer three questions: what failed, what value or action is expected, and whether trying again is sensible.</p>
+                        <div class="tw">
+                            <table>
+                                <tr><th>Situation</th><th>Useful response</th><th>Next step</th></tr>
+                                <tr><td>Invalid ID format</td><td><code>expected: INV-#####</code></td><td>Ask the user for a correctly formatted ID.</td></tr>
+                                <tr><td>Record not found</td><td><code>error: invoice_not_found</code></td><td>Confirm the ID; do not invent a record.</td></tr>
+                                <tr><td>Permission denied</td><td><code>error: not_authorized</code></td><td>Stop. Do not retry with a different identity.</td></tr>
+                                <tr><td>Temporary service failure</td><td><code>error: service_unavailable</code></td><td>Retry only when safe, with a limit and backoff.</td></tr>
+                            </table>
+                        </div>
+                        <p>For a client-tool failure, set <code>is_error: true</code> in its <code>tool_result</code>. Give Claude enough information to respond safely, but do not expose passwords, access tokens, SQL statements or internal stack traces.</p>
+
+                        <h3>F. Understand the three MCP building blocks</h3>
+                        <p>MCP servers can expose three kinds of capability. A simple way to remember them is: <strong>tools do something, resources provide data, and prompts provide a reusable starting template.</strong></p>
+                        <div class="tw">
+                            <table>
+                                <tr><th>Primitive</th><th>Purpose</th><th>Example</th><th>Think of it as</th></tr>
+                                <tr><td>Tool</td><td>Performs an operation when called.</td><td><code>search_orders</code>, <code>create_ticket</code></td><td>A function the client can invoke.</td></tr>
+                                <tr><td>Resource</td><td>Exposes readable information, usually through a URI.</td><td><code>company://policies/refunds</code></td><td>A document or data source the client can read.</td></tr>
+                                <tr><td>Prompt</td><td>Provides a reusable prompt template, optionally with arguments.</td><td><code>draft_release_notes</code></td><td>A prepared instruction template.</td></tr>
+                            </table>
+                        </div>
+                        <p>For example, a ticketing MCP server might provide a <code>search_tickets</code> tool, a <code>support://team/on-call</code> resource, and a <code>summarize_incident</code> prompt. They all come from the same server, but they are not the same kind of operation.</p>
+
+                        <h3>G. Understand the MCP roles</h3>
+                        <p>Three roles work together:</p>
+                        <ul>
+                            <li><strong>Host:</strong> the application the person uses, such as a desktop assistant or an IDE.</li>
+                            <li><strong>MCP client:</strong> the part inside the host that speaks the MCP protocol and manages a connection to a server.</li>
+                            <li><strong>MCP server:</strong> the separate process or service that publishes tools, resources and prompts and performs the work behind them.</li>
+                        </ul>
+                        <div class="diagram-scroll">
+                            <svg viewBox="0 0 760 155" role="img" aria-label="MCP host, client, server and external system relationship" width="100%">
+                                <rect x="10" y="22" width="165" height="82" rx="8" />
+                                <text x="22" y="52">Host app</text>
+                                <text x="22" y="76">User + model</text>
+                                <path d="M178 63 H194 M188 56 L194 63 L188 70" />
+                                <rect x="205" y="22" width="165" height="82" rx="8" />
+                                <text x="217" y="52">MCP client</text>
+                                <text x="217" y="76">Speaks MCP</text>
+                                <path d="M373 63 H389 M383 56 L389 63 L383 70" />
+                                <rect x="400" y="22" width="165" height="82" rx="8" />
+                                <text x="412" y="52">MCP server</text>
+                                <text x="412" y="76">Publishes tools</text>
+                                <path d="M568 63 H584 M578 56 L584 63 L578 70" />
+                                <rect x="595" y="22" width="155" height="82" rx="8" />
+                                <text x="607" y="52">Data / API</text>
+                                <text x="607" y="76">Real system</text>
+                                <text x="10" y="134">The host contains the client; the server connects to the system that owns the data or action.</text>
+                            </svg>
+                        </div>
+                        <p>The client is usually part of the host application. The MCP server may run as a local process or as a remote service. The server, not the language model, owns the actual database or API call.</p>
+
+                        <h3>H. Choose the transport</h3>
+                        <p>A transport describes <strong>how MCP messages travel</strong>. It does not change what the tool does.</p>
+                        <div class="tw">
+                            <table>
+                                <tr><th>Transport</th><th>How it works</th><th>Typical use</th></tr>
+                                <tr><td><code>stdio</code></td><td>The host starts a local server process and exchanges protocol messages through standard input and output.</td><td>Local desktop or command-line integrations.</td></tr>
+                                <tr><td>Streamable HTTP</td><td>The client connects to an HTTP endpoint. The transport can support streaming responses.</td><td>Remote services shared by multiple clients; a common choice for new remote deployments.</td></tr>
+                                <tr><td>HTTP with SSE</td><td>Uses HTTP requests and Server-Sent Events for server-to-client streaming.</td><td>Existing deployments and clients that still support this transport.</td></tr>
+                            </table>
+                        </div>
+                        <p>With stdio, do not print debug logs to standard output because that channel carries protocol messages. Send diagnostic logs to standard error instead. For remote servers, use HTTPS, authenticate clients and limit each token to the smallest set of permissions needed.</p>
+
+                        <h3>I. Connect a remote MCP server through the Messages API</h3>
+                        <p>The Messages API MCP connector lets Anthropic's infrastructure connect to a remote MCP server for you. Your application does not need to implement a separate MCP client for this connector.</p>
+                        <p>There are two related but separate parts in the request:</p>
+                        <ol>
+                            <li><code>mcp_servers</code> defines the remote server: its URL, name and optional authorization token.</li>
+                            <li><code>tools</code> contains an <code>mcp_toolset</code> that refers to that server by the same name and controls which tools are enabled.</li>
+                        </ol>
+                        <p>They are top-level siblings in the JSON request body. The beta version is sent as an HTTP header (or as <code>betas</code> in the Anthropic SDK), not as a field inside the JSON body.</p>
                         <div class="cb"><pre><code>POST /v1/messages HTTP/1.1
 Host: api.anthropic.com
 x-api-key: YOUR_ANTHROPIC_API_KEY
@@ -861,7 +1071,7 @@ anthropic-beta: mcp-client-2026-09-15
 content-type: application/json
 
 {
-  "model": "claude-opus-5-5",
+  "model": "claude-sonnet-5-5",
   "max_tokens": 1000,
   "mcp_servers": [
     {
@@ -884,110 +1094,106 @@ content-type: application/json
     }
   ]
 }</code></pre></div>
-                        <p><strong>Example response structure.</strong> With the current
-                            <code>mcp-client-2026-09-15</code> header, the response can begin with an
-                            <code>mcp_tool_listing</code> block containing the server's discovered tool definitions.
-                            Claude's <code>mcp_tool_use</code> request and the matching <code>mcp_tool_result</code>
-                            then appear as later blocks in the same <code>content</code> array. Do not assume
-                            <code>content[0]</code> is a text block. The <code>mcp_tool_use.id</code> must match the
-                            result block's <code>tool_use_id</code>.</p>
+                        <p><strong>Read the request in order:</strong> the server is called <code>orders</code>; the <code>mcp_toolset</code> uses the exact same name; the endpoint is a secure remote URL; and the access token is supplied separately from the Anthropic API key. Your application is responsible for obtaining and refreshing the OAuth token when the server requires it.</p>
+                        <div class="call warn"><b>Connector limits</b>The Messages API MCP connector currently supports MCP tool calls, not MCP resources or prompts. It requires a publicly reachable HTTPS endpoint and supports Streamable HTTP and SSE; a local stdio process cannot be connected directly. Check platform-specific availability before relying on a beta feature.</div>
+
+                        <h3>J. Understand the newer tool-listing beta</h3>
+                        <p>The <code>mcp-client-2025-11-20</code> beta provides the basic connector behavior. The newer <code>mcp-client-2026-09-15</code> beta also supports recording and pinning the server's tool list, so the tools presented to Claude do not silently change partway through a conversation.</p>
+                        <p>When the API discovers the tools from an unpinned server, the response can begin with an <code>mcp_tool_listing</code> block. That block is metadata describing the available tools; it is not the answer to the user.</p>
                         <div class="cb"><pre><code>{
-  "id": "msg_01MCPDEMO",
-  "type": "message",
-  "role": "assistant",
-  "model": "claude-opus-5-5",
-  "content": [
+  "type": "mcp_tool_listing",
+  "mcp_server_name": "orders",
+  "tools": [
     {
-      "type": "mcp_tool_listing",
-      "mcp_server_name": "orders",
-      "tools": [
-        {
-          "name": "get_order_status",
-          "description": "Look up an order by id like A-1042.",
-          "input_schema": {
-            "type": "object",
-            "properties": {
-              "order_id": {
-                "type": "string"
-              }
-            },
-            "required": ["order_id"]
-          }
-        }
-      ]
-    },
-    {
-      "type": "mcp_tool_use",
-      "id": "mcptoolu_01ORDERLOOKUP",
       "name": "get_order_status",
-      "server_name": "orders",
-      "input": {
-        "order_id": "A-1042"
+      "description": "Look up an order by ID such as A-1042.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order_id": {"type": "string"}
+        },
+        "required": ["order_id"]
       }
-    },
-    {
-      "type": "mcp_tool_result",
-      "tool_use_id": "mcptoolu_01ORDERLOOKUP",
-      "is_error": false,
-      "content": [
-        {
-          "type": "text",
-          "text": "Order A-1042 has shipped."
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "text": "Order A-1042 has shipped."
     }
-  ],
-  "stop_reason": "end_turn",
-  "stop_sequence": null,
-  "usage": {
-    "input_tokens": 220,
-    "output_tokens": 35
-  }
+  ]
 }</code></pre></div>
-                        <p>The listing is metadata about the server's available tools; it is not the answer to the
-                            user. Preserve the full assistant message in conversation history. Send the current beta
-                            header again on continuation requests that carry this MCP tool list.</p>
-                        <div class="call pro"><b>Pro level</b>Treat the descriptions and results of third-party MCP
-                            tools as untrusted input. An unvetted server can carry instructions in a tool description or
-                            result. Allowlist only the tools you need.</div>
+                        <p>Do not assume that <code>content[0]</code> is a text block. Inspect block types. When carrying this listing forward, send the assistant message back unchanged (including the listing block) and keep sending the <code>mcp-client-2026-09-15</code> beta header on requests that carry it. Alternatively, copy the listed tool definitions into the <code>tools</code> field of the matching <code>mcp_toolset</code> to pin them explicitly.</p>
+                        <p>When the connector executes an MCP tool, its response can include an <code>mcp_tool_use</code> block and a matching <code>mcp_tool_result</code> block. The result's <code>tool_use_id</code> must match the call's <code>id</code>. This is the connector-managed MCP flow; do not confuse it with a custom client tool, where your own application sends the <code>tool_result</code>.</p>
+                        <div class="call pro"><b>Security and trust</b>Treat tool descriptions, resource contents and tool results from third-party MCP servers as untrusted input. A server can return misleading data or instruction-like text. Review the server, allowlist only the tools you need, enforce permissions on the server and require explicit approval for sensitive write actions.</div>
                     </div>
                 </details>
             </section>
 
-            <section id="patterns">
+                        <section id="patterns">
                 <details open>
                     <summary>6. Common patterns</summary>
                     <div class="body wide">
-                        <h3>A. FastMCP server</h3>
-                        <p>Type hints become the schema and the docstring becomes the description Claude reads.</p>
+                        <h3>A. Build a small MCP server with FastMCP</h3>
+                        <p>FastMCP is a Python library that handles much of the MCP protocol setup for you. You define a function, describe it with a docstring and register it with <code>@mcp.tool()</code>. FastMCP derives the input schema from the function's type hints and description.</p>
+                        <p>Install the package in your environment first:</p>
+                        <div class="cb"><pre><code>pip install fastmcp</code></pre></div>
                         <div class="cb">
-                            <pre><code>from fastmcp import FastMCP
+                            <pre data-l="py"><code>from fastmcp import FastMCP
+
 mcp = FastMCP("orders")
 
-@mcp.tool
+@mcp.tool()
 def get_order_status(order_id: str) -&gt; dict:
-    """Look up an order by id like A-1042 (not a customer name). Returns status and eta."""
-    return {"order_id": order_id, "status": "shipped", "eta": "2026-12-12"}
+    """Look up an order by ID such as A-1042. Do not pass a customer name."""
+    # In a real server, validate the ID and query your order service.
+    return {
+        "order_id": order_id,
+        "status": "shipped",
+        "eta": "2026-12-12"
+    }
 
 if __name__ == "__main__":
-    mcp.run(transport="http", port=8000)   # remote: Streamable HTTP. Use "stdio" for local clients.</code></pre>
+    # Use HTTP when a remote client must connect to this server.
+    mcp.run(transport="http", host="0.0.0.0", port=8000)</code></pre>
                         </div>
-                        <h3>B. Connecting it from the Messages API</h3>
+                        <p>For a local stdio integration, the default <code>mcp.run()</code> transport is suitable for many desktop and CLI clients. For remote deployment, use the HTTP transport, put the service behind HTTPS, configure authentication and restrict access. The exact launch options depend on your FastMCP version and deployment environment.</p>
+
+                        <h3>B. Connect the remote server from the Messages API</h3>
+                        <p>Use the beta Messages API method because the MCP connector is a beta feature. The example below uses the tool-list pinning beta. Keep secrets in environment variables or a secret manager; never commit real API keys or bearer tokens.</p>
                         <div class="cb">
-                            <pre><code>resp = client.beta.messages.create(
-    model="claude-sonnet-5-5", max_tokens=1000,
-    betas=["mcp-client-2026-09-15"],                       # verify: beta flag may change
-    mcp_servers=[{"type": "url", "url": "https://orders.example.com/mcp",
-                  "name": "orders", "authorization_token": token}],
-    tools=[{"type": "mcp_toolset", "mcp_server_name": "orders"}],
-    messages=[{"role": "user", "content": "Where is order A-1042?"}])</code></pre>
+                            <pre data-l="py"><code>import anthropic
+import os
+
+client = anthropic.Anthropic()
+
+response = client.beta.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=1000,
+    betas=["mcp-client-2026-09-15"],
+    mcp_servers=[
+        {
+            "type": "url",
+            "url": "https://orders.example.com/mcp",
+            "name": "orders",
+            "authorization_token": os.environ["ORDERS_MCP_TOKEN"]
+        }
+    ],
+    tools=[
+        {
+            "type": "mcp_toolset",
+            "mcp_server_name": "orders"
+        }
+    ],
+    messages=[
+        {
+            "role": "user",
+            "content": "Where is order A-1042?"
+        }
+    ]
+)
+
+for block in response.content:
+    print(block.type)</code></pre>
                         </div>
-                        <h3>C. Capability selection</h3>
-                        <p>Decide in this order:</p>
+                        <p>The connector discovers tools from the remote server and handles MCP tool execution on Anthropic's side. Your code still owns the user's request, credentials, conversation history and any application-level approval policy.</p>
+
+                        <h3>C. Choose the right capability</h3>
+                        <p>Use the following questions to make the choice:</p>
                         <div class="tw">
                             <table>
                                 <tr>
@@ -995,27 +1201,34 @@ if __name__ == "__main__":
                                     <th>Use</th>
                                 </tr>
                                 <tr>
-                                    <td>Generic capability Anthropic already runs (web search, code execution)</td>
-                                    <td>Built-in tool</td>
+                                    <td>A capability Anthropic already hosts, such as web search or code execution</td>
+                                    <td>Built-in/server tool</td>
                                 </tr>
                                 <tr>
-                                    <td>Your own data or side effects, used by one application</td>
-                                    <td>Custom tool, run in your code</td>
+                                    <td>Your own data or side effect, used by one application</td>
+                                    <td>Custom client tool, executed by your application</td>
                                 </tr>
                                 <tr>
-                                    <td>Repeatable know-how: instructions, templates and scripts, loaded only when
-                                        relevant</td>
+                                    <td>Reusable instructions, templates and supporting files</td>
                                     <td>Skill</td>
                                 </tr>
                                 <tr>
-                                    <td>One integration reused by many clients and teams, maintained separately</td>
+                                    <td>One integration that should be shared across several compatible applications</td>
                                     <td>MCP server</td>
                                 </tr>
                             </table>
                         </div>
-                        <h3>D. Approval gate</h3>
-                        <p>A <code>PreToolUse</code> hook (Guide 9) or an approval step in your loop holds destructive
-                            tools until a human answers, and denies by default.</p>
+
+                        <h3>D. Put approval before the operation</h3>
+                        <p>Suppose a tool can issue a refund or delete a customer record. Do not let the model's decision alone authorize the change. Your application should check the user's permission, show the proposed action and require approval before executing it. A Claude Code <code>PreToolUse</code> hook can enforce a similar gate in Claude Code workflows, but a Messages API application must implement its own approval check in application code.</p>
+                        <div class="cb"><pre><code>if action_is_destructive:
+    if not user_is_authorized(user, action):
+        return {"error": "not_authorized"}
+
+    if not human_approved(action):
+        return {"status": "pending_approval"}
+
+result = execute_action(action)</code></pre></div>
                     </div>
                 </details>
             </section>
@@ -1047,8 +1260,8 @@ if __name__ == "__main__":
                                     <td>It forces a call, not a correct one.</td>
                                 </tr>
                                 <tr>
-                                    <td>Trusting arguments</td>
-                                    <td>Validate every input in code.</td>
+                                    <td>Trusting arguments or schema-valid values</td>
+                                    <td>Validate format, business rules, record existence and user authorization in application code.</td>
                                 </tr>
                                 <tr>
                                     <td>Dozens of overlapping tools</td>
@@ -1056,7 +1269,7 @@ if __name__ == "__main__":
                                 </tr>
                                 <tr>
                                     <td>Connecting an unvetted MCP server with every tool enabled</td>
-                                    <td>Allowlist and review.</td>
+                                    <td>Review the server, allowlist only required tools, enforce server-side permissions and gate sensitive writes.</td>
                                 </tr>
                                 <tr>
                                     <td>Building a custom tool for something reusable across teams</td>
@@ -1073,16 +1286,15 @@ if __name__ == "__main__":
                     <summary>8. Production checklist</summary>
                     <div class="body">
                         <ul>
-                            <li>Specific names.</li>
-                            <li>Descriptions with when, when not, formats and an example.</li>
-                            <li>Strict schemas and enums.</li>
-                            <li>Server-side argument validation.</li>
-                            <li>Minimal results with truncation counts.</li>
-                            <li>Structured, instructive errors.</li>
-                            <li>Approval gates on destructive actions.</li>
-                            <li>A small, non-overlapping tool set, cached.</li>
-                            <li>For MCP: chosen transport, authentication, least-privilege tokens, an allowlist, and
-                                logging of every call.</li>
+                            <li>Specific tool names and non-overlapping responsibilities.</li>
+                            <li>Descriptions that explain when to use the tool, when not to use it, argument formats and examples.</li>
+                            <li>Precise schemas; use strict validation where supported.</li>
+                            <li>Application-side validation of argument format, business rules and user permissions.</li>
+                            <li>Minimal results, pagination and truncation counts.</li>
+                            <li>Structured errors that explain how to recover without exposing secrets.</li>
+                            <li>Human approval before destructive or externally visible actions.</li>
+                            <li>Timeouts, bounded retries, idempotency for safe retryable writes, and audit logs.</li>
+                            <li>For MCP: an appropriate transport, HTTPS, authentication, least-privilege tokens, an allowlist and server review.</li>
                         </ul>
                     </div>
                 </details>
@@ -1218,7 +1430,9 @@ if __name__ == "__main__":
             ["Which server setup can the Messages API MCP connector reach?", ["A publicly reachable Streamable HTTP or SSE server", "A local stdio subprocess", "Any file on disk", "A private network host with no exposure"], 0, "The connector needs a publicly exposed HTTP server; local stdio cannot be connected directly."],
             ["A tool returns a 200-field record and the context window fills quickly. Best fix?", ["Shape the result to the few fields the next step needs", "Raise max_tokens", "Lower temperature", "Add more tools"], 0, "Minimal, actionable results protect context, cost and focus."],
             ["Which MCP features does the Messages API MCP connector currently use?", ["Tool calls only", "Tools, resources and prompts", "Resources only", "Prompts only"], 0, "The connector exposes MCP tools; resources and prompts are not supported there."],
-            ["An agent can delete customer records. Management wants human sign-off every time. Best control?", ["An approval gate enforced in code before the tool runs", "A system prompt asking Claude to be careful", "Lower temperature", "A longer tool description"], 0, "Destructive actions need deterministic enforcement, not a request."]];
+            ["An agent can delete customer records. Management wants human sign-off every time. Best control?", ["An approval gate enforced in code before the tool runs", "A system prompt asking Claude to be careful", "Lower temperature", "A longer tool description"], 0, "Destructive actions need deterministic enforcement, not a request."],
+            ["Claude returns two independent tool_use blocks. What should your client do?", ["Run or schedule both handlers and return one tool_result for each matching ID", "Return only the first result", "Merge both IDs into one tool_result", "Ask Claude to repeat the request"], 0, "Each tool_use call needs its own matching tool_result. Independent calls may run in parallel."],
+            ["What is the best description of MCP?", ["A protocol for clients and servers to exchange tools, resources and prompts", "A model that runs Python functions", "A replacement for JSON schemas", "A prompt template format only"], 0, "MCP standardizes how compatible clients connect to servers that expose capabilities."]];
 
         const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
         let sc = 0, ans = 0; const qz = $("#quiz");
