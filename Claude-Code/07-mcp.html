@@ -179,7 +179,7 @@ claude mcp list
   }
 }</code></pre>
             </div>
-            <p>Set <code>DOCS_MCP_TOKEN</code> in the environment before starting Claude Code. Keep the secret out of the committed JSON file, and test with a short-lived, read-only token. Variable interpolation depends on the supported configuration field and client version; confirm the current MCP reference before rollout.</p>
+            <p>Set <code>DOCS_MCP_TOKEN</code> in the environment before starting Claude Code. Keep the secret out of the committed JSON file, and test with a short-lived, read-only token. Environment-variable interpolation in MCP configuration requires Claude Code v2.1.259 or later; confirm the current MCP reference before rolling this out to a team with older installations.</p>
           </div>
         </details>
       </section>
