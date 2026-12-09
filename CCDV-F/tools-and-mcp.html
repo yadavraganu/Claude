@@ -917,7 +917,21 @@ def get_invoice(args, db):
 }</code></pre>
                         </div>
                         <p>In application code, the second API call is made using the conversation history in this order: original user request, Claude's complete assistant response, and your tool-result message.</p>
-                        <div class="cb"><pre data-l="py"><code>messages = [
+                        <div class="cb"><pre data-l="py"><code>import json
+
+# response is the first API response from Step 1.
+first_response = response
+
+# Find the tool call Claude requested.
+tool_use = next(
+    block for block in first_response.content
+    if block.type == "tool_use"
+)
+
+# Run your Python handler using Claude's arguments.
+result, is_error = get_invoice(tool_use.input, invoices)
+
+messages = [
     {"role": "user", "content": "Is invoice INV-20418 paid?"},
     {"role": "assistant", "content": first_response.content},
     {
