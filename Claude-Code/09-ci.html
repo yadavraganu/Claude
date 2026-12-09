@@ -134,8 +134,8 @@ claude -p "Return a review summary" \
         <details open>
           <summary>4. A safe CI architecture</summary>
           <div class="body">
-            <div class="diagram">
-              <div class="step"><b>Trigger</b><small>PR, issue or scheduled event</small></div>
+            <div class="diagram flow" role="list" aria-label="CI review workflow">
+              <div class="step" role="listitem"><b>Trigger</b><small>PR, issue or scheduled event</small></div>
               <div class="step"><b>Checkout</b><small>Known commit in a clean workspace</small></div>
               <div class="step"><b>Authenticate</b><small>Short-lived, least-privilege secret</small></div>
               <div class="step"><b>Run agent</b><small>Bounded tools, turns and budget</small></div>
@@ -151,6 +151,7 @@ claude -p "Return a review summary" \
                 <li>A human reviews findings and decides what to change. A separate, explicitly authorized workflow can publish a comment if required.</li>
               </ol>
             </div>
+            <p class="diagram-note">The workflow moves from a GitHub event to a bounded run, validation, and a reviewable result.</p>
             <p>Decide whether the job is advisory or blocking. A code-review job can report findings without changing
               source. A code-generation job may open a branch or PR but should not merge or deploy itself by default.
               Keep human approval at the boundary that changes shared or production state.</p>
