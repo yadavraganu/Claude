@@ -652,7 +652,7 @@
         <main>
             <div class="eyebrow">Guide 11 · Claude Certified Developer – Foundations</div>
             <h1>Tools and MCP</h1>
-            <div class="chips"><span>Domain 8 · 10%</span><span>Domain 1 · tool loops</span></div>
+            <div class="chips"><span>Domain 8 · 10%</span><span>Domain 1 · tool loops</span><span>Reviewed · 9 Dec 2026</span></div>
 
 
                         <section id="overview">
@@ -916,6 +916,30 @@ def get_invoice(args, db):
   "stop_reason": "end_turn"
 }</code></pre>
                         </div>
+                        <p>In application code, the second API call is made using the conversation history in this order: original user request, Claude's complete assistant response, and your tool-result message.</p>
+                        <div class="cb"><pre data-l="py"><code>messages = [
+    {"role": "user", "content": "Is invoice INV-20418 paid?"},
+    {"role": "assistant", "content": first_response.content},
+    {
+        "role": "user",
+        "content": [
+            {
+                "type": "tool_result",
+                "tool_use_id": tool_use.id,
+                "content": json.dumps(result),
+                "is_error": is_error
+            }
+        ]
+    }
+]
+
+final_response = client.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=800,
+    tools=tools,
+    messages=messages
+)</code></pre></div>
+                        <p><code>first_response.content</code> must be the original assistant content, including its <code>tool_use</code> block. Do not replace it with a hand-written summary. This preserves the tool-call ID that Claude expects to see matched by your result.</p>
                         <div class="diagram-scroll">
                             <svg viewBox="0 0 760 165" role="img" aria-label="Five step custom tool execution loop" width="100%">
                                 <rect x="10" y="28" width="165" height="82" rx="8" />
@@ -952,23 +976,24 @@ def get_invoice(args, db):
                         <div class="tw">
                             <table>
                                 <tr><th>Value</th><th>What it means</th><th>When to use it</th></tr>
-                                <tr><td><code>auto</code></td><td>Claude decides whether to call a tool or answer directly.</td><td>Normal applications. This is the default behavior.</td></tr>
-                                <tr><td><code>any</code></td><td>Claude must call at least one available tool.</td><td>Use only when the current step must be handled by a tool.</td></tr>
-                                <tr><td><code>tool</code></td><td>Claude must call the specific tool you name.</td><td>Use when the workflow has already selected one operation.</td></tr>
+                                <tr><td><code>auto</code></td><td>Claude decides whether to call a tool or answer directly.</td><td>Normal applications. This is the default behavior and the safest starting point.</td></tr>
+                                <tr><td><code>any</code></td><td>Claude must call at least one available tool.</td><td>Only on models and API versions that support forced tool choice.</td></tr>
+                                <tr><td><code>tool</code></td><td>Claude must call the specific tool you name.</td><td>Only on models and API versions that support forced tool choice.</td></tr>
                                 <tr><td><code>none</code></td><td>Claude must not call a tool in this request.</td><td>Use when you want a text-only response.</td></tr>
                             </table>
                         </div>
                         <p>For example, <code>auto</code> lets Claude answer “What is an invoice?” from its knowledge, but call <code>get_invoice</code> for “Is invoice INV-20418 paid?” A forced choice can make a call happen, but it cannot repair a poor description or turn a customer name into a valid invoice ID.</p>
                         <div class="cb"><pre><code>tool_choice = {"type": "auto"}
 
-# Require one of the available tools.
+# Require one of the available tools (only on supported models).
 tool_choice = {"type": "any"}
 
-# Require one specific tool.
+# Require one specific tool (only on supported models).
 tool_choice = {"type": "tool", "name": "get_invoice"}
 
 # Do not allow tool calls for this request.
 tool_choice = {"type": "none"}</code></pre></div>
+                        <div class="call warn"><b>Current-model compatibility</b>On Claude Opus 5.5 and Sonnet 5.5 (and several newer 5.x models), <code>any</code> and <code>tool</code> currently return a 400 error. For those models, leave <code>tool_choice</code> at <code>auto</code> and use <code>strict: true</code> on the tool definition when you need schema-conforming arguments. Check the model-specific API documentation before using forced modes.</div>
 
                         <h3>B. Strict schemas versus business validation</h3>
                         <p>Use a precise JSON schema to constrain the structure of a tool call. Where supported, <code>strict: true</code> makes the generated arguments conform to that schema. It does not check facts outside the schema. For example, the string <code>INV-99999</code> can match the pattern and still be absent from your database.</p>
@@ -1095,10 +1120,24 @@ content-type: application/json
   ]
 }</code></pre></div>
                         <p><strong>Read the request in order:</strong> the server is called <code>orders</code>; the <code>mcp_toolset</code> uses the exact same name; the endpoint is a secure remote URL; and the access token is supplied separately from the Anthropic API key. Your application is responsible for obtaining and refreshing the OAuth token when the server requires it.</p>
-                        <div class="call warn"><b>Connector limits</b>The Messages API MCP connector currently supports MCP tool calls, not MCP resources or prompts. It requires a publicly reachable HTTPS endpoint and supports Streamable HTTP and SSE; a local stdio process cannot be connected directly. Check platform-specific availability before relying on a beta feature.</div>
+                        <p><strong>Enable only the tools you need.</strong> By default, the MCP toolset enables all tools published by that server. For a read-only order assistant, you can disable every tool first and then enable just the lookup operation:</p>
+                        <div class="cb"><pre><code>{
+  "type": "mcp_toolset",
+  "mcp_server_name": "orders",
+  "default_config": {
+    "enabled": false
+  },
+  "configs": {
+    "get_order_status": {
+      "enabled": true
+    }
+  }
+}</code></pre></div>
+                        <p>Here <code>mcp_server_name</code> must match the name in <code>mcp_servers</code>. <code>default_config</code> sets the default for every tool, while <code>configs</code> overrides the setting for the named tool. This is an allowlist: only <code>get_order_status</code> is enabled. A denylist does the reverse—leave tools enabled by default and explicitly disable risky operations.</p>
+                        <div class="call warn"><b>Connector limits</b>The Messages API MCP connector currently supports MCP tool calls, not MCP resources or prompts. It requires a publicly reachable HTTPS endpoint and supports Streamable HTTP and SSE; a local stdio process cannot be connected directly. For local stdio servers or when you need resources and prompts, run an MCP client in your own application and bridge the MCP capabilities into your Claude workflow with the appropriate MCP SDK helpers. Check platform-specific availability before relying on a beta feature.</div>
 
                         <h3>J. Understand the newer tool-listing beta</h3>
-                        <p>The <code>mcp-client-2025-11-20</code> beta provides the basic connector behavior. The newer <code>mcp-client-2026-09-15</code> beta also supports recording and pinning the server's tool list, so the tools presented to Claude do not silently change partway through a conversation.</p>
+                        <p>The <code>mcp-client-2025-11-20</code> beta provides the original connector behavior. The newer <code>mcp-client-2026-09-15</code> beta includes that behavior and adds recording and pinning of the server's tool list, so the tools presented to Claude do not silently change partway through a conversation. On platforms that accept the newer header, send it <strong>instead of</strong> the older header; do not send both. The newer beta also enables the connector, so it is the only MCP connector beta header needed for that request.</p>
                         <p>When the API discovers the tools from an unpinned server, the response can begin with an <code>mcp_tool_listing</code> block. That block is metadata describing the available tools; it is not the answer to the user.</p>
                         <div class="cb"><pre><code>{
   "type": "mcp_tool_listing",
