@@ -77,6 +77,18 @@
                         </div>
                         <p>Prefer explicit evidence and disclose what was not tested. “No failures observed” is more
                             honest than “there are no bugs”.</p>
+                        <div class="call tip"><b>Worked example: fix an order-total rounding bug</b>
+                            <p>Suppose a report shows $19.98 when two items priced at $9.99 should total $19.98, but a discount case sometimes produces a one-cent mismatch.</p>
+                            <ol>
+                                <li><strong>Observe:</strong> capture the input values, expected total, actual total, test command and exact failure.</li>
+                                <li><strong>Reproduce:</strong> reduce the example to the smallest calculation that still fails.</li>
+                                <li><strong>Localize:</strong> trace where the code converts decimal values, applies the discount and rounds.</li>
+                                <li><strong>Hypothesize:</strong> check whether binary floating-point arithmetic is used where decimal currency arithmetic is required.</li>
+                                <li><strong>Test:</strong> write a regression test for the exact values and a boundary case; confirm the test fails before the fix.</li>
+                                <li><strong>Fix and verify:</strong> make the smallest correction, run the focused test, then related tests and the full relevant suite.</li>
+                            </ol>
+                            <p>The important habit is to connect the fix to a reproduced cause, not simply keep editing until the test turns green.</p>
+                        </div>
                     </div>
                 </details>
             </section>
