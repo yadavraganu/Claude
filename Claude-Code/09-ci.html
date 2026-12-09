@@ -134,13 +134,13 @@ claude -p "Return a review summary" \
         <details open>
           <summary>4. A safe CI architecture</summary>
           <div class="body">
-            <div class="diagram flow" role="list" aria-label="CI review workflow">
-              <div class="step" role="listitem"><b>Trigger</b><small>PR, issue or scheduled event</small></div>
-              <div class="step" role="listitem"><b>Checkout</b><small>Known commit in a clean workspace</small></div>
-              <div class="step" role="listitem"><b>Authenticate</b><small>Short-lived, least-privilege secret</small></div>
-              <div class="step" role="listitem"><b>Run agent</b><small>Bounded tools, turns and budget</small></div>
-              <div class="step" role="listitem"><b>Validate</b><small>Schema, findings and policy checks</small></div>
-              <div class="step" role="listitem"><b>Publish</b><small>Comment or artifact after gates</small></div>
+            <div class="diagram flow flow-six" role="list" aria-label="CI review workflow">
+              <div class="step" role="listitem"><b>1 · Trigger</b><small>PR, issue or scheduled event</small></div>
+              <div class="step" role="listitem"><b>2 · Checkout</b><small>Known commit in a clean workspace</small></div>
+              <div class="step" role="listitem"><b>3 · Authenticate</b><small>Short-lived, least-privilege secret</small></div>
+              <div class="step" role="listitem"><b>4 · Run agent</b><small>Bounded tools, turns and budget</small></div>
+              <div class="step" role="listitem"><b>5 · Validate</b><small>Schema, findings and policy checks</small></div>
+              <div class="step" role="listitem"><b>6 · Publish</b><small>Comment or artifact after gates</small></div>
             </div>
             <div class="call tip"><b>Example: what happens on a pull request?</b>
               <ol>
