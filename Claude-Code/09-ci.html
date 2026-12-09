@@ -142,6 +142,15 @@ claude -p "Return a review summary" \
               <div class="step"><b>Validate</b><small>Schema, findings and policy checks</small></div>
               <div class="step"><b>Publish</b><small>Comment or artifact after gates</small></div>
             </div>
+            <div class="call tip"><b>Example: what happens on a pull request?</b>
+              <ol>
+                <li>GitHub starts the job for a specific pull-request commit.</li>
+                <li>The runner checks out that commit and gives Claude a narrowly scoped review task.</li>
+                <li>Claude can inspect the diff and relevant files but has no permission to push, merge or deploy.</li>
+                <li>The workflow validates the returned result and stores it as a log or artifact.</li>
+                <li>A human reviews findings and decides what to change. A separate, explicitly authorized workflow can publish a comment if required.</li>
+              </ol>
+            </div>
             <p>Decide whether the job is advisory or blocking. A code-review job can report findings without changing
               source. A code-generation job may open a branch or PR but should not merge or deploy itself by default.
               Keep human approval at the boundary that changes shared or production state.</p>
@@ -187,10 +196,7 @@ jobs:
             Do not modify files, push commits or deploy.
             Return actionable findings with evidence.</code></pre>
             </div>
-            <p>This is a teaching skeleton, not a drop-in production workflow. Validate the action's current input names
-              and release tag; many teams pin third-party actions to a full commit SHA. Add only permissions the
-              workflow needs. Avoid <code>pull_request_target</code> for untrusted source execution unless you have a
-              carefully reviewed design.</p>
+            <p>This is a teaching skeleton, not a drop-in production workflow. It is an analysis-only example: the workflow does not publish a PR comment because it has read-only permissions. Validate the action's current input names and release tag; many teams pin third-party actions to a full commit SHA. Add only permissions the workflow needs. Avoid <code>pull_request_target</code> for untrusted source execution unless you have a carefully reviewed design.</p>
             <div class="call warn"><b>Fork pull-request boundary</b>Do not expose privileged secrets to untrusted
               pull-request code. GitHub restricts secret availability in fork contexts for ordinary pull_request
               workflows. Never bypass that protection merely to make an AI review job run.</div>
