@@ -659,6 +659,13 @@
                             instructions without you building a harness. A <strong>custom harness</strong> is the loop
                             from Guide 4 that you write yourself on the Messages API: more control, more code to own.
                         </p>
+                        <p><strong>Step-by-step example — approving an invoice:</strong> Imagine an app receives an
+                            invoice PDF. In a workflow, your code always runs the same steps: (1) extract the vendor
+                            and amount, (2) check that required fields exist, (3) compare the amount with your approval
+                            limit, and (4) send the invoice to the right approver. The model helps with extraction, but
+                            your code decides what happens next. An agent makes more sense when the task is less
+                            predictable — for example, investigating an unfamiliar invoice by searching documents,
+                            checking several sources, and deciding which source to inspect next.</p>
                     </div>
                 </details>
             </section>
@@ -727,6 +734,15 @@
                                 </tr>
                             </table>
                         </div>
+                        <div class="call tip"><b>Worked example — a support ticket</b>
+                            Suppose a customer says, “I cannot sign in.” A <strong>router</strong> first classifies the
+                            ticket as an account-access issue. Your code then sends it to the account-access path.
+                            Two independent checks — searching the help centre and checking the service-status
+                            page — can run in <strong>parallel</strong>. An <strong>evaluator-optimizer</strong> can
+                            review a draft answer against a checklist. Use a full <strong>agent</strong> only when
+                            the next investigation step depends on what those checks discover. This example shows
+                            that several patterns can be combined; you do not need to make the whole application
+                            autonomous.</div>
                         <div class="tw">
                             <table>
                                 <tr>
@@ -735,8 +751,13 @@
                                 </tr>
                                 <tr>
                                     <td>Hooks</td>
-                                    <td>Your code runs on agent events (before or after a tool call, session start,
-                                        stop). Can block, log, transform or require approval.</td>
+                                    <td>Your code runs at specific SDK events. For example, <code>PreToolUse</code>
+                                        can inspect or deny a tool call before it runs, while <code>PostToolUse</code>
+                                        can inspect the result. Other SDK events include
+                                        <code>PostToolUseFailure</code>, <code>UserPromptSubmit</code>,
+                                        <code>Stop</code>, <code>SubagentStart</code>, <code>SubagentStop</code>,
+                                        <code>PreCompact</code>, <code>Notification</code> and
+                                        <code>PermissionRequest</code>.</td>
                                 </tr>
                                 <tr>
                                     <td>Subagents</td>
@@ -744,24 +765,34 @@
                                         summary returns to the parent.</td>
                                 </tr>
                                 <tr>
-                                    <td>Permissions</td>
-                                    <td>Modes, allow and deny rules, and callbacks that gate tool use.</td>
+                                    <td>Permissions and tools</td>
+                                    <td><code>tools</code> chooses which built-in tools are available;
+                                        <code>allowed_tools</code> auto-approves listed tools;
+                                        <code>disallowed_tools</code> removes listed tools; and
+                                        <code>permission_mode</code> controls the default approval behaviour.
+                                        A hook can enforce a check before a tool call.</td>
                                 </tr>
                                 <tr>
-                                    <td><code>settingSources</code></td>
-                                    <td>Loads filesystem config: <code>CLAUDE.md</code>, <code>.claude/rules</code>,
-                                        skills, hooks, settings, from user, project and/or local sources. When omitted,
-                                        nothing is loaded (SDK isolation), and options you pass in code always override
-                                        filesystem settings.</td>
+                                    <td><code>setting_sources</code> (Python)</td>
+                                    <td>Chooses which filesystem settings are loaded. Use
+                                        <code>["user"]</code>, <code>["project"]</code> and/or
+                                        <code>["local"]</code>. In the current Python SDK, leaving it as
+                                        <code>None</code> loads the available sources; use <code>[]</code> to load
+                                        none (isolation mode), or <code>["project"]</code> to load project settings
+                                        and <code>CLAUDE.md</code>. Load only sources you trust because settings can
+                                        include hooks and other behaviour.</td>
                                 </tr>
                                 <tr>
-                                    <td><code>systemPrompt</code></td>
-                                    <td>Injects instructions directly, without CLAUDE.md files.</td>
+                                    <td><code>system_prompt</code> (Python)</td>
+                                    <td>Adds instructions directly to the agent's system prompt. The TypeScript
+                                        SDK uses the camel-case name <code>systemPrompt</code>.</td>
                                 </tr>
                                 <tr>
                                     <td>Skills</td>
-                                    <td>Filesystem artifacts (<code>.claude/skills/name/SKILL.md</code>): the SDK has no
-                                        programmatic registration for them.</td>
+                                    <td>Reusable instructions stored in files such as
+                                        <code>.claude/skills/name/SKILL.md</code>. The Python SDK provides a
+                                        <code>skills</code> option: use a list of exact skill names to enable selected
+                                        skills, or <code>"all"</code> to enable every discovered skill.</td>
                                 </tr>
                                 <tr>
                                     <td>MCP servers</td>
@@ -769,6 +800,12 @@
                                 </tr>
                             </table>
                         </div>
+                        <div class="call warn"><b>Important — three settings with similar names</b>
+                            Do not mix these up: <code>tools</code> controls which built-in tools the model can see;
+                            <code>allowed_tools</code> means the listed tools can run without a permission prompt — it
+                            does <em>not</em> remove all other tools; and <code>disallowed_tools</code> removes tools
+                            completely. For a subagent, <code>AgentDefinition.tools</code> gives that worker its own
+                            limited tool set. This distinction is essential when applying least privilege.</div>
                         <p><strong>Runtime choice:</strong> a self-hosted harness gives you full control of
                             infrastructure, network and data. A managed, sandboxed agent runtime offloads execution and
                             isolation. Pick by who must own security boundaries, scaling and audit.</p>
@@ -780,16 +817,20 @@
                 <details open>
                     <summary>4. Walk through an example: a hook and a subagent</summary>
                     <div class="body wide">
-                        <div class="call tip"><b>What this example is doing</b>This example builds a small coding agent with a deterministic pre-tool hook and a read-only reviewer subagent. First notice what the hook blocks; then notice how the reviewer has fewer tools than the parent. Those constraints shape behavior more reliably than a prompt alone.</div>
-                        <p><strong>This example uses the Agent SDK, not a raw Messages API JSON body.</strong>
-                            The SDK turns the Python <code>ClaudeAgentOptions</code> object into the requests it needs.
-                            In this example, <code>allowed_tools</code>, <code>hooks</code>, <code>agents</code>, and
-                            <code>setting_sources</code> are fields on the options object. The reviewer is nested
-                            inside the <code>agents</code> mapping as an <code>AgentDefinition</code>; its own
-                            <code>tools</code> list limits what that subagent may use.</p>
-                        <p>Read the shape from the outside in:</p>
+                        <div class="call tip"><b>What you will build</b>A small coding agent with two guardrails:
+                            a <code>PreToolUse</code> hook checks shell commands before they run, and a reviewer
+                            subagent can read and search files but cannot edit them. The parent can work on the code;
+                            the reviewer only reports findings.</div>
+                        <p><strong>This is Python Agent SDK code, not a raw Messages API JSON body.</strong>
+                            Install the package first with <code>pip install claude-agent-sdk</code>. The
+                            <code>query()</code> function runs an agent session and yields messages as the session
+                            progresses. <code>ClaudeAgentOptions</code> is where you configure the available tools,
+                            hooks, subagents, project settings and run limits.</p>
+                        <p>Read the configuration shape from the outside in. Notice that <code>tools</code> and
+                            <code>allowed_tools</code> are separate on purpose:</p>
                         <div class="cb"><pre><code>ClaudeAgentOptions(
-    allowed_tools=[...],
+    tools=["Read", "Grep", "Edit", "Bash", "Agent"],
+    allowed_tools=["Read", "Grep", "Edit", "Agent"],
     hooks={...},
     agents={
         "reviewer": AgentDefinition(
@@ -799,36 +840,87 @@
         )
     },
     setting_sources=["project"],
+    max_turns=10,
+    max_budget_usd=2.00,
 )</code></pre></div>
                         <div class="cb">
-
                             <pre data-l="py"><code>import asyncio
 from claude_agent_sdk import query, ClaudeAgentOptions, AgentDefinition, HookMatcher
 
 async def block_destructive(input_data, tool_use_id, context):
-    cmd = input_data.get("tool_input", {}).get("command", "")
-    if "rm -rf" in cmd:   # deterministic: no prompt can talk its way past this
-        return {"hookSpecificOutput": {"hookEventName": "PreToolUse",
-                "permissionDecision": "deny",
-                "permissionDecisionReason": "Destructive command blocked"}}
+    tool_input = input_data.get("tool_input") or {}
+    command = tool_input.get("command", "")
+    # Teaching example only: this catches this literal text pattern.
+    if "rm -rf" in command:
+        return {"hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": "This command pattern is blocked"
+        }}
     return {}
 
 options = ClaudeAgentOptions(
-    allowed_tools=["Read", "Grep", "Bash", "Agent"],
-    hooks={"PreToolUse": [HookMatcher(matcher="Bash", hooks=[block_destructive])]},
-    agents={"reviewer": AgentDefinition(
-        description="Reviews diffs for bugs. Use after code changes.",
-        prompt="You are a strict code reviewer. Report issues only.",
-        tools=["Read", "Grep"])},   # read-only: least privilege
-    setting_sources=["project"],    # load CLAUDE.md, rules, skills from the repo
+    # tools controls which built-in tools are available to the parent.
+    tools=["Read", "Grep", "Edit", "Bash", "Agent"],
+    # These are auto-approved. Bash is not listed, so normal permission
+    # handling still applies to shell commands.
+    allowed_tools=["Read", "Grep", "Edit", "Agent"],
+    permission_mode="default",
+    hooks={
+        "PreToolUse": [
+            HookMatcher(matcher="Bash", hooks=[block_destructive])
+        ]
+    },
+    agents={
+        "reviewer": AgentDefinition(
+            description="Reviews code changes for bugs. Use after edits.",
+            prompt="Review the changes. Report specific issues only; do not edit files.",
+            tools=["Read", "Grep"],
+        )
+    },
+    setting_sources=["project"],
+    max_turns=10,
+    max_budget_usd=2.00,
 )
 
 async def main():
-    async for msg in query(prompt="Fix the failing test, then have reviewer check it.", options=options):
-        print(msg)
-asyncio.run(main())</code></pre>
+    prompt = "Fix the failing test, then ask the reviewer to check the changes."
+    async for message in query(prompt=prompt, options=options):
+        print(message)
 
+asyncio.run(main())</code></pre>
                         </div>
+                        <p><strong>Follow the example one step at a time:</strong></p>
+                        <ol>
+                            <li><strong>Choose the tools.</strong> <code>tools</code> makes Read, Grep, Edit, Bash and
+                                Agent available to the parent. The parent needs Edit to change code and Agent to ask
+                                for a review.</li>
+                            <li><strong>Choose what runs without a prompt.</strong>
+                                <code>allowed_tools</code> auto-approves reading, searching, editing and delegating.
+                                Bash is deliberately left out, so the normal permission flow still applies to shell
+                                commands.</li>
+                            <li><strong>Check a tool call before execution.</strong> The hook matches Bash calls.
+                                It inspects the command text and returns <code>permissionDecision: "deny"</code> when
+                                the example pattern is present. The shell command is then blocked.</li>
+                            <li><strong>Create a narrow reviewer.</strong> The subagent has only Read and Grep. It
+                                can inspect the changes and report bugs, but it has no Edit or Write tool with which
+                                to change the files.</li>
+                            <li><strong>Load only the project configuration.</strong>
+                                <code>setting_sources=["project"]</code> asks the SDK to load project-level settings
+                                and project instructions such as <code>CLAUDE.md</code>.</li>
+                            <li><strong>Put a ceiling on the run.</strong> <code>max_turns</code> limits the session
+                                length and <code>max_budget_usd</code> limits its estimated spend.</li>
+                            <li><strong>Run and inspect the messages.</strong> <code>query()</code> yields messages
+                                while the agent works; printing them is a simple way to see the interaction.</li>
+                        </ol>
+                        <div class="call warn"><b>Security note — do not copy this string check as a production boundary</b>
+                            This example blocks the literal text <code>rm -rf</code>. It does not recognise every
+                            equivalent shell command, such as alternative flag order, wrappers, variables or
+                            command composition. A hook is deterministic, but the rule inside it is only as complete
+                            as the check you write. For production, remove Bash from <code>tools</code> when it is not
+                            needed; otherwise use a carefully validated command policy plus an isolated execution
+                            environment and OS-level restrictions. Do not rely on a prompt or this substring check
+                            to guarantee that destructive commands can never run.</div>
                     </div>
                 </details>
             </section>
