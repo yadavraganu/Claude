@@ -4,6 +4,8 @@ A practical study repository for the **Claude Certified Developer – Foundation
 
 The study guides are HTML pages under [`CCDV-F/`](./CCDV-F/). Open the [study guide overview](./CCDV-F/index.html) for navigation, domain mapping and the recommended sequence.
 
+A separate implementation reference is available under [`Code-References/`](./Code-References/). Open the [Anthropic Agent Interfaces: Tools & MCP guide](./Code-References/index.html) for step-by-step examples covering the Messages API, Claude Agent SDK, Claude Code and Claude Managed Agents.
+
 ## Target exam blueprint
 
 This repository is aligned to **Exam Guide Version 1.1**, effective **December 7, 2026**. The guide describes a 70-item, 120-minute exam with 60 scored items and 10 unscored items. The passing score is scaled: 720 out of 1,000.
