@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Step-by-step implementation guide for Anthropic Messages API, Claude Agent SDK, Claude Code and Managed Agents, with tool and MCP examples.">
+<title>Guide 01 · Anthropic Agent Interfaces: Tools & MCP</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf9f5;--panel:#fff;--ink:#141413;--mute:#6b6a63;--line:#e8e6dc;--acc:#d97757;--accd:#b85c3d;--soft:#fbeee8;--code:#1f1e1d;--ci:#ece9df;--tip:#eef2e8;--tipb:#788c5d;--warn:#fbf1de;--warnb:#d9a441;--trap:#fbe9e4;--trapb:#cf5a43;--pro:#e8eff6;--prob:#6a9bcc;--sh:0 1px 2px #1414130d,0 4px 14px #14141308}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:14px;padding:0 22px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center;color:#fff;font:700 15px Newsreader,serif}header b{font-weight:600;font-size:15px}header span{color:var(--mute);font-size:14px}.sp{flex:1}.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 12px;font:500 13px Inter,sans-serif;cursor:pointer}.btn:hover{border-color:var(--acc)}
+.wrap{display:grid;grid-template-columns:288px minmax(0,1fr);max-width:1240px;margin:0 auto}aside{position:sticky;top:56px;align-self:start;height:calc(100vh - 56px);overflow:auto;padding:20px 16px 40px 22px;border-right:1px solid var(--line);font-size:14px}aside h4{margin:18px 0 6px;font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+input[type=search]{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:14px Inter}aside a{display:block;padding:5px 10px;margin:1px 0;color:var(--mute);text-decoration:none;border-radius:8px;line-height:1.4}aside a:hover{background:var(--soft);color:var(--ink)}aside a.on{background:var(--soft);color:var(--accd);font-weight:600}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}main{padding:34px 40px 90px;min-width:0;max-width:960px}h1{font:600 2.55rem/1.13 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0 0 8px}.eyebrow{font:600 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.chips span{font:500 12px Inter;background:var(--soft);color:var(--accd);padding:2px 10px;border-radius:99px}main>p{color:var(--mute);font-size:1.05rem}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:18px 0;box-shadow:var(--sh)}section>details>summary{padding:16px 22px;cursor:pointer;font:600 1.3rem Newsreader,Georgia,serif;list-style:none;letter-spacing:-.01em}section>details>summary::-webkit-details-marker{display:none}section>details>summary:before{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg);margin-right:12px;transition:transform .15s}section>details[open]>summary:before{transform:rotate(45deg)}
+.body{padding:0 22px 20px}.body.wide{max-width:none}p{margin:.7em 0}strong{font-weight:600}code{font:.84em "Fira Code",ui-monospace,monospace;background:var(--soft);color:var(--accd);padding:1px 6px;border-radius:5px}
+.cb{position:relative;margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--code)}.bar{display:flex;gap:4px;padding:8px 10px;background:#ffffff0d;border-bottom:1px solid #ffffff14}.bar .btn{background:transparent;color:#a9a69b;border:0;padding:3px 10px;font-size:12px}.bar .btn[aria-pressed=true]{background:#ffffff1c;color:#fff}pre{margin:0;padding:16px;overflow-x:auto;color:var(--ci);font:13px/1.62 "Fira Code",ui-monospace,monospace;tab-size:4}pre code{background:none;color:inherit;padding:0;font-size:inherit}.cp{position:absolute;right:10px;top:7px;background:#ffffff1a;color:#d9d6cb;border:0;border-radius:6px;padding:2px 9px;font:12px Inter;cursor:pointer;z-index:2}.k{color:#e8906f}.s{color:#a9c58a}.c{color:#8a877c;font-style:italic}.n{color:#8fb7dc}.hide{display:none}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:560px}th{background:var(--soft);text-align:left;font:600 12px Inter;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}th,td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}
+.call{border-radius:10px;padding:10px 16px;margin:14px 0;font-size:15px;border:1px solid;border-left-width:4px}.call b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}.tip{background:var(--tip);border-color:var(--tipb)}.warn{background:var(--warn);border-color:var(--warnb)}.trap{background:var(--trap);border-color:var(--trapb)}.pro{background:var(--pro);border-color:var(--prob)}
+h3{font:600 1.05rem Inter,system-ui,sans-serif;margin:1.5em 0 .25em;color:var(--ink)}ul,ol{padding-left:1.35em}li{margin:.35em 0}.diagram-scroll{overflow-x:auto;padding:8px 0}svg{max-width:100%;height:auto}svg text{fill:var(--ink);font:13px "Fira Code",monospace}svg rect{fill:var(--soft);stroke:var(--acc);stroke-width:1.5}svg path{stroke:var(--mute);stroke-width:1.6;fill:none}.q{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;background:var(--bg)}.q button.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:9px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;font:14px Inter;cursor:pointer}.q button.opt:hover{border-color:var(--acc)}.q button.ok{background:var(--tip);border-color:var(--tipb)}.q button.bad{background:var(--trap);border-color:var(--trapb)}.ex{display:none;font-size:14px;margin-top:6px;color:var(--mute)}.q.done .ex{display:block}#score{float:right;background:var(--acc);color:#fff;padding:3px 14px;border-radius:99px;font:600 14px Inter}.ref-list a{color:var(--accd);overflow-wrap:anywhere}.small{font-size:13px;color:var(--mute)}
+@media(max-width:900px){.wrap{display:block}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}main{padding:22px 16px 60px}h1{font-size:1.95rem}}
+@media print{header,aside,.cp,.bar{display:none}.wrap{display:block}section{box-shadow:none;break-inside:avoid}body{background:#fff;color:#000}section>details[open]>.body{display:block}}
+</style>
+</head>
+<body>
+<header><div class="logo">C</div><b>Code References</b><span>Guide 01 · Anthropic Agent Interfaces: Tools & MCP</span><div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button></header>
+<div class="wrap">
+<aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search"><h4>Library</h4><a href="index.html">All Code References</a><a href="../README.md">Repository overview</a><h4>On this page</h4><div id="toc"></div></aside>
+<main>
+<div class="eyebrow">Guide 01 · Implementation Guide · Anthropic Platform</div>
+<h1>Anthropic Agent Interfaces: Tools & MCP</h1>
+<div class="chips"><span>Messages API</span><span>Claude Agent SDK</span><span>Claude Code</span><span>Managed Agents</span><span>Reviewed · 13 Dec 2026</span></div>
+<p>This guide explains four ways to build with Claude, focusing on how tools are declared, executed, secured and connected through the Model Context Protocol (MCP). It starts with the shared mental model, then builds each approach step by step using Python, shell commands and configuration examples.</p>
+<div class="call tip"><b>How to use this guide</b>Read Sections 1–4 once. Then choose the product section that matches your runtime. You do not need to implement all four. Use Section 15 to compare the same use case across products.</div>
+
+<section id="overview"><details open><summary>1. Start with the four approaches</summary><div class="body">
+<p>Anthropic offers several ways to build agentic applications. The main difference is <strong>where the agent loop and tool execution run</strong>, and how much infrastructure your application owns.</p>
+<div class="tw"><table><tr><th>Approach</th><th>What it gives you</th><th>Who owns the loop?</th><th>Tool execution</th><th>Good fit</th></tr>
+<tr><td><strong>Raw Messages API</strong></td><td>Direct model API and structured tool calls</td><td>Your application</td><td>Your app, Anthropic server tools, or remote MCP connector</td><td>Custom products, bespoke orchestration, fine-grained state and policies</td></tr>
+<tr><td><strong>Claude Agent SDK</strong></td><td>Agent runtime and Claude Code tool capabilities through a library</td><td>SDK / Claude Code runtime in a process you operate</td><td>Built-in runtime tools, in-process SDK tools, external MCP servers</td><td>Python or TypeScript apps that want an agent harness without writing the whole loop</td></tr>
+<tr><td><strong>Claude Code</strong></td><td>Interactive and headless coding agent with project context</td><td>Claude Code CLI/runtime</td><td>Built-in tools, MCP servers, skills, hooks and subagents</td><td>Developer workflows, repo maintenance, code review and terminal automation</td></tr>
+<tr><td><strong>Claude Managed Agents</strong></td><td>Hosted agent, sandbox, persistent session and event infrastructure</td><td>Anthropic-managed harness</td><td>Managed built-ins, MCP toolsets and client-executed custom tools</td><td>Long-running asynchronous tasks without operating the agent runtime</td></tr></table></div>
+<p>Think of them as four levels of runtime ownership, not four names for the same API.</p>
+<div class="call pro"><b>Important distinction</b>The Agent SDK is not the same thing as the Messages API tool runner. The SDK wraps an agent runtime. The Messages API exposes model turns and tool requests directly. Claude Code is the developer-facing product/runtime the SDK builds on. Managed Agents moves agent harness and session infrastructure into Anthropic-managed services.</div>
+</div></details></section>
+
+<section id="decision"><details open><summary>2. Choose the right interface</summary><div class="body wide">
+<div class="tw"><table><tr><th>Question</th><th>Prefer</th><th>Reason</th></tr>
+<tr><td>Do I need to own every model turn, dispatch and persistence decision?</td><td>Messages API</td><td>You keep the agent loop and application state in your code.</td></tr>
+<tr><td>Do I want a packaged runtime from Python or TypeScript?</td><td>Agent SDK</td><td>Built-in tools, sessions, permissions and streaming are provided by the SDK/runtime.</td></tr>
+<tr><td>Am I primarily working inside a codebase or developer environment?</td><td>Claude Code</td><td>It already understands files, shell, project instructions and developer workflows.</td></tr>
+<tr><td>Do tasks need to run for a long time, survive disconnects and keep sandbox state?</td><td>Managed Agents</td><td>Agent configuration, environments and sessions are server-side resources.</td></tr>
+<tr><td>Do several applications need to share an external integration?</td><td>MCP server</td><td>Expose a reusable capability instead of implementing each connector separately.</td></tr>
+<tr><td>Is this one narrow operation tightly coupled to my application?</td><td>Custom tool</td><td>A small function can be simpler and safer than a separate MCP service.</td></tr></table></div>
+<p>Start with the simplest layer that meets your reliability, security and operations needs. Choose Managed Agents when managed sessions and runtime infrastructure are valuable, not merely because a task has several tool calls.</p>
+</div></details></section>
+
+<section id="mental-model"><details open><summary>3. Learn the shared tool and MCP mental model</summary><div class="body wide">
+<p>Claude does not magically execute arbitrary Python functions. A tool is a contract that lets the model request an operation. A runtime or host executes it and returns a result.</p>
+<div class="diagram-scroll"><svg viewBox="0 0 760 190" role="img" aria-label="Tool call lifecycle diagram" width="100%">
+<rect x="8" y="18" width="150" height="64" rx="8"/><text x="24" y="44">User request</text><text x="24" y="64">Natural language</text>
+<rect x="205" y="18" width="150" height="64" rx="8"/><text x="220" y="44">Claude</text><text x="220" y="64">Chooses tool</text>
+<rect x="403" y="18" width="150" height="64" rx="8"/><text x="417" y="44">Tool host</text><text x="417" y="64">Validates + runs</text>
+<rect x="600" y="18" width="150" height="64" rx="8"/><text x="614" y="44">Claude</text><text x="614" y="64">Uses result</text><path d="M158 50 H205 M355 50 H403 M553 50 H600"/>
+<text x="190" y="112">1. prompt</text><text x="360" y="112">2. tool request</text><text x="536" y="112">3. result</text>
+<text x="8" y="156">MCP standardizes discovery and communication with a separate tool server.</text><text x="8" y="176">It does not replace authorization, validation or business logic.</text></svg></div>
+<div class="tw"><table><tr><th>Term</th><th>Meaning</th><th>Remember</th></tr>
+<tr><td>Tool definition</td><td>Name, description and input schema</td><td>Explains what Claude may request.</td></tr><tr><td>Tool call</td><td>Structured request produced by Claude</td><td>Not proof the operation is authorized.</td></tr><tr><td>Tool host</td><td>Application, runtime, MCP server or Anthropic service</td><td>Actually executes the operation.</td></tr><tr><td>Tool result</td><td>Structured output or an error</td><td>Must be tied to the call that produced it.</td></tr><tr><td>MCP</td><td>Open protocol for discovering and using tools, resources and prompts</td><td>Separates capability providers from client apps.</td></tr><tr><td>Resource / prompt</td><td>MCP data context / reusable prompt template</td><td>Not the same thing as a callable tool.</td></tr></table></div>
+<p>Ask two questions: <strong>who executes this operation?</strong> and <strong>how does the host connect to it?</strong> A client tool is executed by your application or SDK host. A server tool executes on Anthropic's infrastructure. An MCP tool executes on an MCP server through an MCP host/client connection.</p>
+</div></details></section>
+
+<section id="tool-design"><details open><summary>4. Design tools Claude can use reliably</summary><div class="body wide">
+<p>Good tool design reduces mistaken calls, improves validation and makes operations easier to audit. Use one tool for one clear responsibility.</p>
+<div class="tw"><table><tr><th>Design element</th><th>Good practice</th></tr>
+<tr><td>Name</td><td>Use a distinct verb + noun, such as <code>get_order_status</code> or <code>create_support_ticket</code>.</td></tr>
+<tr><td>Description</td><td>Say what it does, when to use it, when not to use it, accepted IDs/units and side effects.</td></tr>
+<tr><td>Input schema</td><td>Use explicit types, required fields, enums, bounds and <code>additionalProperties: false</code>.</td></tr>
+<tr><td>Validation</td><td>Validate again in the handler. JSON Schema does not validate user identity, ownership or business rules.</td></tr>
+<tr><td>Authorization</td><td>Derive the acting user/tenant from trusted server context. Never trust a model-supplied tenant ID.</td></tr>
+<tr><td>Result</td><td>Return a compact stable payload. Exclude secrets, internal rows, stack traces and unnecessary personal data.</td></tr>
+<tr><td>Errors</td><td>Distinguish invalid input, missing records, denied access, rate limits and temporary outages.</td></tr>
+<tr><td>Side effects</td><td>Require confirmation or policy gates for payments, deletes, messages, deployments and public changes.</td></tr>
+<tr><td>Idempotency</td><td>Use idempotency keys for operations that may be retried after a timeout.</td></tr></table></div>
+<h3>Example schema: read-only lookup</h3>
+<div class="cb"><pre><code>{
+  "name": "get_order_status",
+  "description": "Look up an order by its public order ID. Use for status, delivery estimate and total. Do not change an order.",
+  "strict": true,
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "order_id": {"type": "string"}
+    },
+    "required": ["order_id"],
+    "additionalProperties": false
+  }
+}</code></pre></div>
+<div class="call warn"><b>Security rule</b>Tool descriptions guide model selection; they are not access-control policies. Enforce permissions in your application or tool host on every call, even when the tool schema is strict.</div>
+</div></details></section>
+
+<section id="messages-loop"><details open><summary>5. Raw Messages API: build the tool loop yourself</summary><div class="body wide">
+<p>The Messages API is the lowest-level option in this guide. It returns an assistant message containing text, tool requests or both. Your application decides whether to execute requested operations, appends the result and makes another request.</p>
+<h3>Step 1 — Install and configure</h3>
+<div class="cb"><pre><code>python -m venv .venv
+source .venv/bin/activate
+pip install anthropic
+export ANTHROPIC_API_KEY="your-api-key"
+export ANTHROPIC_MODEL="your-supported-model-id"</code></pre></div>
+<h3>Step 2 — Define the tool and handler</h3>
+<div class="cb"><pre data-l="py"><code>import json
+import os
+import re
+import anthropic
+
+client = anthropic.Anthropic()
+MODEL = os.environ["ANTHROPIC_MODEL"]
+
+TOOLS = [{
+    "name": "get_order_status",
+    "description": "Look up an order by its public ID. Read-only.",
+    "strict": True,
+    "input_schema": {
+        "type": "object",
+        "properties": {"order_id": {"type": "string"}},
+        "required": ["order_id"],
+        "additionalProperties": False,
+    },
+}]
+
+# Demo data only. Replace with a database/service layer.
+ORDERS = {
+    "ORD-20418": {
+        "status": "shipped",
+        "delivery_estimate": "2026-12-15",
+    }
+}
+
+def can_view_order(user, order_id):
+    # Replace with your real tenant and ownership checks.
+    return user is not None
+
+def get_order_status(args, authenticated_user):
+    order_id = args.get("order_id")
+
+    if not isinstance(order_id, str) or not re.fullmatch(r"ORD-\d{5}", order_id):
+        return {"error": "invalid_order_id"}, True
+
+    order = ORDERS.get(order_id)
+    if order is None:
+        return {"error": "order_not_found", "order_id": order_id}, True
+
+    if not can_view_order(authenticated_user, order_id):
+        return {"error": "access_denied"}, True
+
+    return {
+        "order_id": order_id,
+        "status": order["status"],
+        "delivery_estimate": order["delivery_estimate"],
+    }, False</code></pre></div>
+<h3>Step 3 — Call Claude and execute requested tools</h3>
+<div class="cb"><pre data-l="py"><code>def run_agent(user_text, authenticated_user):
+    messages = [{"role": "user", "content": user_text}]
+
+    # Bound the loop; never run indefinitely.
+    for _turn in range(8):
+        response = client.messages.create(
+            model=MODEL,
+            max_tokens=1200,
+            tools=TOOLS,
+            messages=messages,
+        )
+
+        # Preserve the full assistant message, including tool_use blocks.
+        messages.append({
+            "role": "assistant",
+            "content": response.content,
+        })
+
+        if response.stop_reason == "end_turn":
+            return "\n".join(
+                block.text for block in response.content
+                if block.type == "text"
+            )
+
+        if response.stop_reason != "tool_use":
+            raise RuntimeError(
+                f"Unexpected stop reason: {response.stop_reason}"
+            )
+
+        results = []
+        for block in response.content:
+            if block.type != "tool_use":
+                continue
+
+            if block.name == "get_order_status":
+                result, is_error = get_order_status(
+                    block.input,
+                    authenticated_user,
+                )
+            else:
+                result, is_error = {"error": "unknown_tool"}, True
+
+            results.append({
+                "type": "tool_result",
+                "tool_use_id": block.id,
+                "content": json.dumps(result),
+                "is_error": is_error,
+            })
+
+        # Send all results for this assistant turn together.
+        messages.append({"role": "user", "content": results})
+
+    raise RuntimeError("Agent exceeded the maximum tool turns")</code></pre></div>
+<h3>Step 4 — Call the application function</h3>
+<div class="cb"><pre data-l="py"><code>answer = run_agent(
+    "Where is order ORD-20418?",
+    authenticated_user=current_user,
+)
+print(answer)</code></pre></div>
+<div class="call tip"><b>What to remember</b>The API returns <code>tool_use</code>; your code executes the function; your next request sends a <code>tool_result</code> with the matching <code>tool_use_id</code>. Several calls can appear in one assistant message, so handle every supported block before continuing.</div>
+<div class="call warn"><b>Production hardening</b>Add timeouts, bounded retries, structured logs, authorization on every tool, idempotency for writes, a turn/budget cap and an explicit policy for <code>max_tokens</code> or other non-<code>end_turn</code> stop reasons.</div>
+</div></details></section>
+
+<section id="messages-hosted"><details open><summary>6. Messages API: Anthropic-provided and server tools</summary><div class="body wide">
+<p>Not every tool needs a handler in your application. Anthropic exposes different categories, and the execution location matters.</p>
+<div class="tw"><table><tr><th>Category</th><th>Schema owner</th><th>Who executes?</th><th>Examples</th></tr>
+<tr><td>Your custom client tool</td><td>You</td><td>Your app</td><td>Business database lookup, create ticket, internal API</td></tr>
+<tr><td>Anthropic-schema client tool</td><td>Anthropic</td><td>Your app / tool host</td><td>Computer use, browser use and other client toolsets</td></tr>
+<tr><td>Anthropic server tool</td><td>Anthropic</td><td>Anthropic infrastructure</td><td>Web search, web fetch, code execution and tool search where supported</td></tr>
+<tr><td>MCP tool</td><td>MCP server</td><td>MCP server via connector/host</td><td>GitHub, Linear, Notion, internal service gateway</td></tr></table></div>
+<h3>Example: request a hosted web search</h3>
+<div class="cb"><pre data-l="py"><code>import anthropic
+import os
+
+client = anthropic.Anthropic()
+
+response = client.messages.create(
+    model=os.environ["ANTHROPIC_MODEL"],
+    max_tokens=1200,
+    tools=[{
+        "type": "web_search_20260318",
+        "name": "web_search",
+    }],
+    messages=[{
+        "role": "user",
+        "content": "Find recent official documentation about MCP."
+    }],
+)
+
+for block in response.content:
+    if block.type == "text":
+        print(block.text)
+    elif block.type == "server_tool_use":
+        print("Anthropic hosted tool ran:", block.name)</code></pre></div>
+<p>With a server tool, the operation runs on Anthropic infrastructure. You do not implement a local handler and return a normal client-side <code>tool_result</code> for that operation. Review the current tool reference for exact tool type strings, availability, model compatibility and billing.</p>
+<div class="call pro"><b>Do not mix categories</b>Browser/computer client toolsets are executed by a host you operate. A server tool such as web search executes on Anthropic infrastructure. They may look similar in the request's <code>tools</code> array, but the runtime contract is different.</div>
+</div></details></section>
+
+<section id="messages-mcp"><details open><summary>7. Messages API: connect a remote MCP server</summary><div class="body wide">
+<p>The Messages API MCP connector lets you connect a remote MCP server directly from an API request without implementing a separate MCP client. It is suitable when the server is reachable by URL and you need its tools. It is not a generic way to connect a local stdio server or consume every MCP primitive.</p>
+<h3>Step 1 — Confirm that the server is reachable</h3><p>Use a trusted remote MCP endpoint that supports a transport compatible with the connector. Store OAuth access tokens or bearer credentials in a secret manager, not source code.</p>
+<h3>Step 2 — Define the server and toolset</h3>
+<div class="cb"><pre data-l="py"><code>import anthropic
+import os
+
+client = anthropic.Anthropic()
+
+response = client.beta.messages.create(
+    model=os.environ["ANTHROPIC_MODEL"],
+    max_tokens=1200,
+    messages=[{
+        "role": "user",
+        "content": "Search the issue tracker for open bugs assigned to me."
+    }],
+    mcp_servers=[{
+        "type": "url",
+        "name": "issue-tracker",
+        "url": "https://mcp.example.com/sse",
+        "authorization_token": os.environ["ISSUE_MCP_TOKEN"],
+    }],
+    tools=[{
+        "type": "mcp_toolset",
+        "mcp_server_name": "issue-tracker",
+        "default_config": {"enabled": False},
+        "configs": {
+            "search_issues": {"enabled": True},
+            "get_issue": {"enabled": True},
+        },
+    }],
+    betas=["mcp-client-2025-11-20"],
+)
+
+print(response)</code></pre></div>
+<p>The exact URL, OAuth flow, tool names and beta requirements depend on the MCP provider and current connector docs. This example enables only two read-style tools instead of exposing every tool automatically.</p>
+<h3>How the configuration fits together</h3>
+<ol><li><code>mcp_servers</code> identifies the remote endpoint and its authentication.</li><li><code>mcp_toolset</code> points to the matching <code>mcp_server_name</code>.</li><li><code>default_config</code> defines defaults for the server's tools.</li><li><code>configs</code> overrides individual tool settings. Use an allowlist for least privilege.</li><li>Claude can use enabled MCP tools during the response; MCP results use MCP-specific response content blocks.</li></ol>
+<div class="call warn"><b>Connector boundaries</b>The direct Messages API connector is for remote MCP servers and tool use. If you need a local stdio process, MCP prompts/resources or full connection-lifecycle control, run your own MCP client and adapt its outputs for Claude. The MCP connector is not covered by Zero Data Retention arrangements; review current retention documentation before using sensitive data.</div>
+</div></details></section>
+
+<section id="sdk-overview"><details open><summary>8. Claude Agent SDK: use an agent runtime from code</summary><div class="body wide">
+<p>The Claude Agent SDK gives your application a packaged agent runtime. It is designed for applications that want Claude Code-style tools and an agent loop without implementing all orchestration themselves.</p>
+<h3>Step 1 — Install the SDK</h3><div class="cb"><pre><code>pip install claude-agent-sdk
+export ANTHROPIC_API_KEY="your-api-key"</code></pre></div>
+<h3>Step 2 — Run an agent with built-in tools</h3>
+<div class="cb"><pre data-l="py"><code>import asyncio
+from claude_agent_sdk import (
+    query,
+    ClaudeAgentOptions,
+    AssistantMessage,
+    TextBlock,
+)
+
+async def main():
+    options = ClaudeAgentOptions(
+        cwd=".",
+        tools=["Read", "Grep", "Glob"],
+        allowed_tools=["Read", "Grep", "Glob"],
+        max_turns=6,
+    )
+
+    async for message in query(
+        prompt="Find the authentication modules and summarize their responsibilities.",
+        options=options,
+    ):
+        if isinstance(message, AssistantMessage):
+            for block in message.content:
+                if isinstance(block, TextBlock):
+                    print(block.text)
+
+asyncio.run(main())</code></pre></div>
+<p>The SDK interface evolves; pin a tested package version and consult the matching SDK reference. For interactive, stateful use, <code>ClaudeSDKClient</code> provides an explicit client context and response stream.</p>
+<h3>Tool availability versus approval</h3>
+<div class="tw"><table><tr><th>Option</th><th>Meaning</th></tr>
+<tr><td><code>tools</code></td><td>Selects the built-in tool set available to the runtime.</td></tr>
+<tr><td><code>allowed_tools</code></td><td>Auto-approves matching tool names. It is not the same as removing all other tools.</td></tr>
+<tr><td><code>disallowed_tools</code></td><td>Blocks selected tools from use.</td></tr>
+<tr><td><code>permission_mode</code></td><td>Controls permission decisions, for example default, plan or acceptEdits.</td></tr></table></div>
+<div class="call tip"><b>Remember</b>Availability and approval are separate. A tool can exist but still require approval. Use <code>tools</code> to define the base tool set and permission controls to determine when it may execute.</div>
+</div></details></section>
+
+<section id="sdk-custom"><details open><summary>9. Agent SDK: create custom tools and connect MCP</summary><div class="body wide">
+<p>The Python SDK supports custom tools as in-process MCP servers. The <code>@tool</code> decorator defines a tool, <code>create_sdk_mcp_server</code> packages the functions, and <code>ClaudeSDKClient</code> connects the server to the agent runtime.</p>
+<h3>Step 1 — Define a Python tool</h3>
+<div class="cb"><pre data-l="py"><code>import asyncio
+from claude_agent_sdk import (
+    tool,
+    create_sdk_mcp_server,
+    ClaudeAgentOptions,
+    ClaudeSDKClient,
+)
+
+@tool(
+    "lookup_customer",
+    "Look up a customer by account reference. Read-only.",
+    {"account_ref": str},
+)
+async def lookup_customer(args):
+    account_ref = args["account_ref"]
+    customer = await customer_service.get(account_ref)
+
+    if customer is None:
+        return {
+            "content": [{"type": "text", "text": "Customer not found."}],
+            "isError": True,
+        }
+
+    return {
+        "content": [{
+            "type": "text",
+            "text": f"Customer: {customer.display_name}; tier: {customer.tier}",
+        }]
+    }
+
+customer_tools = create_sdk_mcp_server(
+    name="customer",
+    version="1.0.0",
+    tools=[lookup_customer],
+)
+
+options = ClaudeAgentOptions(
+    mcp_servers={"customer": customer_tools},
+    allowed_tools=["mcp__customer__lookup_customer"],
+    max_turns=5,
+)
+
+async def main():
+    async with ClaudeSDKClient(options=options) as client:
+        await client.query("Look up account ACCT-1024.")
+        async for message in client.receive_response():
+            print(message)
+
+asyncio.run(main())</code></pre></div>
+<p><code>customer_service</code> is your own service dependency. Validate tool input and authorize the caller inside the handler. Use the exact MCP tool name produced by your registered server when configuring the allowlist.</p>
+<h3>Step 2 — Connect an external MCP server</h3>
+<p>Agent SDK MCP configuration supports local stdio servers and remote HTTP/SSE servers. Example configuration shape:</p>
+<div class="cb"><pre><code>from claude_agent_sdk import ClaudeAgentOptions
+
+options = ClaudeAgentOptions(
+    mcp_servers={
+        "local-docs": {
+            "type": "stdio",
+            "command": "npx",
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-filesystem",
+                "./workspace",
+            ],
+        },
+        "remote-issues": {
+            "type": "http",
+            "url": "https://mcp.example.com/mcp",
+            "headers": {
+                "Authorization": "Bearer TOKEN_FROM_SECRET_STORE"
+            },
+        },
+    },
+    strict_mcp_config=True,
+)</code></pre></div>
+<p>Use <code>strict_mcp_config=True</code> when the session should use only servers passed by this application, not project, user or plugin-provided configuration. Keep credentials in a secret store.</p>
+<div class="call pro"><b>When to use an SDK-hosted MCP server</b>Choose an in-process SDK MCP server for small tools that need direct access to application objects or state. Choose a separately deployed MCP server when several clients should share it, it needs an independent release lifecycle or process isolation matters.</div>
+</div></details></section>
+
+<section id="claude-code"><details open><summary>10. Claude Code: connect MCP servers to a coding agent</summary><div class="body wide">
+<p>Claude Code is an interactive coding agent. It has built-in tools for working with the repository and terminal; MCP extends it with issue trackers, source control, databases, design tools and observability platforms.</p>
+<h3>Step 1 — Start Claude Code</h3><div class="cb"><pre><code>claude
+/mcp</code></pre></div>
+<h3>Step 2 — Add a remote HTTP MCP server</h3>
+<div class="cb"><pre><code>claude mcp add --transport http notion https://mcp.notion.com/mcp
+
+# With a header for a server that accepts a bearer token:
+claude mcp add --transport http internal-api https://api.example.com/mcp \\
+  --header "Authorization: Bearer YOUR_TOKEN"</code></pre></div>
+<h3>Step 3 — Or add a local stdio server</h3><div class="cb"><pre><code>claude mcp add --transport stdio local-files -- \\
+  npx -y @modelcontextprotocol/server-filesystem ./workspace</code></pre></div>
+<p>The <code>--</code> separator is important: it separates Claude Code CLI options from the command and arguments that start the MCP process.</p>
+<h3>Step 4 — Store project-level configuration</h3>
+<p>A team can share configuration in a project-root <code>.mcp.json</code>. Review and approve project MCP servers before allowing them to run.</p>
+<div class="cb"><pre><code>{
+  "mcpServers": {
+    "local-files": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "./workspace"
+      ]
+    },
+    "issue-tracker": {
+      "type": "http",
+      "url": "https://mcp.example.com/mcp"
+    }
+  }
+}</code></pre></div>
+<h3>Step 5 — Inspect and manage the connection</h3><div class="cb"><pre><code>claude mcp list
+claude mcp get issue-tracker
+claude mcp remove issue-tracker
+
+# Inside an active Claude Code session:
+/mcp</code></pre></div>
+<div class="tw"><table><tr><th>Scope</th><th>Where it applies</th><th>Typical use</th></tr>
+<tr><td>Local</td><td>Current project on your machine</td><td>Personal experiment or credentials you should not share</td></tr>
+<tr><td>Project</td><td>Repository configuration, typically <code>.mcp.json</code></td><td>Team-shared server definition; keep secrets out of file</td></tr>
+<tr><td>User</td><td>Your account across projects</td><td>Personal integrations used in multiple repositories</td></tr></table></div>
+<div class="call warn"><b>Transport note</b>HTTP / Streamable HTTP is the recommended remote transport. SSE is deprecated in the MCP specification, although some services still expose it. Claude Code may support compatibility fallback depending on its version. Follow the server's current instructions.</div>
+<div class="call tip"><b>Security note</b>Only connect MCP servers you trust. Review their tool descriptions and permissions, restrict scopes and treat retrieved content as untrusted because it may contain prompt-injection instructions.</div>
+</div></details></section>
+
+<section id="managed-overview"><details open><summary>11. Managed Agents: understand the hosted architecture</summary><div class="body wide">
+<p>Claude Managed Agents provides a hosted agent harness for long-running or asynchronous work. You define reusable agent configuration, choose where sessions run, create sessions and exchange events. Anthropic handles the agent loop and tool runtime.</p>
+<div class="tw"><table><tr><th>Resource</th><th>Responsibility</th><th>Think of it as</th></tr>
+<tr><td>Agent</td><td>Model, system prompt, toolsets, MCP servers, skills and behavior</td><td>Reusable versioned specification</td></tr>
+<tr><td>Environment</td><td>Runtime sandbox location and configuration</td><td>Where the agent executes</td></tr>
+<tr><td>Session</td><td>Long-lived agent instance, history, state and outputs</td><td>One running task/thread</td></tr>
+<tr><td>Events</td><td>User messages, tool results, status and progress</td><td>How your app talks to the session</td></tr></table></div>
+<h3>Typical lifecycle</h3><ol><li>Create an agent definition once and store its ID.</li><li>Create an environment that specifies sandbox and networking policy.</li><li>Create a session that references the agent and environment.</li><li>Open an event stream and send a <code>user.message</code>.</li><li>Read progress and agent messages; answer custom-tool or confirmation events when required.</li><li>Persist the session ID so it can be resumed.</li></ol>
+<div class="call warn"><b>Beta and data handling</b>Managed Agents is beta and requires the <code>managed-agents-2026-04-01</code> beta header on API requests; the Anthropic SDK sets it for the beta API. It is stateful and stores session history and sandbox state server-side. Current docs mark it as not eligible for Zero Data Retention or HIPAA BAA coverage. Verify platform availability and data terms before using regulated or sensitive workloads.</div>
+</div></details></section>
+
+<section id="managed-start"><details open><summary>12. Managed Agents: create an agent, environment and session</summary><div class="body wide">
+<h3>Step 1 — Install and configure</h3><div class="cb"><pre><code>pip install anthropic
+export ANTHROPIC_API_KEY="your-api-key"</code></pre></div>
+<h3>Step 2 — Create an agent with a managed toolset</h3>
+<div class="cb"><pre data-l="py"><code>import anthropic
+
+client = anthropic.Anthropic()
+
+agent = client.beta.agents.create(
+    name="Repository Assistant",
+    model="YOUR_SUPPORTED_MODEL_ID",
+    system=(
+        "You are a careful repository assistant. "
+        "Explain changes, run tests and report what changed."
+    ),
+    tools=[{
+        "type": "agent_toolset_20260401",
+        "default_config": {"enabled": False},
+        "configs": [
+            {"name": "read", "enabled": True},
+            {"name": "grep", "enabled": True},
+            {"name": "glob", "enabled": True},
+            {"name": "bash", "enabled": True},
+            {"name": "write", "enabled": True},
+            {"name": "edit", "enabled": True},
+        ],
+    }],
+)
+print("Agent:", agent.id)</code></pre></div>
+<p>The built-in toolset includes sandbox tools such as Bash, Read, Write, Edit, Glob, Grep, Web Search and Web Fetch. This example starts with all tools disabled and explicitly enables only the required capabilities.</p>
+<h3>Step 3 — Create a sandbox environment</h3>
+<div class="cb"><pre data-l="py"><code>environment = client.beta.environments.create(
+    name="repository-workspace",
+    config={
+        "type": "cloud",
+        "networking": {"type": "limited", "allowed_hosts": []},
+    },
+)
+print("Environment:", environment.id)</code></pre></div>
+<p>Configure network access and allowed hosts deliberately. Check the current environment reference for supported networking options on your platform. Do not enable unrestricted egress by default in production.</p>
+<h3>Step 4 — Start a session and stream a task</h3>
+<div class="cb"><pre data-l="py"><code>session = client.beta.sessions.create(
+    agent=agent.id,
+    environment_id=environment.id,
+    title="Review repository setup",
+)
+
+with client.beta.sessions.events.stream(session.id) as stream:
+    # Open stream before sending the event to avoid missing early events.
+    client.beta.sessions.events.send(
+        session.id,
+        events=[{
+            "type": "user.message",
+            "content": [{
+                "type": "text",
+                "text": "Inspect the repository and summarize its test commands.",
+            }],
+        }],
+    )
+
+    for event in stream:
+        if event.type == "agent.message":
+            for block in event.content:
+                if block.type == "text":
+                    print(block.text, end="")
+        elif event.type == "agent.tool_use":
+            print(f"\n[Tool: {event.name}]")
+        elif event.type == "session.status_idle":
+            if event.stop_reason and event.stop_reason.type == "end_turn":
+                break
+        elif event.type == "session.error":
+            raise RuntimeError(
+                event.error.message if event.error else "Session failed"
+            )
+
+print("Session:", session.id)</code></pre></div>
+<p>Persist both IDs. A future interaction can send another <code>user.message</code> to the same session; its history and sandbox checkpoint remain available unless the session is deleted.</p>
+</div></details></section>
+
+<section id="managed-custom"><details open><summary>13. Managed Agents: custom tools, approvals and event handling</summary><div class="body wide">
+<p>Managed Agents has two distinct ways to extend capabilities. Use the managed built-in toolset for operations inside the sandbox; use a <code>custom</code> tool when your own service must execute the operation.</p>
+<h3>Declare a custom tool on the agent</h3><div class="cb"><pre><code>{
+  "type": "custom",
+  "name": "get_customer_balance",
+  "description": "Read the current balance for a customer account.",
+  "input_schema": {
+    "type": "object",
+    "properties": {"account_id": {"type": "string"}},
+    "required": ["account_id"],
+    "additionalProperties": false
+  },
+  "permission_policy": {"type": "always_ask"}
+}</code></pre></div>
+<p>Permission policies can allow a call, require confirmation or delegate the decision to a server-side policy, depending on the configured policy type. Choose a policy that reflects side effects and data sensitivity.</p>
+<h3>Receive the custom tool call and return its result</h3>
+<div class="cb"><pre data-l="py"><code>def call_customer_service(tool_name, arguments, user_context):
+    if tool_name != "get_customer_balance":
+        raise ValueError("Unknown tool")
+
+    account_id = arguments.get("account_id")
+    authorize_account(user_context, account_id)
+
+    balance = customer_service.get_balance(account_id)
+    return f"Current balance: {balance:.2f}"
+
+with client.beta.sessions.events.stream(session.id) as stream:
+    for event in stream:
+        if event.type == "agent.custom_tool_use":
+            result_text = call_customer_service(
+                event.name,
+                event.input,
+                authenticated_user,
+            )
+
+            client.beta.sessions.events.send(
+                session.id,
+                events=[{
+                    "type": "user.custom_tool_result",
+                    "custom_tool_use_id": event.id,
+                    "content": [{"type": "text", "text": result_text}],
+                }],
+            )
+
+        elif event.type == "session.status_idle":
+            if event.stop_reason and event.stop_reason.type == "end_turn":
+                break</code></pre></div>
+<p>In Managed Agents the event's <code>id</code> is supplied as <code>custom_tool_use_id</code> when replying. Do not use the Messages API's <code>tool_use_id</code> field here; the event protocol is different.</p>
+<h3>Handle approval requests</h3><div class="cb"><pre><code>{
+  "type": "user.tool_confirmation",
+  "tool_use_id": "EVENT_ID_FROM_THE_PENDING_TOOL_CALL",
+  "result": "allow"
+}</code></pre></div>
+<p>For sensitive operations, return <code>deny</code> unless the user or an explicit policy has approved the action. Avoid blindly approving every pending request in a generic event handler.</p>
+<div class="call tip"><b>Event loop insight</b>Managed Agents uses events, not a stateless request/response loop. A session can pause for a custom tool result or confirmation; send the matching event to resolve the pending action and allow it to continue.</div>
+</div></details></section>
+
+<section id="managed-mcp"><details open><summary>14. Managed Agents: attach MCP servers and authenticate with vaults</summary><div class="body wide">
+<p>Managed Agents separates reusable MCP server definitions from per-session credentials. The agent declares which remote MCP servers it can use; the session references a vault containing the needed OAuth credentials.</p>
+<h3>Step 1 — Declare the server and MCP toolset</h3>
+<div class="cb"><pre><code>mcp_servers = [{
+    "type": "url",
+    "name": "issue-tracker",
+    "url": "https://mcp.example.com/mcp",
+}]
+
+tools = [{
+    "type": "mcp_toolset",
+    "mcp_server_name": "issue-tracker",
+    "default_config": {"enabled": False},
+    "configs": [
+        {"name": "search_issues", "enabled": True},
+        {"name": "get_issue", "enabled": True},
+    ],
+}]</code></pre></div>
+<p>Pass both <code>mcp_servers</code> and <code>tools</code> to agent creation. Each MCP server needs exactly one matching MCP toolset; the server name must match.</p>
+<h3>Step 2 — Register credentials in a vault</h3><p>Create a vault and register the provider's OAuth credential using the current vault setup flow. Do not embed user credentials in a reusable agent definition or commit them to source control.</p>
+<h3>Step 3 — Bind the vault to the session</h3><div class="cb"><pre data-l="py"><code>session = client.beta.sessions.create(
+    agent=agent.id,
+    environment_id=environment.id,
+    vault_ids=[vault.id],
+)</code></pre></div>
+<p>Anthropic can manage token refresh for OAuth credentials stored in a vault. A stable agent definition can therefore be reused with different session identities and credentials.</p>
+<div class="call warn"><b>MCP trust boundary</b>Connecting an MCP server grants its enabled tools access to the agent session. Limit the tool allowlist, use narrowly scoped OAuth permissions, constrain environment networking and monitor calls. An MCP server is a separate trust domain from your application and Anthropic's runtime.</div>
+</div></details></section>
+
+<section id="scenario"><details open><summary>15. One scenario, implemented four ways</summary><div class="body wide">
+<p>Scenario: a support assistant must look up a customer order and summarize the latest delivery status.</p>
+<div class="tw"><table><tr><th>Approach</th><th>Where tool is declared</th><th>Where it runs</th><th>How result returns</th></tr>
+<tr><td>Messages API</td><td><code>tools</code> array with input schema</td><td>Your application function</td><td>Append a user message with matching <code>tool_result</code> / <code>tool_use_id</code></td></tr>
+<tr><td>Agent SDK</td><td><code>@tool</code> function in an SDK MCP server, or external MCP config</td><td>SDK host process or MCP server</td><td>SDK routes MCP call and result through its agent runtime</td></tr>
+<tr><td>Claude Code</td><td>Connected MCP server or configured extension</td><td>Local/remote MCP server selected by config</td><td>Claude Code runtime routes result into the session</td></tr>
+<tr><td>Managed Agents</td><td>Agent custom tool definition or MCP toolset</td><td>Your app for custom tools; MCP server for MCP; sandbox for built-ins</td><td><code>user.custom_tool_result</code> for custom tools; MCP result managed by session runtime</td></tr></table></div>
+<p>What does not change: define a narrow capability, validate input, authorize the caller, return the minimum necessary data and gate side effects. What changes is the host that handles the request and the protocol used to return the result.</p>
+</div></details></section>
+
+<section id="production"><details open><summary>16. Production checklist: security, reliability and operations</summary><div class="body wide">
+<h3>Before enabling any tool</h3><ul>
+<li>Write a clear purpose and input schema. Prefer read-only operations where possible.</li>
+<li>Validate every argument, including identifiers, ranges and enumerated values.</li>
+<li>Authorize the authenticated application user and tenant on every call. Do not let the model choose caller identity.</li>
+<li>Apply least privilege to enabled tools, MCP servers, OAuth scopes, network access and filesystem paths.</li>
+<li>Require confirmation for irreversible or externally visible changes.</li>
+<li>Use idempotency keys and deduplication where retries could repeat a write.</li>
+<li>Set timeouts, bounded retries, rate limits, turn limits and task budgets.</li>
+<li>Keep tool outputs small; redact secrets, tokens, personal data and internal traces.</li>
+<li>Log correlation IDs, tool name, duration, result category and approval decision without sensitive payloads by default.</li>
+<li>Test prompt-injection content from web pages, issue comments, documents and MCP resources as untrusted data.</li>
+</ul>
+<h3>Operational controls by product</h3><div class="tw"><table><tr><th>Product</th><th>Controls to prioritize</th></tr>
+<tr><td>Messages API</td><td>Application session state, loop/turn caps, function authorization, tool-result validation, retries and telemetry.</td></tr>
+<tr><td>Agent SDK</td><td>Tool allowlists/denylists, permission mode, strict MCP config, working directory, max turns and budget.</td></tr>
+<tr><td>Claude Code</td><td>Trusted project boundary, MCP server review, approval flow, scopes, allowed tools, hooks and configuration management.</td></tr>
+<tr><td>Managed Agents</td><td>Agent toolset config, permission policy, sandbox networking/hosts, vault scope, budgets, event recovery and session retention/deletion.</td></tr></table></div>
+<h3>Production readiness tests</h3><ul>
+<li>Malformed input, unknown tool name and tool timeout.</li><li>Valid user asking for another tenant's data.</li><li>Tool returns no record, partial data or upstream error.</li><li>Two tools are requested in one turn and one fails.</li><li>Duplicate write request after a client timeout.</li><li>Prompt injection appears inside an issue, web page or MCP tool result.</li><li>Session disconnect occurs during a long task; reconnect without duplicate actions.</li></ul>
+</div></details></section>
+
+<section id="troubleshooting"><details open><summary>17. Common mistakes and troubleshooting</summary><div class="body wide">
+<div class="tw"><table><tr><th>Symptom</th><th>Likely cause</th><th>What to check</th></tr>
+<tr><td>Claude asks for details instead of calling a tool</td><td>Required schema fields missing or description vague</td><td>Improve field descriptions, give examples and clarify when the tool should be used.</td></tr>
+<tr><td>Messages API loop stops after a tool call</td><td>Application did not send the corresponding result or did not preserve the assistant tool-use message</td><td>Append the complete assistant content and return a result with the matching call ID.</td></tr>
+<tr><td>Agent SDK tool is visible but not auto-approved</td><td>Available tools and approval allowlist are confused</td><td>Check <code>tools</code>, <code>allowed_tools</code>, <code>disallowed_tools</code> and permission mode separately.</td></tr>
+<tr><td>SDK MCP tool is not found</td><td>Server/tool name mismatch or tool not allowlisted</td><td>Check registered server name and emitted <code>mcp__server__tool</code> name.</td></tr>
+<tr><td>Claude Code project MCP server does not start</td><td>Project config not approved, invalid JSON, missing transport type or missing executable</td><td>Run <code>claude mcp get name</code>, inspect <code>.mcp.json</code> and confirm workspace trust.</td></tr>
+<tr><td>Managed Agent session waits for a tool</td><td>Custom tool result or permission confirmation is outstanding</td><td>Inspect <code>session.status_idle</code> and <code>stop_reason.event_ids</code>; send the matching event.</td></tr>
+<tr><td>Managed Agent MCP authentication fails</td><td>Session lacks the right vault, credential or OAuth scope</td><td>Check agent server name/URL and session <code>vault_ids</code>.</td></tr>
+<tr><td>Duplicate external actions</td><td>Retry occurred without idempotency protection</td><td>Use idempotency keys and persist completed operation IDs.</td></tr></table></div>
+<div class="call tip"><b>Debug systematically</b>Identify the host first, then trace one tool call from definition → model request → execution → result → next model turn. Avoid debugging only from the final answer text.</div>
+</div></details></section>
+
+<section id="glossary"><details open><summary>18. Quick reference and glossary</summary><div class="body wide">
+<div class="tw"><table><tr><th>Concept</th><th>Short definition</th></tr>
+<tr><td>Messages API</td><td>Direct API surface for Claude messages and model-generated tool requests.</td></tr>
+<tr><td>Agent loop</td><td>Repeated model call → tool execution → tool result cycle until completion or a stopping condition.</td></tr>
+<tr><td>Client tool</td><td>Tool request executed by your app or SDK host.</td></tr>
+<tr><td>Server tool</td><td>Anthropic-hosted operation running on Anthropic infrastructure.</td></tr>
+<tr><td>Agent SDK</td><td>Programmatic runtime for Claude Code-style agents, tools and sessions.</td></tr>
+<tr><td>Claude Code</td><td>Developer-facing coding agent/runtime with repository tools and extension points.</td></tr>
+<tr><td>Managed Agents</td><td>Hosted agent configuration, environment, session and event APIs.</td></tr>
+<tr><td>MCP server</td><td>Service exposing tools/resources/prompts through the Model Context Protocol.</td></tr>
+<tr><td>Vault</td><td>Credential resource referenced by a Managed Agents session for MCP authentication.</td></tr>
+<tr><td>Environment</td><td>Sandbox configuration in which a Managed Agents session runs.</td></tr>
+<tr><td>Session event</td><td>Structured event exchanged with a Managed Agents session to send work, results or control signals.</td></tr></table></div>
+</div></details></section>
+
+<section id="quiz"><details open><summary>19. Knowledge check <span id="score">0 / 0</span></summary><div class="body"><p>Answer these questions to check whether the architecture and execution boundaries are clear.</p><div id="quiz-items"></div><button class="btn" id="reset-quiz" type="button">Reset quiz</button></div></details></section>
+
+<section id="references"><details open><summary>20. Official documentation and version notes</summary><div class="body wide">
+<p>Use these primary references when implementing. Product APIs, beta headers, model IDs, tool names, SDK method signatures, MCP transports and availability can change. Pin package versions and re-check docs for the exact platform and endpoint before deploying.</p>
+<ul class="ref-list">
+<li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">Claude Platform — Tool use overview</a></li>
+<li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools" target="_blank" rel="noopener">Claude Platform — Define tools</a></li>
+<li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference" target="_blank" rel="noopener">Claude Platform — Tool reference</a></li>
+<li><a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector" target="_blank" rel="noopener">Claude Platform — Messages API MCP connector</a></li>
+<li><a href="https://platform.claude.com/docs/en/agent-sdk/overview" target="_blank" rel="noopener">Claude Agent SDK — Documentation overview</a></li>
+<li><a href="https://github.com/anthropics/claude-agent-sdk-python" target="_blank" rel="noopener">Anthropic — Python Agent SDK repository and examples</a></li>
+<li><a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">Claude Code — Connect tools via MCP</a></li>
+<li><a href="https://platform.claude.com/docs/en/managed-agents/overview" target="_blank" rel="noopener">Claude Managed Agents — Overview</a></li>
+<li><a href="https://platform.claude.com/docs/en/managed-agents/quickstart" target="_blank" rel="noopener">Claude Managed Agents — Quickstart</a></li>
+<li><a href="https://platform.claude.com/docs/en/managed-agents/tools" target="_blank" rel="noopener">Claude Managed Agents — Tools</a></li>
+<li><a href="https://platform.claude.com/docs/en/managed-agents/mcp-connector" target="_blank" rel="noopener">Claude Managed Agents — MCP connector</a></li>
+<li><a href="https://platform.claude.com/docs/en/managed-agents/events-and-streaming" target="_blank" rel="noopener">Claude Managed Agents — Session event stream</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/" target="_blank" rel="noopener">Model Context Protocol — Specification</a></li>
+</ul>
+<p class="small">Examples are teaching patterns, not a security boundary or a guarantee that a given model/tool combination is available to every account. Replace placeholders, validate signatures against your installed SDK and test in a controlled environment.</p>
+</div></details></section>
+<p class="small">Code References · Anthropic Agent Interfaces · Last reviewed 13 December 2026.</p>
+</main>
+</div>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const RX = /(#.*$|\/\/.*$)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass|case|match)\b|\b(\d[\d_,.]*)\b/gm;
+$$("pre code").forEach(c=>{const t=c.textContent;let o="",i=0,m;RX.lastIndex=0;while((m=RX.exec(t))){o+=esc(t.slice(i,m.index));const k=m[1]?"c":m[2]?"s":m[3]?"k":"n";o+='<span class="'+k+'">'+esc(m[0])+"</span>";i=RX.lastIndex}c.innerHTML=o+esc(t.slice(i))});
+const toc=$("#toc");$$("main section").forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.textContent=s.querySelector("summary").textContent.trim();toc.appendChild(a)});
+const links=$$("#toc a");if("IntersectionObserver"in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-15% 0px -75% 0px"});$$("main section").forEach(s=>io.observe(s))}
+$("#th").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
+$("#q").oninput=e=>{const v=e.target.value.toLowerCase();$$("main section").forEach((s,i)=>{const hit=!v||s.textContent.toLowerCase().includes(v);s.classList.toggle("hide",!hit);if(links[i])links[i].classList.toggle("hide",!hit)})};
+$$(".cb").forEach(w=>{const b=document.createElement("button");b.className="cp";b.textContent="Copy";b.onclick=()=>{const p=[...w.querySelectorAll("pre")].find(x=>!x.classList.contains("hide"));if(navigator.clipboard&&p)navigator.clipboard.writeText(p.textContent).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)})};w.appendChild(b)});
+const QUESTIONS=[
+["Who executes a normal custom Messages API tool call?",["Anthropic runs any Python function","Your application or tool host","The user's browser","The MCP specification"],1,"Claude returns a structured request; your app validates and executes it, then sends a matching tool_result."],
+["What does MCP primarily standardize?",["Model weights","How compatible clients discover and communicate with external capabilities","Authentication for every app","Database migrations"],1,"MCP standardizes protocol interactions with servers that can expose tools, resources and prompts."],
+["Which ID connects a Messages API result to its request?",["session_id","tool_use_id matching the tool_use block id","request_model","server_name"],1,"The tool_result must reference the id of the corresponding tool_use block."],
+["In the Agent SDK, what does allowed_tools generally do?",["Remove every unlisted tool","Auto-approve matching tool names","Create Python functions","Enable MCP discovery"],1,"Tool availability is configured separately; allowed_tools is an approval allowlist."],
+["Which Claude Code command shows MCP status in an active session?",["/mcp","/tools-reset","/status-mcp","/servers"],0,"Use /mcp in an interactive session; use claude mcp list/get from the CLI."],
+["What are the Managed Agents building blocks?",["Prompt, response, cache, token","Agent, environment, session, events","Model, browser, user, plugin","MCP, OAuth, CLI, JSON"],1,"The agent defines capabilities, the environment defines where work runs, a session tracks the task and events drive communication."],
+["How does a Managed Agents custom tool return its result?",["Messages API tool_result block","user.custom_tool_result event with custom_tool_use_id","Only by writing a local file","By creating a new agent"],1,"Managed Agents is event-based; the matching custom-tool result event resolves the pending call."],
+["What is a sound production default for MCP access?",["Enable every write tool","Use broad OAuth scopes","Allowlist required tools and enforce authorization in handlers","Store credentials in project config"],2,"Least privilege and server-side authorization are required regardless of model/tool configuration."]
+];
+function renderQuiz(){const root=$("#quiz-items");root.innerHTML="";let score=0,answered=0;$("#score").textContent="0 / 0";QUESTIONS.forEach((q,i)=>{const d=document.createElement("div");d.className="q";const h=document.createElement("strong");h.textContent="Q"+(i+1)+". "+q[0];d.appendChild(h);q[1].forEach((o,j)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>{if(d.classList.contains("done"))return;d.classList.add("done");answered++;if(j===q[2]){score++;b.classList.add("ok")}else{b.classList.add("bad");d.querySelectorAll(".opt")[q[2]].classList.add("ok")}$("#score").textContent=score+" / "+answered};d.appendChild(b)});const ex=document.createElement("div");ex.className="ex";ex.textContent="Why: "+q[3];d.appendChild(ex);root.appendChild(d)})}
+renderQuiz();$("#reset-quiz").onclick=renderQuiz;
+</script>
+</body></html>
