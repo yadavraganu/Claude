@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A step-by-step, teaching-style reference for Anthropic Python Messages API requests, parameters, examples and response handling.">
+<title>Guide 02 · Messages API: client.messages.create</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf9f5;--panel:#fff;--ink:#141413;--mute:#6b6a63;--line:#e8e6dc;--acc:#d97757;--accd:#b85c3d;--soft:#fbeee8;--code:#1f1e1d;--ci:#ece9df;--tip:#eef2e8;--tipb:#788c5d;--warn:#fbf1de;--warnb:#d9a441;--trap:#fbe9e4;--trapb:#cf5a43;--pro:#e8eff6;--prob:#6a9bcc;--sh:0 1px 2px #1414130d,0 4px 14px #14141308}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1a1918;--panel:#232220;--ink:#f0eee6;--mute:#a3a198;--line:#38362f;--acc:#e8906f;--accd:#e8906f;--soft:#35251f;--code:#121110;--tip:#232d1f;--warn:#33290f;--trap:#35201b;--pro:#1c2733;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:14px;padding:0 22px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center;color:#fff;font:700 15px Newsreader,serif}header b{font-weight:600;font-size:15px}header span{color:var(--mute);font-size:14px}.sp{flex:1}.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 12px;font:500 13px Inter,sans-serif;cursor:pointer}.btn:hover{border-color:var(--acc)}
+.wrap{display:grid;grid-template-columns:288px minmax(0,1fr);max-width:1240px;margin:0 auto}aside{position:sticky;top:56px;align-self:start;height:calc(100vh - 56px);overflow:auto;padding:20px 16px 40px 22px;border-right:1px solid var(--line);font-size:14px}aside h4{margin:18px 0 6px;font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+input[type=search]{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:14px Inter}aside a{display:block;padding:5px 10px;margin:1px 0;color:var(--mute);text-decoration:none;border-radius:8px;line-height:1.4}aside a:hover{background:var(--soft);color:var(--ink)}aside a.on{background:var(--soft);color:var(--accd);font-weight:600}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}main{padding:34px 40px 90px;min-width:0;max-width:960px}h1{font:600 2.55rem/1.13 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0 0 8px}.eyebrow{font:600 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.chips span{font:500 12px Inter;background:var(--soft);color:var(--accd);padding:2px 10px;border-radius:99px}main>p{color:var(--mute);font-size:1.05rem}
+.flow-diagram{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:stretch;margin:16px 0}
+.flow-step{position:relative;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px 10px;text-align:center}
+.flow-step b{display:block;font:600 13px Inter,sans-serif;color:var(--accd);margin-bottom:4px}
+.flow-step span{display:block;font-size:12px;line-height:1.45;color:var(--mute)}
+.flow-step:not(:last-child):after{content:"→";position:absolute;right:-12px;top:50%;transform:translate(50%,-50%);z-index:2;color:var(--acc);font:600 18px Inter}
+.step-note{padding:10px 14px;border-left:3px solid var(--acc);background:var(--soft);border-radius:8px;margin:12px 0;font-size:14px}
+@media(max-width:900px){.flow-diagram{grid-template-columns:1fr;gap:8px}.flow-step:not(:last-child):after{content:"↓";right:50%;top:auto;bottom:-15px;transform:translate(50%,50%);font-size:16px}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:18px 0;box-shadow:var(--sh)}section>details>summary{padding:16px 22px;cursor:pointer;font:600 1.3rem Newsreader,Georgia,serif;list-style:none;letter-spacing:-.01em}section>details>summary::-webkit-details-marker{display:none}section>details>summary:before{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg);margin-right:12px;transition:transform .15s}section>details[open]>summary:before{transform:rotate(45deg)}
+.body{padding:0 22px 20px}.body.wide{max-width:none}p{margin:.7em 0}strong{font-weight:600}code{font:.84em "Fira Code",ui-monospace,monospace;background:var(--soft);color:var(--accd);padding:1px 6px;border-radius:5px}
+.cb{position:relative;margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--code)}.bar{display:flex;gap:4px;padding:8px 10px;background:#ffffff0d;border-bottom:1px solid #ffffff14}.bar .btn{background:transparent;color:#a9a69b;border:0;padding:3px 10px;font-size:12px}.bar .btn[aria-pressed=true]{background:#ffffff1c;color:#fff}pre{margin:0;padding:16px;overflow-x:auto;color:var(--ci);font:13px/1.62 "Fira Code",ui-monospace,monospace;tab-size:4}pre code{background:none;color:inherit;padding:0;font-size:inherit}.cp{position:absolute;right:10px;top:7px;background:#ffffff1a;color:#d9d6cb;border:0;border-radius:6px;padding:2px 9px;font:12px Inter;cursor:pointer;z-index:2}.k{color:#e8906f}.s{color:#a9c58a}.c{color:#8a877c;font-style:italic}.n{color:#8fb7dc}.hide{display:none}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:560px}th{background:var(--soft);text-align:left;font:600 12px Inter;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}th,td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}
+.call{border-radius:10px;padding:10px 16px;margin:14px 0;font-size:15px;border:1px solid;border-left-width:4px}.call b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}.tip{background:var(--tip);border-color:var(--tipb)}.warn{background:var(--warn);border-color:var(--warnb)}.trap{background:var(--trap);border-color:var(--trapb)}.pro{background:var(--pro);border-color:var(--prob)}
+h3{font:600 1.05rem Inter,system-ui,sans-serif;margin:1.5em 0 .25em;color:var(--ink)}ul,ol{padding-left:1.35em}li{margin:.35em 0}.diagram-scroll{overflow-x:auto;padding:8px 0}svg{max-width:100%;height:auto}svg text{fill:var(--ink);font:13px "Fira Code",monospace}svg rect{fill:var(--soft);stroke:var(--acc);stroke-width:1.5}svg path{stroke:var(--mute);stroke-width:1.6;fill:none}.q{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;background:var(--bg)}.q button.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:9px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;font:14px Inter;cursor:pointer}.q button.opt:hover{border-color:var(--acc)}.q button.ok{background:var(--tip);border-color:var(--tipb)}.q button.bad{background:var(--trap);border-color:var(--trapb)}.ex{display:none;font-size:14px;margin-top:6px;color:var(--mute)}.q.done .ex{display:block}#score{float:right;background:var(--acc);color:#fff;padding:3px 14px;border-radius:99px;font:600 14px Inter}.ref-list a{color:var(--accd);overflow-wrap:anywhere}.small{font-size:13px;color:var(--mute)}
+@media(max-width:900px){.wrap{display:block}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}main{padding:22px 16px 60px}h1{font-size:1.95rem}}
+@media print{header,aside,.cp,.bar{display:none}.wrap{display:block}section{box-shadow:none;break-inside:avoid}body{background:#fff;color:#000}section>details[open]>.body{display:block}}
+</style>
+</head>
+<body>
+<header><div class="logo">C</div><b>Code References</b><span>Guide 02 · Messages API: client.messages.create</span><div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button></header>
+<div class="wrap">
+<aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search"><h4>Library</h4><a href="index.html">All Code References</a><a href="anthropic-agent-interfaces-tools-and-mcp.html">1. Agent Interfaces, Tools and MCP</a><a href="messages-api-client-messages-create.html" class="on">2. Messages API: create()</a><a href="../README.md">Repository overview</a><h4>On this page</h4><div id="toc"></div></aside>
+<main>
+<div class="eyebrow">Guide 02 · Step-by-step Reference · Anthropic Platform</div>
+<h1>Messages API: client.messages.create</h1>
+<div class="chips"><span>Python SDK</span><span>Raw Messages API</span><span>Every parameter</span><span>Reviewed · 14 Dec 2026</span></div>
+<p>This guide teaches the Python SDK method <code>client.messages.create()</code> from the ground up. You will first make a simple request, then learn what each parameter controls, why you would use it, how it changes the response and what to watch for in production. The examples build on one another so you can learn the request step by step rather than memorising a list of fields.</p>
+<div class="call tip"><b>How to use this guide</b>Start with Sections 1–5 to understand a request and conversation history. Then read the parameter sections in order. The sidebar search helps when you need one field later. Section 18 is the quick decision guide, Section 20 explains common errors, and Section 21 checks your understanding. Guide 01 compares the wider Anthropic tool and agent approaches; this guide goes deeper into the raw Messages API request.</div>
+
+<section id="big-picture"><details open><summary>1. The big picture</summary><div class="body wide">
+<p><code>client.messages.create(...)</code> sends <code>POST /v1/messages</code>. You pass a list of alternating <code>user</code> and <code>assistant</code> turns and receive one new assistant <code>Message</code>. The API is <strong>stateless</strong>: you resend the whole conversation on every call.</p>
+<div class="cb"><pre><code>import os
+from anthropic import Anthropic
+
+client = Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+
+message = client.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=1024,
+    messages=[{"role": "user", "content": "Hello, Claude"}],
+)
+print(message.content[0].text)</code></pre></div>
+<div class="call pro"><b>Scope</b>This guide focuses on the Python SDK method for the Messages API request endpoint. It includes fields in the current Python API reference, plus notes where model support or feature availability varies. It does not teach Batches, the Files API, Managed Agents, token counting or the Models API in depth; those are separate subjects.</div>
+
+<h3>Read the first request one line at a time</h3>
+<p>The example above has three required inputs. <code>model</code> chooses which model will respond. <code>max_tokens</code> puts a ceiling on generated output. <code>messages</code> contains what you want Claude to respond to. The SDK turns those values into an HTTP request to <code>POST /v1/messages</code>.</p>
+<ol>
+<li><strong>Create the client.</strong> The Python SDK reads <code>ANTHROPIC_API_KEY</code> from your environment by default. Keeping the key outside source code prevents accidental commits.</li>
+<li><strong>Choose a model.</strong> Use a model ID supported by your account and deployment.</li>
+<li><strong>Set an output ceiling.</strong> Pick a <code>max_tokens</code> value that leaves room for the answer and any thinking tokens the model may use.</li>
+<li><strong>Provide the conversation.</strong> A single user message is enough for a first request.</li>
+<li><strong>Read the response.</strong> The SDK returns a Message object. Text is one possible content-block type, so inspect the blocks instead of assuming the first block is always text.</li>
+</ol>
+<h3>What happens when you call the method?</h3>
+<div class="flow-diagram" role="img" aria-label="Five-step Messages API request flow">
+<div class="flow-step"><b>1. Your Python app</b><span>Builds model, token limit and messages</span></div>
+<div class="flow-step"><b>2. Messages API</b><span>Receives the HTTP request</span></div>
+<div class="flow-step"><b>3. Claude</b><span>Generates text, a tool request or another content block</span></div>
+<div class="flow-step"><b>4. Message response</b><span>Returns content, usage and stop_reason</span></div>
+<div class="flow-step"><b>5. Your app</b><span>Displays text or handles the next step</span></div>
+</div>
+<div class="step-note"><strong>Important:</strong> The Messages API is stateless. Anthropic does not remember the previous call just because you called it earlier. Your application stores the conversation and sends the relevant history in the next request.</div>
+<h3>Install the SDK and set your API key</h3>
+<p>Run these commands from a new project folder. A virtual environment keeps the Anthropic package separate from other Python projects.</p>
+<div class="cb"><pre><code>mkdir messages-api-learning
+cd messages-api-learning
+python -m venv .venv
+
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+# .venv\Scripts\Activate.ps1
+
+python -m pip install --upgrade pip
+pip install anthropic
+
+# macOS / Linux
+export ANTHROPIC_API_KEY="your-api-key"
+
+# Windows PowerShell
+# $env:ANTHROPIC_API_KEY="your-api-key"</code></pre></div>
+<p>Save the first request as <code>hello_claude.py</code> and run <code>python hello_claude.py</code>. The API key is a secret: do not paste it into the Python file or commit it to Git.</p>
+<h3>Use a safe response-reading pattern</h3>
+<div class="cb"><pre data-l="py"><code>from anthropic import Anthropic
+import os
+
+client = Anthropic()  # Reads ANTHROPIC_API_KEY from the environment.
+
+message = client.messages.create(
+    model=os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5"),
+    max_tokens=512,
+    messages=[{"role": "user", "content": "Explain an API in one sentence."}],
+)
+
+for block in message.content:
+    if block.type == "text":
+        print(block.text)
+
+print("Stop reason:", message.stop_reason)
+print("Usage:", message.usage)</code></pre></div>
+<p>This loop is slightly longer than <code>message.content[0].text</code>, but it is safer: a response may contain thinking, tool-use or other non-text blocks as well as text.</p>
+</div></details></section>
+<section id="param-map"><details open><summary>2. Parameter map</summary><div class="body wide"><div class="tw"><table><tr><th>Parameter</th><th>Required</th><th>Purpose</th></tr><tr><td><code>model</code></td><td>Yes</td><td>Which Claude model answers</td></tr><tr><td><code>max_tokens</code></td><td>Yes</td><td>Hard cap on generated tokens</td></tr><tr><td><code>messages</code></td><td>Yes</td><td>The conversation so far</td></tr><tr><td><code>system</code></td><td>No</td><td>Role, rules and context outside the turns</td></tr><tr><td><code>temperature</code>, <code>top_p</code>, <code>top_k</code></td><td>No</td><td>Sampling randomness (model-dependent)</td></tr><tr><td><code>stop_sequences</code></td><td>No</td><td>Custom strings that end generation</td></tr><tr><td><code>thinking</code></td><td>No</td><td>Adaptive or manual extended thinking</td></tr><tr><td><code>output_config</code></td><td>No</td><td><code>effort</code> level and structured-output <code>format</code></td></tr><tr><td><code>tools</code></td><td>No</td><td>Client and server tool definitions</td></tr><tr><td><code>tool_choice</code></td><td>No</td><td>How the model may use tools</td></tr><tr><td><code>cache_control</code></td><td>No</td><td>Top-level automatic prompt-cache marker</td></tr><tr><td><code>diagnostics</code></td><td>No</td><td>Explains prompt-cache misses</td></tr><tr><td><code>stream</code></td><td>No</td><td>Server-sent events instead of one JSON reply</td></tr><tr><td><code>service_tier</code></td><td>No</td><td>Priority versus standard capacity</td></tr><tr><td><code>speed</code></td><td>No</td><td><code>standard</code> or <code>fast</code> inference</td></tr><tr><td><code>inference_geo</code></td><td>No</td><td>Region where inference runs</td></tr><tr><td><code>metadata</code></td><td>No</td><td>Opaque end-user id for abuse detection</td></tr><tr><td><code>container</code></td><td>No</td><td>Reuse a code-execution container, load skills</td></tr><tr><td><code>workspace_id</code>, <code>user_profile_id</code></td><td>No</td><td>Header parameters for multi-workspace or on-behalf-of use</td></tr></table></div>
+<h3>Learn the fields in groups, not as a memorisation list</h3>
+<p>The three required values answer three basic questions: <em>which model?</em>, <em>how much can it generate?</em> and <em>what is the conversation?</em> Optional fields then tune instructions, output shape, tool use, performance, caching and request attribution.</p>
+<div class="tw"><table><tr><th>Group</th><th>Fields</th><th>Question they answer</th></tr>
+<tr><td>Core request</td><td><code>model</code>, <code>max_tokens</code>, <code>messages</code></td><td>Who answers, how much can it generate, and what has happened so far?</td></tr>
+<tr><td>Instructions and generation</td><td><code>system</code>, <code>thinking</code>, <code>output_config</code>, <code>stop_sequences</code></td><td>What rules should Claude follow and how should it produce the response?</td></tr>
+<tr><td>Tools</td><td><code>tools</code>, <code>tool_choice</code></td><td>What actions are available and how should Claude choose them?</td></tr>
+<tr><td>Performance and reuse</td><td><code>cache_control</code>, <code>diagnostics</code>, <code>stream</code>, <code>service_tier</code>, <code>speed</code></td><td>Can work be reused, delivered incrementally or served with a different performance tier?</td></tr>
+<tr><td>Environment and attribution</td><td><code>inference_geo</code>, <code>metadata</code>, <code>container</code></td><td>Where is inference processed, which end user is associated with it, and is a code container needed?</td></tr>
+<tr><td>HTTP headers / SDK wrapper</td><td><code>workspace_id</code>, <code>user_profile_id</code>, <code>timeout</code>, <code>extra_headers</code></td><td>Which workspace or user profile is selected, and how does the Python client send the request?</td></tr></table></div>
+<div class="call tip"><b>Learning tip</b>Start with the three required fields. Add optional settings only when you have a reason. A request with every possible parameter is not automatically a better request.</div>
+</div></details></section>
+<section id="model"><details open><summary>3. <code>model</code>: pick the model</summary><div class="body wide">
+<p>A string naming the model that completes the prompt. The reference lists these current IDs:</p>
+<div class="tw"><table><tr><th>Model ID</th><th>Positioning (per the reference)</th></tr><tr><td><code>claude-fable-5-2</code></td><td>Most ambitious coding, enterprise and science work</td></tr><tr><td><code>claude-mythos-5-2</code></td><td>Demanding cybersecurity and life-sciences research; verification programs only</td></tr><tr><td><code>claude-opus-5-5</code></td><td>Powerful intelligence for coding, knowledge work and long-running agents</td></tr><tr><td><code>claude-sonnet-5-5</code></td><td>Efficient model for coding and agents</td></tr><tr><td><code>claude-haiku-5-5</code></td><td>Fastest, for high-volume real-time tasks</td></tr></table></div>
+<p>Older IDs (<code>claude-fable-5-1</code>, <code>claude-opus-5</code>, <code>claude-sonnet-5</code>, <code>claude-opus-4-8</code> down to <code>4-6</code>, <code>claude-sonnet-4-6</code>, <code>claude-haiku-4-5</code>) are still listed. <code>claude-opus-4-5</code> is deprecated with end-of-life on <strong>22 Jan 2027</strong>; the migration target is <code>claude-opus-5-5</code>.</p>
+<div class="call tip"><b>When to use which</b>Sonnet for general coding and agent work, Haiku when latency and cost dominate, Opus or Fable when quality on hard tasks matters more than price. Pin a specific model string in production and watch the deprecations page.</div>
+</div></details></section>
+<section id="max-tokens"><details open><summary>4. <code>max_tokens</code>: cap the output</summary><div class="body wide">
+<p>An integer (minimum 0): the absolute maximum number of tokens the model may generate. It is a ceiling, not a target.</p>
+<ul>
+<li>Each model has its own maximum allowed value.</li>
+<li>With server tools, one request can call the model several times, so <code>usage.output_tokens</code> can exceed <code>max_tokens</code>.</li>
+<li>Thinking tokens count toward it.</li>
+<li><strong><code>max_tokens=0</code></strong> generates nothing and only <strong>pre-warms the prompt cache</strong>.</li>
+<li>Hitting the cap gives <code>stop_reason == "max_tokens"</code> and a cut-off answer.</li>
+</ul>
+<div class="call tip"><b>Rule of thumb</b>Set it to the longest answer you would accept. Too low truncates silently; too high only affects rate-limit accounting and how long a runaway answer can go on.</div>
+
+<h3>Understand the limit with a concrete example</h3>
+<p>Imagine you set <code>max_tokens=500</code>. Claude may produce 80 tokens and finish normally, or it may need all 500. The number is a maximum allowed output, not a request to always produce 500 tokens.</p>
+<div class="tw"><table><tr><th>Situation</th><th>What you may see</th><th>What to do</th></tr>
+<tr><td>Claude finishes before the ceiling</td><td><code>stop_reason="end_turn"</code></td><td>Use the response normally.</td></tr>
+<tr><td>Claude reaches the ceiling</td><td><code>stop_reason="max_tokens"</code></td><td>Treat the answer as possibly incomplete; raise the limit or continue carefully.</td></tr>
+<tr><td>Model uses adaptive/extended thinking</td><td>Thinking consumes part of the same output budget</td><td>Leave room for the visible answer as well as thinking.</td></tr>
+<tr><td>Server tool causes multiple model calls</td><td>Total <code>usage.output_tokens</code> may exceed one call's <code>max_tokens</code></td><td>The cap applies to each model call, not necessarily the whole server-tool workflow.</td></tr></table></div>
+<p><strong>Do not guess the model's maximum.</strong> Check the model overview for that model's maximum output size. Start with a modest limit and increase it when your evaluations show the answer is being cut off.</p>
+</div></details></section>
+<section id="messages"><details open><summary>5. <code>messages</code>: the conversation</summary><div class="body wide">
+<h3>Roles and ordering</h3>
+<ul>
+<li><code>"user"</code> and <code>"assistant"</code> turns, normally alternating.</li>
+<li>Consecutive turns with the same role are merged into one.</li>
+<li>Up to <strong>100,000 messages</strong> per request.</li>
+<li>The documented way to give instructions is the top-level <code>system</code> parameter. The current reference also lists a system-role message param; prefer top-level <code>system</code>.</li>
+</ul>
+<h3>Content forms</h3>
+<div class="cb"><pre><code># String shorthand
+{"role": "user", "content": "Hello, Claude"}
+
+# Equivalent block form
+{"role": "user", "content": [{"type": "text", "text": "Hello, Claude"}]}</code></pre></div>
+<p>A string is shorthand for one <code>text</code> block. Use the block form for images, documents, caching markers, citations or tool results.</p>
+<h3>Content block types you can send</h3>
+<div class="tw"><table><tr><th>Block type</th><th>Use it for</th></tr><tr><td><code>text</code></td><td>Plain text (supports <code>cache_control</code> and <code>citations</code>)</td></tr><tr><td><code>image</code></td><td>Images (base64 or URL source)</td></tr><tr><td><code>document</code></td><td>PDFs and other documents, optionally with citations</td></tr><tr><td><code>search_result</code></td><td>Your own retrieval results so Claude can cite them</td></tr><tr><td><code>tool_use</code></td><td>An earlier assistant tool call echoed back in history</td></tr><tr><td><code>tool_result</code></td><td>Your answer to a tool call, sent in a <code>user</code> turn</td></tr><tr><td><code>thinking</code> / <code>redacted_thinking</code></td><td>Earlier thinking blocks you must echo back unmodified</td></tr><tr><td><code>server_tool_use</code> and result blocks</td><td>Replaying server-tool turns (web search, code execution and so on)</td></tr><tr><td><code>container_upload</code></td><td>Placing an uploaded file into a code-execution container</td></tr><tr><td><code>compaction</code></td><td>A summary block that replaces older turns</td></tr></table></div>
+<h3>Prefill</h3>
+<p>If the <strong>last</strong> message has role <code>assistant</code>, Claude continues directly from that text.</p>
+<div class="cb"><pre><code>messages=[
+    {"role": "user", "content": "What's the Greek name for Sun? (A) Sol (B) Helios (C) Sun"},
+    {"role": "assistant", "content": "The best answer is ("},
+]</code></pre></div>
+<div class="call warn"><b>Prefill support</b>On models that do not support prefill this returns a 400 error. For structured output prefer <code>output_config.format</code> or tools.</div>
+<div class="call trap"><b>Thinking blocks</b>Pass <code>thinking</code> and <code>redacted_thinking</code> blocks back unchanged and in order. Any edit returns <code>400 invalid_request_error</code>.</div>
+<h3>Multi-turn pattern</h3>
+<div class="cb"><pre><code>history = [{"role": "user", "content": "Hi"}]
+reply = client.messages.create(model="claude-sonnet-5-5", max_tokens=512, messages=history)
+history.append({"role": "assistant", "content": reply.content})  # keep ALL blocks
+history.append({"role": "user", "content": "Tell me more"})</code></pre></div>
+
+<h3>Understand the conversation as a transcript you send again</h3>
+<p>Think of <code>messages</code> as the transcript of a conversation. Each entry has a speaker (<code>role</code>) and the content they said. The API reads the transcript from top to bottom, then generates the next assistant turn.</p>
+<div class="cb"><pre><code>messages = [
+    {"role": "user", "content": "What is a database index?"},
+    {"role": "assistant", "content": "It is a data structure that speeds up lookups."},
+    {"role": "user", "content": "Give me a simple example."},
+]</code></pre></div>
+<p>For this request Claude sees all three turns. The answer is generated after the last user turn. The API does not store this conversation for your next HTTP request; your application must keep the transcript and send it again when continuing.</p>
+<h3>Step by step: continue a conversation</h3>
+<ol><li>Start with a list containing the first user turn.</li><li>Send that list to <code>client.messages.create()</code>.</li><li>Append the entire assistant response content to your history.</li><li>Append the next user message.</li><li>Send the updated history in the next request.</li></ol>
+<div class="call warn"><b>Do not keep only the visible text</b>Append <code>response.content</code> as a whole. It may contain tool-use blocks, thinking blocks, citations or other structured content. Dropping blocks can break a later tool turn or invalidate a continuation.</div>
+<h3>Roles: one important rule</h3>
+<p>For ordinary Messages API conversation turns, use <code>user</code> and <code>assistant</code>. Put application-wide instructions in the top-level <code>system</code> parameter rather than inventing a third conversation role.</p>
+</div></details></section>
+<section id="system"><details open><summary>6. <code>system</code>: role, rules and context</summary><div class="body wide">
+<p>A <code>str</code> or a list of text blocks. It is separate from <code>messages</code>, so the alternating-turn rule does not apply to it.</p>
+<div class="cb"><pre><code>system="You are a senior data engineer. Answer concisely with SQL examples."
+
+# Block form, needed to cache a big stable system prompt
+system=[
+    {"type": "text", "text": LONG_POLICY_TEXT,
+     "cache_control": {"type": "ephemeral", "ttl": "1h"}},
+]</code></pre></div>
+<p>Each text block needs at least one character and may carry <code>citations</code>.</p>
+<div class="call tip"><b>When to use which form</b>A plain string for short static prompts; the block form when you want a cache breakpoint on a large, stable system prompt.</div>
+
+<h3>System prompt versus user message</h3>
+<p>Use <code>system</code> for stable instructions that should shape the whole conversation, such as Claude's role, output style, safety boundaries and the job it must perform. Use a <code>user</code> message for the specific question or data supplied for this turn.</p>
+<div class="cb"><pre data-l="py"><code>message = client.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=800,
+    system=(
+        "You are a patient Python tutor. "
+        "Explain one concept at a time and show a short example."
+    ),
+    messages=[
+        {"role": "user", "content": "Explain a Python dictionary."}
+    ],
+)</code></pre></div>
+<p>The example separates the teaching rules (system) from the topic (user). The same system instructions can be reused across multiple requests. When the system prompt is large and stable, the block form gives you a place to add a prompt-cache breakpoint.</p>
+<div class="call warn"><b>Keep data in the right place</b>Do not put a user's private data into a shared system prompt just because it is reusable. Keep user-specific details in the conversation or correctly scoped retrieval results.</div>
+</div></details></section>
+<section id="stop-sampling"><details open><summary>7. <code>stop_sequences</code> and sampling controls</summary><div class="body wide">
+<h3><code>stop_sequences</code></h3>
+<p>A list of strings. When the model emits one, generation stops, <code>stop_reason == "stop_sequence"</code> and <code>message.stop_sequence</code> holds the match. Normal completion gives <code>end_turn</code>.</p>
+<div class="cb"><pre><code>stop_sequences=["\n\nHuman:", "&lt;/answer&gt;"]</code></pre></div>
+<p><strong>Use when</strong> you parse delimited output or must halt at a known marker. Skip it for everyday chat.</p>
+<h3><code>temperature</code>, <code>top_p</code>, <code>top_k</code></h3>
+<div class="tw"><table><tr><th>Parameter</th><th>Typical meaning</th><th>Typical range</th></tr><tr><td><code>temperature</code></td><td>Randomness; lower is more deterministic</td><td>0.0 to 1.0 (default 1.0)</td></tr><tr><td><code>top_p</code></td><td>Nucleus sampling: sample only from the smallest token set whose probability sums to p</td><td>0 to 1</td></tr><tr><td><code>top_k</code></td><td>Sample only from the k most likely tokens</td><td>Positive integer</td></tr></table></div>
+<div class="call warn"><b>Verify for your model</b>These appear in the SDK method signatures (the PHP reference lists all three), but the Python reference page I checked did not expand them and newer models may restrict or ignore them. Check the model's own page before relying on them.</div>
+<p>Change one of <code>temperature</code> or <code>top_p</code>, not both. Low <code>temperature</code> suits extraction and classification; higher suits brainstorming. Even at 0.0 output is not guaranteed identical. With manual extended thinking, sampling parameters have historically been restricted.</p>
+</div></details></section>
+<section id="thinking"><details open><summary>8. <code>thinking</code>: reasoning before answering</summary><div class="body wide">
+<div class="tw"><table><tr><th>Config</th><th>Behaviour</th></tr><tr><td><code>{{"type": "adaptive"}}</code></td><td>Claude decides when and how much to think</td></tr><tr><td><code>{{"type": "enabled", "budget_tokens": N}}</code></td><td>Manual extended thinking; <code>N</code> must be at least 1,024</td></tr></table></div>
+<ul>
+<li>Thinking tokens count toward <code>max_tokens</code>; keep it comfortably above the budget.</li>
+<li>Accepted <code>type</code> values, and what happens when you omit <code>thinking</code>, depend on the model.</li>
+<li>Responses contain <code>thinking</code> or <code>redacted_thinking</code> blocks. Echo them back unchanged, especially in tool loops.</li>
+<li><code>usage.output_tokens_details.thinking_tokens</code> reports the thinking spend.</li>
+</ul>
+<div class="cb"><pre><code>thinking={"type": "adaptive"},
+# or
+thinking={"type": "enabled", "budget_tokens": 8000},</code></pre></div>
+<div class="call tip"><b>Use and skip</b>Use for maths, multi-step planning, hard coding and ambiguous analysis. Skip for simple lookups, formatting and latency-critical chat.</div>
+</div></details></section>
+<section id="output-config"><details open><summary>9. <code>output_config</code>: effort and structured output</summary><div class="body wide">
+<h3><code>effort</code></h3>
+<p>Values: <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <code>max</code>. Higher effort means more thorough work but more time and tokens.</p>
+<div class="tw"><table><tr><th>Value</th><th>Reach for it when</th></tr><tr><td><code>low</code></td><td>High-volume, simple, latency-sensitive calls</td></tr><tr><td><code>medium</code></td><td>Balanced everyday default</td></tr><tr><td><code>high</code></td><td>Complex reasoning, code review, careful analysis</td></tr><tr><td><code>xhigh</code> / <code>max</code></td><td>Hardest problems where quality beats cost and speed</td></tr></table></div>
+<h3><code>format</code></h3>
+<div class="cb"><pre><code>output_config={
+    "format": {
+        "type": "json_schema",
+        "schema": {
+            "type": "object",
+            "properties": {"sentiment": {"type": "string"}, "score": {"type": "number"}},
+            "required": ["sentiment", "score"],
+            "additionalProperties": False,
+        },
+    }
+}</code></pre></div>
+<p>The only documented <code>type</code> is <code>"json_schema"</code>, with a <code>schema</code> dict. Use it for machine-parseable JSON without prompt tricks or prefill. You can combine both: <code>{"effort": "high", "format": {...}}</code>.</p>
+</div></details></section>
+<section id="tools"><details open><summary>10. <code>tools</code>: let Claude call functions</summary><div class="body wide">
+<p>Two families: <strong>client tools</strong> that you define and run (<code>name</code>, <code>description</code>, <code>input_schema</code>), and <strong>server tools</strong> that Anthropic runs, each with a versioned <code>type</code>.</p>
+<div class="cb"><pre><code>tools=[{
+    "name": "get_stock_price",
+    "description": "Get the current stock price for a ticker symbol.",
+    "input_schema": {
+        "type": "object",
+        "properties": {"ticker": {"type": "string"}},
+        "required": ["ticker"],
+    },
+}]</code></pre></div>
+<h3>The loop</h3>
+<ol>
+<li>Claude replies with a <code>tool_use</code> block and <code>stop_reason == "tool_use"</code>.</li>
+<li>You run the tool.</li>
+<li>You send a <code>user</code> turn with a <code>tool_result</code> block whose <code>tool_use_id</code> matches.</li>
+<li>Repeat until <code>stop_reason</code> is <code>end_turn</code>.</li>
+</ol>
+<div class="cb"><pre><code>follow_up = {"role": "user", "content": [
+    {"type": "tool_result", "tool_use_id": tool_use_block.id, "content": "259.75 USD"}
+]}</code></pre></div>
+<h3>Tool types in the current reference</h3>
+<div class="tw"><table><tr><th>Family</th><th>Example <code>type</code> values</th></tr><tr><td>Bash</td><td><code>bash_20250124</code></td></tr><tr><td>Code execution</td><td><code>code_execution_20250522</code>, <code>20250825</code>, <code>20260120</code> (REPL state persistence), <code>20260521</code></td></tr><tr><td>Text editor</td><td><code>text_editor_20250124</code>, <code>20250429</code>, <code>20250728</code></td></tr><tr><td>Memory</td><td><code>memory_20250818</code></td></tr><tr><td>Web search</td><td><code>web_search_20250305</code>, <code>20260209</code>, <code>20260318</code></td></tr><tr><td>Web fetch</td><td><code>web_fetch_20250910</code>, <code>20260209</code>, <code>20260309</code> (adds <code>use_cache</code>), <code>20260318</code></td></tr><tr><td>Tool search</td><td>BM25 and regex variants (<code>20251119</code>)</td></tr><tr><td>Computer / browser</td><td><code>computer_toolset_20260801</code>, <code>browser_toolset_20260801</code>: one entry, no <code>name</code>, per-member <code>configs</code></td></tr><tr><td>Wait</td><td><code>wait_20261101</code>: the model calls it when it must wait for a running tool result; the API does not wait, so you re-send when a result is ready</td></tr></table></div>
+<p>Many tool entries accept <code>cache_control</code> and <code>allowed_callers</code>.</p>
+<div class="call tip"><b>Use when</b>You want actions (APIs, databases), fresh data, or a guaranteed JSON shape through a tool's <code>input_schema</code>.</div>
+</div></details></section>
+<section id="tool-choice"><details open><summary>11. <code>tool_choice</code>: control tool use</summary><div class="body wide">
+<div class="tw"><table><tr><th>Value</th><th>Effect</th></tr><tr><td><code>{{"type": "auto"}}</code></td><td>Model decides (default when tools are present)</td></tr><tr><td><code>{{"type": "any"}}</code></td><td>Must call some tool</td></tr><tr><td><code>{{"type": "tool", "name": "X"}}</code></td><td>Must call tool X</td></tr><tr><td><code>{{"type": "none"}}</code></td><td>Must not use tools</td></tr></table></div>
+<p>The <code>auto</code>, <code>any</code> and <code>tool</code> variants also accept <code>disable_parallel_tool_use: True</code> to allow at most one tool call per turn. Forced choices interact with thinking and some other features, so check the tool-use guide for your model.</p>
+<div class="call tip"><b>When to use which</b><code>auto</code> for agents; a forced <code>tool</code> for extraction pipelines that always want one schema; <code>none</code> to block tools for a turn while keeping them defined, which keeps cache prefixes stable.</div>
+</div></details></section>
+<section id="caching"><details open><summary>12. <code>cache_control</code> and <code>diagnostics</code>: prompt caching</summary><div class="body wide">
+<h3>Top-level <code>cache_control</code></h3>
+<div class="cb"><pre><code>cache_control={"type": "ephemeral", "ttl": "1h"}</code></pre></div>
+<ul>
+<li>The top-level form automatically marks the <strong>last cacheable block</strong> in the request.</li>
+<li><code>ttl</code> is <code>"5m"</code> (default) or <code>"1h"</code>.</li>
+<li>You can also put <code>cache_control</code> on individual blocks: system text, message content, tool definitions and tool results.</li>
+</ul>
+<div class="call tip"><b>Use when</b>A long, stable prefix (big system prompt, tool list, reference documents, long history) is reused across many calls. Put stable content first and volatile content last; a hit needs an identical prefix. Minimum cacheable size varies by model and write/read pricing differs, so check the caching page.</div>
+<p>Usage counters: <code>cache_creation_input_tokens</code>, <code>cache_read_input_tokens</code> and a <code>cache_creation</code> breakdown into 5-minute and 1-hour tokens.</p>
+<h3><code>diagnostics</code></h3>
+<div class="cb"><pre><code>diagnostics={"previous_message_id": prev.id}   # "msg_..."
+diagnostics={"previous_message_id": None}      # first turn: opt in</code></pre></div>
+<p>The server compares the earlier request's prompt fingerprint with this one. If the cache prefix could not be reused, the response carries <code>diagnostics.cache_miss_reason</code>. Maximum id length is 256.</p>
+<p><strong>Use when</strong> your hit rate is lower than expected and you need to know why (a timestamp in the system prompt, reordered tools and so on).</p>
+</div></details></section>
+<section id="stream"><details open><summary>13. <code>stream</code>: incremental output</summary><div class="body wide">
+<p>A boolean. When true you receive server-sent events instead of one finished object. For Python, TypeScript and Ruby the recommended route is <code>client.messages.stream()</code>, which sets <code>stream</code> and accumulates events into the final message.</p>
+<div class="cb"><pre><code>with client.messages.stream(
+    model="claude-sonnet-5-5", max_tokens=1024,
+    messages=[{"role": "user", "content": "Write a haiku about ETL"}],
+) as stream:
+    for text in stream.text_stream:
+        print(text, end="", flush=True)
+    final = stream.get_final_message()</code></pre></div>
+<p>Raw event types: <code>message_start</code>, <code>content_block_start</code>, <code>content_block_delta</code>, <code>content_block_stop</code>, <code>message_delta</code>, <code>message_stop</code>, plus <code>ping</code> and <code>error</code>. Tool input arrives as partial JSON deltas.</p>
+<div class="call tip"><b>Use when</b>User-facing UIs (time to first token), long outputs where large <code>max_tokens</code> would risk timeouts, and progress display.</div>
+<div class="call warn"><b>Mid-stream errors</b>An error can arrive after a 200 response. Identify it by its error code, not only its type.</div>
+</div></details></section>
+<section id="capacity"><details open><summary>14. <code>service_tier</code>, <code>speed</code> and <code>inference_geo</code></summary><div class="body wide">
+<h3><code>service_tier</code></h3>
+<div class="tw"><table><tr><th>Value</th><th>Meaning</th></tr><tr><td><code>"auto"</code></td><td>Use priority capacity if you have it, otherwise standard</td></tr><tr><td><code>"standard_only"</code></td><td>Never use priority capacity</td></tr></table></div>
+<p><code>usage.service_tier</code> shows which tier served the call. Use <code>standard_only</code> to keep low-value traffic off priority capacity.</p>
+<h3><code>speed</code></h3>
+<p><code>"standard"</code> or <code>"fast"</code>. <code>"fast"</code> enables high output-tokens-per-second inference. Some models also require the <code>fast-mode-2026-02-01</code> beta header. Use it for latency-bound interactive experiences.</p>
+<h3><code>inference_geo</code></h3>
+<p>A string naming where inference runs. If omitted, the workspace's <code>default_inference_geo</code> applies; if neither exists you get <code>400 inference_geo_required</code>. The response reports the region in <code>usage.inference_geo</code> (for example <code>"global"</code>). Use it for data-residency requirements and check the data residency docs for allowed values.</p>
+</div></details></section>
+<section id="misc-params"><details open><summary>15. <code>metadata</code>, <code>container</code> and header parameters</summary><div class="body wide">
+<h3><code>metadata</code></h3>
+<div class="cb"><pre><code>metadata={"user_id": "d1f3c1e0-8a6b-4c1e-9b8a-2f5f9f1a7c11"}</code></pre></div>
+<p>Only <code>user_id</code> is defined: an <strong>opaque</strong> identifier (uuid or hash, maximum 512 characters) for the end user. Anthropic may use it to help detect abuse.</p>
+<div class="call trap"><b>Do not</b>Put a name, email address or phone number in <code>user_id</code>.</div>
+<h3><code>container</code></h3>
+<div class="cb"><pre><code>container={
+    "id": "container_011C...",   # reuse a previous container
+    "skills": [
+        {"type": "anthropic", "skill_id": "pdf", "version": "latest"},
+    ],
+}</code></pre></div>
+<ul>
+<li><code>id</code> reuses an existing container so files and state persist across requests.</li>
+<li><code>skills</code> takes up to <strong>20</strong> entries: <code>type</code> (<code>"anthropic"</code> or <code>"custom"</code>), <code>skill_id</code> (1 to 64 characters) and optional <code>version</code> or <code>"latest"</code>.</li>
+<li>The response's <code>message.container</code> carries the id, <code>expires_at</code> and the loaded skills.</li>
+</ul>
+<h3>Header parameters</h3>
+<div class="tw"><table><tr><th>Parameter</th><th>Meaning</th></tr><tr><td><code>workspace_id</code></td><td>Selects the Workspace (for example <code>wrkspc_...</code>). Needed only for credentials that can act on more than one Workspace; for a Workspace-scoped credential it must match</td></tr><tr><td><code>user_profile_id</code></td><td>Attributes the request to a user profile, for acting on behalf of a party other than your own organisation</td></tr></table></div>
+<p>In the Python SDK these travel as headers, for instance through <code>extra_headers</code>, or through dedicated arguments if your SDK version exposes them.</p>
+</div></details></section>
+<section id="sdk-options"><details open><summary>16. SDK-level request options (not API fields)</summary><div class="body wide">
+<ul>
+<li><code>extra_headers</code>, <code>extra_query</code>, <code>extra_body</code>: inject anything the typed signature does not cover yet.</li>
+<li><code>timeout</code>: per-request timeout.</li>
+<li><code>client.with_options(max_retries=..., timeout=...)</code>: per-client overrides; the SDK retries some failures automatically.</li>
+<li><code>client.messages.with_raw_response.create(...)</code>: returns response headers (request id, rate-limit headers) alongside <code>.parse()</code> for the <code>Message</code>.</li>
+</ul>
+</div></details></section>
+<section id="response"><details open><summary>17. The response <code>Message</code></summary><div class="body wide">
+<div class="tw"><table><tr><th>Field</th><th>Meaning</th></tr><tr><td><code>id</code></td><td><code>msg_...</code> id; feed it to <code>diagnostics.previous_message_id</code></td></tr><tr><td><code>type</code>, <code>role</code></td><td>Always <code>"message"</code> and <code>"assistant"</code></td></tr><tr><td><code>model</code></td><td>Model that answered</td></tr><tr><td><code>content</code></td><td>Blocks: <code>text</code>, <code>thinking</code>, <code>tool_use</code>, <code>server_tool_use</code> and result blocks, <code>compaction</code> and so on</td></tr><tr><td><code>stop_reason</code></td><td>Why generation ended (table below)</td></tr><tr><td><code>stop_sequence</code></td><td>The matched custom stop string, else null</td></tr><tr><td><code>stop_details</code></td><td>Extra stop detail (null in the basic example)</td></tr><tr><td><code>container</code></td><td>Container id, expiry and skills when relevant</td></tr><tr><td><code>diagnostics</code></td><td>Cache-miss info when you opted in</td></tr><tr><td><code>usage</code></td><td>Token accounting</td></tr></table></div>
+<h3><code>stop_reason</code> values to handle</h3>
+<div class="tw"><table><tr><th>Value</th><th>What to do</th></tr><tr><td><code>end_turn</code></td><td>Normal finish</td></tr><tr><td><code>max_tokens</code></td><td>Truncated: raise the cap or continue</td></tr><tr><td><code>stop_sequence</code></td><td>One of your stop strings matched</td></tr><tr><td><code>tool_use</code></td><td>Run tools, send <code>tool_result</code>, call again</td></tr><tr><td><code>pause_turn</code></td><td>Server-tool turn paused: send the response back to continue</td></tr><tr><td><code>refusal</code></td><td>The model declined; handle gracefully</td></tr><tr><td><code>compaction</code></td><td>A compaction request returned a summary block</td></tr></table></div>
+<p>Also handle unknown future values defensively.</p>
+<h3><code>usage</code> fields</h3>
+<ul>
+<li><code>input_tokens</code>, <code>output_tokens</code></li>
+<li><code>cache_creation_input_tokens</code>, <code>cache_read_input_tokens</code>, <code>cache_creation.ephemeral_5m_input_tokens</code>, <code>cache_creation.ephemeral_1h_input_tokens</code></li>
+<li><code>output_tokens_details.thinking_tokens</code></li>
+<li><code>server_tool_use.web_search_requests</code>, <code>server_tool_use.web_fetch_requests</code></li>
+<li><code>service_tier</code>, <code>speed</code>, <code>inference_geo</code></li>
+</ul>
+</div></details></section>
+<section id="cheatsheet"><details open><summary>18. Decision cheat sheet</summary><div class="body wide"><div class="tw"><table><tr><th>I want to…</th><th>Use</th></tr><tr><td>Get a cheap answer</td><td>Haiku or Sonnet, low <code>effort</code>, small <code>max_tokens</code></td></tr><tr><td>Give Claude a role or rules</td><td><code>system</code></td></tr><tr><td>Reduce randomness for extraction</td><td>Low <code>temperature</code> (if the model allows it)</td></tr><tr><td>Guaranteed JSON</td><td><code>output_config.format</code>, or a forced tool via <code>tool_choice</code></td></tr><tr><td>Solve hard reasoning</td><td><code>thinking</code> plus higher <code>effort</code> and bigger <code>max_tokens</code></td></tr><tr><td>Let Claude call my functions</td><td><code>tools</code> plus a <code>tool_use</code> / <code>tool_result</code> loop</td></tr><tr><td>Force a specific function</td><td><code>tool_choice={"type": "tool", "name": ...}</code></td></tr><tr><td>Block tool use for one turn</td><td><code>tool_choice={"type": "none"}</code></td></tr><tr><td>Cut the cost of a repeated big prefix</td><td><code>cache_control</code></td></tr><tr><td>Debug cache misses</td><td><code>diagnostics</code></td></tr><tr><td>Prime the cache without output</td><td><code>max_tokens=0</code></td></tr><tr><td>Stream tokens to a UI</td><td><code>client.messages.stream()</code></td></tr><tr><td>Stop at a delimiter</td><td><code>stop_sequences</code></td></tr><tr><td>Keep processing in a region</td><td><code>inference_geo</code></td></tr><tr><td>Faster generation</td><td><code>speed="fast"</code></td></tr><tr><td>Control priority capacity use</td><td><code>service_tier</code></td></tr><tr><td>Persistent code sandbox or skills</td><td><code>container</code></td></tr><tr><td>Trace abusive end users safely</td><td><code>metadata.user_id</code></td></tr></table></div></div></details></section>
+<section id="combined"><details open><summary>19. One call using many options</summary><div class="body wide">
+<div class="cb"><pre><code>resp = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=4096,
+    system=[{"type": "text", "text": POLICY, "cache_control": {"type": "ephemeral"}}],
+    messages=[{"role": "user", "content": "Classify this ticket: ..."}],
+    thinking={"type": "adaptive"},
+    output_config={
+        "effort": "medium",
+        "format": {"type": "json_schema", "schema": TICKET_SCHEMA},
+    },
+    metadata={"user_id": hashed_user_id},
+    service_tier="auto",
+    stop_sequences=["&lt;/done&gt;"],
+)
+
+if resp.stop_reason == "max_tokens":
+    ...  # truncated
+for block in resp.content:
+    if block.type == "text":
+        print(block.text)</code></pre></div>
+</div></details></section>
+<section id="pitfalls"><details open><summary>20. Common mistakes and troubleshooting</summary><div class="body wide">
+<div class="tw"><table><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr><tr><td>Forgetting <code>max_tokens</code></td><td>Request is rejected; it is required</td><td>Always set it</td></tr><tr><td>Dropping blocks from history</td><td>Lose <code>tool_use</code> ids and signed thinking</td><td>Append <code>resp.content</code> whole</td></tr><tr><td>Editing thinking blocks</td><td>400 <code>invalid_request_error</code></td><td>Echo them back unchanged</td></tr><tr><td>Prefill on an unsupported model</td><td>400 error</td><td>Use <code>output_config.format</code> or tools</td></tr><tr><td><code>budget_tokens</code> under 1,024 or not below <code>max_tokens</code></td><td>Invalid request or no room to answer</td><td>Raise <code>max_tokens</code>, respect the minimum</td></tr><tr><td>Unstable cache prefix (timestamps, random ids, reordered tools)</td><td>Cache misses</td><td>Move volatile text last; use <code>diagnostics</code></td></tr><tr><td>PII in <code>metadata.user_id</code></td><td>Privacy leak</td><td>Use an opaque uuid or hash</td></tr><tr><td>Hard-coded deprecated model id</td><td>Breaks at end-of-life</td><td>Track the deprecations page</td></tr><tr><td>Ignoring <code>stop_reason</code></td><td>Silent truncation or skipped tool calls</td><td>Handle each value explicitly</td></tr><tr><td>Non-streaming very long generations</td><td>Timeouts</td><td>Use <code>client.messages.stream()</code></td></tr><tr><td>Assuming sampling params work everywhere</td><td>Errors or ignored values</td><td>Check the model's page</td></tr></table></div>
+</div></details></section>
+<section id="quiz"><details open><summary>21. Knowledge check <span id="score">0 / 0</span></summary><div class="body"><p>Answer these questions to check the key behaviours of <code>messages.create</code>.</p><div id="quiz-items"></div><button class="btn" id="reset-quiz" type="button">Reset quiz</button></div></details></section>
+<section id="references"><details open><summary>22. Official documentation and version notes</summary><div class="body wide"><p>Checked against the Python API reference (API version 2026-10-21) on 14 December 2026. Model IDs, tool versions, accepted values and beta headers change; pin your SDK version and re-check the reference before deploying.</p><ul class="ref-list"><li><a href="https://platform.claude.com/docs/en/api/python/messages/create" target="_blank" rel="noopener">Create a Message (Python API reference)</a></li><li><a href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages" target="_blank" rel="noopener">Working with messages (input examples)</a></li><li><a href="https://platform.claude.com/docs/en/about-claude/models/overview" target="_blank" rel="noopener">Models overview</a></li><li><a href="https://docs.anthropic.com/en/docs/resources/model-deprecations" target="_blank" rel="noopener">Model deprecations</a></li><li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">Tool use overview</a></li><li><a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs" target="_blank" rel="noopener">Structured outputs</a></li><li><a href="https://platform.claude.com/docs/en/build-with-claude/thinking" target="_blank" rel="noopener">Thinking</a></li><li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">Prompt caching</a></li><li><a href="https://platform.claude.com/docs/en/build-with-claude/streaming" target="_blank" rel="noopener">Streaming</a></li><li><a href="https://platform.claude.com/docs/en/api/service-tiers" target="_blank" rel="noopener">Service tiers</a></li><li><a href="https://platform.claude.com/docs/en/build-with-claude/fast-mode" target="_blank" rel="noopener">Fast mode</a></li><li><a href="https://platform.claude.com/docs/en/api/errors" target="_blank" rel="noopener">API errors</a></li></ul><p class="small">Items I could not confirm on the Python reference page (sampling parameters, some tool-choice and thinking details) are flagged in the text; verify them against the model-specific guides.</p></div></details></section>
+<p class="small">Code References · Messages API: client.messages.create · Last reviewed 14 December 2026.</p>
+</main>
+</div>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const RX = /(#.*$|\/\/.*$)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass|case|match)\b|\b(\d[\d_,.]*)\b/gm;
+$$("pre code").forEach(c=>{const t=c.textContent;let o="",i=0,m;RX.lastIndex=0;while((m=RX.exec(t))){o+=esc(t.slice(i,m.index));const k=m[1]?"c":m[2]?"s":m[3]?"k":"n";o+='<span class="'+k+'">'+esc(m[0])+"</span>";i=RX.lastIndex}c.innerHTML=o+esc(t.slice(i))});
+const toc=$("#toc");$$("main section").forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.textContent=s.querySelector("summary").textContent.trim();toc.appendChild(a)});
+const links=$$("#toc a");if("IntersectionObserver"in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-15% 0px -75% 0px"});$$("main section").forEach(s=>io.observe(s))}
+$("#th").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
+$("#q").oninput=e=>{const v=e.target.value.toLowerCase();$$("main section").forEach((s,i)=>{const hit=!v||s.textContent.toLowerCase().includes(v);s.classList.toggle("hide",!hit);if(links[i])links[i].classList.toggle("hide",!hit)})};
+$$(".cb").forEach(w=>{const b=document.createElement("button");b.className="cp";b.textContent="Copy";b.onclick=()=>{const p=[...w.querySelectorAll("pre")].find(x=>!x.classList.contains("hide"));if(navigator.clipboard&&p)navigator.clipboard.writeText(p.textContent).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)})};w.appendChild(b)});
+const QUESTIONS=[["Which three parameters are required by messages.create?", ["model, system, messages", "model, max_tokens, messages", "model, temperature, messages", "max_tokens, messages, tools"], 1, "model, max_tokens and messages are required; everything else is optional."], ["What does max_tokens=0 do?", ["Returns an error", "Removes the limit", "Pre-warms the prompt cache without generating a response", "Disables thinking"], 2, "Setting it to 0 populates the prompt cache without generating output."], ["What happens if the last message has role assistant?", ["It is ignored", "Claude continues from that text (prefill) on models that support it", "The API always returns 400", "It becomes the system prompt"], 1, "That is prefill; on models that do not support it the request returns a 400 error."], ["What is the minimum budget_tokens for manual extended thinking?", ["256", "512", "1,024", "4,096"], 2, "budget_tokens must be at least 1,024, and thinking tokens count toward max_tokens."], ["Which stop_reason tells you to run a tool and call the API again?", ["end_turn", "tool_use", "max_tokens", "pause_turn"], 1, "tool_use means Claude requested a tool; send a tool_result whose tool_use_id matches and call again."], ["Which tool_choice forces Claude to call one specific tool?", ["{\"type\": \"any\"}", "{\"type\": \"auto\"}", "{\"type\": \"tool\", \"name\": \"X\"}", "{\"type\": \"none\"}"], 2, "The tool variant with a name forces that tool; any forces some tool; none blocks tools."], ["How do you find out why a prompt-cache prefix was not reused?", ["Read usage.service_tier", "Pass diagnostics with previous_message_id and read diagnostics.cache_miss_reason", "Set speed to fast", "Call with stream=True"], 1, "The server compares prompt fingerprints and reports cache_miss_reason."], ["What should metadata.user_id contain?", ["The user's email", "The user's full name", "An opaque uuid or hash", "Their phone number"], 2, "It must be opaque and never include identifying information."]];
+function renderQuiz(){const root=$("#quiz-items");root.innerHTML="";let score=0,answered=0;$("#score").textContent="0 / 0";QUESTIONS.forEach((q,i)=>{const d=document.createElement("div");d.className="q";const h=document.createElement("strong");h.textContent="Q"+(i+1)+". "+q[0];d.appendChild(h);q[1].forEach((o,j)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>{if(d.classList.contains("done"))return;d.classList.add("done");answered++;if(j===q[2]){score++;b.classList.add("ok")}else{b.classList.add("bad");d.querySelectorAll(".opt")[q[2]].classList.add("ok")}$("#score").textContent=score+" / "+answered};d.appendChild(b)});const ex=document.createElement("div");ex.className="ex";ex.textContent="Why: "+q[3];d.appendChild(ex);root.appendChild(d)})}
+renderQuiz();$("#reset-quiz").onclick=renderQuiz;
+</script>
+</body></html>
