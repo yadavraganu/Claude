@@ -130,10 +130,14 @@ print("Usage:", message.usage)</code></pre></div>
 <div class="call tip"><b>Learning tip</b>Start with the three required fields. Add optional settings only when you have a reason. A request with every possible parameter is not automatically a better request.</div>
 </div></details></section>
 <section id="model"><details open><summary>3. <code>model</code>: pick the model</summary><div class="body wide">
-<p>A string naming the model that completes the prompt. The reference lists these current IDs:</p>
-<div class="tw"><table><tr><th>Model ID</th><th>Positioning (per the reference)</th></tr><tr><td><code>claude-fable-5-2</code></td><td>Most ambitious coding, enterprise and science work</td></tr><tr><td><code>claude-mythos-5-2</code></td><td>Demanding cybersecurity and life-sciences research; verification programs only</td></tr><tr><td><code>claude-opus-5-5</code></td><td>Powerful intelligence for coding, knowledge work and long-running agents</td></tr><tr><td><code>claude-sonnet-5-5</code></td><td>Efficient model for coding and agents</td></tr><tr><td><code>claude-haiku-5-5</code></td><td>Fastest, for high-volume real-time tasks</td></tr></table></div>
-<p>Older IDs (<code>claude-fable-5-1</code>, <code>claude-opus-5</code>, <code>claude-sonnet-5</code>, <code>claude-opus-4-8</code> down to <code>4-6</code>, <code>claude-sonnet-4-6</code>, <code>claude-haiku-4-5</code>) are still listed. <code>claude-opus-4-5</code> is deprecated with end-of-life on <strong>22 Jan 2027</strong>; the migration target is <code>claude-opus-5-5</code>.</p>
-<div class="call tip"><b>When to use which</b>Sonnet for general coding and agent work, Haiku when latency and cost dominate, Opus or Fable when quality on hard tasks matters more than price. Pin a specific model string in production and watch the deprecations page.</div>
+<p><code>model</code> is the model ID string Claude uses to generate the next message. Choose the model by task complexity, latency needs and the quality/cost trade-off. These are the current first-party model IDs shown in Anthropic model documentation when this guide was reviewed:</p>
+<div class="tw"><table><tr><th>Model ID</th><th>Positioning (per the reference)</th></tr><tr><td><code>claude-opus-5-5</code></td><td>Strong default starting point for most workloads; long-running agentic coding and knowledge work</td></tr><tr><td><code>claude-fable-5-2</code></td><td>Demanding reasoning and long-horizon agentic work</td></tr><tr><td><code>claude-sonnet-5-5</code></td><td>Strong speed/intelligence balance; coding and general-purpose agents</td></tr><tr><td><code>claude-haiku-5-5</code></td><td>High-volume, latency-sensitive classification, extraction and routing</td></tr><tr><td><code>claude-mythos-5-2</code></td><td>Specialized high-end model; access may be restricted, so verify availability for your account</td></tr></table></div>
+<p>Older IDs may remain available for existing applications, but do not assume every older model is still recommended or has the same feature support. For an existing deployment, check the <a href="https://platform.claude.com/docs/en/about-claude/models/deprecations" target="_blank" rel="noopener">model deprecations page</a> and follow migration guidance for that exact model. Model retirement dates are operational details: verify them immediately before a migration.</p>
+<div class="call tip"><b>When to use which</b>Start with Opus 5.5 when unsure. Use Fable 5.2 when a task needs demanding reasoning or long-horizon agent work. Use Sonnet 5.5 for a strong balance of speed and capability. Use Haiku 5.5 for high-volume, latency-sensitive tasks. Mythos access is not universal, so check your account before building around it. Pin a model ID in production, run evaluations when changing models, and monitor the deprecations page.</div>
+
+<h3>A simple model-selection sequence</h3>
+<ol><li>Decide how difficult the task is. A short classification does not need the same model as a long agentic coding task.</li><li>Decide how quickly the answer must arrive. For high-volume interactive tasks, a faster or smaller model may be a better fit.</li><li>Test quality with your own examples. Model positioning is only a starting point; your evaluation results should decide the production choice.</li><li>Confirm that the model is available on your API account and deployment. Model access can differ by account and cloud platform.</li></ol>
+<div class="step-note">The model ID chooses the model family/version. It does not set the amount of reasoning by itself; use <code>output_config.effort</code> where supported to tune effort within a model.</div>
 </div></details></section>
 <section id="max-tokens"><details open><summary>4. <code>max_tokens</code>: cap the output</summary><div class="body wide">
 <p>An integer (minimum 0): the absolute maximum number of tokens the model may generate. It is a ceiling, not a target.</p>
@@ -233,23 +237,34 @@ system=[
 <p>A list of strings. When the model emits one, generation stops, <code>stop_reason == "stop_sequence"</code> and <code>message.stop_sequence</code> holds the match. Normal completion gives <code>end_turn</code>.</p>
 <div class="cb"><pre><code>stop_sequences=["\n\nHuman:", "&lt;/answer&gt;"]</code></pre></div>
 <p><strong>Use when</strong> you parse delimited output or must halt at a known marker. Skip it for everyday chat.</p>
-<h3><code>temperature</code>, <code>top_p</code>, <code>top_k</code></h3>
-<div class="tw"><table><tr><th>Parameter</th><th>Typical meaning</th><th>Typical range</th></tr><tr><td><code>temperature</code></td><td>Randomness; lower is more deterministic</td><td>0.0 to 1.0 (default 1.0)</td></tr><tr><td><code>top_p</code></td><td>Nucleus sampling: sample only from the smallest token set whose probability sums to p</td><td>0 to 1</td></tr><tr><td><code>top_k</code></td><td>Sample only from the k most likely tokens</td><td>Positive integer</td></tr></table></div>
-<div class="call warn"><b>Verify for your model</b>These appear in the SDK method signatures (the PHP reference lists all three), but the Python reference page I checked did not expand them and newer models may restrict or ignore them. Check the model's own page before relying on them.</div>
-<p>Change one of <code>temperature</code> or <code>top_p</code>, not both. Low <code>temperature</code> suits extraction and classification; higher suits brainstorming. Even at 0.0 output is not guaranteed identical. With manual extended thinking, sampling parameters have historically been restricted.</p>
+<h3>About <code>temperature</code>, <code>top_p</code> and <code>top_k</code></h3>
+<div class="call warn"><b>Python SDK compatibility</b>The current Python <code>messages.create</code> reference (API version 2026-10-21) does not list <code>temperature</code>, <code>top_p</code> or <code>top_k</code> as request parameters. Do not copy these settings from another provider or language SDK into this Python example. Use <code>output_config.effort</code> to control response effort on supported Claude models, and check the exact SDK signature if a future SDK adds other controls.</div>
+
+<p>Many APIs expose sampling controls with similar names, but the current Python reference does not document those three fields for <code>client.messages.create()</code>. For Claude, start with documented request fields and measure the result instead of assuming a parameter from another SDK is accepted.</p>
+
+<h3>When should you use a stop sequence?</h3>
+<p>A stop sequence is a literal string that tells generation to stop when Claude emits it. For example, an application that expects a custom closing marker might use <code>STOP:</code>. The matched marker is reported in <code>message.stop_sequence</code>.</p>
+<div class="call tip"><b>Beginner advice</b>Most chat applications do not need custom stop sequences. Use them only when another system consumes the output and you have a clear delimiter contract. For JSON, prefer structured outputs instead of hoping the model stops at a marker.</div>
 </div></details></section>
 <section id="thinking"><details open><summary>8. <code>thinking</code>: reasoning before answering</summary><div class="body wide">
-<div class="tw"><table><tr><th>Config</th><th>Behaviour</th></tr><tr><td><code>{{"type": "adaptive"}}</code></td><td>Claude decides when and how much to think</td></tr><tr><td><code>{{"type": "enabled", "budget_tokens": N}}</code></td><td>Manual extended thinking; <code>N</code> must be at least 1,024</td></tr></table></div>
+<div class="tw"><table><tr><th>Configuration</th><th>What it means</th><th>Compatibility note</th></tr><tr><td><code>{"type": "adaptive"}</code></td><td>Claude decides when and how deeply to think</td><td>Used by current Claude 5.x models; often the default even if omitted.</td></tr><tr><td><code>{"type": "enabled", "budget_tokens": N}</code></td><td>Older manual extended-thinking configuration; <code>N</code> is at least 1,024</td><td>Not accepted by current Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2 or Mythos 5.2. Check the model-specific Thinking page.</td></tr></table></div>
 <ul>
 <li>Thinking tokens count toward <code>max_tokens</code>; keep it comfortably above the budget.</li>
-<li>Accepted <code>type</code> values, and what happens when you omit <code>thinking</code>, depend on the model.</li>
+<li>Accepted <code>type</code> values and omission behaviour depend on the model. On current Claude 5.x models, adaptive thinking is already on by default; adding <code>{"type": "adaptive"}</code> makes that choice explicit.</li>
 <li>Responses contain <code>thinking</code> or <code>redacted_thinking</code> blocks. Echo them back unchanged, especially in tool loops.</li>
 <li><code>usage.output_tokens_details.thinking_tokens</code> reports the thinking spend.</li>
 </ul>
-<div class="cb"><pre><code>thinking={"type": "adaptive"},
-# or
-thinking={"type": "enabled", "budget_tokens": 8000},</code></pre></div>
+<div class="cb"><pre><code># Current Claude 5.x model: adaptive thinking
+thinking={"type": "adaptive"}
+
+# Older models that explicitly support manual extended thinking only:
+thinking={"type": "enabled", "budget_tokens": 8000}</code></pre></div>
 <div class="call tip"><b>Use and skip</b>Use for maths, multi-step planning, hard coding and ambiguous analysis. Skip for simple lookups, formatting and latency-critical chat.</div>
+
+<h3>Why this setting is model-dependent</h3>
+<p>Thinking behaviour changed across model generations. With current models such as Opus 5.5 and Sonnet 5.5, adaptive thinking is on by default and the model decides whether a turn needs deeper reasoning. A request that uses the older manual <code>enabled</code> form on those models can fail with a 400 response.</p>
+<ol><li>Check the exact model ID first.</li><li>Open Anthropic's Thinking documentation and read the row for that model.</li><li>Use adaptive thinking for current models unless the model-specific guide says otherwise.</li><li>Only set <code>budget_tokens</code> when using a model that accepts manual extended thinking.</li><li>Remember that thinking tokens count against <code>max_tokens</code>, even when thinking content is not shown to your application.</li></ol>
+<div class="call warn"><b>Do not copy old snippets blindly</b>The <code>enabled</code> example is retained because it is part of the API's model-dependent history, not because it works on every current model. Use the model's live compatibility table before deploying it.</div>
 </div></details></section>
 <section id="output-config"><details open><summary>9. <code>output_config</code>: effort and structured output</summary><div class="body wide">
 <h3><code>effort</code></h3>
@@ -268,6 +283,54 @@ thinking={"type": "enabled", "budget_tokens": 8000},</code></pre></div>
     }
 }</code></pre></div>
 <p>The only documented <code>type</code> is <code>"json_schema"</code>, with a <code>schema</code> dict. Use it for machine-parseable JSON without prompt tricks or prefill. You can combine both: <code>{"effort": "high", "format": {...}}</code>.</p>
+
+<h3>Step by step: ask for valid JSON</h3>
+<p>Suppose your application must classify a support ticket and read the result as a Python dictionary. A prompt such as “please return JSON” is only an instruction. A JSON schema is a stronger contract because it defines the shape that the response must follow.</p>
+<div class="cb"><pre data-l="py"><code>import json
+from anthropic import Anthropic
+
+client = Anthropic()
+
+ticket_schema = {
+    "type": "object",
+    "properties": {
+        "category": {
+            "type": "string",
+            "enum": ["billing", "technical", "account", "other"],
+        },
+        "priority": {
+            "type": "string",
+            "enum": ["low", "normal", "high"],
+        },
+        "summary": {"type": "string"},
+    },
+    "required": ["category", "priority", "summary"],
+    "additionalProperties": False,
+}
+
+message = client.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=700,
+    output_config={
+        "format": {
+            "type": "json_schema",
+            "schema": ticket_schema,
+        }
+    },
+    messages=[{
+        "role": "user",
+        "content": "My account was charged twice for the same invoice.",
+    }],
+)
+
+text_block = next(
+    block for block in message.content
+    if block.type == "text"
+)
+ticket = json.loads(text_block.text)
+print(ticket["category"], ticket["priority"])</code></pre></div>
+<p>Read the example in this order: <code>ticket_schema</code> defines the permitted fields; <code>output_config.format</code> sends that schema to Claude; the response text block contains the JSON; <code>json.loads()</code> converts it into a Python dictionary.</p>
+<div class="call warn"><b>Schema limitations</b>Structured outputs support a documented subset of JSON Schema. Use the supported/unsupported feature lists in Anthropic's structured-output documentation. Keep application-side validation for business rules even when the JSON shape is constrained.</div>
 </div></details></section>
 <section id="tools"><details open><summary>10. <code>tools</code>: let Claude call functions</summary><div class="body wide">
 <p>Two families: <strong>client tools</strong> that you define and run (<code>name</code>, <code>description</code>, <code>input_schema</code>), and <strong>server tools</strong> that Anthropic runs, each with a versioned <code>type</code>.</p>
@@ -294,11 +357,43 @@ thinking={"type": "enabled", "budget_tokens": 8000},</code></pre></div>
 <div class="tw"><table><tr><th>Family</th><th>Example <code>type</code> values</th></tr><tr><td>Bash</td><td><code>bash_20250124</code></td></tr><tr><td>Code execution</td><td><code>code_execution_20250522</code>, <code>20250825</code>, <code>20260120</code> (REPL state persistence), <code>20260521</code></td></tr><tr><td>Text editor</td><td><code>text_editor_20250124</code>, <code>20250429</code>, <code>20250728</code></td></tr><tr><td>Memory</td><td><code>memory_20250818</code></td></tr><tr><td>Web search</td><td><code>web_search_20250305</code>, <code>20260209</code>, <code>20260318</code></td></tr><tr><td>Web fetch</td><td><code>web_fetch_20250910</code>, <code>20260209</code>, <code>20260309</code> (adds <code>use_cache</code>), <code>20260318</code></td></tr><tr><td>Tool search</td><td>BM25 and regex variants (<code>20251119</code>)</td></tr><tr><td>Computer / browser</td><td><code>computer_toolset_20260801</code>, <code>browser_toolset_20260801</code>: one entry, no <code>name</code>, per-member <code>configs</code></td></tr><tr><td>Wait</td><td><code>wait_20261101</code>: the model calls it when it must wait for a running tool result; the API does not wait, so you re-send when a result is ready</td></tr></table></div>
 <p>Many tool entries accept <code>cache_control</code> and <code>allowed_callers</code>.</p>
 <div class="call tip"><b>Use when</b>You want actions (APIs, databases), fresh data, or a guaranteed JSON shape through a tool's <code>input_schema</code>.</div>
+
+<h3>Understand the five stages of a tool call</h3>
+<p>A tool definition is a menu entry, not the function execution itself. It tells Claude which operation it may request and what arguments that operation needs. Your application still performs a normal function call or API request when Claude asks for it.</p>
+<div class="flow-diagram" role="img" aria-label="Tool call flow">
+<div class="flow-step"><b>1. Define</b><span>Tool name, description and JSON schema</span></div>
+<div class="flow-step"><b>2. Request</b><span>Claude returns a tool_use block</span></div>
+<div class="flow-step"><b>3. Execute</b><span>Your code validates and runs the function</span></div>
+<div class="flow-step"><b>4. Return</b><span>Send tool_result with matching tool_use_id</span></div>
+<div class="flow-step"><b>5. Continue</b><span>Claude uses the result and answers</span></div>
+</div>
+<h3>Small handler example</h3>
+<div class="cb"><pre data-l="py"><code>def get_weather(args):
+    city = args["city"]  # Validate this value in real code.
+    return f"Current weather for {city}: sunny."
+
+# After the response contains a tool_use block:
+tool_result = {
+    "type": "tool_result",
+    "tool_use_id": tool_use_block.id,
+    "content": get_weather(tool_use_block.input),
+}</code></pre></div>
+<p>Notice the matching ID. It links the result to the exact tool call Claude made. If Claude requests several tools in one response, your application should execute each permitted request and send all corresponding results before continuing.</p>
+<div class="call warn"><b>Security boundary</b>Validate arguments, check the authenticated user's permissions, apply timeouts and gate side effects. A valid JSON schema does not prove that a user is allowed to access a record or perform an action.</div>
 </div></details></section>
 <section id="tool-choice"><details open><summary>11. <code>tool_choice</code>: control tool use</summary><div class="body wide">
 <div class="tw"><table><tr><th>Value</th><th>Effect</th></tr><tr><td><code>{{"type": "auto"}}</code></td><td>Model decides (default when tools are present)</td></tr><tr><td><code>{{"type": "any"}}</code></td><td>Must call some tool</td></tr><tr><td><code>{{"type": "tool", "name": "X"}}</code></td><td>Must call tool X</td></tr><tr><td><code>{{"type": "none"}}</code></td><td>Must not use tools</td></tr></table></div>
 <p>The <code>auto</code>, <code>any</code> and <code>tool</code> variants also accept <code>disable_parallel_tool_use: True</code> to allow at most one tool call per turn. Forced choices interact with thinking and some other features, so check the tool-use guide for your model.</p>
 <div class="call tip"><b>When to use which</b><code>auto</code> for agents; a forced <code>tool</code> for extraction pipelines that always want one schema; <code>none</code> to block tools for a turn while keeping them defined, which keeps cache prefixes stable.</div>
+
+<h3>Current model compatibility: do not force blindly</h3>
+<p>The four tool-choice shapes describe intent, but the model still determines whether every shape is available. Anthropic's current API primer notes that <code>any</code> and <code>tool</code> return 400 errors on several newer models, including Fable 5.2, Mythos 5.2, Opus 5.5 and Sonnet 5.5.</p>
+<p>For these models, keep <code>tool_choice</code> at <code>auto</code> and use <code>strict: true</code> on your custom tool definition when schema conformance is required. Check the current model-specific docs before relying on forced tool selection.</p>
+<div class="cb"><pre><code>tool_choice={
+    "type": "auto",
+    "disable_parallel_tool_use": True,
+}</code></pre></div>
+<p>This example lets Claude choose whether a tool is appropriate, but limits it to at most one tool call in the response. Remove <code>disable_parallel_tool_use</code> or set it to <code>False</code> when parallel tool calls are acceptable.</p>
 </div></details></section>
 <section id="caching"><details open><summary>12. <code>cache_control</code> and <code>diagnostics</code>: prompt caching</summary><div class="body wide">
 <h3>Top-level <code>cache_control</code></h3>
@@ -313,8 +408,23 @@ thinking={"type": "enabled", "budget_tokens": 8000},</code></pre></div>
 <h3><code>diagnostics</code></h3>
 <div class="cb"><pre><code>diagnostics={"previous_message_id": prev.id}   # "msg_..."
 diagnostics={"previous_message_id": None}      # first turn: opt in</code></pre></div>
-<p>The server compares the earlier request's prompt fingerprint with this one. If the cache prefix could not be reused, the response carries <code>diagnostics.cache_miss_reason</code>. Maximum id length is 256.</p>
+<p>The server compares the earlier request's prompt fingerprint with this one. If the cache prefix could not be reused, the response carries <code>diagnostics.cache_miss_reason</code>. Maximum ID length is 256. The comparison reports a structural difference; combine it with cache-read usage to determine whether the difference actually caused a cache miss.</p>
 <p><strong>Use when</strong> your hit rate is lower than expected and you need to know why (a timestamp in the system prompt, reordered tools and so on).</p>
+
+<h3>Think of a cache as a reusable beginning</h3>
+<p>Imagine every request begins with the same long product policy, tool definitions and system prompt. Re-sending identical content repeatedly can be wasteful. Prompt caching lets Anthropic reuse a matching prefix instead of processing the whole stable beginning again.</p>
+<div class="flow-diagram" role="img" aria-label="Prompt caching conceptual flow">
+<div class="flow-step"><b>Stable prefix</b><span>System prompt, tools, reference data</span></div>
+<div class="flow-step"><b>Cache marker</b><span>cache_control sets a breakpoint</span></div>
+<div class="flow-step"><b>Reusable prefix</b><span>Matching future requests can read it</span></div>
+<div class="flow-step"><b>New tail</b><span>Current user question and changing data</span></div>
+<div class="flow-step"><b>Usage report</b><span>Inspect cache read/write token counts</span></div>
+</div>
+<h3>Step by step: make caching useful</h3>
+<ol><li>Move stable content toward the beginning of the prompt: system instructions, long reference material and tool definitions.</li><li>Place a cache breakpoint with <code>cache_control</code>.</li><li>Keep the stable prefix identical across calls. A changing timestamp or reordered tool list can break the match.</li><li>Put changing request details near the end of the prompt.</li><li>Inspect <code>usage.cache_read_input_tokens</code> and <code>usage.cache_creation_input_tokens</code> to see whether the prefix is reused.</li></ol>
+<p>Prompt caching reduces repeated processing cost and latency; it does <strong>not</strong> make cached tokens disappear from the context window. The supported time-to-live values are <code>5m</code> and <code>1h</code>.</p>
+<h3>When diagnostics are helpful</h3>
+<p>Use <code>diagnostics.previous_message_id</code> when a cache hit rate is lower than expected. Pass the previous response ID; Anthropic compares request fingerprints and reports where the prompt structure diverged. On the first request, pass <code>None</code> to opt in to diagnostics for a future comparison.</p>
 </div></details></section>
 <section id="stream"><details open><summary>13. <code>stream</code>: incremental output</summary><div class="body wide">
 <p>A boolean. When true you receive server-sent events instead of one finished object. For Python, TypeScript and Ruby the recommended route is <code>client.messages.stream()</code>, which sets <code>stream</code> and accumulates events into the final message.</p>
