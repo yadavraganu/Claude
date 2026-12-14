@@ -34,7 +34,7 @@ h3{font:600 1.05rem Inter,system-ui,sans-serif;margin:1.5em 0 .25em;color:var(--
 <h1>Anthropic Agent Interfaces: Tools & MCP</h1>
 <div class="chips"><span>Messages API</span><span>Claude Agent SDK</span><span>Claude Code</span><span>Managed Agents</span><span>Reviewed · 13 Dec 2026</span></div>
 <p>This guide explains four ways to build with Claude, focusing on how tools are declared, executed, secured and connected through the Model Context Protocol (MCP). It starts with the shared mental model, then builds each approach step by step using Python, shell commands and configuration examples.</p>
-<div class="call tip"><b>How to use this guide</b>Read Sections 1–4 once. Then choose the product section that matches your runtime. You do not need to implement all four. Use Section 15 to compare the same use case across products.</div>
+
 
 <section id="overview"><details open><summary>1. Start with the four approaches</summary><div class="body">
 <p>Anthropic offers several ways to build agentic applications. The main difference is <strong>where the agent loop and tool execution run</strong>, and how much infrastructure your application owns.</p>
@@ -707,25 +707,7 @@ tools = [{
 
 <section id="quiz"><details open><summary>19. Knowledge check <span id="score">0 / 0</span></summary><div class="body"><p>Answer these questions to check whether the architecture and execution boundaries are clear.</p><div id="quiz-items"></div><button class="btn" id="reset-quiz" type="button">Reset quiz</button></div></details></section>
 
-<section id="references"><details open><summary>20. Official documentation and version notes</summary><div class="body wide">
-<p>Use these primary references when implementing. Product APIs, beta headers, model IDs, tool names, SDK method signatures, MCP transports and availability can change. Pin package versions and re-check docs for the exact platform and endpoint before deploying.</p>
-<ul class="ref-list">
-<li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">Claude Platform — Tool use overview</a></li>
-<li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools" target="_blank" rel="noopener">Claude Platform — Define tools</a></li>
-<li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference" target="_blank" rel="noopener">Claude Platform — Tool reference</a></li>
-<li><a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector" target="_blank" rel="noopener">Claude Platform — Messages API MCP connector</a></li>
-<li><a href="https://platform.claude.com/docs/en/agent-sdk/overview" target="_blank" rel="noopener">Claude Agent SDK — Documentation overview</a></li>
-<li><a href="https://github.com/anthropics/claude-agent-sdk-python" target="_blank" rel="noopener">Anthropic — Python Agent SDK repository and examples</a></li>
-<li><a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">Claude Code — Connect tools via MCP</a></li>
-<li><a href="https://platform.claude.com/docs/en/managed-agents/overview" target="_blank" rel="noopener">Claude Managed Agents — Overview</a></li>
-<li><a href="https://platform.claude.com/docs/en/managed-agents/quickstart" target="_blank" rel="noopener">Claude Managed Agents — Quickstart</a></li>
-<li><a href="https://platform.claude.com/docs/en/managed-agents/tools" target="_blank" rel="noopener">Claude Managed Agents — Tools</a></li>
-<li><a href="https://platform.claude.com/docs/en/managed-agents/mcp-connector" target="_blank" rel="noopener">Claude Managed Agents — MCP connector</a></li>
-<li><a href="https://platform.claude.com/docs/en/managed-agents/events-and-streaming" target="_blank" rel="noopener">Claude Managed Agents — Session event stream</a></li>
-<li><a href="https://modelcontextprotocol.io/specification/" target="_blank" rel="noopener">Model Context Protocol — Specification</a></li>
-</ul>
-<p class="small">Examples are teaching patterns, not a security boundary or a guarantee that a given model/tool combination is available to every account. Replace placeholders, validate signatures against your installed SDK and test in a controlled environment.</p>
-</div></details></section>
+
 <p class="small">Code References · Anthropic Agent Interfaces · Last reviewed 13 December 2026.</p>
 </main>
 </div>
