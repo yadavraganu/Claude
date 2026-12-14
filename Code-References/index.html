@@ -622,25 +622,25 @@
         #further-reading a:hover {
             color: var(--ink)
         }
-
-    
-        .doc-links {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 5px 24px;
-            margin: 10px 0 22px;
-            padding-left: 22px;
+        #further-reading h3 {
+            margin: 22px 0 8px;
+            font: 600 1rem Inter, sans-serif;
+            color: var(--ink)
         }
-        .doc-links li { padding: 2px 0; }
-        .doc-links a {
+        #further-reading ul {
+            margin: 0 0 16px;
+            padding-left: 22px
+        }
+        #further-reading li {
+            margin: 4px 0
+        }
+        #further-reading a {
             color: var(--accd);
             text-decoration: underline;
-            text-underline-offset: 2px;
+            text-underline-offset: 2px
         }
-        .doc-links a:hover { color: var(--ink); }
-        .body h3 {
-            margin: 22px 0 8px;
-            font: 600 1.05rem Newsreader, Georgia, serif;
+        #further-reading a:hover {
+            color: var(--ink)
         }
     </style>
 </head>
@@ -671,59 +671,58 @@
                     <b>Messages API: client.messages.create</b>
                 </a>
             </div>
+<section id="further-reading">
+            <details open>
+                <summary>Further reading</summary>
+                <div class="body">
+                    <p>Official documentation, SDK references, protocol specifications, and engineering resources for the topics covered in the Code References guides. Links are grouped by the guide they originally appeared in.</p>
 
-            <section id="official-documentation">
-                <details open>
-                    <summary>Official documentation and version notes</summary>
-                    <div class="body wide">
-                        <p>This shared reference library brings together the official documentation used by both guides. Use it to verify the exact endpoint, SDK, model and tool behavior for your implementation. Model IDs, model-specific parameters, beta headers, tool names, SDK signatures, MCP transports and product availability can change.</p>
+                    <h3>Guide 1 · Anthropic Agent Interfaces: Tools and MCP</h3>
+<ul>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">Claude Platform — Tool use overview</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools" target="_blank" rel="noopener">Claude Platform — Define tools</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference" target="_blank" rel="noopener">Claude Platform — Tool reference</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector" target="_blank" rel="noopener">Claude Platform — Messages API MCP connector</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agent-sdk/overview" target="_blank" rel="noopener">Claude Agent SDK — Documentation overview</a></li>
+                <li><a href="https://github.com/anthropics/claude-agent-sdk-python" target="_blank" rel="noopener">Anthropic — Python Agent SDK repository and examples</a></li>
+                <li><a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">Claude Code — Connect tools via MCP</a></li>
+                <li><a href="https://platform.claude.com/docs/en/managed-agents/overview" target="_blank" rel="noopener">Claude Managed Agents — Overview</a></li>
+                <li><a href="https://platform.claude.com/docs/en/managed-agents/quickstart" target="_blank" rel="noopener">Claude Managed Agents — Quickstart</a></li>
+                <li><a href="https://platform.claude.com/docs/en/managed-agents/tools" target="_blank" rel="noopener">Claude Managed Agents — Tools</a></li>
+                <li><a href="https://platform.claude.com/docs/en/managed-agents/mcp-connector" target="_blank" rel="noopener">Claude Managed Agents — MCP connector</a></li>
+                <li><a href="https://platform.claude.com/docs/en/managed-agents/events-and-streaming" target="_blank" rel="noopener">Claude Managed Agents — Session event stream</a></li>
+                <li><a href="https://modelcontextprotocol.io/specification/" target="_blank" rel="noopener">Model Context Protocol — Specification</a></li>
+            </ul>
 
-                        <h3>Messages API, models and response behavior</h3>
-                        <ul class="doc-links">
-    <li><a href="https://platform.claude.com/docs/en/api/python/messages/create" target="_blank" rel="noopener">Create a Message (Python API reference)</a></li>
-    <li><a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener">Models overview and current model IDs</a></li>
-    <li><a href="https://platform.claude.com/docs/en/build-with-claude/effort" target="_blank" rel="noopener">Effort levels and model defaults</a></li>
-    <li><a href="https://platform.claude.com/docs/en/build-with-claude/thinking" target="_blank" rel="noopener">Thinking and per-model compatibility</a></li>
-    <li><a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons" target="_blank" rel="noopener">Stop reasons and fallback handling</a></li>
-    <li><a href="https://platform.claude.com/docs/en/build-with-claude/streaming" target="_blank" rel="noopener">Streaming Messages</a></li>
-    <li><a href="https://platform.claude.com/docs/en/build-with-claude/fast-mode" target="_blank" rel="noopener">Fast mode availability</a></li>
-    <li><a href="https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics" target="_blank" rel="noopener">Cache diagnostics</a></li>
-    <li><a href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages" target="_blank" rel="noopener">Working with messages (input examples)</a></li>
-    <li><a href="https://platform.claude.com/docs/en/about-claude/models/overview" target="_blank" rel="noopener">Models overview</a></li>
-    <li><a href="https://docs.anthropic.com/en/docs/resources/model-deprecations" target="_blank" rel="noopener">Model deprecations</a></li>
-    <li><a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs" target="_blank" rel="noopener">Structured outputs</a></li>
-    <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">Prompt caching</a></li>
-    <li><a href="https://platform.claude.com/docs/en/api/service-tiers" target="_blank" rel="noopener">Service tiers</a></li>
-    <li><a href="https://platform.claude.com/docs/en/api/errors" target="_blank" rel="noopener">API errors</a></li>
-</ul>
+                    <p>Product APIs, beta headers, model IDs, tool names, SDK method signatures, MCP transports and availability can change. Pin package versions and re-check documentation for the exact platform and endpoint before deploying. These examples are teaching patterns, not a security boundary or a guarantee that a given model/tool combination is available to every account. Replace placeholders, validate signatures against your installed SDK and test in a controlled environment.</p>
 
-                        <h3>Tools and Model Context Protocol (MCP)</h3>
-                        <ul class="doc-links">
-    <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">Claude Platform — Tool use overview</a></li>
-    <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools" target="_blank" rel="noopener">Claude Platform — Define tools</a></li>
-    <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference" target="_blank" rel="noopener">Claude Platform — Tool reference</a></li>
-    <li><a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector" target="_blank" rel="noopener">Claude Platform — Messages API MCP connector</a></li>
-    <li><a href="https://platform.claude.com/docs/en/managed-agents/mcp-connector" target="_blank" rel="noopener">Claude Managed Agents — MCP connector</a></li>
-    <li><a href="https://modelcontextprotocol.io/specification/" target="_blank" rel="noopener">Model Context Protocol — Specification</a></li>
-</ul>
+                    <h3>Guide 2 · Messages API: client.messages.create</h3>
+<ul>
+                <li><a href="https://platform.claude.com/docs/en/api/python/messages/create" target="_blank" rel="noopener">Create a Message (Python API reference)</a></li>
+                <li><a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener">Models overview and current model IDs</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/effort" target="_blank" rel="noopener">Effort levels and model defaults</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/thinking" target="_blank" rel="noopener">Thinking and per-model compatibility</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons" target="_blank" rel="noopener">Stop reasons and fallback handling</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/streaming" target="_blank" rel="noopener">Streaming Messages</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/fast-mode" target="_blank" rel="noopener">Fast mode availability</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics" target="_blank" rel="noopener">Cache diagnostics</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages" target="_blank" rel="noopener">Working with messages (input examples)</a></li>
+                <li><a href="https://platform.claude.com/docs/en/about-claude/models/overview" target="_blank" rel="noopener">Models overview</a></li>
+                <li><a href="https://docs.anthropic.com/en/docs/resources/model-deprecations" target="_blank" rel="noopener">Model deprecations</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">Tool use overview</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs" target="_blank" rel="noopener">Structured outputs</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/thinking" target="_blank" rel="noopener">Thinking</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">Prompt caching</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/streaming" target="_blank" rel="noopener">Streaming</a></li>
+                <li><a href="https://platform.claude.com/docs/en/api/service-tiers" target="_blank" rel="noopener">Service tiers</a></li>
+                <li><a href="https://platform.claude.com/docs/en/build-with-claude/fast-mode" target="_blank" rel="noopener">Fast mode</a></li>
+                <li><a href="https://platform.claude.com/docs/en/api/errors" target="_blank" rel="noopener">API errors</a></li>
+            </ul>
 
-                        <h3>Agent SDK, Claude Code and Managed Agents</h3>
-                        <ul class="doc-links">
-    <li><a href="https://platform.claude.com/docs/en/agent-sdk/overview" target="_blank" rel="noopener">Claude Agent SDK — Documentation overview</a></li>
-    <li><a href="https://github.com/anthropics/claude-agent-sdk-python" target="_blank" rel="noopener">Anthropic — Python Agent SDK repository and examples</a></li>
-    <li><a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">Claude Code — Connect tools via MCP</a></li>
-    <li><a href="https://platform.claude.com/docs/en/managed-agents/overview" target="_blank" rel="noopener">Claude Managed Agents — Overview</a></li>
-    <li><a href="https://platform.claude.com/docs/en/managed-agents/quickstart" target="_blank" rel="noopener">Claude Managed Agents — Quickstart</a></li>
-    <li><a href="https://platform.claude.com/docs/en/managed-agents/tools" target="_blank" rel="noopener">Claude Managed Agents — Tools</a></li>
-    <li><a href="https://platform.claude.com/docs/en/managed-agents/events-and-streaming" target="_blank" rel="noopener">Claude Managed Agents — Session event stream</a></li>
-</ul>
-
-                        <h3>Version and implementation notes</h3>
-                        <p><strong>Agent interfaces guide:</strong> Product APIs, beta headers, model IDs, tool names, SDK method signatures, MCP transports and availability can change. Pin package versions and re-check documentation for the exact platform and endpoint before deploying. The examples are teaching patterns, not a security boundary or a guarantee that a model/tool combination is available to every account. Replace placeholders, validate signatures against your installed SDK and test in a controlled environment.</p>
-                        <p><strong>Messages API guide:</strong> Its parameter details were checked against the Python <code>client.messages.create</code> API reference, API version <code>2026-10-21</code>, and model/feature documentation on 14 December 2026. Important model-dependent behavior is flagged in the guide. In particular, models can differ in their supported thinking configuration and forced tool-choice values. The API reference is the source for the method signature; feature guides explain availability and behavioral differences. Pin the SDK version and re-check the reference for the exact model and endpoint before deploying.</p>
-                    </div>
-                </details>
-            </section>
+                    <p>These parameter details were checked against the Python <code>client.messages.create</code> API reference, API version <code>2026-10-21</code>, and model/feature documentation on 14 December 2026. Model IDs, model-specific parameter support, tool versions, accepted values and beta headers can change. In particular, Claude models do not all support the same thinking configuration or forced tool-choice values. The API reference is the source for the method signature; feature guides explain availability and behavioral differences. Pin your SDK version and re-check the exact model and endpoint before deploying.</p>
+                </div>
+            </details>
+        </section>
         </main>
     </div>
     <script>
