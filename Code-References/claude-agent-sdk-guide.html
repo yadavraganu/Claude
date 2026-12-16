@@ -329,8 +329,8 @@ options = ClaudeAgentOptions(
 </div></details></section>
 
 <section id="custom-tools"><details open><summary>10. Custom tools and MCP: connect your application logic</summary><div class="body wide">
-<p>Use custom tools when Claude needs to call a domain-specific operation such as looking up an order or reading a business record. The Agent SDK supports MCP servers, including in-process SDK MCP servers. Your handler validates arguments, performs the operation and returns a result block for Claude to use.</p>
-<h3>Python: define an in-process tool</h3>
+<p>Use custom tools when Claude needs to call a domain-specific operation such as looking up an order or reading a business record. The Python Agent SDK supports in-process SDK MCP servers as well as external MCP server configurations. A tool handler validates arguments, performs the operation and returns a result for Claude to use.</p>
+<h3>Define an in-process Python tool</h3>
 <div class="cb"><pre><code>from claude_agent_sdk import (
     tool,
     create_sdk_mcp_server,
@@ -360,50 +360,21 @@ options = ClaudeAgentOptions(
     allowed_tools=["mcp__orders__lookup_order"],
 )
 
-async with ClaudeSDKClient(options=options) as client:
-    await client.query("Look up order A-1042.")
-    async for message in client.receive_response():
-        print(message)</code></pre></div>
-<h3>Python: same pattern</h3>
-<div class="cb"><pre><code>import { query, tool, createSdkMcpServer } from "@anthropic-ai/claude-agent-sdk";
-import { z } from "zod";
-
-const lookupOrder = tool(
-  "lookup_order",
-  "Look up an order by its public reference",
-  { order_ref: z.string().describe("Public order reference") },
-  async ({ order_ref }) => ({
-    content: [{
-      type: "text",
-      text: "Order " + order_ref + ": status is processing."
-    }]
-  })
-);
-
-const ordersServer = createSdkMcpServer({
-  name: "orders",
-  version: "1.0.0",
-  tools: [lookupOrder]
-});
-
-for await (const message of query({
-  prompt: "Look up order A-1042.",
-  options: {
-    mcpServers: { orders: ordersServer },
-    allowedTools: ["mcp__orders__lookup_order"]
-  }
-})) {
-  console.log(message);
-}</code></pre></div>
-<h3>How to design a reliable tool</h3>
+async def main():
+    async with ClaudeSDKClient(options=options) as client:
+        await client.query("Look up order A-1042.")
+        async for message in client.receive_response():
+            print(message)</code></pre></div>
+<h3>External MCP servers</h3>
+<p>Use an external MCP server when the tool implementation should live in another process or service. The Python SDK accepts supported server configurations through <code>mcp_servers</code>; use <code>strict_mcp_config=True</code> when only the explicitly supplied server list should be loaded.</p>
+<h3>Design reliable tools</h3>
 <ul>
-<li>Give it one narrow capability and a clear, action-oriented name.</li>
+<li>Give each tool one narrow capability and a clear, action-oriented name.</li>
 <li>Describe every input field, validate it again inside the handler and reject unexpected values.</li>
 <li>Return concise, structured results. Do not return credentials or unnecessary personal data.</li>
-<li>Make read-only tools the default. Add explicit approval or additional safeguards for writes, deletes, money movement or external messages.</li>
-<li>Make retry behaviour safe. For write operations, use idempotency keys or deduplication where appropriate.</li>
+<li>Make read-only tools the default. Add approval or additional safeguards for writes, deletes, money movement or external messages.</li>
+<li>Make retries safe. For writes, use idempotency keys or deduplication where appropriate.</li>
 </ul>
-<p>Use external MCP servers when the tool implementation should live in another process or service. The Python and Python SDKs can combine in-process SDK MCP servers with external MCP server configurations.</p>
 </div></details></section>
 
 <section id="hooks"><details open><summary>11. Hooks: deterministic checks around the agent loop</summary><div class="body wide">
@@ -474,37 +445,39 @@ asyncio.run(main())</code></pre></div>
 <p>Fork when you want to explore a different approach while preserving the original conversation. This is useful for alternative code changes, competing plans or experiments. Keep the forked session ID associated with the right tenant and task.</p>
 </div></details></section>
 
-<section id="streaming"><details open><summary>13. Streaming input, output and interrupts</summary><div class="body wide">
-<p>The SDK yields events as work progresses. Streaming lets a UI show progress before the final result arrives, and it helps applications react to tool activity, status changes or interruptions.</p>
-<h3>Python: interrupt a running conversation</h3>
+<section id="streaming"><details open><summary>13. Streaming output and interrupts</summary><div class="body wide">
+<p>The SDK yields events as work progresses. Streaming lets a UI show progress before the final result arrives and lets an application react to tool activity, status changes or cancellation.</p>
+<h3>Stream output with query()</h3>
+<div class="cb"><pre><code>import asyncio
+from claude_agent_sdk import query, ClaudeAgentOptions
+
+async def main():
+    options = ClaudeAgentOptions(
+        include_partial_messages=True,
+        max_turns=8,
+    )
+    async for message in query(
+        prompt="Analyze the repository and report the five highest-risk areas.",
+        options=options,
+    ):
+        print(message)
+
+asyncio.run(main())</code></pre></div>
+<p>With <code>include_partial_messages=True</code>, partial stream events are included where supported. Treat them as incremental UI events, not as the canonical final result.</p>
+<h3>Interrupt a persistent conversation</h3>
 <div class="cb"><pre><code>import asyncio
 from claude_agent_sdk import ClaudeSDKClient
 
 async def main():
     async with ClaudeSDKClient() as client:
         await client.query("Inspect the repository and propose a detailed plan.")
-        async for message in client.receive_response():
+        async for message in client.receive_messages():
             print(message)
-            # Your UI or orchestration layer can decide to interrupt.
-            # Call await client.interrupt() from that control path.
+            # In an application, call await client.interrupt()
+            # from the cancellation handler when the user cancels.
 
 asyncio.run(main())</code></pre></div>
-<p>For a real application, connect your cancel button, timeout or job supervisor to <code>client.interrupt()</code>. The example leaves that event wiring to your app because the SDK itself does not know what UI or cancellation policy you want.</p>
-<h3>Python: control the running query</h3>
-<div class="cb"><pre><code>import { query } from "@anthropic-ai/claude-agent-sdk";
-
-const run = query({
-  prompt: "Analyze the repository and report the five highest-risk areas.",
-  options: { cwd: process.cwd(), includePartialMessages: true }
-});
-
-for await (const message of run) {
-  console.log(message);
-  // A cancellation handler can call: await run.interrupt();
-}</code></pre></div>
-<p>Partial message events are opt-in in Python with <code>includePartialMessages</code>. Treat them as incremental UI events, not as the canonical final result. The final result message remains the place to inspect completion and errors.</p>
-<h3>Streaming input</h3>
-<p>Both SDKs support streaming input for applications that produce prompts incrementally. Use the documented async-iterable message format for your installed SDK version. Streaming input is useful for voice or live interfaces; ordinary string prompts are simpler for jobs and request/response applications.</p>
+<p>Connect <code>client.interrupt()</code> to your cancel button, timeout or job supervisor. The SDK does not know what UI or cancellation policy your application uses.</p>
 </div></details></section>
 
 <section id="streaming-input"><details open><summary>14. Streaming input with query()</summary><div class="body wide">
@@ -760,26 +733,7 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())</code></pre></div>
-<p>To adapt it, choose a real workspace path, decide whether the project settings should load, use the model and limits appropriate for the task, and add tools only when a real requirement needs them. If you later permit writes or shell commands, update the permission model and sandbox first.</p>
-<h3>Equivalent Python starting point</h3>
-<div class="cb"><pre><code>import { query } from "@anthropic-ai/claude-agent-sdk";
-
-for await (const message of query({
-  prompt: "Review this project for security risks. Do not modify files.",
-  options: {
-    cwd: process.cwd(),
-    systemPrompt: "You are a careful, read-only software reviewer.",
-    tools: ["Read", "Glob", "Grep"],
-    allowedTools: ["Read", "Glob", "Grep"],
-    disallowedTools: ["Bash", "Write", "Edit"],
-    permissionMode: "default",
-    maxTurns: 10,
-    maxBudgetUsd: 2,
-    settingSources: []
-  }
-})) {
-  console.log(message);
-}</code></pre></div>
+<p>To adapt it, choose a real workspace path, decide whether project settings should load, use the model and limits appropriate for the task, and add tools only when a real requirement needs them. If you later permit writes or shell commands, update the permission model and sandbox first.</p>
 </div></details></section>
 
 <section id="pitfalls"><details open><summary>23. Common mistakes and troubleshooting</summary><div class="body wide">
