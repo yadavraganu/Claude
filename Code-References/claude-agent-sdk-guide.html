@@ -75,7 +75,7 @@ for await (const message of query({
 </div></details></section>
 
 <section id="install"><details open><summary>2. Installation, prerequisites and authentication</summary><div class="body wide">
-<p>Choose one language runtime. Anthropic's current quickstart lists Node.js 18.14+ for TypeScript and Python 3.10+ for Python. Install the Agent SDK package, not the lower-level Anthropic Client SDK.</p>
+<p>Choose one language runtime. The official SDK repositories currently specify Node.js 18+ for TypeScript and Python 3.10+ for Python. Install the Agent SDK package, not the lower-level Anthropic Client SDK.</p>
 <h3>Python</h3>
 <div class="cb"><pre><code>python -m venv .venv
 
@@ -91,7 +91,7 @@ pip install claude-agent-sdk</code></pre></div>
 <h3>TypeScript</h3>
 <div class="cb"><pre><code>npm init -y
 npm pkg set type=module
-npm install @anthropic-ai/claude-agent-sdk
+npm install @anthropic-ai/claude-agent-sdk zod
 npm install --save-dev tsx</code></pre></div>
 <p>For a simple TypeScript project, save your entry point as <code>src/index.ts</code> and run it with <code>npx tsx src/index.ts</code>. Use your normal build and deployment pipeline for production.</p>
 <h3>Set authentication</h3>
