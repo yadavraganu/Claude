@@ -652,7 +652,7 @@
     </header>
     <div class="wrap">
         <aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search">
-            <h4>Guides</h4><a href="index.html" class="on">Overview</a><a href="anthropic-agent-interfaces-tools-and-mcp.html">1. Anthropic Agent Interfaces: Tools and MCP</a><a href="messages-api-client-messages-create.html">2. Messages API: client.messages.create</a>
+            <h4>Guides</h4><a href="index.html" class="on">Overview</a><a href="anthropic-agent-interfaces-tools-and-mcp.html">1. Anthropic Agent Interfaces: Tools and MCP</a><a href="messages-api-client-messages-create.html">2. Messages API: client.messages.create</a><a href="claude-agent-sdk-guide.html">3. Claude Agent SDK</a>
             <h4>On this page</h4>
             <div id="toc"></div>
         </aside>
@@ -669,6 +669,10 @@
                 <a class="card" href="messages-api-client-messages-create.html">
                     <small>Guide 2 · Messages API</small>
                     <b>Messages API: client.messages.create</b>
+                </a>
+                <a class="card" href="claude-agent-sdk-guide.html">
+                    <small>Guide 3 · Agent SDK</small>
+                    <b>Claude Agent SDK: query(), tools and sessions</b>
                 </a>
             </div>
 <section id="further-reading">
@@ -720,7 +724,22 @@
             </ul>
 
                     <p>These parameter details were checked against the Python <code>client.messages.create</code> API reference, API version <code>2026-10-21</code>, and model/feature documentation on 14 December 2026. Model IDs, model-specific parameter support, tool versions, accepted values and beta headers can change. In particular, Claude models do not all support the same thinking configuration or forced tool-choice values. The API reference is the source for the method signature; feature guides explain availability and behavioral differences. Pin your SDK version and re-check the exact model and endpoint before deploying.</p>
-                </div>
+                <h3>Guide 3 · Claude Agent SDK</h3>
+<ul>
+<li><a href="https://code.claude.com/docs/en/agent-sdk/overview" target="_blank" rel="noopener">Agent SDK overview</a></li>
+<li><a href="https://code.claude.com/docs/en/agent-sdk/quickstart" target="_blank" rel="noopener">Agent SDK quickstart</a></li>
+<li><a href="https://code.claude.com/docs/en/agent-sdk/python" target="_blank" rel="noopener">Python SDK reference</a></li>
+<li><a href="https://code.claude.com/docs/en/agent-sdk/typescript" target="_blank" rel="noopener">TypeScript SDK reference</a></li>
+<li><a href="https://code.claude.com/docs/en/agent-sdk/permissions" target="_blank" rel="noopener">Permissions</a></li>
+<li><a href="https://code.claude.com/docs/en/agent-sdk/hooks" target="_blank" rel="noopener">Hooks</a></li>
+<li><a href="https://code.claude.com/docs/en/agent-sdk/custom-tools" target="_blank" rel="noopener">Custom tools and MCP</a></li>
+<li><a href="https://code.claude.com/docs/en/agent-sdk/sessions" target="_blank" rel="noopener">Sessions</a></li>
+<li><a href="https://code.claude.com/docs/en/agent-sdk/structured-outputs" target="_blank" rel="noopener">Structured outputs</a></li>
+<li><a href="https://code.claude.com/docs/en/agent-sdk/subagents" target="_blank" rel="noopener">Subagents</a></li>
+<li><a href="https://code.claude.com/docs/en/agent-sdk/secure-deployment" target="_blank" rel="noopener">Secure deployment</a></li>
+</ul>
+<p>Reviewed 16 December 2026. Runtime behaviour, package versions, option fields and permissions can change; validate examples against your pinned Agent SDK and Claude Code runtime.</p>
+</div>
             </details>
         </section>
         </main>
