@@ -21,6 +21,23 @@ section{background:var(--panel);border:1px solid var(--line);border-radius:14px;
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:560px}th{background:var(--soft);text-align:left;font:600 12px Inter;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}th,td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}
 .call{border-radius:10px;padding:10px 16px;margin:14px 0;font-size:15px;border:1px solid;border-left-width:4px}.call b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}.tip{background:var(--tip);border-color:var(--tipb)}.warn{background:var(--warn);border-color:var(--warnb)}.trap{background:var(--trap);border-color:var(--trapb)}.pro{background:var(--pro);border-color:var(--prob)}
 h3{font:600 1.05rem Inter,system-ui,sans-serif;margin:1.5em 0 .25em;color:var(--ink)}ul,ol{padding-left:1.35em}li{margin:.35em 0}.diagram-scroll{overflow-x:auto;padding:8px 0}svg{max-width:100%;height:auto}svg text{fill:var(--ink);font:13px "Fira Code",monospace}svg rect{fill:var(--soft);stroke:var(--acc);stroke-width:1.5}svg path{stroke:var(--mute);stroke-width:1.6;fill:none}.q{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;background:var(--bg)}.q button.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:9px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;font:14px Inter;cursor:pointer}.q button.opt:hover{border-color:var(--acc)}.q button.ok{background:var(--tip);border-color:var(--tipb)}.q button.bad{background:var(--trap);border-color:var(--trapb)}.ex{display:none;font-size:14px;margin-top:6px;color:var(--mute)}.q.done .ex{display:block}#score{float:right;background:var(--acc);color:#fff;padding:3px 14px;border-radius:99px;font:600 14px Inter}.ref-list a{color:var(--accd);overflow-wrap:anywhere}.small{font-size:13px;color:var(--mute)}
+
+/* Shared documentation formatting aligned with CCDV-F */
+:root {
+    --ink: #141413;
+    --mute: #6b6a63;
+    --line: #e8e6dc;
+    --acc: #d97757;
+    --accd: #b85c3d;
+    --soft: #fbeee8;
+    --sh: 0 1px 2px #1414130d, 0 4px 14px #14141308;
+}
+body { font: 16px/1.7 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { height: 56px; gap: 14px; padding: 0 22px; }
+main { padding: 34px 40px 90px; }
+h1 { font: 600 2.5rem/1.15 Newsreader, Georgia, serif; letter-spacing: -.02em; margin: 0 0 8px; }
+.eyebrow { font: 600 12px Inter, system-ui, sans-serif; letter-spacing: .1em; margin-bottom: 8px; }
+
 @media(max-width:900px){.wrap{display:block}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}main{padding:22px 16px 60px}h1{font-size:1.95rem}}
 @media print{header,aside,.cp,.bar{display:none}.wrap{display:block}section{box-shadow:none;break-inside:avoid}body{background:#fff;color:#000}section>details[open]>.body{display:block}}
 </style>

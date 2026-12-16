@@ -21,6 +21,23 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 .flow-step span{display:block;font-size:12px;line-height:1.45;color:var(--mute)}
 .flow-step:not(:last-child):after{content:"→";position:absolute;right:-12px;top:50%;transform:translate(50%,-50%);z-index:2;color:var(--acc);font:600 18px Inter}
 .step-note{padding:10px 14px;border-left:3px solid var(--acc);background:var(--soft);border-radius:8px;margin:12px 0;font-size:14px}
+
+/* Shared documentation formatting aligned with CCDV-F */
+:root {
+    --ink: #141413;
+    --mute: #6b6a63;
+    --line: #e8e6dc;
+    --acc: #d97757;
+    --accd: #b85c3d;
+    --soft: #fbeee8;
+    --sh: 0 1px 2px #1414130d, 0 4px 14px #14141308;
+}
+body { font: 16px/1.7 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { height: 56px; gap: 14px; padding: 0 22px; }
+main { padding: 34px 40px 90px; }
+h1 { font: 600 2.5rem/1.15 Newsreader, Georgia, serif; letter-spacing: -.02em; margin: 0 0 8px; }
+.eyebrow { font: 600 12px Inter, system-ui, sans-serif; letter-spacing: .1em; margin-bottom: 8px; }
+
 @media(max-width:900px){.flow-diagram{grid-template-columns:1fr;gap:8px}.flow-step:not(:last-child):after{content:"↓";right:50%;top:auto;bottom:-15px;transform:translate(50%,50%);font-size:16px}}
 section{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:18px 0;box-shadow:var(--sh)}section>details>summary{padding:16px 22px;cursor:pointer;font:600 1.3rem Newsreader,Georgia,serif;list-style:none;letter-spacing:-.01em}section>details>summary::-webkit-details-marker{display:none}section>details>summary:before{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg);margin-right:12px;transition:transform .15s}section>details[open]>summary:before{transform:rotate(45deg)}
 .body{padding:0 22px 20px}.body.wide{max-width:none}p{margin:.7em 0}strong{font-weight:600}code{font:.84em "Fira Code",ui-monospace,monospace;background:var(--soft);color:var(--accd);padding:1px 6px;border-radius:5px}
