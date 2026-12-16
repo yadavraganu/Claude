@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A step-by-step guide to the Claude Agent SDK in Python and TypeScript: query(), tools, permissions, MCP, hooks, sessions, subagents and production safety.">
-<title>Guide 03 · Claude Agent SDK</title>
+<meta name="description" content="A step-by-step guide to the Claude Agent SDK in Python and Python: query(), tools, permissions, MCP, hooks, sessions, subagents and production safety.">
+<title>Guide 03 · Claude Agent SDK for Python</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#faf9f5;--panel:#fff;--ink:#141413;--mute:#6b6a63;--line:#e8e6dc;--acc:#d97757;--accd:#b85c3d;--soft:#fbeee8;--code:#1f1e1d;--ci:#ece9df;--tip:#eef2e8;--tipb:#788c5d;--warn:#fbf1de;--warnb:#d9a441;--trap:#fbe9e4;--trapb:#cf5a43;--pro:#e8eff6;--prob:#6a9bcc;--sh:0 1px 2px #1414130d,0 4px 14px #14141308}
@@ -33,28 +33,21 @@ h3{font:600 1.05rem Inter,system-ui,sans-serif;margin:1.5em 0 .25em;color:var(--
 </style>
 </head>
 <body>
-<header><div class="logo">C</div><b>Code References</b><span>Guide 03 · Claude Agent SDK</span><div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button></header>
+<header><div class="logo">C</div><b>Code References</b><span>Guide 03 · Claude Agent SDK for Python</span><div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button></header>
 <div class="wrap">
-<aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search"><h4>Library</h4><a href="index.html">All Code References</a><a href="anthropic-agent-interfaces-tools-and-mcp.html">1. Agent Interfaces, Tools and MCP</a><a href="messages-api-client-messages-create.html">2. Messages API: create()</a><a href="claude-agent-sdk-guide.html" class="on">3. Claude Agent SDK</a><a href="../README.md">Repository overview</a><h4>On this page</h4><div id="toc"></div></aside>
+<aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search"><h4>Library</h4><a href="index.html">All Code References</a><a href="anthropic-agent-interfaces-tools-and-mcp.html">1. Agent Interfaces, Tools and MCP</a><a href="messages-api-client-messages-create.html">2. Messages API: create()</a><a href="claude-agent-sdk-guide.html" class="on">3. Claude Agent SDK for Python</a><h4>On this page</h4><div id="toc"></div></aside>
 <main>
 <div class="eyebrow">Guide 03 · Step-by-step Reference · Anthropic Agent Runtime</div>
-<h1>Claude Agent SDK: query(), tools and sessions</h1>
-<div class="chips"><span>Python + TypeScript</span><span>Agent runtime</span><span>Tools, MCP and permissions</span><span>Reviewed · 16 Dec 2026</span></div>
-<p>This guide teaches the Claude Agent SDK from first principles. Start with one task, understand the agent loop and streamed messages, then add configuration, built-in tools, permissions, custom MCP tools, hooks, sessions, structured output and subagents. Python and TypeScript examples are included, with language-specific differences called out where the APIs differ.</p>
+<h1>Claude Agent SDK for Python: query(), tools and sessions</h1>
+<div class="chips"><span>Python SDK</span><span>Agent runtime</span><span>Tools, MCP and permissions</span><span>Python SDK source checked · 16 Dec 2026</span></div>
+<p>This guide teaches the Claude Agent SDK from first principles. Start with one task, understand the agent loop and streamed messages, then add configuration, built-in tools, permissions, custom MCP tools, hooks, sessions, structured output and subagents. All code examples use the official Python Agent SDK.</p>
 
 <section id="big-picture"><details open><summary>1. The big picture: what the Agent SDK does</summary><div class="body wide">
-<p>The <strong>Claude Agent SDK</strong> runs the same agent runtime that powers Claude Code, inside an application you control. You give it a task and configuration; the runtime plans, calls tools, reads tool results, continues reasoning and returns a final result. You do not write the model/tool-call loop yourself.</p>
-<div class="flow-diagram" role="img" aria-label="Agent SDK execution flow">
-<div class="flow-step"><b>1. Your app</b><span>Prompt, working directory, tools and policy</span></div>
-<div class="flow-step"><b>2. Agent runtime</b><span>Builds context and asks Claude what to do</span></div>
-<div class="flow-step"><b>3. Tool decision</b><span>Checks permissions, then runs an approved tool</span></div>
-<div class="flow-step"><b>4. Agent loop</b><span>Reads results and decides the next step</span></div>
-<div class="flow-step"><b>5. Result stream</b><span>Messages, final status, session and usage</span></div>
-</div>
-<p>The SDK includes Claude Code capabilities such as built-in tools, context management, permission controls, hooks, sessions, MCP integrations and subagents. The agent loop can take several tool steps before the task is complete.</p>
-<div class="call pro"><b>Do not confuse the SDKs</b><code>anthropic</code> / <code>@anthropic-ai/sdk</code> is the lower-level Client SDK for direct API calls such as <code>client.messages.create()</code>. The Agent SDK package is <code>claude-agent-sdk</code> for Python or <code>@anthropic-ai/claude-agent-sdk</code> for TypeScript. Use the Agent SDK when you want Claude Code's agent runtime and tools; use the Client SDK when you want to own the request and tool loop yourself.</div>
-<h3>First request: Python</h3>
-<div class="cb"><pre><code>import asyncio
+<p>The <strong>Claude Agent SDK for Python</strong> runs the same agent runtime that powers Claude Code, inside an application you control. You give it a task and configuration; the runtime plans, calls tools, reads tool results, continues and returns a final result. You do not write the model/tool-call loop yourself.</p>
+<div class="flow-diagram" role="img" aria-label="Agent SDK execution flow"><div class="flow-step"><b>1. Your Python app</b><span>Prompt, working directory, tools and policy</span></div><div class="flow-step"><b>2. Agent runtime</b><span>Builds context and asks Claude what to do</span></div><div class="flow-step"><b>3. Tool decision</b><span>Checks permissions, then runs an approved tool</span></div><div class="flow-step"><b>4. Agent loop</b><span>Reads results and decides the next step</span></div><div class="flow-step"><b>5. Result stream</b><span>Messages, final status, session and usage</span></div></div>
+<p>The SDK includes Claude Code capabilities such as built-in tools, context management, permission controls, hooks, sessions, MCP integrations and subagents. A run can contain multiple model calls and tool steps before the task is complete.</p>
+<div class="call pro"><b>Do not confuse the SDKs</b><code>anthropic</code> is the lower-level Python Client SDK for direct API calls such as <code>client.messages.create()</code>. <code>claude-agent-sdk</code> is the Agent SDK for Claude Code's agent runtime, built-in tools and managed agent loop. Choose the Agent SDK when you want the runtime to manage tool execution; choose the Client SDK when you want to own the request and tool loop yourself.</div>
+<h3>First request</h3><div class="cb"><pre><code>import asyncio
 from claude_agent_sdk import query
 
 async def main():
@@ -62,22 +55,13 @@ async def main():
         print(message)
 
 asyncio.run(main())</code></pre></div>
-<h3>First request: TypeScript</h3>
-<div class="cb"><pre><code>import { query } from "@anthropic-ai/claude-agent-sdk";
-
-for await (const message of query({
-  prompt: "Explain what this project does in three bullets."
-})) {
-  console.log(message);
-}</code></pre></div>
-<p>These are deliberately minimal. The SDK streams typed messages as the agent works. In later sections, you will add a working directory, choose tools, set limits, read the final result and control permissions.</p>
-<div class="step-note"><strong>Useful mental model:</strong> <code>query()</code> is an agent run, not a single model completion. A run may contain several assistant messages and tool interactions before one final result message.</div>
+<p>This is deliberately minimal. <code>query()</code> streams typed messages as the agent works. Later sections add a working directory, tool restrictions, limits, final-result handling and deterministic permission checks.</p>
+<div class="step-note"><strong>Useful mental model:</strong> <code>query()</code> is an agent run, not a single model completion. The runtime can call tools and process their results several times before it emits the final result message.</div>
 </div></details></section>
 
 <section id="install"><details open><summary>2. Installation, prerequisites and authentication</summary><div class="body wide">
-<p>Choose one language runtime. The official SDK repositories currently specify Node.js 18+ for TypeScript and Python 3.10+ for Python. Install the Agent SDK package, not the lower-level Anthropic Client SDK.</p>
-<h3>Python</h3>
-<div class="cb"><pre><code>python -m venv .venv
+<p>The official Python SDK currently requires Python 3.10 or later. The package bundles a Claude Code CLI executable, so a separate CLI install is not normally required.</p>
+<h3>Install in a virtual environment</h3><div class="cb"><pre><code>python -m venv .venv
 
 # macOS / Linux
 source .venv/bin/activate
@@ -87,43 +71,37 @@ source .venv/bin/activate
 
 python -m pip install --upgrade pip
 pip install claude-agent-sdk</code></pre></div>
-<p>The Python package currently bundles the Claude Code CLI, so a separate CLI installation is not normally required. You can point <code>ClaudeAgentOptions(cli_path=...)</code> at a separately installed executable when you intentionally manage the CLI version yourself.</p>
-<h3>TypeScript</h3>
-<div class="cb"><pre><code>npm init -y
-npm pkg set type=module
-npm install @anthropic-ai/claude-agent-sdk zod
-npm install --save-dev tsx</code></pre></div>
-<p>For a simple TypeScript project, save your entry point as <code>src/index.ts</code> and run it with <code>npx tsx src/index.ts</code>. Use your normal build and deployment pipeline for production.</p>
-<h3>Set authentication</h3>
-<div class="cb"><pre><code># macOS / Linux
+<p>For reproducible deployments, pin the SDK version in your dependency file and validate the bundled/runtime CLI version when upgrading. You can set <code>ClaudeAgentOptions(cli_path=...)</code> when you intentionally manage a separate Claude Code executable.</p>
+<h3>Set authentication</h3><div class="cb"><pre><code># macOS / Linux
 export ANTHROPIC_API_KEY="your-api-key"
 
 # Windows PowerShell
 $env:ANTHROPIC_API_KEY="your-api-key"</code></pre></div>
-<p>Create an API key in the Claude Console, then set it in the environment of the process that runs your agent. The SDK does not automatically load a local <code>.env</code> file; load environment variables explicitly in your application or deployment platform. Do not put a real key in source code, browser code, a committed config file or logs.</p>
-<div class="call warn"><b>Authentication is not just an SDK option</b>Set up the provider and credentials your deployment uses. The example above is for Anthropic API access. If your environment uses an alternate supported provider or organization-managed authentication, follow that provider's Agent SDK setup instructions rather than mixing credentials or assuming a Console key is always the right credential.</div>
-<h3>Quick environment check</h3>
-<div class="cb"><pre><code>python --version
+<p>Create an API key in the Claude Console, then set it in the environment of the process that runs your agent. The SDK does not automatically load a local <code>.env</code> file; load environment variables explicitly in your application or deployment platform. Never put a real key in source code, browser code, a committed config file or logs.</p>
+<div class="call warn"><b>Provider-specific authentication</b>The example above is for Anthropic API access. If you use a supported cloud provider or an organization-managed authentication method, follow that provider's Agent SDK setup instructions.</div>
+<h3>Check the installation</h3><div class="cb"><pre><code>python --version
 python -m pip show claude-agent-sdk
-
-node --version
-npm list @anthropic-ai/claude-agent-sdk</code></pre></div>
+python -c "import claude_agent_sdk; print('Agent SDK import OK')"</code></pre></div>
 </div></details></section>
 
-<section id="query-client"><details open><summary>3. Choose the right entry point: query() or a persistent client</summary><div class="body wide">
-<p>The entry point depends on how your application talks to the agent. A one-off task is simpler with <code>query()</code>. An interactive chat or a workflow that sends multiple prompts through one live connection benefits from a persistent client.</p>
-<div class="tw"><table><tr><th>Pattern</th><th>Best fit</th><th>Session behaviour</th><th>Control</th></tr>
-<tr><td>Python <code>query()</code></td><td>One task, automation, background job</td><td>New session by default; can continue or resume</td><td>SDK manages the connection and yields messages</td></tr>
-<tr><td>Python <code>ClaudeSDKClient</code></td><td>Chat UI, multi-turn interactive app</td><td>Reuses the same live session across prompts</td><td>Connect, send prompts, receive, interrupt, change controls</td></tr>
-<tr><td>TypeScript <code>query()</code></td><td>One task or interactive streaming loop</td><td>Query object carries one session and can accept control calls</td><td>Async generator plus methods such as <code>interrupt()</code></td></tr></table></div>
-<h3>Python: a persistent conversation</h3>
-<div class="cb"><pre><code>import asyncio
+<section id="query-client"><details open><summary>3. Choose the right Python entry point: query() or ClaudeSDKClient</summary><div class="body wide">
+<p>The Python Agent SDK has two main interaction patterns. A one-off task is simplest with <code>query()</code>. An interactive chat or workflow that sends follow-up prompts through one live connection benefits from <code>ClaudeSDKClient</code>.</p>
+<div class="tw"><table><tr><th>Pattern</th><th>Best fit</th><th>Session behaviour</th><th>Control</th></tr><tr><td><code>query()</code></td><td>One task, automation, batch job, CI/CD script</td><td>New session by default; can continue or resume through options</td><td>Unidirectional: send prompt(s), receive stream</td></tr><tr><td><code>ClaudeSDKClient</code></td><td>Chat UI, REPL, interactive or long-lived workflow</td><td>Reuses the same live session across prompts</td><td>Bidirectional: follow-ups, receive, interrupt and manage connection</td></tr></table></div>
+<h3>One-shot query</h3><div class="cb"><pre><code>import asyncio
+from claude_agent_sdk import query, ClaudeAgentOptions
+
+async def main():
+    options = ClaudeAgentOptions(cwd=".", max_turns=6)
+    async for message in query(prompt="Inspect the project and summarize its structure.", options=options):
+        print(message)
+
+asyncio.run(main())</code></pre></div>
+<h3>Persistent conversation</h3><div class="cb"><pre><code>import asyncio
 from claude_agent_sdk import ClaudeSDKClient, ClaudeAgentOptions
 
 async def main():
-    async with ClaudeSDKClient(
-        options=ClaudeAgentOptions(cwd=".", permission_mode="default")
-    ) as client:
+    options = ClaudeAgentOptions(cwd=".", permission_mode="default")
+    async with ClaudeSDKClient(options=options) as client:
         await client.query("Inspect the project and summarize its structure.")
         async for message in client.receive_response():
             print(message)
@@ -133,20 +111,8 @@ async def main():
             print(message)
 
 asyncio.run(main())</code></pre></div>
-<p><code>ClaudeSDKClient</code> keeps the same conversation context for the life of the client. Its Python API also exposes methods for receiving messages, interrupting, changing the permission mode or model, checking MCP status and reading context usage.</p>
-<h3>TypeScript: query() returns a controllable stream</h3>
-<div class="cb"><pre><code>import { query } from "@anthropic-ai/claude-agent-sdk";
-
-const run = query({
-  prompt: "Inspect the project and summarize its structure.",
-  options: { cwd: process.cwd(), maxTurns: 6 }
-});
-
-for await (const message of run) {
-  console.log(message);
-}</code></pre></div>
-<p>In TypeScript, the returned query object is an async generator with control methods such as <code>interrupt()</code>, <code>setPermissionMode()</code> and <code>setModel()</code>. You can call those methods while the stream is running.</p>
-<div class="call tip"><b>Rule of thumb</b>Start with <code>query()</code>. Move to Python's <code>ClaudeSDKClient</code> when you need a long-lived interactive session, bidirectional messages or a simpler multi-turn connection lifecycle.</div>
+<p><code>query()</code> sends input and receives output; it does not expose the same interactive interrupt/follow-up lifecycle. <code>ClaudeSDKClient</code> is bidirectional and provides methods for sending prompts, receiving messages, interrupting, changing permission mode/model, checking MCP status and reading context usage.</p>
+<div class="call tip"><b>Rule of thumb</b>Start with <code>query()</code>. Use <code>ClaudeSDKClient</code> when the application needs follow-up messages, user-driven cancellation, a persistent connection or tighter session control.</div>
 </div></details></section>
 
 <section id="agent-loop"><details open><summary>4. Understand the agent loop and message stream</summary><div class="body wide">
@@ -195,39 +161,92 @@ asyncio.run(main())</code></pre></div>
 <div class="call warn"><b>Do not stop at the first assistant message</b>An assistant message may describe an action or a partial answer. The final <code>ResultMessage</code> is where you should check whether the run actually finished successfully or ended because of an error or limit.</div>
 </div></details></section>
 
-<section id="options"><details open><summary>5. ClaudeAgentOptions / Options: the configuration map</summary><div class="body wide">
-<p>Options configure the agent runtime rather than one raw Messages API request. The Python SDK uses <code>ClaudeAgentOptions</code> with snake_case fields. The TypeScript SDK uses an <code>options</code> object with camelCase fields.</p>
-<div class="tw"><table><tr><th>Purpose</th><th>Python</th><th>TypeScript</th><th>What it controls</th></tr>
-<tr><td>Working directory</td><td><code>cwd</code></td><td><code>cwd</code></td><td>Project context and the default filesystem boundary.</td></tr>
-<tr><td>Model</td><td><code>model</code></td><td><code>model</code></td><td>Model alias or supported model ID.</td></tr>
-<tr><td>Tool set</td><td><code>tools</code></td><td><code>tools</code></td><td>Which built-in tools are made available, or a supported preset.</td></tr>
-<tr><td>Auto-approval</td><td><code>allowed_tools</code></td><td><code>allowedTools</code></td><td>Tools approved without an interactive prompt; not a tool allowlist.</td></tr>
-<tr><td>Block tools</td><td><code>disallowed_tools</code></td><td><code>disallowedTools</code></td><td>Tools or matching tool calls that must be denied.</td></tr>
-<tr><td>Instructions</td><td><code>system_prompt</code></td><td><code>systemPrompt</code></td><td>System prompt text or supported prompt preset/config.</td></tr>
-<tr><td>Permissions</td><td><code>permission_mode</code></td><td><code>permissionMode</code></td><td>Default, plan, edit-acceptance and other permission behaviour.</td></tr>
-<tr><td>Custom / external tools</td><td><code>mcp_servers</code></td><td><code>mcpServers</code></td><td>MCP server configurations and in-process SDK MCP servers.</td></tr>
-<tr><td>Session</td><td><code>resume</code>, <code>continue_conversation</code>, <code>session_id</code></td><td><code>resume</code>, <code>continue</code>, <code>sessionId</code></td><td>Continue or resume a previous conversation.</td></tr>
-<tr><td>Run limits</td><td><code>max_turns</code>, <code>max_budget_usd</code></td><td><code>maxTurns</code>, <code>maxBudgetUsd</code></td><td>Agentic turn ceiling and spend ceiling.</td></tr>
-<tr><td>Structured response</td><td><code>output_format</code></td><td><code>outputFormat</code></td><td>Ask the final result to match a JSON Schema.</td></tr>
-<tr><td>Hooks</td><td><code>hooks</code></td><td><code>hooks</code></td><td>Run deterministic code at lifecycle points.</td></tr>
-<tr><td>Subagents</td><td><code>agents</code></td><td><code>agents</code></td><td>Define specialist agents the main agent can delegate to.</td></tr>
-<tr><td>Settings</td><td><code>setting_sources</code></td><td><code>settingSources</code></td><td>Choose which user/project/local settings load.</td></tr></table></div>
-<h3>A useful starter configuration</h3>
-<div class="cb"><pre><code>from claude_agent_sdk import ClaudeAgentOptions
+<section id="options"><details open><summary>5. ClaudeAgentOptions: the configuration map</summary><div class="body wide">
+<p><code>ClaudeAgentOptions</code> configures the agent runtime, not one raw Messages API request. The common settings below cover most applications. The complete field-by-field inventory follows in the next section.</p>
+<div class="tw"><table><tr><th>Group</th><th>Fields</th><th>Question answered</th></tr><tr><td>Tools and permissions</td><td><code>tools</code>, <code>allowed_tools</code>, <code>disallowed_tools</code>, <code>permission_mode</code>, <code>can_use_tool</code>, <code>permission_prompt_tool_name</code></td><td>Which actions exist and how are approvals decided?</td></tr><tr><td>Prompt and context</td><td><code>system_prompt</code>, <code>cwd</code>, <code>add_dirs</code>, <code>setting_sources</code>, <code>skills</code></td><td>What instructions and project context are loaded?</td></tr><tr><td>Models and output</td><td><code>model</code>, <code>fallback_model</code>, <code>betas</code>, <code>thinking</code>, <code>effort</code>, <code>output_format</code>, <code>task_budget</code></td><td>Which model and reasoning/output controls apply?</td></tr><tr><td>MCP and extensions</td><td><code>mcp_servers</code>, <code>strict_mcp_config</code>, <code>agents</code>, <code>plugins</code></td><td>Which external services, tools and specialists can be used?</td></tr><tr><td>Sessions</td><td><code>continue_conversation</code>, <code>resume</code>, <code>session_id</code>, <code>fork_session</code>, <code>resume_session_at</code>, <code>resume_drops_turn</code>, <code>session_store</code></td><td>How is conversation state resumed, branched and stored?</td></tr><tr><td>Runtime and observability</td><td><code>env</code>, <code>settings</code>, <code>cli_path</code>, <code>extra_args</code>, <code>stderr</code>, message flags and buffer settings</td><td>How is the CLI process launched and which events are returned?</td></tr><tr><td>Isolation and safety</td><td><code>sandbox</code>, <code>max_turns</code>, <code>max_budget_usd</code>, <code>enable_file_checkpointing</code></td><td>How are execution, cost, time and file changes constrained?</td></tr></table></div>
+<h3>A safe starter configuration</h3><div class="cb"><pre><code>from claude_agent_sdk import ClaudeAgentOptions
 
 options = ClaudeAgentOptions(
     cwd="./my-project",
-    model="sonnet",
+    tools=["Read", "Glob", "Grep"],
     allowed_tools=["Read", "Glob", "Grep"],
-    disallowed_tools=["Bash"],
+    disallowed_tools=["Bash", "Write", "Edit"],
     permission_mode="default",
     max_turns=8,
     max_budget_usd=2.00,
+    setting_sources=[],
 )</code></pre></div>
-<p>Start with a small, deliberate configuration. Add a tool, hook, MCP server or advanced session option only when your application needs it. Fields and supported values evolve; use the reference for the version you have installed instead of copying a large option object from an old example.</p>
+<p>Start with a small, deliberate configuration. Use the complete catalog below to decide whether an advanced field is relevant. A field being available does not mean it should be enabled by default.</p>
 </div></details></section>
 
-<section id="prompt-cwd"><details open><summary>6. Set the system prompt, working directory and project context</summary><div class="body wide">
+<section id="all-options"><details open><summary>6. Complete Python ClaudeAgentOptions field reference</summary><div class="body wide">
+<p>This inventory is checked against every declared field in <code>ClaudeAgentOptions</code> in the official Python SDK source, package version <code>0.2.195</code> at review time. Defaults are dataclass defaults; when a value is <code>None</code>, the Claude Code CLI may still apply its own configured default.</p>
+<div class="call warn"><b>Version note</b>The Python package and bundled Claude Code CLI evolve together. Some options require a recent CLI version, supported model or account feature. Pin your package, validate the matching CLI version and re-check the reference before relying on a new option.</div>
+<div class="tw"><table><tr><th>Option</th><th>Default</th><th>Purpose and notes</th></tr><tr><td><code>tools</code></td><td>None</td><td>Base set of built-in tools. Pass a list of names, <code>[]</code> to disable built-ins, or a <code>claude_code</code> preset.</td></tr>
+<tr><td><code>allowed_tools</code></td><td>[]</td><td>Tools auto-approved without a permission prompt. This is not the available-tool allowlist; use <code>tools</code> to choose available tools.</td></tr>
+<tr><td><code>system_prompt</code></td><td>None</td><td>System prompt as text or a supported preset/custom/file configuration. Supports Claude Code preset, appended instructions and snapshot settings.</td></tr>
+<tr><td><code>mcp_servers</code></td><td>{}</td><td>MCP server definitions, a config path or inline JSON. Can include SDK in-process and external server configurations.</td></tr>
+<tr><td><code>strict_mcp_config</code></td><td>False</td><td>When true, use only servers passed in <code>mcp_servers</code>; ignore ambient project, user and plugin MCP configuration.</td></tr>
+<tr><td><code>permission_mode</code></td><td>None</td><td>Mode: <code>default</code>, <code>acceptEdits</code>, <code>plan</code>, <code>dontAsk</code>, <code>bypassPermissions</code> or <code>auto</code>. None uses the CLI's effective setting.</td></tr>
+<tr><td><code>continue_conversation</code></td><td>False</td><td>Continue the most recent conversation in the current directory. Mutually exclusive with <code>resume</code>.</td></tr>
+<tr><td><code>resume</code></td><td>None</td><td>Session ID whose transcript should be loaded. Verify the caller is authorized for that session before resuming.</td></tr>
+<tr><td><code>session_id</code></td><td>None</td><td>Set a specific session UUID instead of letting the runtime generate one. Has constraints when combined with resume/continue.</td></tr>
+<tr><td><code>max_turns</code></td><td>None</td><td>Maximum conversation turns before the query stops. Use an application-level timeout as a separate guard.</td></tr>
+<tr><td><code>max_budget_usd</code></td><td>None</td><td>Maximum supported query budget in USD. The run can finish with an error result when exceeded.</td></tr>
+<tr><td><code>disallowed_tools</code></td><td>[]</td><td>Tools blocked from use, even when otherwise available or auto-approved.</td></tr>
+<tr><td><code>model</code></td><td>None</td><td>Model alias or explicit model ID. None leaves model choice to the CLI's configured default.</td></tr>
+<tr><td><code>fallback_model</code></td><td>None</td><td>Fallback model used when the primary model fails or is unavailable.</td></tr>
+<tr><td><code>betas</code></td><td>[]</td><td>Enable supported SDK/API beta features. A beta string must be valid for the model and account.</td></tr>
+<tr><td><code>permission_prompt_tool_name</code></td><td>None</td><td>Route permission requests through a named MCP tool instead of the default prompt handler.</td></tr>
+<tr><td><code>cwd</code></td><td>None</td><td>Session working directory. Defaults to the parent process working directory; set it explicitly in services.</td></tr>
+<tr><td><code>cli_path</code></td><td>None</td><td>Path to a separately managed Claude Code CLI executable. The SDK-bundled executable is used when unset.</td></tr>
+<tr><td><code>settings</code></td><td>None</td><td>Additional settings JSON file path or inline JSON, passed as the CLI flag-settings layer.</td></tr>
+<tr><td><code>add_dirs</code></td><td>[]</td><td>Additional directories accessible beyond <code>cwd</code>. Use absolute paths and grant only what the task needs.</td></tr>
+<tr><td><code>env</code></td><td>{}</td><td>Environment variables passed to the CLI subprocess; supplied values override inherited values. Do not pass secrets unnecessarily.</td></tr>
+<tr><td><code>extra_args</code></td><td>{}</td><td>Additional CLI arguments as a name/value map; use <code>None</code> for boolean flags. Advanced escape hatch: verify against the exact CLI.</td></tr>
+<tr><td><code>max_buffer_size</code></td><td>None</td><td>Maximum bytes buffered while reading CLI subprocess stdout. Usually leave unset unless output is unusually large.</td></tr>
+<tr><td><code>debug_stderr</code></td><td><code>sys.stderr</code></td><td><strong>Deprecated and no longer read by the transport.</strong> Use <code>stderr</code> instead.</td></tr>
+<tr><td><code>stderr</code></td><td>None</td><td>Callback receiving stderr lines from the CLI subprocess; useful for diagnostic logging.</td></tr>
+<tr><td><code>can_use_tool</code></td><td>None</td><td>Async permission callback invoked when permission evaluation would otherwise ask. It is not called for already-approved tools or bypass mode. Use <code>PreToolUse</code> to inspect every call.</td></tr>
+<tr><td><code>hooks</code></td><td>None</td><td>Lifecycle hook matchers for events such as <code>PreToolUse</code>, <code>PostToolUse</code>, <code>Stop</code> and prompt submission. Same-event matchers may run concurrently.</td></tr>
+<tr><td><code>user</code></td><td>None</td><td>Optional user identifier associated with the session. Use an opaque internal ID, not a direct personal identifier.</td></tr>
+<tr><td><code>include_partial_messages</code></td><td>False</td><td>Include partial/streaming message events in the output stream.</td></tr>
+<tr><td><code>include_hook_events</code></td><td>False</td><td>Include hook lifecycle event messages in the output stream.</td></tr>
+<tr><td><code>forward_subagent_text</code></td><td>False</td><td>Forward subagent text and thinking blocks into the parent stream, not only tool-use/result progress.</td></tr>
+<tr><td><code>verbatim_prompts</code></td><td>False</td><td>Deliver prompts without <code>@path</code> expansion or slash-command dispatch. Can change normal context attachment; use when literal prompt delivery is required.</td></tr>
+<tr><td><code>wait_for_background_agents</code></td><td>False</td><td>For <code>ClaudeSDKClient.receive_response()</code>, keep reading until background agents are idle. Ignored by <code>query()</code>.</td></tr>
+<tr><td><code>fork_session</code></td><td>False</td><td>When resuming, fork into a new session ID rather than changing the original session.</td></tr>
+<tr><td><code>resume_session_at</code></td><td>None</td><td>Resume only through the transcript entry with this UUID, enabling a branch from an earlier point. Usually combine with <code>resume</code> and <code>fork_session</code>.</td></tr>
+<tr><td><code>resume_drops_turn</code></td><td>None</td><td>UUID of the prompt turn to discard when truncating a resumed session. The CLI validates the transcript boundary; use with <code>resume_session_at</code>.</td></tr>
+<tr><td><code>agents</code></td><td>None</td><td>Programmatic specialist subagent definitions invokable through the Agent tool.</td></tr>
+<tr><td><code>setting_sources</code></td><td>None</td><td>Filesystem settings to load: <code>user</code>, <code>project</code>, <code>local</code>. None follows CLI defaults; <code>[]</code> disables these sources. Include <code>project</code> to load project CLAUDE.md files.</td></tr>
+<tr><td><code>skills</code></td><td>None</td><td>Skills to enable: <code>"all"</code> or a list of exact names. <code>[]</code> hides all skills. This is a context filter, not a filesystem sandbox.</td></tr>
+<tr><td><code>sandbox</code></td><td>None</td><td>Sandbox configuration for Bash execution, including filesystem, network and credential boundaries. Native Read/Edit/WebFetch tools still follow permission rules separately.</td></tr>
+<tr><td><code>plugins</code></td><td>[]</td><td>Plugin configurations. Current Python SDK source documents local plugin loading by path.</td></tr>
+<tr><td><code>max_thinking_tokens</code></td><td>None</td><td><strong>Deprecated.</strong> Use <code>thinking</code> instead; current models may interpret the old field as on/off rather than a fixed budget.</td></tr>
+<tr><td><code>thinking</code></td><td>None</td><td>Thinking configuration: adaptive, enabled with <code>budget_tokens</code> on compatible models, or disabled. Check model compatibility.</td></tr>
+<tr><td><code>effort</code></td><td>None</td><td>Reasoning effort: <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code> or <code>max</code>, subject to model support.</td></tr>
+<tr><td><code>output_format</code></td><td>None</td><td>Structured final output configuration, for example JSON Schema using <code>{"type":"json_schema","schema":...}</code>.</td></tr>
+<tr><td><code>enable_file_checkpointing</code></td><td>False</td><td>Track file changes so the client can rewind files to a previous user-message checkpoint through <code>rewind_files()</code>.</td></tr>
+<tr><td><code>session_store</code></td><td>None</td><td>Optional external transcript/session store adapter. Supports resuming when a local transcript is absent, depending on the adapter.</td></tr>
+<tr><td><code>session_store_flush</code></td><td><code>"batched"</code></td><td>External session-store flush mode: <code>batched</code> or <code>eager</code>. Ignored when no store is configured.</td></tr>
+<tr><td><code>load_timeout_ms</code></td><td>60000</td><td>Timeout for session-store load/list operations during resume materialization, in milliseconds.</td></tr>
+<tr><td><code>task_budget</code></td><td>None</td><td>API-side token budget, for example <code>{"total": 20000}</code>. Requires task-budget beta support.</td></tr>
+<tr><td><code>client_app</code></td><td>None</td><td>Application/library identifier sent with API requests for client attribution; must be a valid HTTP header value.</td></tr>
+<tr><td><code>ask_when_auto_mode_cannot_check</code></td><td>False</td><td>Lets the human permission callback decide calls auto mode cannot check. Requires a recent CLI and a human approval path; never combine with an allow-everything callback.</td></tr></table></div>
+<h3>Options accepted by query() beyond ClaudeAgentOptions</h3>
+<p>The top-level Python function signature is <code>query(*, prompt, options=None, transport=None)</code>. <code>prompt</code> is a string or an async iterable of user-message dictionaries for streamed input. <code>transport</code> is an advanced custom transport interface. When a custom transport is supplied, normal subprocess CLI options such as model, cwd, permission mode and built-in tool flags are not applied in the same way; consult the Transport protocol.</p>
+<h3>Nested option types</h3>
+<div class="tw"><table><tr><th>Type</th><th>What it contains</th></tr>
+<tr><td><code>SandboxSettings</code></td><td>Enable/fail behaviour, excluded commands, filesystem read/write rules, network allow/deny domains, Unix sockets, credential masking/denial and optional proxy/TLS settings. Applies to sandboxed Bash commands, not every Claude tool.</td></tr>
+<tr><td><code>TaskBudget</code></td><td><code>total</code> token budget for API-side task-budget support.</td></tr>
+<tr><td><code>AgentDefinition</code></td><td>Subagent description and prompt, tool allow/deny settings, model, skills, memory, MCP servers, initial prompt, turn limit, background mode, effort and permission mode.</td></tr>
+<tr><td><code>SdkPluginConfig</code></td><td>Plugin type and local plugin path.</td></tr>
+<tr><td><code>HookMatcher</code></td><td>Event matcher, callback list and optional timeout/failure handling.</td></tr>
+<tr><td><code>McpServerConfig</code></td><td>SDK/in-process server or supported external MCP configuration; available transports depend on the SDK/CLI release.</td></tr></table></div>
+<div class="call tip"><b>Completeness check</b>This table lists every option declared in the Python SDK's <code>ClaudeAgentOptions</code> dataclass at the reviewed source revision. New releases may add or remove fields; regenerate this inventory from the version you pin when upgrading.</div>
+</div></details></section>
+<section id="prompt-cwd"><details open><summary>7. Set the system prompt, working directory and project context</summary><div class="body wide">
 <p>The working directory is central to an agent that reads or changes files. <code>cwd</code> tells Claude Code which project to work in. Keep it scoped to the task's intended workspace; add other directories only when they are necessary.</p>
 <div class="cb"><pre><code>from claude_agent_sdk import ClaudeAgentOptions, query
 import asyncio
@@ -249,7 +268,7 @@ async def main():
 
 asyncio.run(main())</code></pre></div>
 <h3>System prompt choices</h3>
-<p>Python accepts simple prompt text as well as supported preset, custom and file-based prompt configurations. TypeScript uses corresponding system-prompt options. A custom prompt changes Claude's behavioural instructions; it does not replace permission rules or make unsafe tools safe.</p>
+<p>Python accepts simple prompt text as well as supported preset, custom and file-based prompt configurations. Python uses corresponding system-prompt options. A custom prompt changes Claude's behavioural instructions; it does not replace permission rules or make unsafe tools safe.</p>
 <h3>Project settings and CLAUDE.md</h3>
 <p>By default, Agent SDK queries load the same filesystem settings as Claude Code: user, project and local settings. Project context can include <code>CLAUDE.md</code> instructions, <code>.claude/</code> agents, skills, hooks and MCP configuration according to the selected setting sources.</p>
 <div class="cb"><pre><code># Python: ignore user, project and local filesystem settings
@@ -266,7 +285,7 @@ options = ClaudeAgentOptions(
 <div class="call warn"><b>Important for hosted applications</b>Do not accidentally inherit a server user's home-directory settings or a previous tenant's project configuration. For multi-user services, choose <code>setting_sources</code> deliberately, assign an isolated working directory per job or tenant, and pass trusted configuration from your application.</div>
 </div></details></section>
 
-<section id="tools"><details open><summary>7. Built-in tools: make the available actions explicit</summary><div class="body wide">
+<section id="tools"><details open><summary>8. Built-in tools: make the available actions explicit</summary><div class="body wide">
 <p>The Agent SDK exposes Claude Code tools such as filesystem reading and editing, shell commands and search. Exact tool names and availability depend on the installed Claude Code runtime, platform and configuration. Treat the official tool reference as the source of truth for the version you deploy.</p>
 <div class="tw"><table><tr><th>Example tool</th><th>Typical capability</th><th>Risk profile</th></tr>
 <tr><td><code>Read</code></td><td>Read files in the workspace</td><td>Usually low risk, but files can contain secrets or untrusted instructions.</td></tr>
@@ -287,7 +306,7 @@ options = ClaudeAgentOptions(
 <p>For least privilege, expose the smallest useful tool set, deny unnecessary capabilities and separately decide which remaining actions may run without approval. Also validate files and tool results before passing them into downstream business logic.</p>
 </div></details></section>
 
-<section id="permissions"><details open><summary>8. Permissions: approve, ask or deny</summary><div class="body wide">
+<section id="permissions"><details open><summary>9. Permissions: approve, ask or deny</summary><div class="body wide">
 <p>Permission controls are the safety boundary between a model's proposed action and a real side effect. The SDK supports permission modes, declarative rules, hooks and a custom permission callback. Use more than one layer for actions that matter.</p>
 <div class="tw"><table><tr><th>Mode</th><th>Behaviour (high level)</th><th>When it may fit</th></tr>
 <tr><td><code>default</code></td><td>Normal permission evaluation; prompts or configured rules decide actions.</td><td>Good starting mode for development and controlled interactive use.</td></tr>
@@ -305,11 +324,11 @@ options = ClaudeAgentOptions(
     allowed_tools=["Read", "Glob", "Grep"],
     disallowed_tools=["Bash", "Write", "Edit"],
 )</code></pre></div>
-<p>For interactive approval flows, use the Python <code>can_use_tool</code> callback or TypeScript <code>canUseTool</code>. The callback can inspect the tool name and proposed input, then return an allow or deny decision. Keep the validation in application code: check the user, workspace, path, command, resource and requested operation, not just the model's explanation.</p>
+<p>For interactive approval flows, use the Python <code>can_use_tool</code> callback or Python <code>canUseTool</code>. The callback can inspect the tool name and proposed input, then return an allow or deny decision. Keep the validation in application code: check the user, workspace, path, command, resource and requested operation, not just the model's explanation.</p>
 <div class="call trap"><b>Do not use bypass as production policy</b><code>bypassPermissions</code> can turn an agent into an autonomous process with broad filesystem or command access. Use an isolated container or sandbox, scoped credentials, strict tool boundaries and explicit approval for destructive or external actions. A prompt such as “be careful” is not a security control.</div>
 </div></details></section>
 
-<section id="custom-tools"><details open><summary>9. Custom tools and MCP: connect your application logic</summary><div class="body wide">
+<section id="custom-tools"><details open><summary>10. Custom tools and MCP: connect your application logic</summary><div class="body wide">
 <p>Use custom tools when Claude needs to call a domain-specific operation such as looking up an order or reading a business record. The Agent SDK supports MCP servers, including in-process SDK MCP servers. Your handler validates arguments, performs the operation and returns a result block for Claude to use.</p>
 <h3>Python: define an in-process tool</h3>
 <div class="cb"><pre><code>from claude_agent_sdk import (
@@ -345,7 +364,7 @@ async with ClaudeSDKClient(options=options) as client:
     await client.query("Look up order A-1042.")
     async for message in client.receive_response():
         print(message)</code></pre></div>
-<h3>TypeScript: same pattern</h3>
+<h3>Python: same pattern</h3>
 <div class="cb"><pre><code>import { query, tool, createSdkMcpServer } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 
@@ -384,10 +403,10 @@ for await (const message of query({
 <li>Make read-only tools the default. Add explicit approval or additional safeguards for writes, deletes, money movement or external messages.</li>
 <li>Make retry behaviour safe. For write operations, use idempotency keys or deduplication where appropriate.</li>
 </ul>
-<p>Use external MCP servers when the tool implementation should live in another process or service. The Python and TypeScript SDKs can combine in-process SDK MCP servers with external MCP server configurations.</p>
+<p>Use external MCP servers when the tool implementation should live in another process or service. The Python and Python SDKs can combine in-process SDK MCP servers with external MCP server configurations.</p>
 </div></details></section>
 
-<section id="hooks"><details open><summary>10. Hooks: deterministic checks around the agent loop</summary><div class="body wide">
+<section id="hooks"><details open><summary>11. Hooks: deterministic checks around the agent loop</summary><div class="body wide">
 <p>A hook is code your application registers for a lifecycle event. Unlike a prompt instruction, a hook runs when the runtime reaches that event. Hooks are useful for policy checks, audit events, input validation, context injection and blocking unsafe actions.</p>
 <div class="tw"><table><tr><th>Example event</th><th>Use</th></tr>
 <tr><td><code>PreToolUse</code></td><td>Inspect or deny a tool call before it runs.</td></tr>
@@ -424,9 +443,9 @@ options = ClaudeAgentOptions(
 <div class="call tip"><b>Use both hooks and permission policy</b>Hooks are useful for deterministic checks at specific lifecycle points. Permission modes and allow/deny rules govern whether the action may proceed. Do not replace one with the other when you need defense in depth.</div>
 </div></details></section>
 
-<section id="sessions"><details open><summary>11. Sessions: continue, resume and fork</summary><div class="body wide">
+<section id="sessions"><details open><summary>12. Sessions: continue, resume and fork</summary><div class="body wide">
 <p>A session stores the conversation history the agent accumulated: prompts, assistant messages, tool calls, tool results and decisions. Session persistence lets an application follow up later without reconstructing the entire conversation by hand.</p>
-<div class="tw"><table><tr><th>Operation</th><th>Python</th><th>TypeScript</th><th>Meaning</th></tr>
+<div class="tw"><table><tr><th>Operation</th><th>Python</th><th>Python</th><th>Meaning</th></tr>
 <tr><td>Fresh run</td><td><code>query(prompt=...)</code></td><td><code>query({ prompt })</code></td><td>Starts a new session by default.</td></tr>
 <tr><td>Continue most recent</td><td><code>continue_conversation=True</code></td><td><code>continue: true</code></td><td>Continue a recent conversation in the current project context.</td></tr>
 <tr><td>Resume a session</td><td><code>resume="session-id"</code></td><td><code>resume: "session-id"</code></td><td>Continue the specified session.</td></tr>
@@ -455,7 +474,7 @@ asyncio.run(main())</code></pre></div>
 <p>Fork when you want to explore a different approach while preserving the original conversation. This is useful for alternative code changes, competing plans or experiments. Keep the forked session ID associated with the right tenant and task.</p>
 </div></details></section>
 
-<section id="streaming"><details open><summary>12. Streaming input, output and interrupts</summary><div class="body wide">
+<section id="streaming"><details open><summary>13. Streaming input, output and interrupts</summary><div class="body wide">
 <p>The SDK yields events as work progresses. Streaming lets a UI show progress before the final result arrives, and it helps applications react to tool activity, status changes or interruptions.</p>
 <h3>Python: interrupt a running conversation</h3>
 <div class="cb"><pre><code>import asyncio
@@ -471,7 +490,7 @@ async def main():
 
 asyncio.run(main())</code></pre></div>
 <p>For a real application, connect your cancel button, timeout or job supervisor to <code>client.interrupt()</code>. The example leaves that event wiring to your app because the SDK itself does not know what UI or cancellation policy you want.</p>
-<h3>TypeScript: control the running query</h3>
+<h3>Python: control the running query</h3>
 <div class="cb"><pre><code>import { query } from "@anthropic-ai/claude-agent-sdk";
 
 const run = query({
@@ -483,13 +502,31 @@ for await (const message of run) {
   console.log(message);
   // A cancellation handler can call: await run.interrupt();
 }</code></pre></div>
-<p>Partial message events are opt-in in TypeScript with <code>includePartialMessages</code>. Treat them as incremental UI events, not as the canonical final result. The final result message remains the place to inspect completion and errors.</p>
+<p>Partial message events are opt-in in Python with <code>includePartialMessages</code>. Treat them as incremental UI events, not as the canonical final result. The final result message remains the place to inspect completion and errors.</p>
 <h3>Streaming input</h3>
 <p>Both SDKs support streaming input for applications that produce prompts incrementally. Use the documented async-iterable message format for your installed SDK version. Streaming input is useful for voice or live interfaces; ordinary string prompts are simpler for jobs and request/response applications.</p>
 </div></details></section>
 
-<section id="structured"><details open><summary>13. Structured output: request validated JSON</summary><div class="body wide">
-<p>When the next step in your application needs machine-readable fields, define a JSON Schema and pass it through <code>output_format</code> in Python or <code>outputFormat</code> in TypeScript. The final result contains a <code>structured_output</code> value when the run succeeds with the requested format.</p>
+<section id="streaming-input"><details open><summary>14. Streaming input with query()</summary><div class="body wide">
+<p>Use an async iterable when prompts arrive over time rather than as one complete string. This is still the unidirectional <code>query()</code> pattern: provide the input stream, then consume the output stream.</p>
+<div class="cb"><pre><code>import asyncio
+from collections.abc import AsyncIterator
+from typing import Any
+from claude_agent_sdk import query
+
+async def prompts() -> AsyncIterator[dict[str, Any]]:
+    yield {"type": "user", "message": {"role": "user", "content": "First, inspect the README."}}
+    yield {"type": "user", "message": {"role": "user", "content": "Now summarize the project structure."}}
+
+async def main():
+    async for message in query(prompt=prompts()):
+        print(message)
+
+asyncio.run(main())</code></pre></div>
+<p>Use the documented message shape for the installed SDK version. For bidirectional user input, use <code>ClaudeSDKClient</code>.</p>
+</div></details></section>
+<section id="structured"><details open><summary>15. Structured output: request validated JSON</summary><div class="body wide">
+<p>When the next step in your application needs machine-readable fields, define a JSON Schema and pass it through <code>output_format</code> in Python or <code>outputFormat</code> in Python. The final result contains a <code>structured_output</code> value when the run succeeds with the requested format.</p>
 <h3>Python</h3>
 <div class="cb"><pre><code>import asyncio
 from claude_agent_sdk import query, ClaudeAgentOptions, ResultMessage
@@ -520,11 +557,11 @@ async def main():
             print(message.structured_output)
 
 asyncio.run(main())</code></pre></div>
-<p>TypeScript uses the same JSON Schema shape under <code>options.outputFormat</code>. Validate the final structure at your application boundary too, and handle runs that fail or stop before producing the required structured result.</p>
+<p>Python uses the same JSON Schema shape under <code>options.outputFormat</code>. Validate the final structure at your application boundary too, and handle runs that fail or stop before producing the required structured result.</p>
 <div class="call warn"><b>Structured output is not a substitute for authorization</b>A schema can constrain the shape of a result; it does not prove that the content is true, safe or authorized. Re-check identifiers, quantities, URLs and all values before triggering a business action.</div>
 </div></details></section>
 
-<section id="subagents"><details open><summary>14. Subagents: delegate focused work</summary><div class="body wide">
+<section id="subagents"><details open><summary>16. Subagents: delegate focused work</summary><div class="body wide">
 <p>Subagents are specialist agents the main agent can delegate to. Give each one a narrow description, a focused prompt and only the tools it needs. This is useful when independent research, code review and test analysis can be separated.</p>
 <h3>Python: register a read-only reviewer</h3>
 <div class="cb"><pre><code>import asyncio
@@ -555,7 +592,7 @@ asyncio.run(main())</code></pre></div>
 <div class="call tip"><b>Keep delegation useful</b>Give each subagent one clear output contract. Avoid creating several agents that all inspect the same material without a plan for combining their results. Subagents can increase latency, tool activity and cost.</div>
 </div></details></section>
 
-<section id="skills"><details open><summary>15. Skills, CLAUDE.md, plugins and configuration loading</summary><div class="body wide">
+<section id="skills"><details open><summary>17. Skills, CLAUDE.md, plugins and configuration loading</summary><div class="body wide">
 <p>The Agent SDK can use Claude Code project conventions. Depending on configuration and the setting sources you load, the agent may discover project instructions and reusable capabilities from files in the project and user configuration.</p>
 <div class="tw"><table><tr><th>Project feature</th><th>What it contributes</th><th>What to verify</th></tr>
 <tr><td><code>CLAUDE.md</code></td><td>Project or repository instructions</td><td>Load the project settings source where needed; do not place secrets in instruction files.</td></tr>
@@ -567,9 +604,9 @@ asyncio.run(main())</code></pre></div>
 <div class="call warn"><b>Configuration is executable capability</b>Project configuration can introduce new tools, hooks, MCP servers and agents. Do not blindly load settings from an untrusted repository or user-controlled directory in a privileged service process.</div>
 </div></details></section>
 
-<section id="limits"><details open><summary>16. Turn limits, budgets, result status and observability</summary><div class="body wide">
+<section id="limits"><details open><summary>18. Turn limits, budgets, result status and observability</summary><div class="body wide">
 <p>Agents are iterative. One user prompt can trigger many model calls and tools. Put explicit limits around unattended work and capture enough metadata to diagnose failures and understand usage.</p>
-<div class="tw"><table><tr><th>Control / field</th><th>Python</th><th>TypeScript</th><th>Why it matters</th></tr>
+<div class="tw"><table><tr><th>Control / field</th><th>Python</th><th>Python</th><th>Why it matters</th></tr>
 <tr><td>Maximum agentic turns</td><td><code>max_turns</code></td><td><code>maxTurns</code></td><td>Stops unbounded agent loops.</td></tr>
 <tr><td>Maximum budget</td><td><code>max_budget_usd</code></td><td><code>maxBudgetUsd</code></td><td>Caps supported run spend in USD.</td></tr>
 <tr><td>Model selection</td><td><code>model</code></td><td><code>model</code></td><td>Use a supported alias or explicit ID.</td></tr>
@@ -589,7 +626,7 @@ asyncio.run(main())</code></pre></div>
 <div class="call pro"><b>Operational note</b>A run that reaches <code>max_turns</code> or <code>max_budget_usd</code> is not equivalent to a completed task. Surface the limit to the caller and decide whether to resume, retry with adjusted limits or stop.</div>
 </div></details></section>
 
-<section id="security"><details open><summary>17. Production security checklist</summary><div class="body wide">
+<section id="security"><details open><summary>19. Production security checklist</summary><div class="body wide">
 <p>An agent can call tools that affect files, processes and external services. Treat it as a privileged workload, not as a chat completion. Use application-level isolation and policy in addition to prompt instructions.</p>
 <ul>
 <li><strong>Isolate workspaces.</strong> Set an explicit <code>cwd</code> for each job or tenant. Do not let one customer reuse another customer's session or files.</li>
@@ -606,10 +643,53 @@ asyncio.run(main())</code></pre></div>
 <div class="call trap"><b>Never rely on prompt text as the safety boundary</b>“Do not delete files” is not equivalent to denying delete capability. Enforce restrictions through tool exposure, deny rules, permission callbacks, hooks, sandboxing and application authorization.</div>
 </div></details></section>
 
-<section id="cheatsheet"><details open><summary>18. Decision cheat sheet</summary><div class="body wide"><div class="tw"><table><tr><th>I want to…</th><th>Start with…</th></tr>
+<section id="advanced-options"><details open><summary>20. Advanced controls: sandbox, MCP, runtime, events and session storage</summary><div class="body wide">
+<h3>Sandbox Bash execution</h3>
+<p><code>sandbox</code> controls the sandbox for Bash commands, including filesystem, network and credential boundaries. It does not automatically sandbox Claude's native file tools such as Read and Edit; use permission rules for those operations too.</p>
+<div class="cb"><pre><code>from claude_agent_sdk import ClaudeAgentOptions
+
+options = ClaudeAgentOptions(
+    cwd="/workspace/isolated-job",
+    sandbox={
+        "enabled": True,
+        "failIfUnavailable": True,
+        "allowUnsandboxedCommands": False,
+        "filesystem": {
+            "denyRead": ["~/.ssh", "~/.aws"],
+            "denyWrite": ["/etc", "/usr"],
+        },
+        "network": {
+            "allowedDomains": ["pypi.org", "files.pythonhosted.org"],
+            "deniedDomains": ["internal.example"],
+            "strictAllowlist": True,
+        },
+    },
+)</code></pre></div>
+<p>Nested sandbox keys and platform support depend on the CLI version. Test the exact platform/configuration; sandboxing is not a replacement for container isolation or least-privilege credentials.</p>
+<h3>Strict MCP configuration and additional settings</h3>
+<p>Use <code>strict_mcp_config=True</code> when only servers supplied in <code>mcp_servers</code> should load. <code>settings</code> supplies an additional settings JSON file or inline JSON. <code>setting_sources</code> chooses filesystem settings, while <code>settings</code> supplies explicit CLI settings.</p>
+<h3>CLI environment, logs and custom executable</h3>
+<div class="cb"><pre><code>from claude_agent_sdk import ClaudeAgentOptions
+
+options = ClaudeAgentOptions(
+    cwd="/workspace/job",
+    cli_path="/opt/claude/bin/claude",
+    add_dirs=["/workspace/shared-docs"],
+    env={"APP_ENV": "production", "LOG_LEVEL": "INFO"},
+    extra_args={"verbose": None},
+    stderr=lambda line: print("claude-cli:", line),
+)</code></pre></div>
+<p><code>extra_args</code> is an advanced escape hatch, not a stable substitute for a first-class SDK option. Verify every argument against the exact CLI version and do not pass untrusted values into it.</p>
+<h3>Choose which events reach your app</h3>
+<p><code>include_partial_messages=True</code> adds partial stream events. <code>include_hook_events=True</code> adds hook lifecycle messages. <code>forward_subagent_text=True</code> forwards subagent text in addition to tool activity. Filter these event types deliberately before displaying them or writing logs.</p>
+<h3>External session stores and file checkpoints</h3>
+<p><code>session_store</code> lets an adapter mirror session transcript entries to external storage. <code>session_store_flush</code> chooses <code>batched</code> or <code>eager</code> flushing; <code>load_timeout_ms</code> bounds store-load operations during resume. <code>enable_file_checkpointing=True</code> enables rewind support through <code>ClaudeSDKClient.rewind_files()</code>.</p>
+<div class="call warn"><b>Advanced fields need integration tests</b>Test sandboxing, strict MCP configuration, custom transports, background agents and external session stores against the actual CLI/runtime and operating system you deploy.</div>
+</div></details></section>
+<section id="cheatsheet"><details open><summary>21. Decision cheat sheet</summary><div class="body wide"><div class="tw"><table><tr><th>I want to…</th><th>Start with…</th></tr>
 <tr><td>Run one autonomous task</td><td><code>query()</code></td></tr>
 <tr><td>Build a multi-turn Python chat</td><td><code>ClaudeSDKClient</code></td></tr>
-<tr><td>Build a multi-turn TypeScript interaction</td><td>Keep the TypeScript <code>query()</code> object and stream open</td></tr>
+<tr><td>Build a multi-turn Python interaction</td><td>Keep the Python <code>query()</code> object and stream open</td></tr>
 <tr><td>Limit the project Claude can inspect</td><td><code>cwd</code> and a scoped workspace</td></tr>
 <tr><td>Give Claude read-only access</td><td>Restrict <code>tools</code>; deny write and shell tools</td></tr>
 <tr><td>Auto-approve selected safe actions</td><td><code>allowed_tools</code> / <code>allowedTools</code></td></tr>
@@ -626,7 +706,7 @@ asyncio.run(main())</code></pre></div>
 <div class="call tip"><b>Recommended learning path</b>Run one minimal query, restrict it to read-only tools, learn to read the final result, then add a custom tool and a permission check. Add sessions, subagents and structured output after that.</div>
 </div></details></section>
 
-<section id="combined"><details open><summary>19. Complete example: a bounded, read-only project review</summary><div class="body wide">
+<section id="combined"><details open><summary>22. Complete example: a bounded, read-only project review</summary><div class="body wide">
 <p>This combines the core ideas: an explicit workspace, a defined system prompt, a read-only tool set, a turn ceiling and explicit final-result handling. It does not make file changes or run shell commands.</p>
 <div class="cb"><pre><code>import asyncio
 from claude_agent_sdk import (
@@ -681,7 +761,7 @@ async def main():
 if __name__ == "__main__":
     asyncio.run(main())</code></pre></div>
 <p>To adapt it, choose a real workspace path, decide whether the project settings should load, use the model and limits appropriate for the task, and add tools only when a real requirement needs them. If you later permit writes or shell commands, update the permission model and sandbox first.</p>
-<h3>Equivalent TypeScript starting point</h3>
+<h3>Equivalent Python starting point</h3>
 <div class="cb"><pre><code>import { query } from "@anthropic-ai/claude-agent-sdk";
 
 for await (const message of query({
@@ -702,7 +782,7 @@ for await (const message of query({
 }</code></pre></div>
 </div></details></section>
 
-<section id="pitfalls"><details open><summary>20. Common mistakes and troubleshooting</summary><div class="body wide">
+<section id="pitfalls"><details open><summary>23. Common mistakes and troubleshooting</summary><div class="body wide">
 <div class="tw"><table><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr>
 <tr><td>Installing <code>anthropic</code> instead of <code>claude-agent-sdk</code></td><td>You have the lower-level Messages API client, not the Agent SDK.</td><td>Install the Agent SDK package for your language.</td></tr>
 <tr><td>Using <code>messages.create()</code> expecting the agent loop</td><td>You receive a Messages API response; you own the tool loop.</td><td>Use Agent SDK <code>query()</code> for Claude Code's agent runtime.</td></tr>
@@ -720,14 +800,14 @@ for await (const message of query({
 <div class="call tip"><b>Debug systematically</b>Check package and runtime versions, authentication, working directory, loaded settings, available tools, permission decisions, final result subtype and provider status—in that order. Record a minimal reproducible run without secrets or private customer data.</div>
 </div></details></section>
 
-<section id="references"><details open><summary>21. Official references and version notes</summary><div class="body wide">
+<section id="references"><details open><summary>24. Official references and version notes</summary><div class="body wide">
 <p>This guide follows Anthropic's Agent SDK documentation and the official Python SDK repository. The SDK, bundled Claude Code runtime, tool names, option fields, permission behaviour and feature availability change over time. Pin versions in production and re-check these references when upgrading.</p>
 <h3>Core documentation</h3>
 <ul class="ref-list">
 <li><a href="https://code.claude.com/docs/en/agent-sdk/overview" target="_blank" rel="noopener">Agent SDK overview</a></li>
 <li><a href="https://code.claude.com/docs/en/agent-sdk/quickstart" target="_blank" rel="noopener">Agent SDK quickstart</a></li>
 <li><a href="https://code.claude.com/docs/en/agent-sdk/python" target="_blank" rel="noopener">Python SDK reference</a></li>
-<li><a href="https://code.claude.com/docs/en/agent-sdk/typescript" target="_blank" rel="noopener">TypeScript SDK reference</a></li>
+
 <li><a href="https://github.com/anthropics/claude-agent-sdk-python" target="_blank" rel="noopener">Official Python SDK repository</a></li>
 </ul>
 <h3>Concepts covered in this guide</h3>
@@ -745,9 +825,9 @@ for await (const message of query({
 <p class="small">Reviewed 16 December 2026. Examples are teaching patterns, not a substitute for checking the exact signatures and runtime behaviour of the package version deployed by your application.</p>
 </div></details></section>
 
-<section id="quiz"><details open><summary>22. Knowledge check <span id="score">0 / 0</span></summary><div class="body"><p>Use this short quiz to check the key Agent SDK concepts.</p><div id="quiz-items"></div><button class="btn" id="reset-quiz" type="button">Reset quiz</button></div></details></section>
+<section id="quiz"><details open><summary>25. Knowledge check <span id="score">0 / 0</span></summary><div class="body"><p>Use this short quiz to check the key Agent SDK concepts.</p><div id="quiz-items"></div><button class="btn" id="reset-quiz" type="button">Reset quiz</button></div></details></section>
 
-<p class="small">Code References · Guide 03: Claude Agent SDK · Last reviewed 16 December 2026.</p>
+<p class="small">Code References · Guide 03: Claude Agent SDK for Python · Last reviewed 16 December 2026.</p>
 
 </main>
 </div>
