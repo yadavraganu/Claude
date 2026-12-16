@@ -331,7 +331,8 @@ options = ClaudeAgentOptions(
 <section id="custom-tools"><details open><summary>10. Custom tools and MCP: connect your application logic</summary><div class="body wide">
 <p>Use custom tools when Claude needs to call a domain-specific operation such as looking up an order or reading a business record. The Python Agent SDK supports in-process SDK MCP servers as well as external MCP server configurations. A tool handler validates arguments, performs the operation and returns a result for Claude to use.</p>
 <h3>Define an in-process Python tool</h3>
-<div class="cb"><pre><code>from claude_agent_sdk import (
+<div class="cb"><pre><code>import asyncio
+from claude_agent_sdk import (
     tool,
     create_sdk_mcp_server,
     ClaudeAgentOptions,
@@ -364,7 +365,9 @@ async def main():
     async with ClaudeSDKClient(options=options) as client:
         await client.query("Look up order A-1042.")
         async for message in client.receive_response():
-            print(message)</code></pre></div>
+            print(message)
+
+asyncio.run(main())</code></pre></div>
 <h3>External MCP servers</h3>
 <p>Use an external MCP server when the tool implementation should live in another process or service. The Python SDK accepts supported server configurations through <code>mcp_servers</code>; use <code>strict_mcp_config=True</code> when only the explicitly supplied server list should be loaded.</p>
 <h3>Design reliable tools</h3>
@@ -471,7 +474,7 @@ from claude_agent_sdk import ClaudeSDKClient
 async def main():
     async with ClaudeSDKClient() as client:
         await client.query("Inspect the repository and propose a detailed plan.")
-        async for message in client.receive_messages():
+        async for message in client.receive_response():
             print(message)
             # In an application, call await client.interrupt()
             # from the cancellation handler when the user cancels.
@@ -760,7 +763,7 @@ if __name__ == "__main__":
 <ul class="ref-list">
 <li><a href="https://code.claude.com/docs/en/agent-sdk/overview" target="_blank" rel="noopener">Agent SDK overview</a></li>
 <li><a href="https://code.claude.com/docs/en/agent-sdk/quickstart" target="_blank" rel="noopener">Agent SDK quickstart</a></li>
-<li><a href="https://code.claude.com/docs/en/agent-sdk/python" target="_blank" rel="noopener">Python SDK reference</a></li>
+<li><a href="https://platform.claude.com/docs/en/agent-sdk/python" target="_blank" rel="noopener">Python SDK reference</a></li>
 
 <li><a href="https://github.com/anthropics/claude-agent-sdk-python" target="_blank" rel="noopener">Official Python SDK repository</a></li>
 </ul>
