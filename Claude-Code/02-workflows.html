@@ -83,6 +83,26 @@
                         <p>Good prompts are specific where specificity reduces risk, but they do not dictate every
                             keystroke. Give the objective and boundaries, then let Claude inspect the repository and
                             choose an implementation that fits the existing design.</p>
+                        <pre class="mermaid">flowchart TD
+    A["Describe the outcome"] --> B["Add context and constraints"]
+    B --> C["Define acceptance criteria"]
+    C --> D["Inspect files and current behavior"]
+    D --> E{"Is the change cross-cutting or risky?"}
+    E -- "Yes" --> F["Plan, review risks and agree scope"]
+    E -- "No" --> G["Make a small implementation plan"]
+    F --> H["Implement in small steps"]
+    G --> H
+    H --> I["Run targeted tests and inspect the diff"]
+    I --> J{"Criteria satisfied?"}
+    J -- "No" --> D
+    J -- "Yes" --> K["Report evidence and limitations"]</pre>
+                        <div class="call tip"><b>Worked example: improve authentication</b>Replace the vague request
+                            "Improve auth" with: "Trace the login route, token verifier and existing tests. Reject an
+                            expired access token before the user profile is loaded. Preserve the current token format
+                            and response schema. Add tests for valid, expired, malformed and rotated-key tokens. First
+                            explain the current flow and propose the smallest change; do not edit until I approve the
+                            plan." Notice how the example gives a result, repository context, boundaries and proof of
+                            completion without prescribing every line of code.</div>
                     </div>
                 </details>
             </section>
