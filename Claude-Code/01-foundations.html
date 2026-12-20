@@ -86,20 +86,26 @@
                         <p>Think of each tool call as an experiment. The model has an incomplete view of the repository.
                             It chooses an action to reduce uncertainty or change state; the tool returns an observation;
                             the model updates its next decision.</p>
-                        <div class="diagram">
-                            <div class="step"><b>1 · Gather</b><small>Search files, read code, inspect git and
-                                    tests</small></div>
-                            <div class="step"><b>2 · Reason</b><small>Form a hypothesis or implementation plan</small>
-                            </div>
-                            <div class="step"><b>3 · Act</b><small>Read, edit, run commands or delegate</small></div>
-                            <div class="step"><b>4 · Observe</b><small>Inspect output, errors, tests and diff</small>
-                            </div>
-                            <div class="step"><b>5 · Iterate</b><small>Correct, verify or ask a question</small></div>
-                        </div>
+                        <pre class="mermaid">flowchart TD
+    A["Task from developer"] --> B["Gather context: files, instructions, git and tests"]
+    B --> C["Reason: form a hypothesis or plan"]
+    C --> D["Choose a tool action"]
+    D --> E["Permission and policy checks"]
+    E --> F["Tool runs: read, edit, shell or delegate"]
+    F --> G["Observe output and changed state"]
+    G --> H{"Enough evidence to finish?"}
+    H -- "No: revise or investigate" --> B
+    H -- "Yes" --> I["Verify acceptance criteria and report"]</pre>
                         <p>The loop is not necessarily linear. A failed test may send Claude back to inspect a caller. A
                             code change may reveal a missing migration. A security review may change the implementation
                             plan. The quality of the loop depends on observations being relevant and verification being
                             meaningful.</p>
+                        <div class="call tip"><b>Walk through a real example</b>Suppose a login endpoint accepts an
+                            expired access token. Claude first reads the route, token verifier and related tests. It
+                            checks how expiry is represented, forms a hypothesis about a boundary comparison, and
+                            proposes a small fix. After an approved edit it runs the focused authentication tests,
+                            reads failures, adjusts if needed, then inspects the final diff. A green test is evidence for
+                            those test cases—not proof that every authentication path is correct.</div>
                         <h3>Tools are the action interface</h3>
                         <p>Typical tool families include file discovery and search, reading and editing files, shell
                             execution, web access, MCP tools and task delegation. Claude chooses which tools to call
