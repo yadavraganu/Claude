@@ -378,6 +378,20 @@ options = ClaudeAgentOptions(
 <tr><td><code>dontAsk</code></td><td>Does not prompt for approval; actions that need a prompt are denied.</td><td>Unattended jobs where denial is safer than waiting for a person.</td></tr>
 <tr><td><code>bypassPermissions</code></td><td>Bypasses normal permission prompts for many actions.</td><td>Only for tightly isolated, deliberately trusted environments; never as a shortcut to “make it work.”</td></tr>
 <tr><td><code>auto</code></td><td>Uses the runtime's automatic permission evaluation where supported.</td><td>Only after reviewing the current mode behaviour and your threat model.</td></tr></table></div>
+<div class="diagram-scroll"><pre class="mermaid" role="img" aria-label="Tool permission decision flow">
+flowchart TD
+  A["Claude proposes a tool call"] --> B{"Is the tool available and not disallowed?"}
+  B -->|No| X["Do not run the tool"]
+  B -->|Yes| C["PreToolUse hook runs, if configured"]
+  C --> D{"How does permission policy evaluate the call?"}
+  D -->|Already approved| E["Run the tool"]
+  D -->|Approval is required| F["can_use_tool callback or approval prompt"]
+  F -->|Allow| E
+  F -->|Deny| X
+  E --> G["Return tool result to Claude"]
+  X --> G
+</pre></div>
+<p>Read the diagram from top to bottom. <code>tools</code> controls which built-in tools are available, and <code>disallowed_tools</code> blocks tools. A <code>PreToolUse</code> hook can inspect every matching call. Permission modes, rules and the optional callback then determine whether a call may proceed or needs approval.</p>
 <h3>Start restrictive, then relax only what is needed</h3>
 <div class="cb"><pre><code>from claude_agent_sdk import ClaudeAgentOptions
 
@@ -642,7 +656,7 @@ asyncio.run(main())</code></pre></div>
 <p>Use the documented message shape for the installed SDK version. For bidirectional user input, use <code>ClaudeSDKClient</code>.</p>
 </div></details></section>
 <section id="structured"><details open><summary>15. Structured output: request validated JSON</summary><div class="body wide">
-<p>When the next step in your application needs machine-readable fields, define a JSON Schema and pass it through <code>output_format</code> in Python or <code>outputFormat</code> in Python. The final result contains a <code>structured_output</code> value when the run succeeds with the requested format.</p>
+<p>When the next step in your application needs machine-readable fields, define a JSON Schema and pass it through <code>output_format</code> in Python or <code>outputFormat</code> in TypeScript. The final result contains a <code>structured_output</code> value when the run succeeds with the requested format.</p>
 <h3>Python</h3>
 <div class="cb"><pre><code>import asyncio
 from claude_agent_sdk import query, ClaudeAgentOptions, ResultMessage
@@ -673,7 +687,14 @@ async def main():
             print(message.structured_output)
 
 asyncio.run(main())</code></pre></div>
-<p>Python uses the same JSON Schema shape under <code>options.outputFormat</code>. Validate the final structure at your application boundary too, and handle runs that fail or stop before producing the required structured result.</p>
+<p>In Python, the option is <code>options.output_format</code> (snake_case). The TypeScript SDK uses <code>outputFormat</code> (camelCase). They accept the same JSON Schema shape. Validate the final structure at your application boundary too, and handle runs that fail or stop before producing the required structured result.
+<h3>How to think about the schema</h3>
+<ol>
+<li><strong><code>properties</code></strong> lists the fields the result may contain and each field's expected type.</li>
+<li><strong><code>required</code></strong> tells the validator which fields must be present.</li>
+<li><strong><code>additionalProperties: False</code></strong> prevents extra, unlisted fields in the returned object.</li>
+<li><strong><code>structured_output</code></strong> is the structured value on the final <code>ResultMessage</code>; it is not the same as intermediate assistant text.</li>
+</ol></p>
 <div class="call warn"><b>Structured output is not a substitute for authorization</b>A schema can constrain the shape of a result; it does not prove that the content is true, safe or authorized. Re-check identifiers, quantities, URLs and all values before triggering a business action.</div>
 </div></details></section>
 
@@ -704,7 +725,14 @@ async def main():
         print(message)
 
 asyncio.run(main())</code></pre></div>
-<p>Use the current <code>AgentDefinition</code> type and options documented for your installed SDK. A subagent's <code>description</code> helps the main agent decide when to delegate; its <code>prompt</code> defines its specialist instructions. You can provide a more limited tool set and a different model where supported.</p>
+<p>Use the current <code>AgentDefinition</code> type and options documented for your installed SDK. A subagent's <code>description</code> helps the main agent decide when to delegate; its <code>prompt</code> defines its specialist instructions. You can provide a more limited tool set and a different model where supported.</p><h3>Read the subagent definition</h3>
+<ol>
+<li>The dictionary key <code>"code-reviewer"</code> is the name the main agent uses to refer to this specialist.</li>
+<li><code>description</code> explains when the specialist should be selected.</li>
+<li><code>prompt</code> provides the specialist's task instructions.</li>
+<li><code>tools</code> limits the tools the specialist receives. This example gives it read/search tools only.</li>
+<li><code>allowed_tools</code> includes the <code>Agent</code> tool so the main agent can delegate work, plus the read/search tools it may use itself.</li>
+</ol>
 <div class="call tip"><b>Keep delegation useful</b>Give each subagent one clear output contract. Avoid creating several agents that all inspect the same material without a plan for combining their results. Subagents can increase latency, tool activity and cost.</div>
 </div></details></section>
 
@@ -808,15 +836,15 @@ options = ClaudeAgentOptions(
 <tr><td>Build a multi-turn Python interaction</td><td>Keep the Python <code>query()</code> object and stream open</td></tr>
 <tr><td>Limit the project Claude can inspect</td><td><code>cwd</code> and a scoped workspace</td></tr>
 <tr><td>Give Claude read-only access</td><td>Restrict <code>tools</code>; deny write and shell tools</td></tr>
-<tr><td>Auto-approve selected safe actions</td><td><code>allowed_tools</code> / <code>allowedTools</code></td></tr>
-<tr><td>Block an action</td><td><code>disallowed_tools</code> / <code>disallowedTools</code>, permission rules or a hook</td></tr>
+<tr><td>Auto-approve selected safe actions</td><td><code>allowed_tools</code></td></tr>
+<tr><td>Block an action</td><td><code>disallowed_tools</code>, permission rules or a hook</td></tr>
 <tr><td>Ask a human before a sensitive action</td><td>Permission callback / approval flow</td></tr>
 <tr><td>Call an application function</td><td>Custom tool in an SDK MCP server</td></tr>
 <tr><td>Connect an external integration</td><td>MCP server configuration</td></tr>
 <tr><td>Record deterministic policy checks</td><td>Hooks such as <code>PreToolUse</code></td></tr>
 <tr><td>Continue prior work</td><td><code>resume</code> with the stored session ID</td></tr>
 <tr><td>Explore a second approach</td><td>Fork an existing session</td></tr>
-<tr><td>Return application-ready data</td><td><code>output_format</code> / <code>outputFormat</code> with JSON Schema</td></tr>
+<tr><td>Return application-ready data</td><td><code>output_format</code> with JSON Schema</td></tr>
 <tr><td>Split work by specialty</td><td>Subagents with restricted tools</td></tr>
 <tr><td>Keep unattended work bounded</td><td><code>max_turns</code> and <code>max_budget_usd</code></td></tr></table></div>
 <div class="call tip"><b>Recommended learning path</b>Run one minimal query, restrict it to read-only tools, learn to read the final result, then add a custom tool and a permission check. Add sessions, subagents and structured output after that.</div>
@@ -906,6 +934,8 @@ if __name__ == "__main__":
 <li><a href="https://platform.claude.com/docs/en/agent-sdk/python" target="_blank" rel="noopener">Python SDK reference</a></li>
 
 <li><a href="https://github.com/anthropics/claude-agent-sdk-python" target="_blank" rel="noopener">Official Python SDK repository</a></li>
+<li><a href="https://github.com/anthropics/claude-agent-sdk-python/blob/v0.2.200/src/claude_agent_sdk/types.py" target="_blank" rel="noopener">Python SDK option definitions at v0.2.200</a></li>
+<li><a href="https://github.com/anthropics/claude-agent-sdk-python/releases/tag/v0.2.200" target="_blank" rel="noopener">Python SDK v0.2.200 release notes</a></li>
 </ul>
 <h3>Concepts covered in this guide</h3>
 <ul class="ref-list">
@@ -928,8 +958,28 @@ if __name__ == "__main__":
 
 </main>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 <script>
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+if (window.mermaid) {
+  mermaid.initialize({
+    startOnLoad: true,
+    securityLevel: "strict",
+    theme: "base",
+    themeVariables: {
+      primaryColor: "#fbeee8",
+      primaryTextColor: "#141413",
+      primaryBorderColor: "#d97757",
+      lineColor: "#6b6a63",
+      secondaryColor: "#eef2e8",
+      tertiaryColor: "#e8eff6",
+      fontFamily: "Inter, system-ui, sans-serif",
+      fontSize: "14px"
+    }
+  });
+}
+</script>
+<script>
+const $ = s => document.querySelector(s), $ = s => [...document.querySelectorAll(s)];
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const RX = /(#.*$|\/\/.*$)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(import|from|def|class|return|if|elif|else|for|while|try|except|finally|raise|with|as|async|await|const|let|var|function|export|new|throw|in|not|and|or|is|None|True|False|null|true|false|typeof|instanceof|interface|type|of|yield|lambda|assert|break|continue|pass)\b|\b(\d[\d_,.]*)\b/gm;
 $$("pre code").forEach(c=>{const t=c.textContent;let o="",i=0,m;RX.lastIndex=0;while((m=RX.exec(t))){o+=esc(t.slice(i,m.index));const k=m[1]?"c":m[2]?"s":m[3]?"k":"n";o+='<span class="'+k+'">'+esc(m[0])+"</span>";i=RX.lastIndex}c.innerHTML=o+esc(t.slice(i))});
