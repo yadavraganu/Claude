@@ -4,7 +4,7 @@ A practical study repository for the **Claude Certified Developer – Foundation
 
 The study guides are HTML pages under [`CCDV-F/`](./CCDV-F/). Open the [study guide overview](./CCDV-F/index.html) for navigation, domain mapping and the recommended sequence.
 
-A separate implementation reference is available under [`Code-References/`](./Code-References/). After the GitHub Pages workflow is enabled for this repository, open the [rendered Code References site](https://yadavraganu.github.io/Claude/) for a browser view of all three guides. The [source folder](./Code-References/) remains available in GitHub; note that GitHub `/blob/` links show HTML source rather than rendering the page.
+A separate implementation reference is available under [`Code-References/`](./Code-References/). After the GitHub Pages workflow is enabled for this repository, open the [rendered Code References site](https://yadavraganu.github.io/Claude/) for a browser view of all three guides. The [source folder](./Code-References/) remains available in GitHub; note that GitHub `/blob/` links show HTML source rather than rendering the page. To publish the browser-rendered version, open repository **Settings → Pages → Build and deployment → Source**, select **GitHub Actions**, then run **Publish Code References to GitHub Pages** from the Actions tab. The workflow publishes only the `Code-References/` folder, so the landing page will be `https://yadavraganu.github.io/Claude/`.
 
 ## Target exam blueprint
 
