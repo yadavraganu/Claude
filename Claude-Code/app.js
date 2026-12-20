@@ -16,6 +16,27 @@
   ];
   const $ = (s, root=document) => root.querySelector(s);
   const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+  // Keep the handbook sidebar collapsible across all chapters.
+  const navToggle = $("#nav-toggle");
+  const sidebar = $("#primary-sidebar");
+  if (navToggle && sidebar) {
+    const applyNavigationState = visible => {
+      document.body.classList.toggle("nav-hidden", !visible);
+      navToggle.setAttribute("aria-expanded", String(visible));
+      const label = visible ? "Hide navigation" : "Show navigation";
+      navToggle.setAttribute("aria-label", label);
+      navToggle.setAttribute("title", label);
+    };
+    let savedNavigation = null;
+    try { savedNavigation = localStorage.getItem("cc-guide-nav-hidden"); } catch {}
+    applyNavigationState(savedNavigation !== "true");
+    navToggle.addEventListener("click", () => {
+      const visible = navToggle.getAttribute("aria-expanded") !== "true";
+      applyNavigationState(visible);
+      try { localStorage.setItem("cc-guide-nav-hidden", String(!visible)); } catch {}
+    });
+  }
+
   const current = location.pathname.split("/").pop() || "index.html";
   const nav = $("#site-nav");
   if (nav) guides.forEach(([href,label]) => {
