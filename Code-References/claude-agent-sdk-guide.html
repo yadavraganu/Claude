@@ -387,7 +387,51 @@ options = ClaudeAgentOptions(
     allowed_tools=["Read", "Glob", "Grep"],
     disallowed_tools=["Bash", "Write", "Edit"],
 )</code></pre></div>
-<p>For interactive approval flows, use the Python <code>can_use_tool</code> callback or Python <code>canUseTool</code>. The callback can inspect the tool name and proposed input, then return an allow or deny decision. Keep the validation in application code: check the user, workspace, path, command, resource and requested operation, not just the model's explanation.</p>
+<p>For an application-controlled approval flow, use the Python <code>can_use_tool</code> callback. It receives the tool name, proposed input and a context object, then returns a <code>PermissionResultAllow</code> or <code>PermissionResultDeny</code>. It is called when permission evaluation would otherwise ask; it is not called for tools already approved by <code>allowed_tools</code>, allow rules or a permission mode that has already approved the action. Use a <code>PreToolUse</code> hook when you need to inspect every matching tool call, including calls that would otherwise be auto-approved. Keep validation in application code: check the user, workspace, path, command, resource and requested operation, not just Claude's explanation.
+<h3>Example: allow only one exact test command</h3>
+<div class="cb"><pre><code>import asyncio
+from claude_agent_sdk import (
+    ClaudeAgentOptions,
+    ClaudeSDKClient,
+    PermissionResultAllow,
+    PermissionResultDeny,
+    ToolPermissionContext,
+)
+
+async def approve_only_test_command(
+    tool_name: str,
+    tool_input: dict,
+    context: ToolPermissionContext,
+):
+    command = tool_input.get("command", "").strip()
+
+    if tool_name == "Bash" and command == "python -m pytest":
+        return PermissionResultAllow()
+
+    return PermissionResultDeny(
+        message="Only the exact test command is approved."
+    )
+
+async def main():
+    options = ClaudeAgentOptions(
+        tools=["Bash"],
+        permission_mode="default",
+        can_use_tool=approve_only_test_command,
+    )
+
+    async with ClaudeSDKClient(options=options) as client:
+        await client.query("Run the test suite using python -m pytest.")
+        async for message in client.receive_response():
+            print(message)
+
+asyncio.run(main())</code></pre></div>
+<ol>
+<li>The example exposes only the <code>Bash</code> tool, rather than the entire built-in tool set.</li>
+<li>The callback reads the command that Claude wants to execute.</li>
+<li>Only the exact string <code>python -m pytest</code> is approved. Every other request is denied.</li>
+<li>Do not add Bash to <code>allowed_tools</code>; doing so would auto-approve it before the callback is reached.</li>
+</ol>
+<div class="call warn"><b>Important limitation</b>This exact-string check is a teaching example, not a complete shell-security policy. A test runner can execute project code. Run commands in an isolated workspace or container, and validate the real command, working directory and credentials in your application.</div>
 <div class="call trap"><b>Do not use bypass as production policy</b><code>bypassPermissions</code> can turn an agent into an autonomous process with broad filesystem or command access. Use an isolated container or sandbox, scoped credentials, strict tool boundaries and explicit approval for destructive or external actions. A prompt such as “be careful” is not a security control.</div>
 </div></details></section>
 
@@ -452,7 +496,8 @@ asyncio.run(main())</code></pre></div>
 <tr><td><code>UserPromptSubmit</code></td><td>Validate or augment the submitted prompt.</td></tr>
 <tr><td><code>Stop</code></td><td>Apply logic when the agent is about to stop.</td></tr></table></div>
 <h3>Python: block a disallowed shell command</h3>
-<div class="cb"><pre><code>from claude_agent_sdk import ClaudeAgentOptions, HookMatcher
+<div class="cb"><pre><code>import asyncio
+from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, HookMatcher
 
 async def check_bash_command(input_data, tool_use_id, context):
     if input_data["tool_name"] != "Bash":
@@ -469,20 +514,52 @@ async def check_bash_command(input_data, tool_use_id, context):
         }
     return {}
 
-options = ClaudeAgentOptions(
-    hooks={
-        "PreToolUse": [
-            HookMatcher(matcher="Bash", hooks=[check_bash_command])
-        ]
-    }
-)</code></pre></div>
+async def main():
+    options = ClaudeAgentOptions(
+        allowed_tools=["Bash"],
+        hooks={
+            "PreToolUse": [
+                HookMatcher(matcher="Bash", hooks=[check_bash_command])
+            ]
+        },
+    )
+
+    async with ClaudeSDKClient(options=options) as client:
+        await client.query("Try to run deploy-production. The hook should block it.")
+        async for message in client.receive_response():
+            print(message)
+
+asyncio.run(main())</code></pre></div>
 <p>The exact input and output fields depend on the hook event. Keep hook callbacks fast, predictable and well tested. A hook that returns an empty object simply has no decision to add; use the documented event-specific output shape when you need to block or modify behaviour.</p>
+<h3>Understand the hook example</h3>
+<ol>
+<li><code>HookMatcher(matcher="Bash", ...)</code> filters the hook so it runs for Bash tool calls.</li>
+<li><code>PreToolUse</code> means the callback runs before the matched tool executes.</li>
+<li>The callback reads the proposed shell command from <code>tool_input</code>.</li>
+<li>When it finds the deployment marker, it returns a hook-specific deny decision with a reason.</li>
+<li>For other commands it returns an empty object, meaning this hook adds no extra decision.</li>
+</ol>
+<p>The substring check is deliberately simple so the example is easy to read. Production policy should use robust command validation and an external sandbox; a hook is one layer, not the whole security boundary.</p>
 <div class="call tip"><b>Use both hooks and permission policy</b>Hooks are useful for deterministic checks at specific lifecycle points. Permission modes and allow/deny rules govern whether the action may proceed. Do not replace one with the other when you need defense in depth.</div>
 </div></details></section>
 
 <section id="sessions"><details open><summary>12. Sessions: continue, resume and fork</summary><div class="body wide">
 <p>A session stores the conversation history the agent accumulated: prompts, assistant messages, tool calls, tool results and decisions. Session persistence lets an application follow up later without reconstructing the entire conversation by hand.</p>
-<div class="tw"><table><tr><th>Operation</th><th>Python</th><th>Python</th><th>Meaning</th></tr>
+<div class="diagram-scroll"><pre class="mermaid" role="img" aria-label="Session create, resume and fork flow">
+flowchart TD
+  A["Start a new query"] --> B["New session is created"]
+  B --> C["ResultMessage provides session_id"]
+  C --> D["Store session ID with your own user or job record"]
+  D --> E{"What should happen next?"}
+  E -->|Continue the same history| F["Resume with resume=session_id"]
+  E -->|Explore a separate path| G["Resume with fork_session=True"]
+  F --> H["Continue the existing conversation"]
+  G --> I["Create a separate branch of the conversation"]
+  H --> J["Receive the next result"]
+  I --> J
+</pre></div>
+<p>The SDK stores the transcript, but your application owns the mapping between a person or job and its session ID. Treat that mapping as authorization-sensitive data: never let a caller resume a session merely because they know or can guess its ID.</p>
+<div class="tw"><table><tr><th>Operation</th><th>Python SDK</th><th>TypeScript SDK</th><th>Meaning</th></tr>
 <tr><td>Fresh run</td><td><code>query(prompt=...)</code></td><td><code>query({ prompt })</code></td><td>Starts a new session by default.</td></tr>
 <tr><td>Continue most recent</td><td><code>continue_conversation=True</code></td><td><code>continue: true</code></td><td>Continue a recent conversation in the current project context.</td></tr>
 <tr><td>Resume a session</td><td><code>resume="session-id"</code></td><td><code>resume: "session-id"</code></td><td>Continue the specified session.</td></tr>
@@ -645,7 +722,7 @@ asyncio.run(main())</code></pre></div>
 
 <section id="limits"><details open><summary>18. Turn limits, budgets, result status and observability</summary><div class="body wide">
 <p>Agents are iterative. One user prompt can trigger many model calls and tools. Put explicit limits around unattended work and capture enough metadata to diagnose failures and understand usage.</p>
-<div class="tw"><table><tr><th>Control / field</th><th>Python</th><th>Python</th><th>Why it matters</th></tr>
+<div class="tw"><table><tr><th>Control / field</th><th>Python SDK</th><th>TypeScript SDK</th><th>Why it matters</th></tr>
 <tr><td>Maximum agentic turns</td><td><code>max_turns</code></td><td><code>maxTurns</code></td><td>Stops unbounded agent loops.</td></tr>
 <tr><td>Maximum budget</td><td><code>max_budget_usd</code></td><td><code>maxBudgetUsd</code></td><td>Caps supported run spend in USD.</td></tr>
 <tr><td>Model selection</td><td><code>model</code></td><td><code>model</code></td><td>Use a supported alias or explicit ID.</td></tr>
