@@ -15,12 +15,9 @@ header{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:cen
 .wrap{display:grid;grid-template-columns:288px minmax(0,1fr);max-width:1240px;margin:0 auto}aside{position:sticky;top:56px;align-self:start;height:calc(100vh - 56px);overflow:auto;padding:20px 16px 40px 22px;border-right:1px solid var(--line);font-size:14px}aside h4{margin:18px 0 6px;font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 input[type=search]{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:14px Inter}aside a{display:block;padding:5px 10px;margin:1px 0;color:var(--mute);text-decoration:none;border-radius:8px;line-height:1.4}aside a:hover{background:var(--soft);color:var(--ink)}aside a.on{background:var(--soft);color:var(--accd);font-weight:600}
 a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}main{padding:34px 40px 90px;min-width:0;max-width:960px}h1{font:600 2.55rem/1.13 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0 0 8px}.eyebrow{font:600 12px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.chips span{font:500 12px Inter;background:var(--soft);color:var(--accd);padding:2px 10px;border-radius:99px}main>p{color:var(--mute);font-size:1.05rem}
-.flow-diagram{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:stretch;margin:16px 0}
-.flow-step{position:relative;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px 10px;text-align:center}
-.flow-step b{display:block;font:600 13px Inter,sans-serif;color:var(--accd);margin-bottom:4px}
-.flow-step span{display:block;font-size:12px;line-height:1.45;color:var(--mute)}
-.flow-step:not(:last-child):after{content:"→";position:absolute;right:-12px;top:50%;transform:translate(50%,-50%);z-index:2;color:var(--acc);font:600 18px Inter}
 .step-note{padding:10px 14px;border-left:3px solid var(--acc);background:var(--soft);border-radius:8px;margin:12px 0;font-size:14px}
+pre.mermaid{margin:14px 0;padding:18px;overflow-x:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;text-align:center;font:14px/1.5 Inter,system-ui,sans-serif;white-space:pre}
+pre.mermaid svg{max-width:100%;height:auto}
 
 /* Shared documentation formatting aligned with CCDV-F */
 :root {
@@ -38,7 +35,7 @@ main { padding: 34px 40px 90px; }
 h1 { font: 600 2.5rem/1.15 Newsreader, Georgia, serif; letter-spacing: -.02em; margin: 0 0 8px; }
 .eyebrow { font: 600 12px Inter, system-ui, sans-serif; letter-spacing: .1em; margin-bottom: 8px; }
 
-@media(max-width:900px){.flow-diagram{grid-template-columns:1fr;gap:8px}.flow-step:not(:last-child):after{content:"↓";right:50%;top:auto;bottom:-15px;transform:translate(50%,50%);font-size:16px}}
+@media(max-width:900px){pre.mermaid{padding:12px}}
 section{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:18px 0;box-shadow:var(--sh)}section>details>summary{padding:16px 22px;cursor:pointer;font:600 1.3rem Newsreader,Georgia,serif;list-style:none;letter-spacing:-.01em}section>details>summary::-webkit-details-marker{display:none}section>details>summary:before{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg);margin-right:12px;transition:transform .15s}section>details[open]>summary:before{transform:rotate(45deg)}
 .body{padding:0 22px 20px}.body.wide{max-width:none}p{margin:.7em 0}strong{font-weight:600}code{font:.84em "Fira Code",ui-monospace,monospace;background:var(--soft);color:var(--accd);padding:1px 6px;border-radius:5px}
 .cb{position:relative;margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--code)}.bar{display:flex;gap:4px;padding:8px 10px;background:#ffffff0d;border-bottom:1px solid #ffffff14}.bar .btn{background:transparent;color:#a9a69b;border:0;padding:3px 10px;font-size:12px}.bar .btn[aria-pressed=true]{background:#ffffff1c;color:#fff}pre{margin:0;padding:16px;overflow-x:auto;color:var(--ci);font:13px/1.62 "Fira Code",ui-monospace,monospace;tab-size:4}pre code{background:none;color:inherit;padding:0;font-size:inherit}.cp{position:absolute;right:10px;top:7px;background:#ffffff1a;color:#d9d6cb;border:0;border-radius:6px;padding:2px 9px;font:12px Inter;cursor:pointer;z-index:2}.k{color:#e8906f}.s{color:#a9c58a}.c{color:#8a877c;font-style:italic}.n{color:#8fb7dc}.hide{display:none}
@@ -61,7 +58,26 @@ h3{font:600 1.05rem Inter,system-ui,sans-serif;margin:1.5em 0 .25em;color:var(--
 
 <section id="big-picture"><details open><summary>1. The big picture: what the Agent SDK does</summary><div class="body wide">
 <p>The <strong>Claude Agent SDK for Python</strong> runs the same agent runtime that powers Claude Code, inside an application you control. You give it a task and configuration; the runtime plans, calls tools, reads tool results, continues and returns a final result. You do not write the model/tool-call loop yourself.</p>
-<div class="flow-diagram" role="img" aria-label="Agent SDK execution flow"><div class="flow-step"><b>1. Your Python app</b><span>Prompt, working directory, tools and policy</span></div><div class="flow-step"><b>2. Agent runtime</b><span>Builds context and asks Claude what to do</span></div><div class="flow-step"><b>3. Tool decision</b><span>Checks permissions, then runs an approved tool</span></div><div class="flow-step"><b>4. Agent loop</b><span>Reads results and decides the next step</span></div><div class="flow-step"><b>5. Result stream</b><span>Messages, final status, session and usage</span></div></div>
+<div class="diagram-scroll"><pre class="mermaid" role="img" aria-label="Agent SDK execution flow">
+flowchart TD
+  A["1. Python application: prompt and options"] --> B["2. Agent SDK runtime: starts session and prepares context"]
+  B --> C["3. Claude chooses the next action"]
+  C -->|Final answer is ready| H["ResultMessage: result, status and session ID"]
+  C -->|A tool is needed| D["4. Permission checks: tools, rules, mode and hooks"]
+  D -->|Allowed| E["5. Tool runs: Read, search, Bash or MCP"]
+  D -->|Denied| F["Denied result: reason returns to Claude"]
+  E --> G["6. Tool result enters the agent context"]
+  F --> G
+  G --> C
+</pre></div>
+<h3>Follow the arrows</h3>
+<ol>
+<li><strong>Your Python code starts the run.</strong> It sends a prompt and optional settings such as the working directory and available tools.</li>
+<li><strong>The runtime prepares the session.</strong> It loads the configured context and asks Claude what should happen next.</li>
+<li><strong>Claude either answers or requests a tool.</strong> A tool request is a proposed action, not permission to perform it.</li>
+<li><strong>The runtime checks policy.</strong> A tool may be available but still need approval, or it may be explicitly blocked.</li>
+<li><strong>The result goes back into the same session.</strong> Claude can use it to choose another action or produce the final answer.</li>
+</ol>
 <p>The SDK includes Claude Code capabilities such as built-in tools, context management, permission controls, hooks, sessions, MCP integrations and subagents. A run can contain multiple model calls and tool steps before the task is complete.</p>
 <div class="call pro"><b>Do not confuse the SDKs</b><code>anthropic</code> is the lower-level Python Client SDK for direct API calls such as <code>client.messages.create()</code>. <code>claude-agent-sdk</code> is the Agent SDK for Claude Code's agent runtime, built-in tools and managed agent loop. Choose the Agent SDK when you want the runtime to manage tool execution; choose the Client SDK when you want to own the request and tool loop yourself.</div>
 <h3>First request</h3><div class="cb"><pre><code>import asyncio
@@ -73,6 +89,15 @@ async def main():
 
 asyncio.run(main())</code></pre></div>
 <p>This is deliberately minimal. <code>query()</code> streams typed messages as the agent works. Later sections add a working directory, tool restrictions, limits, final-result handling and deterministic permission checks.</p>
+<h3>Read the first example line by line</h3>
+<ol>
+<li><code>import asyncio</code> gives Python the event-loop runner used by this example.</li>
+<li><code>from claude_agent_sdk import query</code> imports the SDK function that starts an agent run.</li>
+<li><code>async def main()</code> defines an asynchronous function because the SDK streams messages over time.</li>
+<li><code>async for message in query(...)</code> starts the run and waits for each message as it arrives.</li>
+<li><code>asyncio.run(main())</code> starts the event loop and runs the asynchronous function.</li>
+</ol>
+<p>At this stage, <code>print(message)</code> is for learning and debugging. A real application should inspect the message type and display only the content intended for its user.</p>
 <div class="step-note"><strong>Useful mental model:</strong> <code>query()</code> is an agent run, not a single model completion. The runtime can call tools and process their results several times before it emits the final result message.</div>
 </div></details></section>
 
@@ -102,8 +127,21 @@ python -c "import claude_agent_sdk; print('Agent SDK import OK')"</code></pre></
 </div></details></section>
 
 <section id="query-client"><details open><summary>3. Choose the right Python entry point: query() or ClaudeSDKClient</summary><div class="body wide">
-<p>The Python Agent SDK has two main interaction patterns. A one-off task is simplest with <code>query()</code>. An interactive chat or workflow that sends follow-up prompts through one live connection benefits from <code>ClaudeSDKClient</code>.</p>
+<p>The Python Agent SDK has two main interaction patterns. A one-off task is simplest with <code>query()</code>. An interactive chat or workflow that sends follow-up prompts through one live connection benefits from <code>ClaudeSDKClient</code>. The key difference is how much control you need over the live connection: <code>query()</code> is unidirectional, while <code>ClaudeSDKClient</code> is bidirectional.</p>
 <div class="tw"><table><tr><th>Pattern</th><th>Best fit</th><th>Session behaviour</th><th>Control</th></tr><tr><td><code>query()</code></td><td>One task, automation, batch job, CI/CD script</td><td>New session by default; can continue or resume through options</td><td>Unidirectional: send prompt(s), receive stream</td></tr><tr><td><code>ClaudeSDKClient</code></td><td>Chat UI, REPL, interactive or long-lived workflow</td><td>Reuses the same live session across prompts</td><td>Bidirectional: follow-ups, receive, interrupt and manage connection</td></tr></table></div>
+<div class="diagram-scroll"><pre class="mermaid" role="img" aria-label="Choose between query and ClaudeSDKClient">
+flowchart TD
+  A["Choose how your app talks to the agent"] --> B{"Need to interrupt a live run or send a follow-up after reading a response?"}
+  B -->|Yes| C["Use ClaudeSDKClient"]
+  B -->|No| D["Use query()"]
+  C --> E["Send a prompt with client.query()"]
+  E --> F["Read messages with receive_response()"]
+  F --> G["Send a follow-up or call interrupt()"]
+  D --> H["Pass a string or async prompt stream"]
+  H --> I["Read the async message stream"]
+  I --> J["Inspect ResultMessage when the run ends"]
+</pre></div>
+<div class="call tip"><b>Easy decision</b>Choose <code>query()</code> when all input is known up front and your application does not need to interrupt the run or send a follow-up based on its response. Choose <code>ClaudeSDKClient</code> for chat interfaces, interactive workflows and long-running sessions.</div>
 <h3>One-shot query</h3><div class="cb"><pre><code>import asyncio
 from claude_agent_sdk import query, ClaudeAgentOptions
 
@@ -128,7 +166,15 @@ async def main():
             print(message)
 
 asyncio.run(main())</code></pre></div>
-<p><code>query()</code> sends input and receives output; it does not expose the same interactive interrupt/follow-up lifecycle. <code>ClaudeSDKClient</code> is bidirectional and provides methods for sending prompts, receiving messages, interrupting, changing permission mode/model, checking MCP status and reading context usage.</p>
+<p><code>query()</code> manages a one-way request/response stream. It cannot be interrupted through the same client API or receive a follow-up prompt after the response has begun. <code>ClaudeSDKClient</code> gives your application more direct control: it can send another prompt on the same session, receive its response, interrupt work, change the permission mode or model, check MCP status and inspect context usage.</p>
+<h3>What happens in the persistent-client example?</h3>
+<ol>
+<li><code>async with ClaudeSDKClient(...)</code> opens the connection and arranges cleanup when the block ends.</li>
+<li><code>client.query("...")</code> sends the first user message.</li>
+<li><code>client.receive_response()</code> reads messages until that response is complete.</li>
+<li>The second <code>client.query(...)</code> is sent through the same client, so it continues the current conversation.</li>
+<li>The second receive loop reads the follow-up response. The agent can use earlier context without your application manually copying the transcript.</li>
+</ol>
 <div class="call tip"><b>Rule of thumb</b>Start with <code>query()</code>. Use <code>ClaudeSDKClient</code> when the application needs follow-up messages, user-driven cancellation, a persistent connection or tighter session control.</div>
 </div></details></section>
 
