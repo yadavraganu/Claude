@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A step-by-step guide to the Claude Agent SDK in Python and Python: query(), tools, permissions, MCP, hooks, sessions, subagents and production safety.">
+<meta name="description" content="A step-by-step guide to the Claude Agent SDK for Python: query(), tools, permissions, MCP, hooks, sessions, structured output, subagents and production safety.">
 <title>Guide 03 · Claude Agent SDK for Python</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -56,7 +56,7 @@ h3{font:600 1.05rem Inter,system-ui,sans-serif;margin:1.5em 0 .25em;color:var(--
 <main>
 <div class="eyebrow">Guide 03 · Step-by-step Reference · Anthropic Agent Runtime</div>
 <h1>Claude Agent SDK for Python: query(), tools and sessions</h1>
-<div class="chips"><span>Python SDK</span><span>Agent runtime</span><span>Tools, MCP and permissions</span><span>Python SDK source checked · 16 Dec 2026</span></div>
+<div class="chips"><span>Python SDK</span><span>Agent runtime</span><span>Tools, MCP and permissions</span><span>Python SDK v0.2.200 checked · 20 Dec 2026</span></div>
 <p>This guide teaches the Claude Agent SDK from first principles. Start with one task, understand the agent loop and streamed messages, then add configuration, built-in tools, permissions, custom MCP tools, hooks, sessions, structured output and subagents. All code examples use the official Python Agent SDK.</p>
 
 <section id="big-picture"><details open><summary>1. The big picture: what the Agent SDK does</summary><div class="body wide">
@@ -197,7 +197,7 @@ options = ClaudeAgentOptions(
 </div></details></section>
 
 <section id="all-options"><details open><summary>6. Complete Python ClaudeAgentOptions field reference</summary><div class="body wide">
-<p>This inventory is checked against every declared field in <code>ClaudeAgentOptions</code> in the official Python SDK source, package version <code>0.2.195</code> at review time. Defaults are dataclass defaults; when a value is <code>None</code>, the Claude Code CLI may still apply its own configured default.</p>
+<p>This inventory is checked against the <code>ClaudeAgentOptions</code> dataclass in the official Python SDK source, package version <code>0.2.200</code>, reviewed on 20 December 2026. Defaults are dataclass defaults; when a value is <code>None</code>, the Claude Code CLI may still apply its own configured default. The versioned source link is included in the references at the end of this guide.</p>
 <div class="call warn"><b>Version note</b>The Python package and bundled Claude Code CLI evolve together. Some options require a recent CLI version, supported model or account feature. Pin your package, validate the matching CLI version and re-check the reference before relying on a new option.</div>
 <div class="tw"><table><tr><th>Option</th><th>Default</th><th>Purpose and notes</th></tr><tr><td><code>tools</code></td><td>None</td><td>Base set of built-in tools. Pass a list of names, <code>[]</code> to disable built-ins, or a <code>claude_code</code> preset.</td></tr>
 <tr><td><code>allowed_tools</code></td><td>[]</td><td>Tools auto-approved without a permission prompt. This is not the available-tool allowlist; use <code>tools</code> to choose available tools.</td></tr>
@@ -796,12 +796,12 @@ if __name__ == "__main__":
 <li><a href="https://code.claude.com/docs/en/agent-sdk/secure-deployment" target="_blank" rel="noopener">Secure deployment</a></li>
 <li><a href="https://code.claude.com/docs/en/agent-sdk/troubleshooting" target="_blank" rel="noopener">Troubleshooting</a></li>
 </ul>
-<p class="small">Reviewed 16 December 2026. Examples are teaching patterns, not a substitute for checking the exact signatures and runtime behaviour of the package version deployed by your application.</p>
+<p class="small">Reviewed 20 December 2026. Examples are teaching patterns, not a substitute for checking the exact signatures and runtime behaviour of the package version deployed by your application.</p>
 </div></details></section>
 
 <section id="quiz"><details open><summary>25. Knowledge check <span id="score">0 / 0</span></summary><div class="body"><p>Use this short quiz to check the key Agent SDK concepts.</p><div id="quiz-items"></div><button class="btn" id="reset-quiz" type="button">Reset quiz</button></div></details></section>
 
-<p class="small">Code References · Guide 03: Claude Agent SDK for Python · Last reviewed 16 December 2026.</p>
+<p class="small">Code References · Guide 03: Claude Agent SDK for Python · Last reviewed 20 December 2026.</p>
 
 </main>
 </div>
