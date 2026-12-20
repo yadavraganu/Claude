@@ -38,13 +38,18 @@
               into a normalized model and writes Parquet output. Include tests, structured logging, data-quality checks,
               incremental processing and a simple CLI. Use synthetic data so the lab runs locally without production
               credentials.</p>
-            <div class="diagram">
-              <div class="step"><b>Raw input</b><small>CSV/JSON fixtures with schema version</small></div>
-              <div class="step"><b>Validate</b><small>Required fields, types, nulls and duplicates</small></div>
-              <div class="step"><b>Transform</b><small>Normalize, deduplicate and derive columns</small></div>
-              <div class="step"><b>Persist</b><small>Partitioned Parquet output</small></div>
-              <div class="step"><b>Verify</b><small>Counts, schema, quality and idempotency</small></div>
-            </div>
+            <pre class="mermaid">flowchart TD
+    A["Synthetic CSV or JSON input"] --> B["Validate schema, types and required fields"]
+    B --> C{"Record valid?"}
+    C -- "No" --> D["Reject or quarantine with reason"]
+    C -- "Yes" --> E["Normalize fields and timestamps"]
+    E --> F["Deduplicate by business key"]
+    F --> G["Apply incremental and idempotency policy"]
+    G --> H["Write partitioned Parquet output"]
+    D --> I["Build quality report"]
+    H --> I
+    I --> J["Compare input, accepted, rejected and duplicate counts"]
+    J --> K["Run tests and inspect output schema"]</pre>
             <p>Suggested repository shape:</p>
             <div class="codebox">
               <pre><code>etl-capstone/
