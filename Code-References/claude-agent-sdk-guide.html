@@ -19,16 +19,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 pre.mermaid{margin:14px 0;padding:18px;overflow-x:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;text-align:center;font:14px/1.5 Inter,system-ui,sans-serif;white-space:pre}
 pre.mermaid svg{max-width:100%;height:auto}
 
-/* Shared documentation formatting aligned with CCDV-F */
-:root {
-    --ink: #141413;
-    --mute: #6b6a63;
-    --line: #e8e6dc;
-    --acc: #d97757;
-    --accd: #b85c3d;
-    --soft: #fbeee8;
-    --sh: 0 1px 2px #1414130d, 0 4px 14px #14141308;
-}
+/* Shared documentation formatting aligned with CCDV-F. Palette lives in the first :root block so theme overrides remain active. */
 body { font: 16px/1.7 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
 header { height: 56px; gap: 14px; padding: 0 22px; }
 main { padding: 34px 40px 90px; }
