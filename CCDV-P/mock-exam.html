@@ -299,14 +299,16 @@ color: var(--mute)
             }
         }
     </style>
+    <link rel="stylesheet" href="repo-ui.css">
 </head>
 
 <body>
     <header>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Hide navigation" aria-controls="primary-sidebar" aria-expanded="true" title="Hide navigation"><span></span><span></span><span></span></button>
         <div class="logo">C</div><b>CCDV-P Professional Study Guides</b><span>Full Practice Exam</span>
     </header>
     <div class="wrap">
-        <aside><input id="search" type="search" placeholder="Search this guide…"><a href="index.html">Overview</a><a
+        <aside id="primary-sidebar"><input id="search" type="search" placeholder="Search this guide…"><a href="index.html">Overview</a><a
                 href="domain-1-agent-architecture.html">1. Agent Architecture</a><a
                 href="domain-2-integration-reliability.html">2. Integration & Grounding</a><a
                 href="domain-3-observability.html">3. Observability</a><a href="domain-4-debugging-incidents.html">4.
@@ -370,6 +372,7 @@ color: var(--mute)
         document.getElementById("search").oninput = e => { const v = e.target.value.toLowerCase(); document.querySelectorAll(".q").forEach(x => x.style.display = x.textContent.toLowerCase().includes(v) ? "" : "none"); };
         shuffleOrders(); render(); updateProgress();
     </script>
+    <script src="repo-ui.js"></script>
 </body>
 
 </html>

@@ -36,11 +36,13 @@ h3{font:600 1.05rem Inter,system-ui,sans-serif;margin:1.5em 0 .25em;color:var(--
 @media(max-width:900px){.wrap{display:block}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}main{padding:22px 16px 60px}h1{font-size:1.95rem}}
 @media print{header,aside,.cp,.bar{display:none}.wrap{display:block}section{box-shadow:none;break-inside:avoid}body{background:#fff;color:#000}section>details[open]>.body{display:block}}
 </style>
+    <link rel="stylesheet" href="repo-ui.css">
 </head>
 <body>
-<header><div class="logo">C</div><b>Code References</b><span>Guide 03 · Claude Agent SDK for Python</span><div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button></header>
+<header>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Hide navigation" aria-controls="primary-sidebar" aria-expanded="true" title="Hide navigation"><span></span><span></span><span></span></button><div class="logo">C</div><b>Code References</b><span>Guide 03 · Claude Agent SDK for Python</span><div class="sp"></div><button class="btn" id="th" aria-label="Toggle theme">Theme</button></header>
 <div class="wrap">
-<aside><input type="search" id="q" placeholder="Search this guide…" aria-label="Search"><h4>Library</h4><a href="index.html">All Code References</a><a href="anthropic-agent-interfaces-tools-and-mcp.html">1. Agent Interfaces, Tools and MCP</a><a href="messages-api-client-messages-create.html">2. Messages API: create()</a><a href="claude-agent-sdk-guide.html" class="on">3. Claude Agent SDK for Python</a><h4>On this page</h4><div id="toc"></div></aside>
+<aside id="primary-sidebar"><input type="search" id="q" placeholder="Search this guide…" aria-label="Search"><h4>Library</h4><a href="index.html">All Code References</a><a href="anthropic-agent-interfaces-tools-and-mcp.html">1. Agent Interfaces, Tools and MCP</a><a href="messages-api-client-messages-create.html">2. Messages API: create()</a><a href="claude-agent-sdk-guide.html" class="on">3. Claude Agent SDK for Python</a><h4>On this page</h4><div id="toc"></div></aside>
 <main>
 <div class="eyebrow">Guide 03 · Step-by-step Reference · Anthropic Agent Runtime</div>
 <h1>Claude Agent SDK for Python: query(), tools and sessions</h1>
@@ -973,14 +975,34 @@ if (window.mermaid) {
     securityLevel: "strict",
     theme: "base",
     themeVariables: {
-      primaryColor: "#fbeee8",
-      primaryTextColor: "#141413",
-      primaryBorderColor: "#d97757",
-      lineColor: "#6b6a63",
+      background: "#ffffff",
+      primaryColor: "#ffffff",
+      primaryTextColor: "#181715",
+      primaryBorderColor: "#b85c3d",
       secondaryColor: "#eef2e8",
-      tertiaryColor: "#e8eff6",
-      fontFamily: "Inter, system-ui, sans-serif",
-      fontSize: "14px"
+      tertiaryColor: "#fbeee8",
+      lineColor: "#a64f31",
+      textColor: "#181715",
+      mainBkg: "#ffffff",
+      nodeBorder: "#b85c3d",
+      clusterBkg: "#fbeee8",
+      clusterBorder: "#d9a441",
+      edgeLabelBackground: "#ffffff",
+      fontFamily: "Inter,system-ui,-apple-system,Segoe UI,sans-serif",
+      fontSize: "16px",
+      actorBkg: "#fbeee8",
+      actorBorder: "#b85c3d",
+      actorTextColor: "#181715",
+      actorLineColor: "#8b877d",
+      signalColor: "#a64f31",
+      signalTextColor: "#181715",
+      labelBoxBkgColor: "#ffffff",
+      labelBoxBorderColor: "#b85c3d",
+      noteBkgColor: "#fff1cf",
+      noteBorderColor: "#d9a441",
+      noteTextColor: "#181715",
+      activationBkgColor: "#fbeee8",
+      activationBorderColor: "#b85c3d"
     }
   });
 }
@@ -1012,5 +1034,6 @@ const QUESTIONS=[
 function renderQuiz(){const root=$("#quiz-items");root.innerHTML="";let score=0,answered=0;$("#score").textContent="0 / 0";QUESTIONS.forEach((q,i)=>{const d=document.createElement("div");d.className="q";const h=document.createElement("strong");h.textContent="Q"+(i+1)+". "+q[0];d.appendChild(h);q[1].forEach((o,j)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>{if(d.classList.contains("done"))return;d.classList.add("done");answered++;if(j===q[2]){score++;b.classList.add("ok")}else{b.classList.add("bad");d.querySelectorAll(".opt")[q[2]].classList.add("ok")}$("#score").textContent=score+" / "+answered};d.appendChild(b)});const ex=document.createElement("div");ex.className="ex";ex.textContent="Why: "+q[3];d.appendChild(ex);root.appendChild(d)})}
 renderQuiz();$("#reset-quiz").onclick=renderQuiz;
 </script>
+    <script src="repo-ui.js"></script>
 </body>
 </html>
