@@ -77,7 +77,7 @@
 
   // Render authored Mermaid diagrams while keeping a readable source fallback
   // when the CDN is blocked or offline.
-  const mermaidBlocks = $(".mermaid");
+  const mermaidBlocks = $$(".mermaid");
   if(mermaidBlocks.length){
     const script=document.createElement("script");
     script.src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js";
