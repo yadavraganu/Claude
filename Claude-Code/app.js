@@ -87,12 +87,45 @@
       window.mermaid.initialize({
         startOnLoad:false,
         securityLevel:"strict",
-        theme:"neutral",
-        flowchart:{htmlLabels:false,curve:"linear",nodeSpacing:34,rankSpacing:42},
-        sequence:{showSequenceNumbers:true}
+        theme:"base",
+        themeVariables:{
+          background:"#ffffff",
+          primaryColor:"#ffffff",
+          primaryTextColor:"#181715",
+          primaryBorderColor:"#b85c3d",
+          secondaryColor:"#eef2e8",
+          tertiaryColor:"#fbeee8",
+          lineColor:"#a64f31",
+          textColor:"#181715",
+          mainBkg:"#ffffff",
+          nodeBorder:"#b85c3d",
+          clusterBkg:"#fbeee8",
+          clusterBorder:"#d9a441",
+          edgeLabelBackground:"#ffffff",
+          fontFamily:"Inter,system-ui,-apple-system,Segoe UI,sans-serif",
+          fontSize:"16px",
+          actorBkg:"#fbeee8",
+          actorBorder:"#b85c3d",
+          actorTextColor:"#181715",
+          actorLineColor:"#8b877d",
+          signalColor:"#a64f31",
+          signalTextColor:"#181715",
+          labelBoxBkgColor:"#ffffff",
+          labelBoxBorderColor:"#b85c3d",
+          noteBkgColor:"#fff1cf",
+          noteBorderColor:"#d9a441",
+          noteTextColor:"#181715",
+          activationBkgColor:"#fbeee8",
+          activationBorderColor:"#b85c3d"
+        },
+        flowchart:{htmlLabels:false,curve:"linear",nodeSpacing:42,rankSpacing:52,padding:12},
+        sequence:{showSequenceNumbers:true,actorMargin:56,messageMargin:42,noteMargin:14}
       });
       window.mermaid.run({querySelector:".mermaid"}).catch(()=>{
-        mermaidBlocks.forEach(block=>block.classList.add("mermaid-error"));
+        // Preserve successfully rendered diagrams if only one block fails.
+        mermaidBlocks
+          .filter(block=>!block.querySelector("svg"))
+          .forEach(block=>block.classList.add("mermaid-error"));
       });
     };
     script.onerror=()=>mermaidBlocks.forEach(block=>block.classList.add("mermaid-error"));
