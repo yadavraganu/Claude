@@ -51,6 +51,7 @@
     C -- "Ask" --> Y["Request human approval"]
     C -- "Allow" --> Z["Permit the matching tool call"]
     Y -- "Approved" --> Z
+    Y -- "Rejected" --> X
     Z --> D["Sandbox and environment limits"]
     D --> E["Execute within filesystem and network boundary"]
     E --> F["Logs, diff and human review"]
@@ -94,7 +95,7 @@
                   <td>Only when enabled in a supported environment and accepted by the organization</td>
                 </tr>
                 <tr>
-                  <td>Dont ask</td>
+                  <td>Don't ask</td>
                   <td>Automatically denies actions that would otherwise require a permission prompt; existing allows can still apply</td>
                   <td>Non-interactive or tightly constrained sessions where prompting is unavailable</td>
                 </tr>
