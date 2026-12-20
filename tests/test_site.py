@@ -15,6 +15,7 @@ class PageParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.ids = []
         self.links = []
+        self.resources = []
         self.stylesheets = []
         self.scripts = []
 
@@ -24,6 +25,8 @@ class PageParser(HTMLParser):
             self.ids.append(attrs["id"])
         if tag == "a" and attrs.get("href"):
             self.links.append(attrs["href"])
+        if attrs.get("src"):
+            self.resources.append(attrs["src"])
         if tag == "link" and attrs.get("rel", "").lower() == "stylesheet":
             self.stylesheets.append(attrs.get("href", ""))
         if tag == "script" and attrs.get("src"):
@@ -42,7 +45,7 @@ class HandbookSiteTests(unittest.TestCase):
             cls.parsed[page] = parser
 
     def test_expected_page_inventory(self):
-        self.assertEqual(len(self.pages), 47, "Unexpected number of handbook pages; update the inventory deliberately.")
+        self.assertEqual(len(self.pages), 47, "Unexpected page count; update the inventory deliberately.")
 
     def test_every_page_loads_central_assets(self):
         for page, parser in self.parsed.items():
@@ -55,8 +58,8 @@ class HandbookSiteTests(unittest.TestCase):
             self.assertFalse((ROOT / folder / "repo-ui.css").exists())
             self.assertFalse((ROOT / folder / "repo-ui.js").exists())
         for page in self.pages:
-            source = page.read_text(encoding="utf-8")
-            self.assertNotRegex(source, r"(?:repo-ui\\.(?:css|js))")
+            self.assertNotIn("repo-ui.css", page.read_text(encoding="utf-8"))
+            self.assertNotIn("repo-ui.js", page.read_text(encoding="utf-8"))
 
     def test_navigation_hooks_are_present_and_unique(self):
         for page, parser in self.parsed.items():
@@ -67,9 +70,7 @@ class HandbookSiteTests(unittest.TestCase):
 
     def test_all_local_links_and_assets_resolve(self):
         for page, parser in self.parsed.items():
-            source = page.read_text(encoding="utf-8")
-            refs = parser.links + re.findall(r'\\bsrc=["\\']([^"\\']+)["\\']', source)
-            for ref in refs:
+            for ref in parser.links + parser.resources + parser.stylesheets + parser.scripts:
                 parts = urlsplit(ref)
                 if parts.scheme or parts.netloc or ref.startswith("//"):
                     continue
@@ -93,7 +94,7 @@ class HandbookSiteTests(unittest.TestCase):
         js = (ROOT / "assets/handbook-ui.js").read_text(encoding="utf-8")
         self.assertGreater(len(css), 1000)
         self.assertGreater(len(js), 1000)
-        without_comments = re.sub(r"/\\*.*?\\*/", "", css, flags=re.S)
+        without_comments = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
         self.assertEqual(without_comments.count("{"), without_comments.count("}"))
 
     def test_claude_code_page_logic_no_longer_duplicates_shared_ui(self):
