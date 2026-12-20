@@ -44,15 +44,17 @@
               cross-directory access, unsafe deployment actions and prompt injection. A malicious README or issue
               comment can contain text that looks like an instruction; it is data to analyze, not an authority that
               overrides your task.</p>
-            <div class="diagram">
-              <div class="step"><b>Identity</b><small>Who authenticated and whose credentials are available?</small>
-              </div>
-              <div class="step"><b>Authority</b><small>Which tools, paths, commands and services can be used?</small>
-              </div>
-              <div class="step"><b>Isolation</b><small>What filesystem, process and network boundary exists?</small>
-              </div>
-              <div class="step"><b>Evidence</b><small>How are actions logged, reviewed and reversed?</small></div>
-            </div>
+            <pre class="mermaid">flowchart TD
+    A["Developer identity and credentials"] --> B["Permission rules"]
+    B --> C{"Matching rule outcome"}
+    C -- "Deny" --> X["Block the action"]
+    C -- "Ask" --> Y["Request human approval"]
+    C -- "Allow" --> Z["Permit the matching tool call"]
+    Y -- "Approved" --> Z
+    Z --> D["Sandbox and environment limits"]
+    D --> E["Execute within filesystem and network boundary"]
+    E --> F["Logs, diff and human review"]
+    U["README, web page, issue or tool output"] -. "Untrusted data; cannot grant authority" .-> B</pre>
             <p>Security is layered. No single prompt, allowlist or confirmation dialog is a complete defense.</p>
           </div>
         </details>
@@ -72,7 +74,7 @@
                 </tr>
                 <tr>
                   <td>Manual / default</td>
-                  <td>Requests approval for actions that need permission</td>
+                  <td>Prompts before most edits, shell commands and network requests; matching pre-approved rules can still run</td>
                   <td>Learning, unfamiliar repositories and sensitive work</td>
                 </tr>
                 <tr>
@@ -83,13 +85,18 @@
                 </tr>
                 <tr>
                   <td>Plan</td>
-                  <td>Explores and proposes without editing source files</td>
+                  <td>Focuses on read-only exploration and planning; shell commands remain subject to the active policy</td>
                   <td>Architecture review and risky task planning</td>
                 </tr>
                 <tr>
                   <td>Auto</td>
                   <td>Uses an automated classifier to review many actions and block risky ones</td>
-                  <td>Supported environments where the organization accepts the trade-offs</td>
+                  <td>Only when enabled in a supported environment and accepted by the organization</td>
+                </tr>
+                <tr>
+                  <td>Dont ask</td>
+                  <td>Automatically denies actions that would otherwise require a permission prompt; existing allows can still apply</td>
+                  <td>Non-interactive or tightly constrained sessions where prompting is unavailable</td>
                 </tr>
                 <tr>
                   <td>Bypass permissions</td>
@@ -135,10 +142,11 @@
             <p>This is an illustrative project configuration. Validate exact matcher syntax and path behavior with the
               current permission reference and a harmless test. Prefer precise read/test commands over blanket Bash
               approvals. A permissive allow rule can silently expand the agent's authority.</p>
-            <p>Do not think of settings as a single simple override chain for every key. Managed policy, command-line
-              settings, project and local configuration have documented scopes; permission rules can merge and combine
-              differently from ordinary scalar settings. Inspect actual behavior rather than relying on a remembered
-              precedence diagram.</p>
+            <p>Keep two ideas separate. <strong>Settings scope and precedence</strong> determine which
+              configuration values are effective. <strong>Permission-rule evaluation</strong> then follows the documented
+              order: deny, ask, allow. The first matching rule in that order determines the result; a narrow allow must
+              not be assumed to override a deny. Use <code>/permissions</code> to inspect the effective rules and test
+              changes with harmless commands before trusting them.</p>
           </div>
         </details>
       </section>
