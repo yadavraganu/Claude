@@ -40,16 +40,25 @@
               operates in its own context window with a configured description, model and tool set. It returns a result
               or summary to the coordinator. The main context does not need to contain every intermediate read and tool
               result produced by the worker.</p>
-            <div class="diagram">
-              <div class="step"><b>Coordinator</b><small>Owns goal, interfaces and final integration</small></div>
-              <div class="step"><b>Delegate</b><small>Defines bounded task and expected output</small></div>
-              <div class="step"><b>Worker</b><small>Uses its own context and permitted tools</small></div>
-              <div class="step"><b>Report</b><small>Returns findings, evidence and open questions</small></div>
-              <div class="step"><b>Integrate</b><small>Coordinator validates and decides next step</small></div>
-            </div>
+            <pre class="mermaid">flowchart TD
+    A["Main conversation: owns goal and final decision"] --> B["Define separate tasks and output contracts"]
+    B --> C["Worker 1: inspect API contract"]
+    B --> D["Worker 2: inspect test coverage"]
+    B --> E["Worker 3: read-only security review"]
+    C --> F["Evidence-backed report"]
+    D --> F
+    E --> F
+    F --> G["Coordinator compares findings and resolves conflicts"]
+    G --> H["Implement or integrate changes"]
+    H --> I["Run shared tests and inspect final diff"]</pre>
             <p>Isolation is primarily contextual and tool-oriented. Do not assume a subagent has a separate filesystem
               or transaction. Workers may interact with the same workspace; two writers changing one file can conflict
               even if their conversations are separate.</p>
+            <div class="call tip"><b>How to delegate well</b>Give each worker one question, the files or area it may
+              inspect, whether it may edit, and the exact report you expect. For example: "Review the authentication
+              changes in this diff. Do not edit files. Check token expiry, authorization and response compatibility.
+              Return only actionable findings with file and line, a reproduction scenario, impact and evidence. State
+              what you could not verify." This makes reports comparable and keeps integration with the main session.</div>
           </div>
         </details>
       </section>
