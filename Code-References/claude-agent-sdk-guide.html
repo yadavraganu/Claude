@@ -127,7 +127,7 @@ python -c "import claude_agent_sdk; print('Agent SDK import OK')"</code></pre></
 </div></details></section>
 
 <section id="query-client"><details open><summary>3. Choose the right Python entry point: query() or ClaudeSDKClient</summary><div class="body wide">
-<p>The Python Agent SDK has two main interaction patterns. A one-off task is simplest with <code>query()</code>. An interactive chat or workflow that sends follow-up prompts through one live connection benefits from <code>ClaudeSDKClient</code>. The key difference is how much control you need over the live connection: <code>query()</code> is unidirectional, while <code>ClaudeSDKClient</code> is bidirectional.</p>
+<p>The Python Agent SDK has two main interaction patterns. A one-off task is simplest with <code>query()</code>. An interactive chat or workflow that sends follow-up prompts through one live connection benefits from <code>ClaudeSDKClient</code>. The key difference is how much control you need over the live connection: <code>query()</code> is unidirectional, while <code>ClaudeSDKClient</code> is bidirectional. Choose <code>ClaudeSDKClient</code> when you need in-process Python custom tool handlers, hook callbacks, follow-up prompts or interrupts.</p>
 <div class="tw"><table><tr><th>Pattern</th><th>Best fit</th><th>Session behaviour</th><th>Control</th></tr><tr><td><code>query()</code></td><td>One task, automation, batch job, CI/CD script</td><td>New session by default; can continue or resume through options</td><td>Unidirectional: send prompt(s), receive stream</td></tr><tr><td><code>ClaudeSDKClient</code></td><td>Chat UI, REPL, interactive or long-lived workflow</td><td>Reuses the same live session across prompts</td><td>Bidirectional: follow-ups, receive, interrupt and manage connection</td></tr></table></div>
 <div class="diagram-scroll"><pre class="mermaid" role="img" aria-label="Choose between query and ClaudeSDKClient">
 flowchart TD
@@ -367,6 +367,13 @@ options = ClaudeAgentOptions(
     disallowed_tools=["Bash", "Write", "Edit"],
 )</code></pre></div>
 <p>For least privilege, expose the smallest useful tool set, deny unnecessary capabilities and separately decide which remaining actions may run without approval. Also validate files and tool results before passing them into downstream business logic.</p>
+<h3>Understand the three controls using a simple example</h3>
+<ol>
+<li><strong><code>tools</code> is the menu.</strong> It selects which built-in tools are made available for the run. In the example, Claude sees only file-reading and search tools.</li>
+<li><strong><code>allowed_tools</code> is the quick-approval list.</strong> It says which available tools may run without an approval prompt. It does not remove other tools from the menu.</li>
+<li><strong><code>disallowed_tools</code> is the block list.</strong> It denies the named tools even if another setting would otherwise approve them.</li>
+</ol>
+<div class="call tip"><b>Remember</b>Think of <code>tools</code> as what Claude can see, <code>allowed_tools</code> as what can be auto-approved, and <code>disallowed_tools</code> as what must not run. For a read-only job, start by exposing only read/search tools instead of exposing everything and hoping the prompt prevents writes.</div>
 </div></details></section>
 
 <section id="permissions"><details open><summary>9. Permissions: approve, ask or deny</summary><div class="body wide">
@@ -461,7 +468,7 @@ from claude_agent_sdk import (
 )
 
 @tool("lookup_order", "Look up an order by its public reference", {"order_ref": str})
-async def lookup_order(args):
+async def lookup_order(args: dict[str, str]) -> dict[str, object]:
     # Replace this with an authenticated application/database lookup.
     order_ref = args["order_ref"]
     return {
@@ -489,6 +496,15 @@ async def main():
             print(message)
 
 asyncio.run(main())</code></pre></div>
+<h3>What happens when Claude calls your custom tool?</h3>
+<ol>
+<li><strong><code>@tool</code> defines the operation.</strong> The name, description and input schema tell Claude what the tool does and which arguments it needs.</li>
+<li><strong><code>create_sdk_mcp_server()</code> groups the tools.</strong> The server provides a named namespace for your application functions.</li>
+<li><strong><code>mcp_servers</code> registers the server.</strong> This makes the server available to the Agent SDK run.</li>
+<li><strong><code>allowed_tools</code> can auto-approve the MCP tool.</strong> In this example the full tool name is <code>mcp__orders__lookup_order</code>. This controls approval, not the business rules inside the function.</li>
+<li><strong>The handler performs the real operation.</strong> It should authenticate the caller, validate the order reference, enforce access rules and return only the information needed for the task.</li>
+</ol>
+<div class="call tip"><b>Important</b>The example returns a fixed status only to demonstrate the response format. Replace it with an authenticated database or service lookup before using it in an application.</div>
 <h3>External MCP servers</h3>
 <p>Use an external MCP server when the tool implementation should live in another process or service. The Python SDK accepts supported server configurations through <code>mcp_servers</code>; use <code>strict_mcp_config=True</code> when only the explicitly supplied server list should be loaded.</p>
 <h3>Design reliable tools</h3>
