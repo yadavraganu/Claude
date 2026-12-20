@@ -29,7 +29,7 @@ footer{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-si
    palettes above so a later rule cannot override dark-mode contrast. */
 body { font: 16px/1.7 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
 header { height: 56px; gap: 14px; padding: 0 22px; }
-main { padding: 34px 40px 90px; }
+main { padding: 38px clamp(28px,3.2vw,58px) 96px; max-width: none; width: 100%; }
 h1 { font: 600 2.5rem/1.15 Newsreader, Georgia, serif; letter-spacing: -.02em; margin: 0 0 8px; }
 .eyebrow { font: 600 12px Inter, system-ui, sans-serif; letter-spacing: .1em; margin-bottom: 8px; }
 
