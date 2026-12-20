@@ -4,7 +4,7 @@ A practical study repository for the **Claude Certified Developer – Foundation
 
 The study guides are HTML pages under [`CCDV-F/`](./CCDV-F/). Open the [study guide overview](./CCDV-F/index.html) for navigation, domain mapping and the recommended sequence.
 
-A separate implementation reference is available under [`Code-References/`](./Code-References/). Open the [Anthropic Agent Interfaces: Tools & MCP guide](./Code-References/index.html) for step-by-step examples covering the Messages API, Claude Agent SDK, Claude Code and Claude Managed Agents.
+A separate implementation reference is available under [`Code-References/`](./Code-References/). After the GitHub Pages workflow is enabled for this repository, open the [rendered Code References site](https://yadavraganu.github.io/Claude/) for a browser view of all three guides. The [source folder](./Code-References/) remains available in GitHub; note that GitHub `/blob/` links show HTML source rather than rendering the page.
 
 ## Target exam blueprint
 
