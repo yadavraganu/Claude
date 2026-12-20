@@ -194,14 +194,9 @@ pre.mermaid:not(.mermaid-error) {
     background: currentColor;
     transition: transform .18s ease, opacity .18s ease;
 }
-.nav-toggle[aria-expanded="false"] span:first-child {
-    transform: translateY(6px) rotate(45deg);
-}
-.nav-toggle[aria-expanded="false"] span:nth-child(2) {
-    opacity: 0;
-}
-.nav-toggle[aria-expanded="false"] span:last-child {
-    transform: translateY(-6px) rotate(-45deg);
+.nav-toggle[aria-expanded="false"] {
+    border-color: var(--acc);
+    background: var(--soft);
 }
 .nav-hidden .layout {
     grid-template-columns: minmax(0, 1fr);
