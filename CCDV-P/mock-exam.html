@@ -299,7 +299,7 @@ color: var(--mute)
             }
         }
     </style>
-    <link rel="stylesheet" href="repo-ui.css">
+    <link rel="stylesheet" href="../assets/handbook-ui.css">
 </head>
 
 <body>
@@ -372,7 +372,7 @@ color: var(--mute)
         document.getElementById("search").oninput = e => { const v = e.target.value.toLowerCase(); document.querySelectorAll(".q").forEach(x => x.style.display = x.textContent.toLowerCase().includes(v) ? "" : "none"); };
         shuffleOrders(); render(); updateProgress();
     </script>
-    <script src="repo-ui.js"></script>
+    <script src="../assets/handbook-ui.js"></script>
 </body>
 
 </html>

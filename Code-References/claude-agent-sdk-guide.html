@@ -36,7 +36,7 @@ h3{font:600 1.05rem Inter,system-ui,sans-serif;margin:1.5em 0 .25em;color:var(--
 @media(max-width:900px){.wrap{display:block}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}main{padding:22px 16px 60px}h1{font-size:1.95rem}}
 @media print{header,aside,.cp,.bar{display:none}.wrap{display:block}section{box-shadow:none;break-inside:avoid}body{background:#fff;color:#000}section>details[open]>.body{display:block}}
 </style>
-    <link rel="stylesheet" href="repo-ui.css">
+    <link rel="stylesheet" href="../assets/handbook-ui.css">
 </head>
 <body>
 <header>
@@ -1034,6 +1034,6 @@ const QUESTIONS=[
 function renderQuiz(){const root=$("#quiz-items");root.innerHTML="";let score=0,answered=0;$("#score").textContent="0 / 0";QUESTIONS.forEach((q,i)=>{const d=document.createElement("div");d.className="q";const h=document.createElement("strong");h.textContent="Q"+(i+1)+". "+q[0];d.appendChild(h);q[1].forEach((o,j)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>{if(d.classList.contains("done"))return;d.classList.add("done");answered++;if(j===q[2]){score++;b.classList.add("ok")}else{b.classList.add("bad");d.querySelectorAll(".opt")[q[2]].classList.add("ok")}$("#score").textContent=score+" / "+answered};d.appendChild(b)});const ex=document.createElement("div");ex.className="ex";ex.textContent="Why: "+q[3];d.appendChild(ex);root.appendChild(d)})}
 renderQuiz();$("#reset-quiz").onclick=renderQuiz;
 </script>
-    <script src="repo-ui.js"></script>
+    <script src="../assets/handbook-ui.js"></script>
 </body>
 </html>
