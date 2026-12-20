@@ -134,14 +134,18 @@ claude -p "Return a review summary" \
         <details open>
           <summary>4. A safe CI architecture</summary>
           <div class="body">
-            <div class="diagram">
-              <div class="step"><b>Trigger</b><small>PR, issue or scheduled event</small></div>
-              <div class="step"><b>Checkout</b><small>Known commit in a clean workspace</small></div>
-              <div class="step"><b>Authenticate</b><small>Short-lived, least-privilege secret</small></div>
-              <div class="step"><b>Run agent</b><small>Bounded tools, turns and budget</small></div>
-              <div class="step"><b>Validate</b><small>Schema, findings and policy checks</small></div>
-              <div class="step"><b>Publish</b><small>Comment or artifact after gates</small></div>
-            </div>
+            <pre class="mermaid">flowchart TD
+    A["Pull request or scheduled trigger"] --> B["Checkout exact commit in clean workspace"]
+    B --> C["Provide scoped short-lived credentials"]
+    C --> D["Run Claude with read-only tools and bounded turns"]
+    D --> E["Validate JSON schema and run policy checks"]
+    E --> F{"Did analysis complete successfully?"}
+    F -- "No" --> X["Fail as an operational error; do not call it a clean review"]
+    F -- "Yes" --> G{"Are findings present?"}
+    G -- "Yes" --> H["Publish findings with commit and run identifiers"]
+    G -- "No" --> I["Publish completed review with no findings"]
+    H --> J["Human reviews; no automatic merge or deploy"]
+    I --> J</pre>
             <p>Decide whether the job is advisory or blocking. A code-review job can report findings without changing
               source. A code-generation job may open a branch or PR but should not merge or deploy itself by default.
               Keep human approval at the boundary that changes shared or production state.</p>

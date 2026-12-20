@@ -258,6 +258,23 @@ git worktree remove ../repo-feature</code></pre>
                             <li>Record version and exact command.</li>
                             <li>Retest and document residual limitations.</li>
                         </ol>
+                        <pre class="mermaid">flowchart TD
+    A["Start with the exact symptom"] --> B["Record version, command and working directory"]
+    B --> C["Reproduce with the smallest safe task"]
+    C --> D{"Which layer fails?"}
+    D -- "CLI or runtime" --> E["Check PATH, version and claude doctor"]
+    D -- "Authentication" --> F["Check account, credential source and scope"]
+    D -- "Permissions or settings" --> G["Inspect mode, matching rule and settings scope"]
+    D -- "Hook or Skill" --> H["Check path, metadata, event, matcher and logs"]
+    D -- "MCP" --> I["Check config, transport, auth, process and server logs"]
+    D -- "Context or performance" --> J["Inspect context size, outputs and parallel work"]
+    E --> K["Change one variable and retest"]
+    F --> K
+    G --> K
+    H --> K
+    I --> K
+    J --> K
+    K --> L["Record result and unresolved limitations"]</pre>
                     </div>
                 </details>
             </section>

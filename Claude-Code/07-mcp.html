@@ -39,13 +39,20 @@
             <p>MCP is an open protocol for connecting an AI application to external capabilities and context. Claude
               Code acts as the host/client side; an MCP server exposes supported capabilities. The server may run
               locally as a process or remotely over a network transport.</p>
-            <div class="diagram">
-              <div class="step"><b>Claude Code host</b><small>Conversation, model and user interaction</small></div>
-              <div class="step"><b>MCP client</b><small>Protocol session and capability discovery</small></div>
-              <div class="step"><b>MCP server</b><small>Tools, resources and other capabilities</small></div>
-              <div class="step"><b>External system</b><small>GitHub, database, docs, ticketing or internal API</small>
-              </div>
-            </div>
+            <pre class="mermaid">sequenceDiagram
+    participant H as Claude Code host
+    participant C as MCP client
+    participant S as MCP server
+    participant X as External system
+    H->>C: User asks for an operation
+    C->>S: Initialize and discover capabilities
+    S-->>C: Tools, resources and prompts
+    C->>S: Call a selected tool with validated arguments
+    S->>X: Perform the requested operation
+    X-->>S: Data or operation result
+    S-->>C: Structured tool result
+    C-->>H: Return result to the conversation
+    H->>H: Interpret, verify and decide next step</pre>
             <p>MCP standardizes how the host discovers and invokes capabilities. It does not prescribe whether the
               underlying business operation is read-only, reversible or secure; server implementation and credentials
               determine that.</p>
@@ -158,15 +165,18 @@ claude mcp list
       "type": "http",
       "url": "https://mcp.internal.example/mcp",
       "headers": {
-        "Authorization": "Bearer DOCS_MCP_TOKEN"
+        "Authorization": "Bearer ${DOCS_MCP_TOKEN}"
       }
     }
   }
 }</code></pre>
             </div>
-            <p>The example shows a placeholder value only. Verify whether environment substitution and the chosen
-              authentication mechanism are supported by the configuration path you use. Do not assume every client
-              expands variables identically.</p>
+            <p>Claude Code supports variable expansion in <code>.mcp.json</code> fields such as headers.
+              Before starting Claude Code, set <code>DOCS_MCP_TOKEN</code> in your shell (for example,
+              <code>export DOCS_MCP_TOKEN=…</code> on macOS/Linux or
+              <code>$env:DOCS_MCP_TOKEN=…</code> in PowerShell). The configuration contains only the variable
+              reference; the secret value stays outside Git. Use a dedicated, least-privilege token rather than a
+              general-purpose credential.</p>
           </div>
         </details>
       </section>

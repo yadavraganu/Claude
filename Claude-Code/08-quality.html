@@ -189,6 +189,21 @@ Then implement tests using existing conventions.</code></pre>
                         </ol>
                         <p>Do not accept random edits followed by a green test as root-cause analysis. Claude should
                             explain why the observed failure follows from the underlying defect.</p>
+                        <pre class="mermaid">flowchart TD
+    A["Capture exact failure and environment"] --> B["Reproduce the smallest failing case"]
+    B --> C["Trace code path and locate first divergence"]
+    C --> D["State one falsifiable root-cause hypothesis"]
+    D --> E["Add or run a test that can disprove it"]
+    E --> F{"Does evidence support the hypothesis?"}
+    F -- "No" --> C
+    F -- "Yes" --> G["Apply the smallest coherent fix"]
+    G --> H["Run regression and adjacent tests"]
+    H --> I["Inspect diff and disclose untested behavior"]</pre>
+                        <div class="call tip"><b>Simple debugging example</b>If a date range includes one day too
+                            many, do not immediately change the comparison operator. Reproduce the issue with a small
+                            input, record the expected and actual dates, trace how start and end boundaries are
+                            constructed, then test whether the range is inclusive or exclusive by contract. Only then
+                            patch the boundary and prove the regression test fails before the fix and passes after it.</div>
                     </div>
                 </details>
             </section>

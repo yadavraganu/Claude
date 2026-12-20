@@ -82,6 +82,23 @@
                 </tr>
               </table>
             </div>
+            <pre class="mermaid">flowchart TD
+    A["Start a Claude Code session"] --> B["Load baseline instructions and settings"]
+    B --> C["Make skill descriptions and available tools discoverable"]
+    C --> D["Receive the task"]
+    D --> E["Read relevant files and path-matched rules"]
+    E --> F{"Is a specialist workflow needed?"}
+    F -- "Yes" --> G["Load the selected Skill instructions"]
+    F -- "No" --> H["Continue with task context"]
+    G --> H
+    H --> I["Use tools and collect focused results"]
+    I --> J["Update working context; compact when needed"]
+    J --> K["Verify and summarize"]
+</pre>
+            <div class="call tip"><b>Remember the difference</b>Project instructions are durable guidance; source
+              files and tool results provide task-specific evidence; a Skill supplies a procedure when it is relevant.
+              A subagent works in its own context and returns a summary. Loading more text is not the same as gaining
+              more reliable knowledge—keep only information that helps the current task.</div>
             <p>Use <code>/context</code> to inspect context usage in supported versions. Prefer targeted commands—a
               specific test, bounded log tail or one module's diff—instead of dumping the whole repository or a full
               build log.</p>

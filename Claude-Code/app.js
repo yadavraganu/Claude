@@ -74,4 +74,28 @@
     }));
   });
   const count=$("#quiz-score");if(count)count.textContent="0 / 0";
+
+  // Render authored Mermaid diagrams while keeping a readable source fallback
+  // when the CDN is blocked or offline.
+  const mermaidBlocks = $$(".mermaid");
+  if(mermaidBlocks.length){
+    const script=document.createElement("script");
+    script.src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js";
+    script.async=true;
+    script.onload=()=>{
+      if(!window.mermaid)return;
+      window.mermaid.initialize({
+        startOnLoad:false,
+        securityLevel:"strict",
+        theme:"neutral",
+        flowchart:{htmlLabels:false,curve:"linear",nodeSpacing:34,rankSpacing:42},
+        sequence:{showSequenceNumbers:true}
+      });
+      window.mermaid.run({querySelector:".mermaid"}).catch(()=>{
+        mermaidBlocks.forEach(block=>block.classList.add("mermaid-error"));
+      });
+    };
+    script.onerror=()=>mermaidBlocks.forEach(block=>block.classList.add("mermaid-error"));
+    document.head.appendChild(script);
+  }
 })();

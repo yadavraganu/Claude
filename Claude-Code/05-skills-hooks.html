@@ -82,6 +82,22 @@
             </div>
             <p>Use the smallest mechanism that satisfies the requirement. A skill is not an enforcement boundary; a hook
               is not a substitute for a thoughtful workflow; a plugin is packaging, not a new reasoning model.</p>
+            <pre class="mermaid">flowchart TD
+    A["What do you need?"] --> B{"Reusable guidance or procedure?"}
+    B -- "Yes" --> C["Use a Skill"]
+    B -- "No" --> D{"Must it happen at a lifecycle event?"}
+    D -- "Yes" --> E["Use a Hook"]
+    D -- "No" --> F{"Must a tool action be blocked or approved?"}
+    F -- "Yes" --> G["Use permission rules or PreToolUse"]
+    F -- "No" --> H["Use CLAUDE.md, a focused rule or a normal prompt"]
+    C --> I["Test invocation and output"]
+    E --> J["Test event, matcher and failure behavior"]
+    G --> K["Test allow, ask and deny cases"]</pre>
+            <div class="call tip"><b>Example: code review</b>Put the repeatable review checklist in a Skill because
+              Claude should use it when a developer asks for a review. Use a Hook only for an automatic lifecycle action,
+              such as running a formatter after a successful file edit. Use a permission rule or PreToolUse check when
+              an operation must be prevented before it runs. These tools complement one another; they do not replace
+              each other.</div>
           </div>
         </details>
       </section>
