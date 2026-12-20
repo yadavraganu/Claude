@@ -25,16 +25,8 @@ pre{margin:12px 0;padding:16px;overflow:auto;background:var(--code);color:var(--
 footer{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}.hidden{display:none!important}.muted{color:var(--mute)}.small{font-size:12px;color:var(--mute)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 
-/* Shared documentation formatting aligned with CCDV-F */
-:root {
-    --ink: #141413;
-    --mute: #6b6a63;
-    --line: #e8e6dc;
-    --acc: #d97757;
-    --accd: #b85c3d;
-    --soft: #fbeee8;
-    --sh: 0 1px 2px #1414130d, 0 4px 14px #14141308;
-}
+/* Shared documentation typography. Theme colors stay in the root light/dark
+   palettes above so a later rule cannot override dark-mode contrast. */
 body { font: 16px/1.7 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
 header { height: 56px; gap: 14px; padding: 0 22px; }
 main { padding: 34px 40px 90px; }
@@ -45,33 +37,129 @@ h1 { font: 600 2.5rem/1.15 Newsreader, Georgia, serif; letter-spacing: -.02em; m
 @media print{header,aside,.copy,.btn{display:none!important}.layout{display:block}main{max-width:none;padding:0}section{box-shadow:none;break-inside:avoid}section>details{break-inside:avoid}section>details:not([open])>div{display:block}body{background:#fff;color:#000}}
 
 
-/* Mermaid diagrams: keep the handbook's existing panel and code typography. */
+/* Mermaid diagrams: high contrast, readable labels and safe horizontal scrolling. */
 .mermaid {
     display: block;
+    width: 100%;
     max-width: 100%;
     overflow-x: auto;
-    margin: 14px 0;
-    padding: 14px;
-    border: 1px solid var(--line);
-    border-radius: 11px;
-    background: var(--bg);
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    margin: 20px 0;
+    padding: clamp(12px, 2vw, 22px);
+    border: 1px solid color-mix(in srgb, var(--accd) 34%, var(--line));
+    border-radius: 14px;
+    background: var(--panel);
+    box-shadow: 0 2px 10px color-mix(in srgb, var(--ink) 6%, transparent);
     text-align: center;
 }
+
+/* Mermaid emits an SVG with a viewBox. Keep a useful minimum canvas width
+   instead of shrinking every label to fit a phone-sized column. */
 .mermaid svg {
     display: block;
-    max-width: 100%;
+    width: 100%;
+    min-width: 900px;
+    max-width: none !important;
     height: auto;
     margin: 0 auto;
+    text-rendering: geometricPrecision;
 }
-pre.mermaid {
-    background: var(--code);
-    color: var(--ci);
-    text-align: left;
-    white-space: pre;
-    font: 12.5px/1.6 "Fira Code", ui-monospace, monospace;
+
+/* The source is authored in <pre>, so undo the handbook's dark code-block
+   styling after Mermaid has replaced that source with an SVG. */
+pre.mermaid:not(.mermaid-error) {
+    background: var(--panel);
+    color: var(--ink);
+    text-align: center;
+    white-space: normal;
+    font: inherit;
+}
+
+/* Stronger strokes and explicit foreground colors make neutral-theme SVGs
+   readable in both the light and dark handbook themes. */
+.mermaid svg .node rect,
+.mermaid svg .node circle,
+.mermaid svg .node ellipse {
+    fill: var(--panel) !important;
+    stroke: var(--accd) !important;
+    stroke-width: 2px !important;
+}
+.mermaid svg .node polygon {
+    fill: var(--warn) !important;
+    stroke: var(--warnb) !important;
+    stroke-width: 2px !important;
+}
+.mermaid svg .cluster rect {
+    fill: var(--soft) !important;
+    stroke: var(--line) !important;
+    stroke-width: 1.5px !important;
+}
+.mermaid svg .nodeLabel,
+.mermaid svg .labelText,
+.mermaid svg .messageText,
+.mermaid svg .loopText,
+.mermaid svg .noteText,
+.mermaid svg text,
+.mermaid svg tspan {
+    fill: var(--ink) !important;
+    color: var(--ink) !important;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+    font-size: 15px !important;
+    font-weight: 550;
+}
+.mermaid svg .edgeLabel rect,
+.mermaid svg .labelBox {
+    fill: var(--panel) !important;
+    opacity: 1 !important;
+    stroke: var(--line) !important;
+}
+.mermaid svg .edgePath .path,
+.mermaid svg .flowchart-link,
+.mermaid svg .messageLine0,
+.mermaid svg .messageLine1,
+.mermaid svg .actor-line {
+    stroke: var(--accd) !important;
+    stroke-width: 2px !important;
+}
+.mermaid svg marker path {
+    fill: var(--accd) !important;
+    stroke: var(--accd) !important;
+}
+.mermaid svg .actor rect,
+.mermaid svg .actor-man circle,
+.mermaid svg .activation0,
+.mermaid svg .activation1 {
+    fill: var(--soft) !important;
+    stroke: var(--accd) !important;
+}
+.mermaid svg .note {
+    fill: var(--warn) !important;
+    stroke: var(--warnb) !important;
 }
 .mermaid-error {
     overflow-x: auto;
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
     text-align: left;
+    background: var(--soft) !important;
+    color: var(--ink) !important;
+    font: 13px/1.7 "Fira Code", ui-monospace, monospace !important;
+}
+.mermaid-error::before {
+    content: "Diagram source (visual renderer unavailable)";
+    display: block;
+    margin-bottom: 10px;
+    color: var(--accd);
+    font: 650 12px/1.4 Inter, system-ui, sans-serif;
+}
+@media (max-width: 700px) {
+    .mermaid {
+        margin: 16px 0;
+        padding: 10px;
+        border-radius: 11px;
+    }
+    .mermaid svg {
+        min-width: 900px;
+    }
 }
