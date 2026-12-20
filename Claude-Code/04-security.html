@@ -54,7 +54,7 @@
     Z --> D["Sandbox and environment limits"]
     D --> E["Execute within filesystem and network boundary"]
     E --> F["Logs, diff and human review"]
-    U["README, web page, issue or tool output"] -. "Untrusted data; cannot grant authority" .-> B</pre>
+    U["README, web page, issue or tool output"] -.->|"Untrusted data cannot grant authority"| B</pre>
             <p>Security is layered. No single prompt, allowlist or confirmation dialog is a complete defense.</p>
           </div>
         </details>
