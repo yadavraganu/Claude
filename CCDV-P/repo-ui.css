@@ -223,3 +223,56 @@ body.repo-nav-hidden #primary-sidebar {
     height: auto !important;
   }
 }
+
+/* High-contrast Mermaid SVG labels and connectors, matching Claude-Code PR #8. */
+.repo-diagram-content.mermaid svg .node rect,
+.repo-diagram-content.mermaid svg .node circle,
+.repo-diagram-content.mermaid svg .node ellipse {
+  fill: var(--panel, #fff) !important;
+  stroke: var(--accd, #b85c3d) !important;
+  stroke-width: 2px !important;
+}
+.repo-diagram-content.mermaid svg .node polygon {
+  fill: var(--warn, #fbf1de) !important;
+  stroke: var(--warnb, #d9a441) !important;
+  stroke-width: 2px !important;
+}
+.repo-diagram-content.mermaid svg .cluster rect {
+  fill: var(--soft, #fbeee8) !important;
+  stroke: var(--line, #e8e6dc) !important;
+}
+.repo-diagram-content.mermaid svg .nodeLabel,
+.repo-diagram-content.mermaid svg .labelText,
+.repo-diagram-content.mermaid svg .messageText,
+.repo-diagram-content.mermaid svg .loopText,
+.repo-diagram-content.mermaid svg .noteText,
+.repo-diagram-content.mermaid svg text,
+.repo-diagram-content.mermaid svg tspan {
+  fill: var(--ink, #181715) !important;
+  color: var(--ink, #181715) !important;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 550;
+}
+.repo-diagram-content.mermaid svg .edgeLabel rect,
+.repo-diagram-content.mermaid svg .labelBox {
+  fill: var(--panel, #fff) !important;
+  opacity: 1 !important;
+  stroke: var(--line, #e8e6dc) !important;
+}
+.repo-diagram-content.mermaid svg .edgePath .path,
+.repo-diagram-content.mermaid svg .flowchart-link,
+.repo-diagram-content.mermaid svg .messageLine0,
+.repo-diagram-content.mermaid svg .messageLine1,
+.repo-diagram-content.mermaid svg .actor-line {
+  stroke: var(--accd, #b85c3d) !important;
+  stroke-width: 2px !important;
+}
+.repo-diagram-content.mermaid svg marker path {
+  fill: var(--accd, #b85c3d) !important;
+  stroke: var(--accd, #b85c3d) !important;
+}
+.repo-diagram-content.mermaid svg .note {
+  fill: var(--warn, #fbf1de) !important;
+  stroke: var(--warnb, #d9a441) !important;
+}
